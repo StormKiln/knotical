@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { useMemo, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { BoatProfile } from '../../visuals/BoatProfile'
 import { PARTS, type Part } from '../../content/parts'
 import { TopBoat, WindArrow } from '../../visuals/TopBoat'
-import { BANDS, NO_GO, bandOf, norm, pointOfSail, tackOf, twa } from '../../visuals/sailing'
+import { BANDS, NO_GO, bandOf, norm, tackOf, twa } from '../../visuals/sailing'
 import { Segmented } from '../ui'
 
 const GROUPS: { value: Part['group'] | 'all'; label: string }[] = [
@@ -143,58 +143,6 @@ export function PointsOfSailDial() {
           ))}
         </div>
       </div>
-    </div>
-  )
-}
-
-/** Animated comparison of tacking (bow through the wind) and gybing (stern through the wind). */
-export function TackGybeDemo() {
-  const [mode, setMode] = useState<'tack' | 'gybe'>('tack')
-  const [h, setH] = useState(45)
-  const reduce = useReducedMotion()
-  useEffect(() => {
-    const start = mode === 'tack' ? 45 : 140
-    const end = mode === 'tack' ? -45 : 220
-    if (reduce) return
-    let raf = 0
-    let t0 = 0
-    const dur = 4200
-    const loop = (t: number) => {
-      if (!t0) t0 = t
-      const p = ((t - t0) % (dur * 2)) / dur
-      const f = p < 1 ? p : 2 - p
-      const e = f < 0.25 ? 0 : f > 0.75 ? 1 : (1 - Math.cos(Math.PI * ((f - 0.25) / 0.5))) / 2
-      setH(start + (end - start) * e)
-      raf = requestAnimationFrame(loop)
-    }
-    raf = requestAnimationFrame(loop)
-    return () => cancelAnimationFrame(raf)
-  }, [mode, reduce])
-  const heading = reduce ? (mode === 'tack' ? 45 : 140) : h
-  return (
-    <div className="widget tackgybe">
-      <Segmented
-        label="Manoeuvre"
-        value={mode}
-        onChange={setMode}
-        options={[
-          { value: 'tack', label: 'Tacking' },
-          { value: 'gybe', label: 'Gybing' },
-        ]}
-      />
-      <svg viewBox="-140 -120 280 240" className="tg-svg" role="img" aria-label={mode === 'tack' ? 'A boat tacking: bow turns through the wind' : 'A boat gybing: stern turns through the wind'}>
-        <rect x="-140" y="-120" width="280" height="240" rx="12" fill="#cfe6f3" />
-        <WindArrow x={-120} y={-110} len={46} />
-        <TopBoat heading={norm(heading)} scale={2.6} />
-        <text x="0" y="108" textAnchor="middle" className="dial-label">
-          {pointOfSail(norm(heading)) === 'In irons (no-go zone)' ? 'Bow passing through the wind' : `${tackOf(norm(heading))} tack`}
-        </text>
-      </svg>
-      <p className="hint">
-        {mode === 'tack'
-          ? 'Tacking: the bow passes through the wind. Commands: “Ready about” / “Ready” / “Helm’s a-lee”.'
-          : 'Gybing: the stern passes through the wind and the boom swings across fast. Commands: “Ready to gybe” / “Ready” / “Gybe-ho”. Sheet the main in first and keep heads down.'}
-      </p>
     </div>
   )
 }

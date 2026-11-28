@@ -2,7 +2,9 @@ import type { Section } from './types'
 import { meta } from './meta'
 import { BY_THE_LEE, DIRS, PFD_CARE, SAIL_ALIASES, SAIL_TERMS } from './terms'
 import { Callout, Figure, Legend, Recall, Steps } from '../components/ui'
-import { AnatomyExplorer, PointsOfSailDial, TackGybeDemo } from '../components/widgets/Sailing'
+import { AnatomyExplorer, PointsOfSailDial } from '../components/widgets/Sailing'
+import { ManoeuvreSteps, TackGybe } from '../components/widgets/TackGybe'
+import { Link } from 'react-router-dom'
 import { EquipmentChecklist } from '../components/widgets/Safety'
 import { ByTheLee } from '../components/widgets/ByTheLee'
 import { PARTS, MORE_TERMS, PART_TERM_ALIASES } from './parts'
@@ -431,9 +433,31 @@ export const sailing: Section = {
       body: (
         <>
           <p>Both manoeuvres change you from one tack to the other. The difference is which end of the boat passes through the wind.</p>
-          <TackGybeDemo />
-          <Callout tone="warn" title="Gybes bite">
-            <p>In a gybe the wind gets behind the main and throws the boom across the cockpit. Control it: centre the mainsheet before the stern crosses the wind, then ease it out on the new side. An accidental gybe while sailing by the lee is how people get hit.</p>
+          <p>
+            <strong>Tacking</strong> turns the <strong>bow</strong> through the wind so the wind ends up on the other side. You normally tack from close-hauled to close-hauled: from port tack close-hauled to starboard tack close-hauled, say. <strong>Gybing</strong> starts on a broad reach or a run: you bear away gently until the <strong>stern</strong> passes through the wind. The boom and the jib both cross to the other side, and the bow turns through roughly 60–90°.
+          </p>
+          <p>Step through each manoeuvre below. Watch the tiller, the boom, the jib sheets on the winches, and who says what.</p>
+          <TackGybe />
+          <h3 className="lesson-sub">The tack, step by step</h3>
+          <ManoeuvreSteps mode="tack" />
+          <h3 className="lesson-sub">The gybe, step by step</h3>
+          <ManoeuvreSteps mode="gybe" />
+          <Callout tone="warn" title="Centre the boom before you turn">
+            <p>On a broad reach the boom is far out. Before the gybe, the main trimmer hauls it to the centreline at the “Prepare to gybe” call, before the boat changes course at all. When the stern crosses the wind the boom then only flicks a short way across, and the trimmer lets it out on the new side. An unplanned gybe with the boom all the way out is how people get hit.</p>
+          </Callout>
+          <Callout tone="note" title="Winching">
+            <ul>
+              <li>Wraps go on <strong>clockwise</strong>. Put at least one on the new winch before the tack or gybe starts.</li>
+              <li>To release a loaded sheet, pull it <strong>straight up</strong> off the top of the drum so the wraps come off together. Keep fingers clear of the drum.</li>
+              <li>To harden the new sheet, pull the slack in hand over hand while the sail is light, add one or two more wraps as the load comes on, then use the winch handle for the last bit.</li>
+              <li>Have someone show you on the boat before you try it: a loaded sheet can snatch.</li>
+            </ul>
+          </Callout>
+          <Callout tone="exam" title="Your course materials">
+            <p>
+              The Section I slides give these commands to the <strong>helm</strong>; on a boat where the skipper isn’t steering, the skipper may give them instead (see{' '}
+              <Link to={{ pathname: '/s/crew', search: '?lesson=commands' }}>Commands and responses</Link>). They also have the boom centred at the <strong>prepare</strong> call, before any course change. Some books and instructors centre it during the turn, just before the stern crosses the wind. For the exam, give the slides’ answer: centre the boom first.
+            </p>
           </Callout>
           <p>More vocabulary for the exam:</p>
           <Legend items={SAIL_TERMS.filter(t => ['Leeway', 'Wash', 'Wake', 'Underway', 'No way', 'Luffing'].includes(t[0])).map(([a, b]) => [a, b])} />

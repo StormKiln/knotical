@@ -2,6 +2,7 @@ import type { Section } from './types'
 import { meta } from './meta'
 import { CHART_MARKS, COMMANDS, COMMAND_WORDS, LIGHT_CHARACTERS } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
+import { Link } from 'react-router-dom'
 import { BuoyGallery, CardinalExplorer, SymbolGallery } from '../components/widgets/Navigation'
 import { ChartMeasure } from '../components/widgets/Explainers'
 import { fill, inLesson, mc, multiFrom, num, tf } from '../quiz/helpers'
@@ -66,7 +67,7 @@ export const crew: Section = {
       title: 'Commands and responses',
       body: (
         <>
-          <p>Clear, standard words mean nobody has to guess. The skipper calls, the crew answers when ready, and the alert tells everyone it’s happening now.</p>
+          <p>Clear, standard words mean nobody has to guess. The skipper or helm calls, the crew answers when ready, and the alert tells everyone it’s happening now. “Prepare to tack” means the same as “Ready about”, and “Prepare to gybe” the same as “Ready to gybe”; your course slides use both. After the manoeuvre the helm calls “Trim for …” with the new point of sail. The <Link to={{ pathname: '/s/sailing', search: '?lesson=manoeuvres' }}>tacking and gybing lesson</Link> steps through who does what.</p>
           <div className="cmd-table" role="table" aria-label="Commands, responses and alerts">
             <div className="cmd-row head" role="row">
               <span role="columnheader">Command</span>
@@ -107,7 +108,8 @@ export const crew: Section = {
         fill('What does the crew reply to “Ready about” when prepared?', ['ready'], 'The response to both “Ready about” and “Ready to gybe” is simply “Ready”, given only when the crew is actually set.'),
         fill('What does the helm call (the alert) as the tiller goes over for a tack?', ['Helm’s a-lee', 'helms a lee', 'helms alee', 'helm a lee', 'helm alee', 'helmsa lee'], 'Command “Ready about”, response “Ready”, alert “Helm’s a-lee” as the tiller is pushed to leeward.', 'Type the alert'),
         fill('What does the helm call (the alert) as the stern crosses the wind in a gybe?', ['Gybe-ho', 'gybe ho', 'jibe ho', 'jibe-ho', 'gybeho', 'jibeho'], 'Command “Ready to gybe”, response “Ready”, alert “Gybe-ho” as the boom comes across.', 'Type the alert'),
-        fill('What command does the skipper give to warn the crew that a tack is coming?', ['Ready about', 'ready about'], '“Ready about” is the command; the crew answer “Ready”, and the helm calls “Helm’s a-lee” as the boat turns.', 'Type the command'),
+        fill('What command does the skipper or helm give to warn the crew that a tack is coming?', ['Ready about', 'Prepare to tack'], '“Ready about” (or “Prepare to tack”, as the Section I slides also put it) is the command; the crew answer “Ready”, and the helm calls “Helm’s a-lee” as the boat turns.', 'Type the command'),
+        fill('What command does the skipper or helm give to warn the crew that a gybe is coming?', ['Ready to gybe', 'Prepare to gybe', 'ready to jibe', 'prepare to jibe'], '“Ready to gybe” or “Prepare to gybe” (Section I Part F, slide 13). The crew answer “Ready”, then the helm calls “Gybe-ho”.', 'Type the command'),
         fill('What does the crew reply to “Ready to gybe” when prepared?', ['ready'], 'Same as for a tack: the crew answers “Ready” once they are in position, then the helm alerts “Gybe-ho”.'),
       ]),
       ...inLesson('duties', [

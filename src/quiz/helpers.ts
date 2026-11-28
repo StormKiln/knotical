@@ -149,7 +149,8 @@ export function glossary(entries: [string, string][], opts: { noun?: string; fil
       if (style === 2 && others.length >= 1) {
         const truth = coin()
         const shown = truth ? def : (pickDistractors(entry, others, 3, 1)[0] ?? def)
-        return tf(`True or false: “${term}” means ${lowerFirst(shown)}`, shown === def, why)
+        // the statement shown varies per draw, but it is one question about this term
+        return { ...tf(`True or false: “${term}” means ${lowerFirst(shown)}`, shown === def, why), key: `tf:${key(term)}` }
       }
       return fill(`Name the ${noun}: ${def}`, [term, ...aliases(term)], `${term}: ${sentence(def)}`, `Type the ${noun}`)
     })
@@ -160,7 +161,8 @@ export function glossary(entries: [string, string][], opts: { noun?: string; fil
       items.push(() => {
         let picks = sample(entries, 4)
         for (let i = 0; i < 20 && picks.some((p, j) => picks.some((q, k) => k > j && related(p[0], q[0]))); i++) picks = sample(entries, 4)
-        return { kind: 'match', prompt: `Match each ${noun} to its meaning.`, pairs: picks.map(([t]) => [t, defOf(t)] as [string, string]), explain: picks.map(([t]) => `${t}: ${sentence(defOf(t))}`).join(' ') }
+        // the four terms drawn vary; the round (its position in this glossary) is the question
+        return { kind: 'match', key: `match:${noun}:${i}:${key(entries[0][0])}`, prompt: `Match each ${noun} to its meaning.`, pairs: picks.map(([t]) => [t, defOf(t)] as [string, string]), explain: picks.map(([t]) => `${t}: ${sentence(defOf(t))}`).join(' ') }
       })
     }
   }
@@ -200,7 +202,7 @@ function shuffleOptions(q: Question): Question {
 }
 
 export function resolve(item: BankItem): Question {
-  return shuffleOptions(typeof item === 'function' ? item() : item)
+  return shuffleOptions(typeof item === 'function' ? { ...item(), gen: true } : item)
 }
 
 /**

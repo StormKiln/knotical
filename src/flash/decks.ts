@@ -76,7 +76,11 @@ const SOURCES: Record<string, () => Card[]> = {
   lights: () => [...pairs('lights', T.LIGHT_TERMS, { lesson: 'arcs', termLabel: 'Light' }), ...pairs('lights', T.READING_LIGHTS, { lesson: 'reading', termLabel: 'You see', meaningLabel: 'It means' })],
   rules: () => [...pairs('rules', T.RULE_TERMS, { termLabel: 'Rule' }), ...pairs('rules', T.GIVE_WAY, { lesson: 'giveway', termLabel: 'Situation', meaningLabel: 'Who does what' })],
   regs: () => [...pairs('regs', T.VESSEL_TERMS), ...pairs('regs', T.REG_TERMS, { lesson: 'registration' }), ...pairs('regs', T.ACTS, { termLabel: 'Act or regulation' }), ...pairs('regs', T.SPEED_TERMS, { lesson: 'speed', termLabel: 'Restriction' })],
-  weather: () => [...pairs('weather', T.WIND_WORDS, { lesson: 'wind', termLabel: 'Forecast words' }), ...pairs('weather', T.WEATHER_HAZARDS, { lesson: 'local', termLabel: 'Local hazard' })],
+  weather: () => [
+    ...pairs('weather', T.WIND_WORDS, { lesson: 'wind', termLabel: 'Forecast words' }),
+    // the hazard table's rows: how you identify it on the back, then its warning time and what to do
+    ...T.WEATHER_HAZARDS.map((h): Card => ({ id: cardId('weather', h.hazard), sec: 'weather', lesson: 'local', term: h.hazard, meaning: h.signs, more: `Warning time: ${h.warning}. ${h.action}`, termLabel: 'Local hazard', meaningLabel: 'Identified by' })),
+  ],
   crew: () => [
     ...T.COMMANDS.filter(([, response]) => response).map(
       ([command, response, alert]): Card => ({ id: cardId('crew', command), sec: 'crew', lesson: 'commands', term: command, meaning: `Response: ${response}`, more: `Alert: ${alert}`, termLabel: 'Command', meaningLabel: 'Response and alert' }),

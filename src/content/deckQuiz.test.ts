@@ -118,3 +118,40 @@ describe('Section II deck quiz (#152)', () => {
     expect(gradeFill(find('gear', 'Besides running water, what should you use to clean a PFD?') as Fill, 'mild soap')).toBe(true)
   })
 })
+
+describe('Section III Part B deck quiz (#171)', () => {
+  const keyed = (sec: string, key: string) => {
+    const q = fixed(sec).find(i => i.key === key)
+    if (!q) throw new Error(`no ${key} in ${sec}`)
+    return q
+  }
+  it('tricolour off: a fill in the arcs lesson that takes the usual wordings', () => {
+    const q = keyed('lights', 'deck3B:tricolour-off')
+    expect(q.lesson).toBe('arcs')
+    if (q.kind !== 'fill') throw new Error('not a fill')
+    for (const a of ['off', 'turned off', 'Switched off', 'shut off']) expect(gradeFill(q, a), a).toBe(true)
+    expect(gradeFill(q, 'on')).toBe(false)
+  })
+  it('three circumstances: the deck’s answer in any order and wording', () => {
+    const q = keyed('lights', 'deck3B:lights-when')
+    expect(q.lesson).toBe('arcs')
+    if (q.kind !== 'list') throw new Error('not a list')
+    expect(q.answers).toHaveLength(3)
+    for (const typed of [
+      ['sunset to sunrise', 'reduced visibility', 'at anchor'],
+      ['night', 'fog', 'anchored'],
+      ['when anchored', 'between sunset and sunrise', 'restricted visibility'],
+      ['dark', 'poor visibility', 'at anchor'],
+    ])
+      expect(gradeList(q, typed).credit, typed.join(', ')).toBe(1)
+    // the handout's two-part answer scores two of three
+    expect(gradeList(q, ['sunset to sunrise', 'restricted visibility']).got).toBe(2)
+  })
+  it('recall: engine in gear makes you power-driven; four lights of a powerboat; red over green', () => {
+    expect(gradeFill(find('lights', 'Sails up, engine running') as Fill, 'power driven')).toBe(true)
+    const four = find('lights', 'Name the four navigation lights')
+    if (four.kind !== 'list') throw new Error('not a list')
+    expect(gradeList(four, ['steaming light', 'stern light', 'green sidelight', 'red sidelight']).credit).toBe(1)
+    expect(gradeFill(find('lights', 'What may a sailing vessel show at the top of its mast') as Fill, 'red over green')).toBe(true)
+  })
+})

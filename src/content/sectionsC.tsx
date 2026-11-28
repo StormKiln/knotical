@@ -6,8 +6,8 @@ import { LightsExplorer, NightIdDrill, RowTrainer, SetYourLights, SoundSignals }
 import { BalloonPuzzle } from '../components/widgets/Fleet'
 import { WindScale, windCategory } from '../components/widgets/Safety'
 import { CapacityPlateFigure } from '../visuals/CapacityPlate'
-import { labelPlate } from '../quiz/labels'
-import { fill, glossary, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
+import { labelLights, labelPlate } from '../quiz/labels'
+import { fill, glossary, list, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
 import { coin, pick, sample } from '../lib/random'
 import type { Question } from '../quiz/types'
 import { LIGHT_CASES, lightWrongs } from '../visuals/lightCases'
@@ -83,6 +83,42 @@ export const lights: Section = {
   bank: {
     items: [
       ...inLesson('arcs', [
+        labelLights,
+        // Section III Part B deck quiz (slide 41)
+        { ...fill('Fill in the blank: a sailboat’s tricolour must be turned _____ when the boat is under power.', ['off', 'turned off', 'switched off', 'shut off', 'turn off', 'switch off', 'out'], 'Off (course deck slide 36). The tricolour is for sailing only: once the engine is in gear you’re power-driven, so show the hull sidelights and sternlight plus the masthead light.', 'One word'), key: 'deck3B:tricolour-off' },
+        list(
+          'Under what three circumstances must navigation lights be shown?',
+          [
+            ['sunset to sunrise', 'from sunset to sunrise', 'between sunset and sunrise', 'night', 'at night', 'night time', 'nighttime', 'dark', 'darkness', 'after dark', 'dusk to dawn', 'sunset'],
+            ['reduced visibility', 'restricted visibility', 'poor visibility', 'low visibility', 'fog', 'in fog', 'bad visibility', 'limited visibility'],
+            ['at anchor', 'anchored', 'when anchored', 'anchor', 'while anchored', 'when at anchor', 'riding at anchor'],
+          ],
+          'Course answer (deck slide 27): from sunset to sunrise, in reduced visibility, and at anchor. The Collision Regulations name only the first two (the handout’s answer); at anchor is about which lights you show: the all-round white anchor light instead of running lights.',
+          { key: 'deck3B:lights-when', noun: 'circumstance' },
+        ),
+        // recall items for the rest of the deck (slides 26–36)
+        mc('Besides where a vessel is, what do its navigation lights tell you?', 'What kind of vessel it is and what it’s doing (sailing, under power, at anchor)', ['How fast it’s going', 'How many people are aboard', 'Which port it’s heading for'], 'Lights show a vessel’s position and type (course deck slide 26), and from which lights you can see, which way it’s pointing.'),
+        multiFrom('The small-craft lighting rule (a white light ready to show) covers which boats? (Select all that apply.)', ['Canoe', 'Kayak', 'Rowboat', 'Rowing shell', 'Sailboat under 7 m'], ['A 10 m sailboat under sail', 'A power-driven vessel under 12 m', 'A 9 m sailboat at anchor'], 'Course deck slides 28–29: canoes, kayaks, rowboats and rowing shells (under 6 m in the deck), and sailboats under 7 m. Rule 25(d): show the sailing lights if practicable, otherwise a flashlight or lantern showing white, ready in time. A powerboat always needs its lights; a boat at anchor shows the anchor light.'),
+        // course deck slide 28; Rule 25(d)(ii) has no length limit for a boat under oars (#166 item 3)
+        num('In the course materials, canoes, kayaks, rowboats and rowing shells under how many metres may use a white light instead of fixed navigation lights?', 6, 'm', 'Under 6 m (course deck slide 28). The Collision Regulations give no length limit for a vessel under oars: any rowing boat may show a flashlight or lantern instead, if it can’t show the sailing lights.', 0),
+        num('A sailboat under how many metres may show a white light (flashlight or lantern) instead of fixed navigation lights, if they aren’t practicable?', 7, 'm', 'Under 7 m (Rule 25(d) and course deck slide 29). It should show the sailing lights if practicable; if not, a flashlight or lantern showing white, ready to show in time to prevent a collision.', 0),
+        fill('Sails up, engine running and in gear: what kind of vessel are you under the Collision Regulations? (A _____ vessel.)', ['power-driven', 'power driven', 'powerdriven', 'power', 'powered', 'power-driven vessel', 'power driven vessel', 'powerboat', 'power boat', 'motor vessel', 'motorboat'], 'A power-driven vessel (course deck slide 30: “a powerboat”), however much sail is up. Show the masthead light and keep clear as a powerboat would.', 'Type the kind'),
+        list(
+          'Name the four navigation lights a power-driven vessel shows underway.',
+          [
+            ['port sidelight', 'port side light', 'port light', 'red sidelight', 'red side light', 'red port light'],
+            ['starboard sidelight', 'starboard side light', 'starboard light', 'green sidelight', 'green side light', 'green starboard light'],
+            ['sternlight', 'stern light', 'white sternlight', 'white stern light'],
+            ['masthead light', 'mast head light', 'masthead', 'steaming light', 'white masthead light'],
+          ],
+          'Course deck slide 32: port sidelight (red, 112.5°), starboard sidelight (green, 112.5°), sternlight (white, 135°) and masthead light (white, 225°).',
+          { noun: 'light' },
+        ),
+        fill('What may a sailing vessel show at the top of its mast, in addition to its sidelights and sternlight? (Two all-round lights: _____ over _____.)', ['red over green', 'red green', 'red and green', 'red-over-green', 'all round red over green', 'all-round red over green', 'red over green lights'], 'All-round red over green (Rule 25(c), course deck slide 34): optional, sailing only, never with the tricolour.', 'Colours, top first'),
+        tf('A tricolour may be shown together with the sidelights and sternlight on the hull.', false, 'False (course deck slide 36). The tricolour replaces the hull sidelights and sternlight: show one or the other, never both.'),
+        tf('A tricolour may be shown together with a masthead (steaming) light.', false, 'False (course deck slide 36). A masthead light says you’re under power, and the tricolour is for sailing only, so the two never go together.'),
+        // #166 item 1: slide 36 says the red over green may stay on under power; Rule 25(c) says sailing only
+        tf('A sailboat motoring with its engine in gear may keep its all-round red over green lights on.', false, 'False under the Collision Regulations: Rule 25(c) allows red over green only for a sailing vessel, and with the engine in gear you are power-driven. (One slide in the course deck says they may be shown under power; the regulation doesn’t allow it.)'),
         fill('Navigation lights are shown from sunset to _____ (and in restricted visibility).', ['sunrise', 'dawn'], 'Handout answer: from sunset to sunrise, and in restricted visibility such as fog or heavy rain.'),
         num('Through how many degrees does each sidelight shine?', 112.5, '°', 'Each sidelight covers 112.5°, from dead ahead to 22.5° abaft the beam.', 0.01),
         num('Through how many degrees does the sternlight shine?', 135, '°', 'The white sternlight covers the 135° astern that the two sidelights don’t: 112.5 + 112.5 + 135 = 360.', 0),

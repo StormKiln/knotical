@@ -45,4 +45,13 @@ describe('mock exam (#104)', () => {
     // exam-eligible items and an exam draws ~2–3 from it, so the five deck items land at their fair share.
     expect(exams).toBeGreaterThan(0)
   })
+
+  it('puts the lights label in the pool and draws the Part B deck quiz items (#171)', () => {
+    const seen = new Set<string>()
+    for (let i = 0; i < 2000; i++) seen.add(pickExamLabel(banks)?.diagram ?? '')
+    expect(seen.has('lights')).toBe(true)
+    let exams = 0
+    for (let i = 0; i < EXAMS; i++) if (buildExam(banks, 50).some(q => q.key?.startsWith('deck3B:'))) exams++
+    expect(exams).toBeGreaterThan(0)
+  })
 })

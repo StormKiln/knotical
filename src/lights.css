@@ -205,3 +205,11 @@
   min-height: 44px;
   padding: 8px 10px;
 }
+
+/* ---- label:lights (#171) ---- */
+.label-stage[data-diagram='lights'] .lights-label {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+}

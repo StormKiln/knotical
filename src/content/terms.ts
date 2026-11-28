@@ -227,6 +227,9 @@ export const VESSEL_TERMS: [string, string][] = [
   ['Capacity plate', 'A label on boats up to 6 m designed for a motor, showing the recommended maximum load, number of people and engine power.'],
   ['Compliance notice', 'A builder’s label stating that the boat met Canadian construction standards when built.'],
   ['Recommended safe limit of engine power', 'The largest engine the boat is designed to carry safely.'],
+  // Section IV Part A slides 14–17 (#198): the deck's name for the label on boats that don't carry a capacity plate
+  ['Conformity label', 'The course deck’s name for the label certifying that a new or imported boat able to take an engine was built to Canadian construction standards (TP 1332), where no capacity label is required.'],
+  ['Manufacturer’s identification code (MIC)', 'The code Transport Canada assigns to a boat builder or importer, shown on the boat’s label and built into its hull serial number.'],
 ]
 
 /**

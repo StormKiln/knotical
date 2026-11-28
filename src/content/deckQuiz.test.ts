@@ -257,6 +257,38 @@ describe('Section III Part B: five hazards and the slide 14–25 recall (#171)',
   })
 })
 
+describe('Section IV Part A: conformity label and capacity label (#198)', () => {
+  const five = () => {
+    const q = fixed('regs').find(i => i.key === 'deck4a:conformity')
+    if (!q || q.kind !== 'list') throw new Error('no deck4a:conformity list')
+    return q
+  }
+  it('Q1: the five items, in the definitions lesson', () => {
+    expect(five().lesson).toBe('definitions')
+    expect(five().answers).toHaveLength(5)
+    expect(gradeList(five(), five().answers.map(a => a[0])).credit).toBe(1)
+  })
+  it('accepts the usual spellings in any order', () => {
+    for (const typed of [
+      ['statement of compliance', 'label number', 'model', 'MIC', 'manufacturer’s name'],
+      ['builder', 'manufacturer identification code', 'model number', 'label no', 'compliance statement'],
+      ['name of manufacturer', 'identification code', 'model type', 'label number', 'certification'],
+    ])
+      expect(gradeList(five(), typed).credit, typed.join(', ')).toBe(1)
+    expect(gradeList(five(), ['maximum persons', 'gross load', 'engine power', 'HIN', 'licence number']).got).toBe(0)
+  })
+  it('has the foreign-plate, 6 m, 1999 and PWC items', () => {
+    const us = find('regs', 'A capacity plate issued in the United States')
+    expect(us.kind === 'tf' && us.answer).toBe(false)
+    const old = find('regs', 'A 5.5 m boat’s capacity plate issued in 1998')
+    expect(old.kind === 'tf' && old.answer).toBe(true)
+    const pwc = find('regs', 'Personal watercraft built on or after')
+    expect(pwc.kind === 'mcq' && pwc.options[pwc.answer]).toBe('1 January 1997')
+    const which = find('regs', 'Which new pleasure craft must carry a capacity label?')
+    expect(which.kind === 'mcq' && which.options[which.answer]).toMatch(/6 m.*7\.5 kW/)
+  })
+})
+
 describe('Section IV Part A deck quiz', () => {
   const byKey = (key: string) => {
     const q = fixed('regs').find(i => i.key === key)

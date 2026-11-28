@@ -95,6 +95,22 @@ describe('Section III Part A in the mock exam (#177)', () => {
   })
 })
 
+describe('Section IV Part A in the mock exam (#198)', () => {
+  const regs = SECTIONS.find(s => s.id === 'regs')!
+  it('the conformity label list is exam-eligible and drawn into mock exams', () => {
+    const q = regs.bank.items.find(i => typeof i !== 'function' && i.key === 'deck4a:conformity')
+    expect(q).toBeDefined()
+    expect(isLabelItem(q!) || isHotspotItem(q!)).toBe(false)
+    let exams = 0
+    for (let i = 0; i < EXAMS * 2; i++) if (buildExam(banks, 60).some(x => x.key === 'deck4a:conformity')) exams++
+    expect(exams).toBeGreaterThan(0)
+  })
+  it('keeps typed lists a minority of the regs bank', () => {
+    const qs = regs.bank.items.map(i => (typeof i === 'function' ? i() : i))
+    expect(qs.filter(q => q.kind === 'list').length / qs.length).toBeLessThanOrEqual(0.2)
+  })
+})
+
 describe('Section IV Part A in the mock exam', () => {
   it('draws deck4a items into mock exams (#196)', () => {
     let exams = 0

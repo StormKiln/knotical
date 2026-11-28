@@ -188,6 +188,7 @@ export const COMMAND_WORDS: [string, string][] = [
         ['Harden', 'Pull a sheet in.'],
         ['Helm’s a-lee', 'The tiller is being pushed to leeward and the boat is turning into the wind now.'],
         ['Gybe-ho', 'The stern is crossing the wind and the boom is coming across. Heads down.'],
+        ['Trim for …', 'Called by the helm after a tack or gybe, naming the new point of sail (“Trim for close-hauled”, “Trim for broad reach”): the crew set the sails for it until the telltales fly.'],
 ]
 
 /** sectionsD lesson “symbols” */
@@ -283,12 +284,26 @@ export const COB_RECOVERY: [string, string][] = [
         ['Recovery under power', 'Bring the boat into irons, start the engine, lower or furl the sails, and make sure every line is aboard so nothing fouls the prop. Approach slowly and put the engine in neutral before you reach them.'],
         ['Two-person crew', 'The person left aboard must keep sight of the victim, throw buoyancy, stop the boat (heave to or tack immediately), send a Mayday or DSC alert, and return under power or sail.'],
 ]
-/** Skipper commands, the crew response and the helm's alert, as the commands lesson's table shows them. */
+/**
+ * Commands (from the skipper or helm), the crew response and the helm's alert, as the commands lesson's table shows them.
+ * The Section I Part F slides add “Prepare to tack” / “Prepare to gybe” as equivalents and the “Trim for …” call.
+ */
 export const COMMANDS: [command: string, response: string, alert: string][] = [
   ['“Ready about”', '“Ready”', '“Helm’s a-lee”'],
+  ['“Prepare to tack”', '“Ready”', '“Helm’s a-lee”'],
   ['“Ready to gybe”', '“Ready”', '“Gybe-ho”'],
+  ['“Prepare to gybe”', '“Ready”', '“Gybe-ho”'],
+  ['“Trim for …” (e.g. “Trim for close-hauled”)', '', ''],
   ['“Head up”', '', ''],
   ['“Bear away”', '', ''],
   ['“Ease sheets”', '', ''],
   ['“Harden sheets”', '', ''],
+]
+
+/** sectionsA lesson “bythelee” (Section I Part F, slides 17–21) */
+export const BY_THE_LEE: [string, string][] = [
+  ['Sailing by the lee', 'Running with the wind on the same side as the boom, usually from inattention or waves pushing the stern round.'],
+  ['Accidental (uncontrolled) gybe', 'The wind gets behind the mainsail and throws the boom across without warning. It can injure crew or damage the boat.'],
+  ['Tiller towards the boom', 'The fix when you find yourself by the lee: move the tiller quickly towards the boom, which brings the wind back to the side opposite the boom before it gybes.'],
+  ['Keep the wind opposite the boom', 'Running downwind the wind creeps towards the stern. Watch your course so it stays on the side opposite the boom.'],
 ]

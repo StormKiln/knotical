@@ -2,6 +2,7 @@ import type { Section } from './types'
 import { meta } from './meta'
 import { CHART_MARKS, COMMANDS, COMMAND_WORDS, LIGHT_CHARACTERS } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
+import { Link } from 'react-router-dom'
 import { BuoyGallery, CardinalExplorer, SymbolGallery } from '../components/widgets/Navigation'
 import { ChartMeasure } from '../components/widgets/Explainers'
 import { fill, inLesson, mc, multiFrom, num, tf } from '../quiz/helpers'
@@ -12,6 +13,7 @@ import { BUOYS, CARDINAL, LATERAL, SPECIAL } from './buoys'
 import type { BuoyKind, ChannelRoute, ChartSym } from '../visuals/spec'
 import { SYMBOL_INFO } from '../visuals/ChartSymbol'
 import { LIGHT } from '../visuals/Buoy'
+import { REEF_DEFINITION, REEF_TIGHTNESS } from './sails'
 import { EMERGENCIES, HEEL_COSTS, HEEL_COSTS_PROSE, LEE_SHORE, REEF_SIGNS, REEF_STEPS, WEATHER_HELM, firstActionDistractors, followUp, lower } from './seamanship'
 import { COMPASS_WORD, SIDE_LETTER, compass, downwind, norm, sideFor } from '../visuals/leeShore'
 import { heelState, type SailPlanId } from '../visuals/heel'
@@ -65,7 +67,7 @@ export const crew: Section = {
       title: 'Commands and responses',
       body: (
         <>
-          <p>Clear, standard words mean nobody has to guess. The skipper calls, the crew answers when ready, and the alert tells everyone it’s happening now.</p>
+          <p>Clear, standard words mean nobody has to guess. The skipper or helm calls, the crew answers when ready, and the alert tells everyone it’s happening now. “Prepare to tack” means the same as “Ready about”, and “Prepare to gybe” the same as “Ready to gybe”; your course slides use both. After the manoeuvre the helm calls “Trim for …” with the new point of sail. The <Link to={{ pathname: '/s/sailing', search: '?lesson=manoeuvres' }}>tacking and gybing lesson</Link> steps through who does what.</p>
           <div className="cmd-table" role="table" aria-label="Commands, responses and alerts">
             <div className="cmd-row head" role="row">
               <span role="columnheader">Command</span>
@@ -97,13 +99,17 @@ export const crew: Section = {
       ...inLesson('commands', [
         { kind: 'order', prompt: 'Put the tacking calls in order.', items: ['“Ready about”', '“Ready”', '“Helm’s a-lee”'], explain: 'The skipper commands “Ready about”, the crew answers “Ready” when prepared, and the helm calls “Helm’s a-lee” as the tiller goes over.' },
         { kind: 'order', prompt: 'Put the gybing calls in order.', items: ['“Ready to gybe”', '“Ready”', '“Gybe-ho”'], explain: 'Command “Ready to gybe”, response “Ready”, then the alert “Gybe-ho” as the stern crosses the wind and the boom comes across.' },
+        { kind: 'order', prompt: 'Put the calls for a whole tack in order, as your course slides give them.', items: ['“Prepare to tack”', '“Ready”', '“Helm’s a-lee”', '“Trim for close-hauled”'], explain: 'The helm warns “Prepare to tack” (or “Ready about”), the crew answer “Ready”, the helm calls “Helm’s a-lee” as the tiller goes to leeward, and after the tack “Trim for close-hauled” (Section I Part F, slides 7–9).' },
+        { kind: 'order', prompt: 'Put the calls for a whole gybe in order, as your course slides give them.', items: ['“Prepare to gybe”', '“Ready”', '“Gybe-ho”', '“Trim for broad reach”'], explain: 'The helm warns “Prepare to gybe” (or “Ready to gybe”), the jib crew and main trimmer each answer “Ready”, the helm calls “Gybe-ho” as the tiller goes to windward, then “Trim for broad reach” (Section I Part F, slides 13–16).' },
+        fill('After a tack, what does the helm call to tell the crew which point of sail to set the sails for? (Two words, then the point of sail.)', ['Trim for', 'trim for close-hauled', 'trim for close hauled'], '“Trim for …”, e.g. “Trim for close-hauled”: the crew trim until the telltales fly correctly (Section I Part F, slide 9).', 'Type the call'),
         mc('What is the alert called when the helm is put over for a tack?', '“Helm’s a-lee”', ['“Gybe-ho”', '“Ready about”', '“Lee-ho-ho”'], '“Helm’s a-lee” is the alert that the tiller has been pushed to leeward and the boat is turning into the wind now.'),
         mc('What does “harden sheets” mean?', 'Pull the sheets in', ['Let the sheets out', 'Tie off the sheets', 'Coil the sheets'], 'Harden means pull in; ease means let out.'),
         mc('What does “ease sheets” mean?', 'Let the sheets out', ['Pull the sheets in', 'Cleat the sheets', 'Change sheets'], 'Ease means let the sheet out; harden means pull it in.'),
         fill('What does the crew reply to “Ready about” when prepared?', ['ready'], 'The response to both “Ready about” and “Ready to gybe” is simply “Ready”, given only when the crew is actually set.'),
         fill('What does the helm call (the alert) as the tiller goes over for a tack?', ['Helm’s a-lee', 'helms a lee', 'helms alee', 'helm a lee', 'helm alee', 'helmsa lee'], 'Command “Ready about”, response “Ready”, alert “Helm’s a-lee” as the tiller is pushed to leeward.', 'Type the alert'),
         fill('What does the helm call (the alert) as the stern crosses the wind in a gybe?', ['Gybe-ho', 'gybe ho', 'jibe ho', 'jibe-ho', 'gybeho', 'jibeho'], 'Command “Ready to gybe”, response “Ready”, alert “Gybe-ho” as the boom comes across.', 'Type the alert'),
-        fill('What command does the skipper give to warn the crew that a tack is coming?', ['Ready about', 'ready about'], '“Ready about” is the command; the crew answer “Ready”, and the helm calls “Helm’s a-lee” as the boat turns.', 'Type the command'),
+        fill('What command does the skipper or helm give to warn the crew that a tack is coming?', ['Ready about', 'Prepare to tack'], '“Ready about” (or “Prepare to tack”, as the Section I slides also put it) is the command; the crew answer “Ready”, and the helm calls “Helm’s a-lee” as the boat turns.', 'Type the command'),
+        fill('What command does the skipper or helm give to warn the crew that a gybe is coming?', ['Ready to gybe', 'Prepare to gybe', 'ready to jibe', 'prepare to jibe'], '“Ready to gybe” or “Prepare to gybe” (Section I Part F, slide 13). The crew answer “Ready”, then the helm calls “Gybe-ho”.', 'Type the command'),
         fill('What does the crew reply to “Ready to gybe” when prepared?', ['ready'], 'Same as for a tack: the crew answers “Ready” once they are in position, then the helm alerts “Gybe-ho”.'),
       ]),
       ...inLesson('duties', [
@@ -199,6 +205,9 @@ export const seamanship: Section = {
       title: 'Reducing sail',
       body: (
         <>
+          <p>
+            <strong>Reefing</strong>: {REEF_DEFINITION.charAt(0).toLowerCase() + REEF_DEFINITION.slice(1)} Less sail, less force, less heel, and usually a more comfortable and often faster boat.
+          </p>
           <p>Reef when you first think about it. Two signs say it’s time: <strong>{REEF_SIGNS[0].toLowerCase()}</strong> and <strong>{REEF_SIGNS[1].toLowerCase()}</strong>.</p>
           <Legend
             items={[
@@ -210,6 +219,10 @@ export const seamanship: Section = {
           <HeelHelm />
           <p>A typical sequence as the wind builds (the exact order depends on the boat and rig):</p>
           <Steps items={REEF_STEPS.map(r => r.long)} />
+          <p>Each reef in the mainsail is a jiffy (slab) reef: lower the main a little, pull the first-reef cringle at the luff down to the gooseneck, haul the first-reef cringle at the leech down to the boom, then gather the loose sail with the row of reef points. The second reef uses the next row of cringles and reef points up the sail.</p>
+          <Callout tone="exam" title="Loose points, tight corners">
+            <p>{REEF_TIGHTNESS.points} {REEF_TIGHTNESS.lines} {REEF_TIGHTNESS.why}</p>
+          </Callout>
           <Callout tone="note" title="Check with your instructor">
             <p>On a masthead rig with a big genoa, the headsail usually comes in first. On some boats you reef the main first. Learn the order for the boat you’re sailing.</p>
           </Callout>
@@ -270,6 +283,10 @@ export const seamanship: Section = {
         { kind: 'match', prompt: 'Match each emergency to the first action.', pairs: [['A shroud breaks', 'Tack'], ['The forestay breaks', 'Turn downwind'], ['The anchor drags', 'Increase scope'], ['The propeller is fouled', 'Stop the engine']], explain: 'Tacking puts a broken shroud on the unloaded leeward side; turning downwind loads the backstay instead of a broken forestay; more scope helps a dragging anchor bite; and a fouled prop needs the engine stopped before anything else.' },
       ]),
       ...inLesson('reef', [
+        mc('Choose the right words: “Reefing means to _____ the size of the mainsail and headsails so that, as the wind increases, the wind’s force on the sails is _____, which in turn reduces heeling.”', 'reduce … reduced', ['increase … increased', 'reduce … increased', 'increase … reduced'], REEF_DEFINITION),
+        fill('Reefing means to _____ the size of the mainsail and headsails as the wind increases. Type the missing word.', ['reduce', 'decrease', 'lessen', 'shrink', 'cut', 'cut down'], `Reduce. ${REEF_DEFINITION}`, 'Type one word'),
+        fill('Reefing reduces sail area so that, as the wind increases, the wind’s force on the sails is _____, which in turn reduces heeling. Type the missing word.', ['reduced', 'decreased', 'lessened', 'lower', 'less', 'smaller'], `Reduced. ${REEF_DEFINITION}`, 'Type one word'),
+        tf('Reef points should be tied as tight as you can get them.', false, `False. ${REEF_TIGHTNESS.points} ${REEF_TIGHTNESS.lines}`),
         multiFrom('When the wind is increasing, what tells you to reduce sail? (Select all that apply.)', [...REEF_SIGNS], ['The sails are luffing in light air', 'Lee helm when sailing close-hauled', 'The boat is going slowly on a run', 'The telltales are streaming evenly'], 'The handout’s answer: the two signs are excessive heel and strong weather helm.'),
         { kind: 'order', prompt: 'The wind keeps building. Put a typical sail-reduction sequence in order.', items: ['Depower: flatten the sails and ease the main in gusts', 'Reduce the headsail (partly furl it or change down)', 'Put the first reef in the mainsail', 'Second reef, and reduce the headsail further', 'Storm jib and deepest reef, or drop the main'], explain: 'Standard item 27 asks for the sequence of sail reduction as the wind increases. This is the typical order; on some boats the main is reefed before the headsail, so learn the order for the boat you sail.' },
         mc('The wind is building and you’ve already flattened the sails. On a masthead rig with a big roller-furling genoa, what usually comes next?', 'Partly furl the genoa', ['Put in the second reef', 'Hoist the storm jib', 'Drop the mainsail'], 'On a masthead rig the big genoa is most of the sail area, so it usually comes in first, then you reef the main. Some boats reef the main first; check with your instructor.'),

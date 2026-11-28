@@ -5,7 +5,7 @@ import type { BuoyKind, ChartSym } from '../../visuals/spec'
 import { BUOYS } from '../../content/buoys'
 import { ChartSymbol, SYMBOL_INFO } from '../../visuals/ChartSymbol'
 import { CurrentGraph, TideGraph } from '../../visuals/TideGraph'
-import { currentAt, fmt, tideAt } from '../../visuals/tides'
+import { currentAt, CURRENT_SPAN, fmt, inCurrentTable, tideAt } from '../../visuals/tides'
 
 export function BuoyGallery({ kinds }: { kinds: BuoyKind[] }) {
   const [sel, setSel] = useState<BuoyKind>(kinds[0])
@@ -180,7 +180,9 @@ export function TideExplorer() {
 export function CurrentExplorer() {
   const [time, setTime] = useState(10 * 60)
   const [dst, setDst] = useState(true)
-  const r = currentAt(time)
+  const known = inCurrentTable(time)
+  // outside the table an ebb is running at an unknown rate: animate a gentle ebb, but don't quote a number
+  const r = known ? currentAt(time) : -2
   const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   return (
     <div className="widget current">
@@ -211,7 +213,13 @@ export function CurrentExplorer() {
         </svg>
         <div aria-live="polite">
           <p className="big">{fmt(time + (dst ? 60 : 0))} {dst ? 'DST' : 'PST'}</p>
-          <p>{Math.abs(r) < 0.3 ? 'Slack water: the current is turning.' : `${r > 0 ? 'Flood' : 'Ebb'} current, about ${Math.abs(r).toFixed(1)} knots, setting ${r > 0 ? '090° true' : '270° true'}.`}</p>
+          <p>
+            {!known
+              ? `Outside the table’s turns (${fmt(CURRENT_SPAN[0] + (dst ? 60 : 0))}–${fmt(CURRENT_SPAN[1] + (dst ? 60 : 0))}): an ebb is running, setting 270° true, ${time < CURRENT_SPAN[0] ? 'easing towards the next slack' : 'building after the last slack'}. This table doesn’t give its rate.`
+              : Math.abs(r) < 0.3
+                ? 'Slack water: the current is turning.'
+                : `${r > 0 ? 'Flood' : 'Ebb'} current, about ${Math.abs(r).toFixed(1)} knots, setting ${r > 0 ? '090° true' : '270° true'}.`}
+          </p>
         </div>
       </div>
     </div>

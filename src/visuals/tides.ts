@@ -40,6 +40,11 @@ export function tideAt(min: number) {
   return pts[0].h
 }
 
+/** The 20 July table only gives the day’s turns from 0347 to 2147 PST. Outside them an ebb is running, but its rate isn’t in the table. */
+export const CURRENT_SPAN = [toMin(CURRENT[0].t), toMin(CURRENT[CURRENT.length - 1].t)] as const
+export const inCurrentTable = (min: number) => min >= CURRENT_SPAN[0] && min <= CURRENT_SPAN[1]
+
+/** Rate in knots between the table’s first and last turns; 0 outside them (see inCurrentTable). */
 export function currentAt(min: number) {
   const pts = CURRENT.map(p => ({ m: toMin(p.t), r: p.rate }))
   if (min <= pts[0].m || min >= pts[pts.length - 1].m) return 0

@@ -3,6 +3,8 @@ export type BuoyKind =
   | 'starboard'
   | 'port-bif'
   | 'starboard-bif'
+  | 'port-day'
+  | 'starboard-day'
   | 'fairway'
   | 'isolated'
   | 'N'
@@ -59,3 +61,15 @@ export type VisualSpec =
   | { type: 'docklines'; highlight: string }
   | { type: 'tidegraph'; mark?: string }
   | { type: 'currentgraph' }
+  | { type: 'channel'; channel: ChannelSpec }
+
+/** A small harbour-entrance chart for the preferred-channel question: drawn returning from sea (bottom to top). */
+export interface ChannelSpec {
+  /** colour order of the bifurcation buoy, top band first: RGR (treat as starboard hand) or GRG (treat as port hand) */
+  bif: 'RGR' | 'GRG'
+  /** candidate routes, labelled A, B, C in this order */
+  routes: ChannelRoute[]
+}
+
+/** left: up the left-hand branch; right: up the right-hand branch; outside: wrong side of the fairway buoy and the entrance marks */
+export type ChannelRoute = 'left' | 'right' | 'outside'

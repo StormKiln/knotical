@@ -11,8 +11,8 @@ export const SYMBOL_INFO: Record<ChartSym, { name: string; meaning: string }> = 
   outofpos: { name: 'Sounding out of position', meaning: 'Brackets mean the figure is printed beside the spot it refers to.' },
   bottom: { name: 'Seabed type', meaning: 'Letters describe the bottom. Canadian charts write them in different ways: Cy, Cl or cl can all mean clay.' },
   dangerline: { name: 'Danger line', meaning: 'A dotted line drawn around a hazard to make it stand out.' },
-  rock: { name: 'Dangerous underwater rock', meaning: 'An underwater rock of unknown depth, considered dangerous to navigation.' },
-  awash: { name: 'Rock awash', meaning: 'A rock awash at chart datum: its top is about level with chart datum, so at low water it is just at the surface. Shown with a danger line.' },
+  rock: { name: 'Dangerous underwater rock', meaning: 'An underwater rock of unknown depth, dangerous to navigation: a plain cross inside a dotted danger line (the handout’s symbol 10). A rock awash has a dot in each corner of the cross. On some charts it appears as a plain cross without the circle.' },
+  awash: { name: 'Rock awash', meaning: 'A rock awash at chart datum: its top is about level with chart datum, so at low water it is just at the surface. A cross with a dot in each corner, inside a dotted danger line (the handout’s symbol 7). A dangerous underwater rock is the same without the dots.' },
   covers: { name: 'Rock that covers and uncovers', meaning: 'Sometimes covered, sometimes exposed. The underlined figure is its drying height, in brackets because it’s printed beside the rock.' },
   kelp: { name: 'Kelp', meaning: 'Kelp or weed growing from the bottom.' },
   cable: { name: 'Submarine cable', meaning: 'A cable on the bottom. Never anchor on it.' },
@@ -60,7 +60,12 @@ export function ChartSymbol({ sym, size = 96 }: { sym: ChartSym; size?: number }
       g = <circle cx="40" cy="40" r="22" fill="#d5dde3" stroke={INK} strokeWidth="2.2" strokeDasharray="1 5" strokeLinecap="round" />
       break
     case 'rock':
-      g = <path d="M40 24 V56 M24 40 H56" stroke={INK} strokeWidth="2.6" />
+      g = (
+        <>
+          <circle cx="40" cy="40" r="22" fill="#d5dde3" stroke={INK} strokeWidth="2.2" strokeDasharray="1 5" strokeLinecap="round" />
+          <path d="M40 28 V52 M28 40 H52" stroke={INK} strokeWidth="2.4" />
+        </>
+      )
       break
     case 'awash':
       g = (

@@ -81,6 +81,7 @@ export type VisualSpec =
   | { type: 'heel'; kn: number; sail: SailPlanId }
   | { type: 'leeshore'; wind: number }
   | { type: 'emergency'; id: EmergencyId }
+  | SafetyVisual
 
 /** A small harbour-entrance chart for the preferred-channel question: drawn returning from sea (bottom to top). */
 export interface ChannelSpec {
@@ -92,3 +93,24 @@ export interface ChannelSpec {
 
 /** left: up the left-hand branch; right: up the right-hand branch; outside: wrong side of the fairway buoy and the entrance marks */
 export type ChannelRoute = 'left' | 'right' | 'outside'
+
+/* ---------- safety explainers (#42) ---------- */
+
+/** Regions of the hypothermia body figure. */
+export type BodyRegion = 'head' | 'chest' | 'armpits' | 'groin' | 'arms' | 'legs'
+/** Positions in cold water. */
+export type Posture = 'swim' | 'help' | 'huddle'
+/** The three sides of the fire triangle. */
+export type FireSide = 'fuel' | 'heat' | 'oxygen'
+/** Explosive gases on board. */
+export type BoatGas = 'gasoline' | 'propane' | 'hydrogen' | 'methane'
+/** Things that can burn on board, for the extinguisher-class sorter. */
+export type BurnItem = 'cushions' | 'charts' | 'gasoline' | 'propane' | 'wiring' | 'charger'
+
+export type SafetyVisual =
+  | { type: 'body'; marks?: { label: string; region: BodyRegion }[]; pack?: BodyRegion }
+  | { type: 'posture'; posture: Posture }
+  | { type: 'firetriangle'; blank?: FireSide }
+  | { type: 'burning'; item: BurnItem }
+  | { type: 'gases'; gas: BoatGas }
+  | { type: 'refuel'; step: number }

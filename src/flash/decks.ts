@@ -91,6 +91,19 @@ const SOURCES: Record<string, () => Card[]> = {
       ([command, response, alert]): Card => ({ id: cardId('crew', command), sec: 'crew', lesson: 'commands', term: command, meaning: `Response: ${response}`, more: `Alert: ${alert}`, termLabel: 'Command', meaningLabel: 'Response and alert' }),
     ),
     ...pairs('crew', T.COMMAND_WORDS, { lesson: 'commands' }),
+    // Section VI (#225): the four incident factors, the skipper's four jobs before leaving the dock, and slide 10's ways the crew help
+    ...pairs('crew', T.INCIDENT_FACTORS.map(([factor, meaning]): Pair => [factor, meaning]), { lesson: 'statistic', termLabel: 'Incident factor' }),
+    ...pairs('crew', T.BEFORE_DOCK.slice(0, 4).map(([task, detail]): Pair => [task, detail]), { lesson: 'briefing', termLabel: 'Before leaving the dock' }),
+    {
+      id: cardId('crew', 'Ways the crew can help'),
+      sec: 'crew',
+      lesson: 'duties',
+      term: 'Ways the crew can help',
+      meaning: T.CREW_DUTIES.filter(d => d.src === 'Slide 10').map(d => d.text).join('; '),
+      more: 'And the standard’s two: obey the skipper, assist the skipper.',
+      termLabel: 'Crew',
+      meaningLabel: 'Slide 10',
+    },
   ],
   seamanship: () =>
     EMERGENCIES.map((e): Card => ({ id: cardId('seamanship', e.what), sec: 'seamanship', lesson: 'emergencies', term: e.what, meaning: e.first, more: followUp(e), termLabel: 'Emergency', meaningLabel: 'First action' })),

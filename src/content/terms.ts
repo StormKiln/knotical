@@ -520,3 +520,151 @@ export const RECOMMENDED_GEAR: [string, string][] = [
   ['Depth sounder or lead line', 'Electronics are fine, but a lead line works too if you know how to use it.'],
   ['A qualified crew member', 'At least one other person aboard who can sail the boat and help in an emergency.'],
 ]
+
+/* ---------- Section VI: duties of the skipper and crew (#225, #226) ---------- */
+
+/** Who a duty belongs to, in the Basic Cruising standard (item 26) and the Section VI slides. */
+export type DutyOwner = 'skipper' | 'crew'
+
+export interface Duty {
+  id: string
+  who: DutyOwner
+  /** short wording, as a card in the sorter and a line in the lesson */
+  text: string
+  /** where it comes from: the standard (item 26) or the Section VI slides */
+  src: string
+  /** one line shown when it’s put in the wrong pile */
+  why: string
+  /** typed answers accepted for it in the deck-quiz lists */
+  accept: string[]
+}
+
+/**
+ * The skipper’s responsibilities: the standard’s six (the handout’s exam list) first, then the functions the
+ * Section VI slides add (slides 5 and 7). sectionsD lessons “duties”, the DutySorter, and deck quiz Q5.
+ */
+export const SKIPPER_DUTIES: Duty[] = [
+  {
+    id: 'safety',
+    who: 'skipper',
+    text: 'The safety of the crew and the boat',
+    src: 'Standard 26 a; slide 5',
+    why: 'Above everything else, safety aboard is the skipper’s responsibility.',
+    accept: ['safety of the crew and the boat', 'safety of crew and boat', 'safety of the boat and crew', 'safety of boat and crew', 'crew and boat safety', 'boat and crew safety', 'safety of crew and vessel', 'safety of the crew and vessel', 'safety', 'crew safety', 'safety of the crew', 'safety of everyone aboard', 'safe operation of the boat', 'safe operation of the vessel', 'safety of crew and safe operation of the boat', 'keep everyone safe', 'keep the crew safe'],
+  },
+  {
+    id: 'brief',
+    who: 'skipper',
+    text: 'Brief everyone on where the safety gear is and how to use it, before getting underway',
+    src: 'Standard 26 b; slide 6',
+    why: 'The skipper gives the safety briefing; the crew’s part is to listen and ask.',
+    accept: ['safety briefing', 'brief the crew', 'crew briefing', 'brief the crew on safety equipment', 'brief the crew on safety gear', 'brief crew on safety equipment', 'briefing on safety equipment', 'briefing on lifesaving and safety equipment', 'show the crew where the safety equipment is', 'show crew where safety gear is', 'make sure the crew knows where the safety equipment is', 'make sure crew know where safety gear is and how to use it', 'ensure crew knows where safety equipment is', 'ensure crew knows where safety equipment is and how to use it', 'safety equipment briefing'],
+  },
+  {
+    id: 'assign',
+    who: 'skipper',
+    text: 'Assign duties',
+    src: 'Standard 26 c',
+    why: 'Handing out the jobs is the skipper’s call; doing them well is the crew’s.',
+    accept: ['assign duties', 'assigning duties', 'assign jobs', 'assign tasks', 'give the crew jobs', 'give jobs', 'delegate', 'delegate tasks', 'assign roles'],
+  },
+  {
+    id: 'teach',
+    who: 'skipper',
+    text: 'Teach the crew to use the boat’s equipment safely',
+    src: 'Standard 26 d; slide 7',
+    why: 'The skipper teaches the crew the skills to help safely.',
+    accept: ['instruction in safe use of equipment', 'instruct crew in safe use of equipment', 'teach the crew', 'teach crew to use equipment safely', 'teach safe use of equipment', 'train the crew', 'instruct the crew', 'give the crew the skills to help', 'provide crew with skills', 'teach the crew skills', 'get crew to assist', 'get the crew to help', 'get crew to assist with safe handling of the boat'],
+  },
+  {
+    id: 'aid',
+    who: 'skipper',
+    text: 'Go to the aid of an accident or a vessel in distress',
+    src: 'Standard 26 e; slide 5',
+    why: 'The legal duty to help others falls on the skipper, as far as it can be done safely.',
+    accept: ['help a vessel in distress', 'help vessels in distress', 'assist a vessel in distress', 'go to the aid of a vessel in distress', 'aid a vessel in distress', 'assist boaters in distress', 'help boaters in distress', 'render assistance', 'obligations to a vessel in distress', 'obligations on observing an accident or vessel in distress', 'help at an accident', 'respond to distress signals', 'assist others in distress', 'help others in need', 'come to the aid of other boaters'],
+  },
+  {
+    id: 'respect',
+    who: 'skipper',
+    text: 'Show respect for other boaters and their property',
+    src: 'Standard 26 f',
+    why: 'Setting the boat’s behaviour towards others is the skipper’s job.',
+    accept: ['respect for other boaters', 'respect other boaters', 'respect other boaters and their property', 'respect for other boaters and their property', 'respect others property', 'respect others', 'courtesy to other boaters', 'watch your wake'],
+  },
+  {
+    id: 'lead',
+    who: 'skipper',
+    text: 'Lead the crew: communicate clearly and give the orders',
+    src: 'Slide 5',
+    why: 'Leadership and giving orders are the skipper’s; the crew answer and act on them.',
+    accept: ['leadership', 'lead the crew', 'communicate with the crew', 'communication', 'give orders', 'give the orders', 'give orders to the crew', 'communicate and give orders', 'good leadership', 'leadership and communication', 'interpersonal skills'],
+  },
+  {
+    id: 'navigate',
+    who: 'skipper',
+    text: 'Navigate the boat and know the hazards',
+    src: 'Slide 7',
+    why: 'The crew help with navigation, but navigating the boat is the skipper’s job.',
+    accept: ['navigate', 'navigation', 'navigate the boat', 'navigate the vessel', 'navigate the boat and know the hazards', 'be aware of navigational hazards', 'know the hazards', 'aware of hazards', 'avoid hazards', 'navigate safely'],
+  },
+  {
+    id: 'care',
+    who: 'skipper',
+    text: 'Warn the crew about the dangers aboard',
+    src: 'Slide 7',
+    why: 'Part of the skipper’s standard of care: telling everyone where the dangers are.',
+    accept: ['standard of care', 'good standard of care', 'provide a good standard of care', 'warn the crew of dangers', 'warn crew of dangers', 'make crew aware of dangers', 'make the crew aware of dangers', 'point out dangers', 'make crew aware of potential sources of danger', 'care for those aboard', 'well being of the crew', 'look after the crew'],
+  },
+  {
+    id: 'decide',
+    who: 'skipper',
+    text: 'Make the final decisions on the boat’s care and the crew’s well-being',
+    src: 'Slide 7',
+    why: 'Anyone can steer, but only the skipper makes the final call.',
+    accept: ['make final decisions', 'make all final decisions', 'make the final decisions', 'final decisions', 'final decision', 'make decisions', 'decision making', 'final say', 'be in command', 'in command'],
+  },
+]
+
+/** The crew’s responsibilities: the standard’s two, then the slide 10 ways crew help aboard. The DutySorter and deck quiz Q3. */
+export const CREW_DUTIES: Duty[] = [
+  { id: 'obey', who: 'crew', text: 'Obey the skipper', src: 'Standard 26, crew a', why: 'Following the skipper’s orders is the crew’s first duty.', accept: ['obey the skipper', 'obey', 'follow orders', 'follow the skippers orders'] },
+  { id: 'assist', who: 'crew', text: 'Assist the skipper', src: 'Standard 26, crew b; slide 9', why: 'The crew’s job is to help the skipper run the boat safely.', accept: ['assist the skipper', 'assist', 'help the skipper', 'help'] },
+  { id: 'stow', who: 'crew', text: 'Put away the dock lines and other gear', src: 'Slide 10', why: 'Stowing lines and gear is a crew job; the skipper checks it’s all where it belongs.', accept: ['put away dock lines', 'put away the dock lines', 'stow dock lines', 'stow the dock lines', 'stow lines', 'put away lines', 'put away dock lines and equipment', 'put away gear', 'stow gear', 'stow equipment', 'put away equipment', 'dock lines', 'coil and stow lines', 'handle dock lines', 'lines and fenders', 'stow lines and fenders', 'put away fenders'] },
+  { id: 'helm', who: 'crew', text: 'Take a turn at the helm', src: 'Slide 10', why: 'Crew steer too; steering isn’t the same as being in command.', accept: ['take a turn at the helm', 'take the helm', 'helm', 'steer', 'steering', 'helming', 'steer the boat', 'take a turn steering', 'drive the boat'] },
+  { id: 'sheets', who: 'crew', text: 'Tend the sheets', src: 'Slide 10', why: 'Trimming and tending sheets is a crew job.', accept: ['tend the sheets', 'tend sheets', 'tending sheets', 'trim the sails', 'trim sails', 'trim', 'sheets', 'handle sheets', 'trim the sheets', 'work the sheets', 'winch', 'work the winches', 'sail trim'] },
+  { id: 'anchor', who: 'crew', text: 'Help anchor the boat', src: 'Slide 10', why: 'Crew handle the anchor and rode at the bow when asked.', accept: ['help anchor the boat', 'help with anchoring', 'help anchoring', 'anchoring', 'anchor', 'anchor the boat', 'help anchor', 'drop the anchor', 'set the anchor', 'raise the anchor'] },
+  { id: 'cook', who: 'crew', text: 'Share the cooking', src: 'Slide 10', why: 'Sharing the galley is one of the slide’s crew jobs.', accept: ['share the cooking', 'share cooking', 'cooking', 'cook', 'help cook', 'help with cooking', 'cooking duties', 'share cooking duties', 'make meals', 'galley', 'make lunch'] },
+  { id: 'assistNav', who: 'crew', text: 'Help with navigation', src: 'Slide 10', why: 'The crew help with navigation; the skipper is responsible for navigating the boat.', accept: ['help with navigation', 'assist with navigation', 'assist with the navigation', 'help with the navigation', 'help navigate', 'navigation', 'navigate', 'help with the chart', 'help navigating', 'assisting with navigation'] },
+  { id: 'emergency', who: 'crew', text: 'Help in an emergency', src: 'Slide 10', why: 'Every crew member helps in an emergency, under the skipper’s direction.', accept: ['help in an emergency', 'help in emergencies', 'assist in emergencies', 'assist in emergency situations', 'assisting in emergency situations', 'help in emergency situations', 'emergencies', 'emergency', 'help in an emergency situation', 'assist in an emergency'] },
+]
+
+/**
+ * Pairs that sound alike but belong to different people (the DutySorter always deals both halves together):
+ * the skipper navigates and the crew help with it, the skipper decides and the crew take a turn steering, and so on.
+ */
+export const DUTY_PAIRS: [skipper: string, crew: string][] = [
+  ['navigate', 'assistNav'],
+  ['decide', 'helm'],
+  ['assign', 'obey'],
+  ['teach', 'sheets'],
+]
+
+/** The skipper’s four jobs before leaving the dock (slide 6) and the related steps from the standard. Deck quiz Q2. */
+export const BEFORE_DOCK: [task: string, detail: string, accept: string[]][] = [
+  ['Check the safety gear', 'Everything in good working order and stowed in its proper place.', ['check the safety gear', 'check safety gear', 'check safety equipment', 'safety equipment in good working order', 'make sure safety equipment is in good working order', 'safety gear working and stowed', 'check safety equipment is stowed', 'stow safety equipment', 'safety equipment check', 'safety check', 'check the safety equipment', 'make sure safety equipment works', 'check equipment', 'gear check']],
+  ['Brief the crew on it', 'Make sure everyone knows where the safety gear is and how to use it.', SKIPPER_DUTIES[1].accept],
+  ['Get the marine forecast, and keep monitoring it', 'Before you leave, and all the time you’re out.', ['get a marine forecast', 'get the marine forecast', 'marine forecast', 'check the forecast', 'check the weather', 'get the forecast', 'get a forecast', 'weather', 'forecast', 'weather forecast', 'check the marine forecast', 'get a marine forecast and monitor it', 'monitor the weather', 'monitor the forecast', 'get the weather']],
+  ['Do a pre-trip checkout', 'Review the charts, the tide table (water levels, on the Ottawa River) and the itinerary, and check the boat’s systems, including the thru-hulls.', ['pre trip checkout', 'pre trip check', 'do a pre trip checkout', 'pre departure check', 'pre departure checklist', 'checklist', 'review charts', 'review the charts', 'check charts', 'charts', 'tide table', 'tide tables', 'check the tide table', 'water levels', 'check water levels', 'itinerary', 'review itinerary', 'check boat systems', 'boat systems', 'check thru hulls', 'check through hulls', 'thru hulls', 'through hulls', 'check the engine', 'check the boat']],
+  ['Assign the jobs', 'Who’s on the helm, the sheets, the lines and fenders, and lookout (standard 26 c).', SKIPPER_DUTIES[2].accept],
+  ['Leave a float plan', 'With someone responsible ashore (Section III).', ['float plan', 'file a float plan', 'leave a float plan', 'file float plan']],
+  ['Confirm the boat and crew are fit for the trip', 'Afloat item 3: the plan suits this boat and these people in today’s weather.', ['confirm the boat and crew are fit', 'confirm vessel and crew are fit', 'make sure boat and crew are fit', 'confirm fitness', 'check crew is fit', 'confirm the vessel and crew are fit for the planned activities']],
+]
+
+/** “Don’t become a statistic”: the usual contributing factors in reported boating incidents (slide 8). Deck quiz Q1. */
+export const INCIDENT_FACTORS: [factor: string, meaning: string, accept: string[]][] = [
+  ['Lack of judgement', 'Poor decisions, like not wearing a PFD when conditions turn bad.', ['lack of judgement', 'lack of judgment', 'poor judgement', 'poor judgment', 'bad judgement', 'bad judgment', 'judgement', 'judgment', 'not wearing a pfd', 'no pfd', 'not wearing a lifejacket', 'no lifejacket', 'not wearing pfd in adverse conditions', 'poor decisions', 'bad decisions']],
+  ['Alcohol', 'Drinking dulls judgement, balance and reactions. Impaired operation of a boat is a Criminal Code offence, as it is in a car.', ['alcohol', 'drinking', 'drinking alcohol', 'booze', 'alcohol use', 'alcohol consumption', 'impairment', 'impaired operation', 'drunk', 'drinking and boating', 'alcohol and drugs', 'drugs and alcohol']],
+  ['Excessive speed', 'Going too fast for the conditions, the traffic or the visibility.', ['excessive speed', 'speed', 'speeding', 'too fast', 'going too fast', 'high speed', 'unsafe speed', 'excess speed']],
+  ['Lack of familiarity with the boat', 'Not knowing the boat, or not having enough knowledge or skill for the trip.', ['lack of familiarity with the vessel', 'lack of familiarity with the boat', 'lack of familiarity', 'unfamiliarity with the boat', 'unfamiliar with the boat', 'unfamiliar with the vessel', 'not knowing the boat', 'not knowing your boat', 'insufficient knowledge', 'insufficient skills', 'insufficient knowledge or skills', 'lack of knowledge', 'lack of skills', 'lack of knowledge or skills', 'lack of experience', 'inexperience', 'inexperienced']],
+]

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { sectionById } from '.'
 import { gradeFill, gradeList } from '../quiz/grade'
 import type { Fill, Question } from '../quiz/types'
-import { LOCAL_HAZARDS, WEATHER_HAZARDS } from './terms'
+import { CREW_DUTIES, DUTY_PAIRS, LOCAL_HAZARDS, SKIPPER_DUTIES, WEATHER_HAZARDS } from './terms'
 import { tackOf } from '../visuals/sailing'
 import { LOCAL_HAZARD_ANSWERS } from './sectionsB'
 
@@ -585,5 +585,87 @@ describe('Section V wind ranges and sail selection (#216)', () => {
         expect(q.options).toHaveLength(4)
       }
     expect(seen).toBeGreaterThan(0)
+  })
+})
+
+describe('Section VI deck quiz (#225)', () => {
+  const crewList = (key: string) => {
+    const q = fixed('crew').find(i => i.key === key)
+    if (!q || q.kind !== 'list') throw new Error(`no list item ${key} in crew`)
+    return q
+  }
+  const grade = (key: string, typed: string[]) => gradeList(crewList(key), typed)
+
+  it('has all five slide 13 questions as typed lists in their lessons', () => {
+    const want: [string, string, number][] = [
+      ['deck6:q1-factors', 'statistic', 4],
+      ['deck6:q2-before-dock', 'briefing', 4],
+      ['deck6:q3-crew', 'duties', 3],
+      ['deck6:q4-distress', 'duties', 2],
+      ['deck6:q5-skipper', 'duties', 4],
+    ]
+    for (const [key, lesson, blanks] of want) {
+      const q = crewList(key)
+      expect(q.lesson, key).toBe(lesson)
+      expect(q.pick ?? q.answers.length, key).toBe(blanks)
+      expect(q.explain, key).toBeTruthy()
+    }
+  })
+
+  it('Q1: the four incident factors, in their usual wordings', () => {
+    expect(grade('deck6:q1-factors', ['Lack of judgement', 'Alcohol', 'Excessive speed', 'Lack of familiarity with the vessel']).credit).toBe(1)
+    expect(grade('deck6:q1-factors', ['not wearing a PFD', 'drinking', 'speeding', 'inexperience']).credit).toBe(1)
+    expect(grade('deck6:q1-factors', ['poor judgment', 'booze', 'going too fast', 'not knowing the boat']).credit).toBe(1)
+    expect(grade('deck6:q1-factors', ['alcohol', 'drinking', 'booze', 'speed']).got).toBe(2)
+    expect(grade('deck6:q1-factors', ['fog', 'rocks', 'wind', 'night']).got).toBe(0)
+  })
+
+  it('Q2: the skipper’s four jobs before leaving the dock', () => {
+    expect(grade('deck6:q2-before-dock', ['check safety equipment', 'brief the crew', 'get a marine forecast and monitor it', 'pre-trip checkout']).credit).toBe(1)
+    expect(grade('deck6:q2-before-dock', ['safety gear working and stowed', 'show crew where safety gear is', 'weather', 'check thru-hulls']).credit).toBe(1)
+    expect(grade('deck6:q2-before-dock', ['forecast', 'assign jobs', 'file a float plan', 'review the charts']).credit).toBe(1)
+    expect(grade('deck6:q2-before-dock', ['charts', 'tide table', 'itinerary', 'thru-hulls']).got).toBe(1)
+  })
+
+  it('Q3: three ways the crew can assist', () => {
+    expect(grade('deck6:q3-crew', ['put away dock lines', 'take a turn at the helm', 'tend sheets']).credit).toBe(1)
+    expect(grade('deck6:q3-crew', ['help with anchoring', 'share the cooking', 'assist with navigation']).credit).toBe(1)
+    expect(grade('deck6:q3-crew', ['help in emergencies', 'steer', 'keep a lookout']).credit).toBe(1)
+    expect(grade('deck6:q3-crew', ['obey the skipper', 'make the final decisions', 'assign duties']).got).toBe(0)
+  })
+
+  it('Q4: help, as far as you can without risking your life or your boat', () => {
+    expect(grade('deck6:q4-distress', ['Go to their aid', 'without risking your life or your boat']).credit).toBe(1)
+    expect(grade('deck6:q4-distress', ['render assistance', 'without serious danger to your boat or crew']).credit).toBe(1)
+    expect(grade('deck6:q4-distress', ['help', 'if it’s safe']).credit).toBe(1)
+    expect(grade('deck6:q4-distress', ['help', 'call the coast guard']).got).toBe(1)
+  })
+
+  it('Q5: four of the skipper’s responsibilities, from the standard or the slides', () => {
+    expect(grade('deck6:q5-skipper', ['safety of crew and boat', 'assign duties', 'brief the crew on safety equipment', 'respect other boaters']).credit).toBe(1)
+    expect(grade('deck6:q5-skipper', ['leadership', 'navigate', 'make all final decisions', 'warn the crew of dangers']).credit).toBe(1)
+    expect(grade('deck6:q5-skipper', ['help a vessel in distress', 'teach the crew', 'safety', 'give orders']).credit).toBe(1)
+    expect(grade('deck6:q5-skipper', ['tend sheets', 'share the cooking', 'take the helm', 'obey']).got).toBe(0)
+  })
+
+  it('keeps every Section VI item keyed and explained, generators included', () => {
+    const items = sectionById('crew')!.bank.items.map(i => (typeof i === 'function' ? i() : i)).filter(q => q.key?.startsWith('deck6:'))
+    expect(items.length).toBeGreaterThanOrEqual(14)
+    for (const q of items) expect(q.explain, q.key).toBeTruthy()
+  })
+})
+
+describe('Section VI duty lists (#226)', () => {
+  it('every sound-alike pair is one skipper duty and one crew duty', () => {
+    for (const [s, c] of DUTY_PAIRS) {
+      expect(SKIPPER_DUTIES.find(d => d.id === s)?.who, s).toBe('skipper')
+      expect(CREW_DUTIES.find(d => d.id === c)?.who, c).toBe('crew')
+    }
+  })
+  it('ids are unique, and each list keeps its owner', () => {
+    const all = [...SKIPPER_DUTIES, ...CREW_DUTIES]
+    expect(new Set(all.map(d => d.id)).size).toBe(all.length)
+    expect(SKIPPER_DUTIES.every(d => d.who === 'skipper')).toBe(true)
+    expect(CREW_DUTIES.every(d => d.who === 'crew')).toBe(true)
   })
 })

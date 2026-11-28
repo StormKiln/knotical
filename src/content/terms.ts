@@ -91,28 +91,64 @@ export const COLD_SHOCK: [string, string][] = [
         ['Cold incapacitation', 'The muscles and nerves in the arms and legs cool until they stop working properly. Within about 10 minutes you may be unable to grip, swim or climb (swim failure).'],
 ]
 
-/** sectionsB lesson “hypothermia” */
+/** sectionsB lesson “shock”: surviving in cold water (Section III Part A slides 13–20) */
+export const COLD_SURVIVAL: [string, string][] = [
+        ['Survival time', 'Water draws heat away far faster than air at the same temperature. How long you last depends on clothing, activity, body mass, body fat, age and health, injury, and the will to live.'],
+        ['Control your breathing', 'The first shock makes you over-breathe. You can inhale water, and the low carbon dioxide in your blood can make you faint and then drown. It passes in about a minute: don’t panic.'],
+        ['HELP in detail', 'Elbows tight to your sides with your arms crossed in front, thighs together, knees bent, lower legs crossed, and your head out of the water.'],
+        ['Keep clothes, hat and shoes on', 'They insulate, and air trapped inside them adds some flotation. Do your PFD up snugly.'],
+        ['Get out, even partly', 'Climb onto anything floating, even if only part of you gets out of the water, and do it early, before you lose the strength.'],
+        ['No PFD: tread water', 'The course answer. It keeps your head out, but you cool about 35% faster than holding still in a PFD. (Current advice: hold onto anything that floats, or float still on your back.)'],
+        ['Drownproofing', 'Floating face down and lifting your head every 10–15 seconds to breathe. Don’t use it in cold water: with your head in the water you lose heat fast, an express route to hypothermia.'],
+]
+
+/** sectionsB lesson “hypothermia” (handout key; deck-only points from Section III Part A slides 7–12) */
 export const HYPOTHERMIA: [string, string][] = [
-        ['Mild', 'Shivering, numb hands and feet, clumsiness, pale cold skin.'],
-        ['Moderate to severe', 'Shivering slows or stops, confusion and slurred speech, drowsiness, weak slow pulse and breathing, unconsciousness.'],
-        ['Main areas of heat loss', 'The groin, and the armpits and sides of the chest (the handout’s exam answer). The head and neck also lose a lot of heat, so wear a hat.'],
+        ['Mild', 'Shivering, numb hands and feet, clumsiness, pale cold skin. Your Section III slides add an intense feeling of cold, impaired judgement, fatigue, weakness and loss of coordination.'],
+        ['Moderate to severe', 'Shivering slows or stops, stiffness, confusion and slurred speech, apathy, exhaustion and drowsiness, weak slow pulse and breathing, unconsciousness. They may appear dead (little or no breathing, dilated pupils, cold waxy skin): start care anyway.'],
+        ['Main areas of heat loss', 'The groin, and the armpits and sides of the chest (the handout’s exam answer). Your Section III slides also list the head, so wear a hat and keep your head out of the water.'],
+        ['Afterdrop', 'The core temperature keeps falling after rescue as cold blood from the skin and limbs returns to the core. Rubbing the skin or warming the limbs makes it worse.'],
 ]
 
 /** sectionsB lesson “co” */
 export const CO_POISONING: [string, string][] = [
         ['Signs and symptoms', 'Headache, dizziness, nausea, fatigue, irritated eyes, confusion, then collapse. It is easily mistaken for seasickness.'],
-        ['Prevention', 'Fit and test a marine CO alarm. Ventilate the cabin. Maintain exhaust systems. Don’t let exhaust blow back into the cockpit (the “station wagon effect” when motoring), and keep away from the transom and other boats’ exhausts while engines or generators run.'],
+        ['Where it comes from', 'Incomplete combustion of fuel: cooking, heating, or an engine or generator left running, especially in an enclosed space. CO is also flammable.'],
+        ['Prevention', 'Fit and test a marine CO alarm. Ventilate any enclosed space with a fuel-burning engine or appliance, and use only engines and appliances certified or designed for marine use. Maintain exhaust systems. Don’t let exhaust blow back into the cockpit (the “station wagon effect” when motoring), and keep away from the transom and other boats’ exhausts while engines or generators run.'],
         ['Treatment', 'Get the person into fresh air, shut off the source, give oxygen if available, call for medical help, and start CPR if they aren’t breathing.'],
 ]
 
 /** sectionsB lesson “fire” */
 export const FIRE_SOURCES: [string, string][] = [
         ['Gasoline vapour', 'Heavier than air: it sinks into the bilge and waits for a spark.'],
-        ['Propane', 'Also heavier than air. Leaks collect low in the boat.'],
+        ['Propane', 'Also heavier than air. Leaks collect low in the boat, in the bilge, which is why a propane locker drains overboard.'],
         ['Galley stoves', 'Open flames, hot fat, and flare-ups when lighting alcohol stoves.'],
         ['Electrical faults', 'Chafed wiring, loose connections and overloaded circuits.'],
         ['Hydrogen', 'Given off by charging batteries. Often overlooked.'],
         ['Methane', 'Given off by the head (toilet) and holding tank. Often overlooked.'],
+        // Section III Part A slide 33 lists “gasoline or diesel”; diesel is kept as the course answer pending the instructor (#166 item 7).
+        ['Diesel', 'Your Section III slides list gasoline or diesel fuel as an explosion hazard. Diesel vapour is far less volatile than gasoline (Transport Canada’s guidance focuses on gasoline), but leaking or spilled diesel still burns.'],
+]
+
+/** sectionsB lesson “fire”: the four explosion hazards (Section III Part A slide 33) */
+export const EXPLOSION_HAZARDS: [string, string][] = [
+        ['Hydrogen', 'from charging batteries'],
+        ['Methane', 'from the holding tank'],
+        ['Propane', 'in the bilge'],
+        ['Gasoline or diesel', 'fuel and its vapour'],
+]
+
+/** sectionsB lesson “rules”: rules for keeping safe (Section III Part A slides 21–24) */
+export const SAFE_RULES: [string, string][] = [
+        ['No alcohol or drugs', 'You’re driving the boat, and the same impaired-driving rules apply.'],
+        ['Stay with the boat', 'Every year people drown trying to swim ashore, while those who stay with the boat are rescued.'],
+        ['Watch the weather', 'Check it before you head out and keep watching it: it can change fast and hit hard if you aren’t prepared.'],
+        ['Be prepared', 'Leave a float plan with a responsible person and run a pre-departure checklist.'],
+        // 86 % is the slides’ (2014) figure; kept as the course number pending the instructor (#166 item 6).
+        ['Wear your PFD', 'An approved PFD or lifejacket of the right size, worn and done up: it’s no use if it isn’t worn or comes off in the water. Your slides’ figure: in 86% of boating drownings the victim wasn’t wearing one.'],
+        ['Balance the load', 'Keep heavy items, and passengers, low and near the centre of the boat.'],
+        ['Know your distress signals', 'Know how to use them before you need them: read the maker’s instructions.'],
+        ['Never fend off with arms or legs', 'Even in a small boat the forces can cause severe injury. Keep hands and feet inside the boat when casting off or coming alongside a dock or another boat.'],
 ]
 
 /** sectionsB lesson “flares” */

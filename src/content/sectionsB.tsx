@@ -1,6 +1,6 @@
 import type { Section } from './types'
 import { meta } from './meta'
-import { COLD_SHOCK, CO_POISONING, FIRE_SOURCES, FLARE_TYPES, HYPOTHERMIA } from './terms'
+import { COLD_SHOCK, COLD_SURVIVAL, CO_POISONING, EXPLOSION_HAZARDS, FIRE_SOURCES, FLARE_TYPES, HYPOTHERMIA, SAFE_RULES } from './terms'
 import { Callout, Legend, Recall, Steps, Figure } from '../components/ui'
 import { ColdWaterTimeline } from '../components/widgets/Safety'
 import { FlareTypesFigure } from '../visuals/SafetyKit'
@@ -8,6 +8,7 @@ import { ColdWaterPositions, HypothermiaBody } from '../components/widgets/Hypot
 import { FireClassSorter, FireTriangleExplorer, GasExplorer, RefuelSequence } from '../components/widgets/Fire'
 import { Flag } from '../visuals/ChartSymbol'
 import { RadarReflector } from '../visuals/RadarReflector'
+import { DiverFlags } from '../components/widgets/DiverFlags'
 import { fill, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
 
 /* ============ 4. Cold water, hypothermia & CO ============ */
@@ -26,6 +27,20 @@ export const cold: Section = {
           <Callout tone="warn" title="What actually improves survival">
             <p>Wear your PFD: it holds you up through the gasp reflex. Then get your breathing under control, get out or onto something as fast as possible (even a capsized hull), and don’t swim unless rescue is very close. Swimming pumps cold water past your skin.</p>
           </Callout>
+          <p>
+            <strong>Why water is so dangerous:</strong> water draws heat out of your body far faster than air at the same temperature, so a lake at 15 °C cools you much faster than a 15 °C day. How long you last depends on your clothing, how much you move, your body size and body fat, your age and health, any injury, and your will to live.
+          </p>
+          <p>
+            <strong>Control your breathing:</strong> the first shock usually makes you over-breathe (hyperventilate). You can breathe in water, and over-breathing blows off so much carbon dioxide that you can faint, and then drown. It passes within about a minute, so keep calm, keep your face out of the water and slow your breathing down deliberately.
+          </p>
+          <Recall
+            title="Seven steps to survive in cold water (Section III slides)"
+            items={['Keep calm and control your breathing. Don’t panic.', 'Keep your clothes, hat and shoes on.', 'Stay as still as you can. Don’t swim.', 'Float in the HELP position.', 'Get out of the water if you can, even partly.', 'No PFD? Tread water.', 'Small boat capsized? Stay with the boat.']}
+          />
+          <Legend items={COLD_SURVIVAL} />
+          <Callout tone="note" title="Treading water: the slides and current advice">
+            <p>Your Section III slides say that without a PFD the best you can do is tread water; that’s the course answer. The same slides point out it cools you about 35% faster than holding still in a PFD, so current Lifesaving Society advice is to grab anything that floats, or float still on your back, and move as little as you can. Either way, the real lesson is to wear the PFD.</p>
+          </Callout>
         </>
       ),
     },
@@ -34,23 +49,42 @@ export const cold: Section = {
       title: 'Hypothermia',
       body: (
         <>
-          <p>Hypothermia is the body’s core temperature dropping below normal. It can creep up on a long cold, wet sail as well as after a swim.</p>
+          <p>Hypothermia is the body’s core temperature dropping below normal. It’s a very real hazard on Canadian waters, and you don’t have to fall in to get it: being damp from rain or spray, or sweating from hard work and then sitting still in the wind, can do it on a long cold sail. A good skipper watches for it and prevents it rather than reacting once it’s happened.</p>
           <HypothermiaBody />
           <Legend items={HYPOTHERMIA} />
           <p>
             <strong>Prevention:</strong> dress in layers with a windproof, waterproof shell; wear a hat; stay dry; eat and drink; and wear a PFD (it insulates your core). Watch your crew: people rarely notice their own hypothermia.
           </p>
+          <Recall
+            title="Six ways to prevent hypothermia (Section III slides)"
+            items={['Carry enough spare clothing for the worst conditions you expect.', 'Keep dry: wet clothing loses heat much faster.', 'Eat well and have hot drinks, never alcohol.', 'Watch yourself and your crew for the early signs.', 'Wear your safety harness when working on deck is hazardous.', 'Wear your PFD: it keeps you warmer, and higher in the water if you go in.']}
+          />
+          <h3>Mild hypothermia</h3>
           <p>
-            <strong>Treating mild hypothermia:</strong> get them out of the wind, swap wet clothes for dry, wrap them up, and warm the core (heat packs or body contact at chest, armpits and groin). Warm, sweet, non-alcoholic drinks are fine if they’re fully alert.
+            <strong>Signs:</strong> uncontrollable shivering and an intense feeling of cold, numb hands and feet, clumsiness and loss of coordination, fatigue and weakness, and judgement that may be impaired (so they may insist they’re fine).
           </p>
           <p>
-            <strong>Treating severe hypothermia:</strong> handle very gently and keep them lying flat. Insulate and warm only the core. Call for medical help immediately (Mayday or Pan-Pan). Be ready to start CPR.
+            <strong>Treatment</strong> (they’re conscious and talking clearly): get them out of the wind, gently, into the cabin if you have one. Take off the wet clothes, handling them gently, and put on dry layers, with a hat and scarf to cover the head and neck. Wrap them up and warm the core: heat packs or lukewarm objects (your slides give <strong>40–45 °C</strong>, 110–120 °F) at the chest, armpits and groin, or body contact. Give a warm, sweet, non-alcoholic drink, such as milk or soup, and a sweet, high-energy snack once they’re fully alert.
           </p>
           <Callout tone="exam" title="Three things NOT to do">
             <p>Don’t warm the arms and legs. Don’t give alcohol. Don’t massage or handle them roughly. Warming or rubbing the limbs sends cold blood from them back to the core, and alcohol opens up blood vessels in the skin so the body loses heat faster.</p>
+            <p>Your Section III slides put the don’ts as: <strong>don’t jolt</strong> them (it can upset the heart), <strong>don’t rub the skin</strong> (it causes <strong>afterdrop</strong> and can damage the skin and nerves), <strong>no hot caffeinated drinks</strong> (coffee, tea or cocoa), and <strong>no alcohol</strong>. Either set is a good answer; the handout’s three are the exam key.</p>
           </Callout>
           <p>
-            <strong>In cold water with a PFD:</strong> stay as still as you can, keep your clothes on (they trap water that warms up), and adopt the <strong>HELP</strong> position (Heat Escape Lessening Posture: knees drawn up to your chest, legs together, arms crossed tightly over your chest). With others, <strong>huddle</strong> together, chests touching, to share heat and be easier to spot.
+            <strong>Afterdrop</strong> is the core temperature carrying on falling after the person is out of the water, as cold blood from the skin and limbs flows back to the core. Rubbing the skin or warming the limbs makes it worse, which is why you warm only the core.
+          </p>
+          <h3>Severe hypothermia</h3>
+          <p>
+            Severe hypothermia is life-threatening and has to be dealt with quickly. <strong>Signs:</strong> shivering slows or stops; the person becomes stiff, apathetic, exhausted and drowsy, with slurred speech and clouded consciousness, then unconscious. They may <strong>appear dead</strong>: little or no breathing, dilated pupils, cold, waxy skin. Don’t give up on them; start care anyway.
+          </p>
+          <p>
+            <strong>Treatment:</strong> handle very gently and keep them lying flat. Remove wet clothing gently and wrap the torso in a sleeping bag or blankets (a hypothermia wrap), then warm only the core with warm objects (40–45 °C) at the chest, armpits and groin. Call the Coast Guard on the VHF (Mayday or Pan-Pan) and head for the nearest medical aid. Give rescue breathing if they aren’t breathing, and CPR if the heart has stopped.
+          </p>
+          <Callout tone="note" title="Two older methods in your slides">
+            <p>Your Section III slides (from 2014) also suggest wrapping the casualty, unclothed, together with another unclothed person, and directing steam from a kettle under a makeshift hood over the head. Current Lifesaving Society and Red Cross advice no longer recommends steam (it can scald) and treats body-to-body warming as a fallback when there’s nothing better. Current advice is also simply warm, sweet, non-alcoholic drinks for a fully alert person, without a caffeine rule. Know the slides’ points for the course, and use the current methods on the water.</p>
+          </Callout>
+          <p>
+            <strong>In cold water with a PFD:</strong> stay as still as you can, keep your clothes on (they insulate, the water trapped next to your skin warms up, and air trapped in them helps you float; do your PFD up snugly), and adopt the <strong>HELP</strong> position (Heat Escape Lessening Posture: knees drawn up to your chest, legs together, arms crossed tightly over your chest). Your slides add the detail: elbows tight to your sides, thighs together, lower legs crossed, and your head out of the water. With others, <strong>huddle</strong> together, chests touching, to share heat and be easier to spot.
           </p>
           <ColdWaterPositions />
         </>
@@ -61,7 +95,8 @@ export const cold: Section = {
       title: 'Carbon monoxide',
       body: (
         <>
-          <p>Carbon monoxide (CO) is a colourless, odourless, tasteless gas made by anything burning fuel: engines, generators, stoves and heaters. It binds to your blood far more readily than oxygen, so your body is starved of oxygen.</p>
+          <p>Carbon monoxide (CO) is a colourless, odourless, tasteless gas made by the <strong>incomplete combustion</strong> of fuel in anything that burns it: engines, generators, stoves and heaters. It binds to your blood far more readily than oxygen, so your organs are starved of oxygen, leading to unconsciousness or death. It is also flammable.</p>
+          <p>Cooking, running a heater, or just leaving an engine running can build up deadly levels, especially in an enclosed space. Ventilate any space that has a fuel-burning engine or appliance in it, and use only engines and appliances certified or designed for marine use.</p>
           <Legend items={CO_POISONING} />
         </>
       ),
@@ -136,6 +171,8 @@ export const hazards: Section = {
           <p>Fire needs fuel, heat and oxygen. On a boat there’s plenty of all three, and nowhere to walk away to.</p>
           <FireTriangleExplorer />
           <Legend items={FIRE_SOURCES} />
+          <p>Everyone thinks of fuel and propane; hardly anyone thinks about how explosive hydrogen and methane are.</p>
+          <Recall title="Four explosion hazards (Section III slides)" items={EXPLOSION_HAZARDS.map(([gas, source]) => `${gas}: ${source}`)} />
           <GasExplorer />
           <p>
             <strong>Prevention:</strong> sniff and ventilate the bilge before starting a gas engine; fit a propane solenoid and sniffer and turn the gas off at the tank after use; maintain wiring and fuel lines; never leave the stove unattended; keep extinguishers charged and reachable.
@@ -165,16 +202,43 @@ export const hazards: Section = {
       body: (
         <>
           <RefuelSequence />
+          <p>Raw fuel badly harms the water, and its vapour is a fire hazard. Your Section III slides give a 13-step refuelling procedure and say following it isn’t just good sense, it’s the law.</p>
+          <p>
+            <strong>Before you fuel</strong>
+          </p>
           <Steps
             items={[
-              'Tie up securely. Get passengers off the boat.',
-              'Stop the engine and turn off all electrical equipment, stoves and pilot lights. No smoking.',
-              'Close hatches, ports and doors so vapour can’t get below.',
+              'Moor the boat securely, so it can’t move and spill fuel.',
+              'Shut off all engines.',
+              'Have all passengers go ashore.',
+              'Put out all open flames (stoves, heaters, pilot lights).',
+              'No smoking while refuelling.',
+              'Turn off electrical switches and the battery switches, and don’t use electrical devices.',
+              'Close all windows, ports, hatches and cabin doors, so vapour can’t get below.',
               'Take portable tanks off the boat and fill them on the dock.',
-              'Keep the nozzle touching the fill pipe (to prevent static sparks). Don’t overfill; leave room for expansion.',
-              'Wipe up any spills. Then open everything up and ventilate (run the blower at least 4 minutes) and sniff the bilge before starting.',
             ]}
           />
+          <p>
+            <strong>While you fill</strong>
+          </p>
+          <Steps
+            start={9}
+            items={['Keep the nozzle grounded against the fill pipe (to prevent a static spark).', 'Know your tank’s capacity and don’t overfill it: you have a duty to keep fuel out of the hull and the water.']}
+          />
+          <p>
+            <strong>After filling, before you start</strong>
+          </p>
+          <Steps
+            start={11}
+            items={[
+              'Wipe up any spill, and dispose of the rag or towel properly.',
+              'Run the engine compartment blower for at least 4 minutes, immediately before starting a gasoline engine.',
+              'Check the air coming out of the blower vent for vapour or a fuel smell before you start the engine.',
+            ]}
+          />
+          <Callout tone="note" title="Open up and sniff">
+            <p>Transport Canada’s Safe Boating Guide also has you open all the hatches and ports after fuelling and sniff the bilge and engine compartment. The slides’ list doesn’t include it, but do it anyway: if you smell gasoline, don’t start the engine. Notice too that the slides stop the engines before the passengers go ashore.</p>
+          </Callout>
           <Callout tone="warn" title="Charging batteries">
             <p>Charging releases hydrogen, which is explosive and lighter than air. Keep battery compartments ventilated, keep sparks and flames away, don’t overcharge, and watch out for acid burns.</p>
           </Callout>
@@ -207,9 +271,16 @@ export const hazards: Section = {
               <Flag flag="alpha" />
             </Figure>
           </div>
+          <p>
+            <strong>Divers:</strong> boating near divers needs extra care: slow down and give the area a wide berth. Two flags mark diving. The <strong>red flag with a white diagonal stripe</strong> means a diver is in the water; in North America it’s used on dive boats and on the floats or buoys marking a dive area (your Section III slides say it’s required on a buoy marking a dive area). The blue-and-white <strong>code flag A</strong> (Alpha) means “I have a diver down; keep well clear at slow speed”. The Collision Regulations require a rigid replica of flag A, at least 1 m high, on a vessel engaged in diving operations.
+          </p>
+          <Callout tone="warn" title="The flag may be far from the divers">
+            <p>Often only one flag is flown, on the dive boat, and the divers may be hundreds of feet away from it. Slow down and give a wide berth whichever flag you see, and keep a sharp lookout for bubbles and heads.</p>
+          </Callout>
           <Callout tone="exam" title="Seeing a diver flag">
             <p>Slow down and keep well clear.</p>
           </Callout>
+          <DiverFlags />
         </>
       ),
     },
@@ -274,6 +345,18 @@ export const distress: Section = {
   ...meta('distress'),
   lessons: [
     {
+      id: 'rules',
+      title: 'Rules for keeping safe',
+      body: (
+        <>
+          <p>Most boating deaths come from a handful of avoidable mistakes. Your Section III slides gather the habits that prevent them into eight rules for keeping safe.</p>
+          <Recall title="Eight rules for keeping safe: how many can you name?" items={SAFE_RULES.map(([rule]) => rule)} />
+          <Legend items={SAFE_RULES} />
+          <p>Capsizing, float plans and the pre-departure checklist are covered in “Capsize, float plans and checklists” below; distress signals in “Flares and distress signals”.</p>
+        </>
+      ),
+    },
+    {
       id: 'harness',
       title: 'Harnesses, pulpits and lifelines',
       body: (
@@ -329,6 +412,12 @@ export const distress: Section = {
   ],
   bank: {
     items: [
+      ...inLesson('rules', [
+        mc('Where should heavy gear and passengers go in a small boat?', 'Low and near the centre of the boat', ['High up, where they are easy to reach', 'Right forward, to keep the bow down', 'Along one side, out of the way of the crew'], 'Balance the load: weight low and near the centre keeps the boat stable. Weight high up or off to one side makes it easier to capsize.'),
+        tf('The alcohol and drug rules for operating a boat are looser than for driving a car.', false, 'Operating a boat is driving: the same impaired-driving rules apply, and the Criminal Code covers impaired operation of a vessel.'),
+        tf('Once you’ve checked the forecast before leaving, there’s no need to keep watching the weather.', false, 'Check before you go and keep watching: weather can change quickly and do real damage if you aren’t ready for it.'),
+        fill('Name one of the rules for keeping safe from your Section III slides.', ['no alcohol', 'no alcohol or drugs', 'dont drink and drive', 'no drinking', 'no drugs', 'stay with the boat', 'stay with the vessel', 'watch the weather', 'check the weather', 'be prepared', 'file a float plan', 'float plan', 'pre departure checklist', 'wear your pfd', 'wear a pfd', 'wear a lifejacket', 'wear your lifejacket', 'balance the load', 'keep weight low', 'know your distress signals', 'know how to use distress signals', 'read the instructions', 'dont fend off with your arms or legs', 'never fend off with arms or legs', 'dont fend off with your body', 'keep hands and feet inside the boat', 'keep hands and feet inside'], 'The slides’ rules: no alcohol or drugs, stay with the boat, watch the weather, be prepared (float plan and checklist), wear your PFD, balance the load, know your distress signals, and never fend off with arms or legs.', 'One rule'),
+      ]),
       ...inLesson('harness', [
         multiFrom('When should a safety harness be worn? (Select all that apply.)', ['In rough weather', 'When single-handed', 'On deck at night'], ['In light winds by day', 'When motoring in the harbour', 'Whenever you are below deck'], 'Handout answer: if the weather is rough, if you are single-handed, and on deck at night.'),
         mc('What is the purpose of a safety harness?', 'To keep you aboard, or attached to the boat if you do go over', ['To keep you afloat in the water if you fall overboard', 'To hold you in place at the helm so you can steer hands-free', 'To spread the load on your body when climbing the mast'], 'Clipped to a strong point, it stops you going overboard, or at least keeps you with the boat. It’s not a PFD: it won’t float you.'),

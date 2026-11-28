@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion, type PanInfo } from 'framer-motion'
 import { Segmented } from '../ui'
+import '../../coldWater.css'
 import { BodyFigure, DRESSED, HeatPack, PostureScene, type Palette } from '../../visuals/Body'
 import type { BodyRegion } from '../../visuals/spec'
-import { CORE_SPOTS, POSTURES, REGIONS, STAGES, heatWisps, nearestRegion, region, relativeSurvival, shiverAt, stageAt, type Posture } from './hypothermiaFacts'
+import { AFTERDROP, CORE_SPOTS, POSTURES, REGIONS, STAGES, TREAD_FASTER, heatWisps, nearestRegion, postureChoices, region, relativeSurvival, shiverAt, stageAt, type Posture } from './hypothermiaFacts'
 
 /* ---------- body map: heat loss, rewarming, signs ---------- */
 
@@ -122,6 +123,7 @@ export function HypothermiaBody() {
                   <p className="hypo-card-name">{info.name}</p>
                   <p className="tag">{LOSS_TAG[info.loss]}</p>
                   <p>{info.explore}</p>
+                  {info.deckNote && <p className="hypo-deck-note">{info.deckNote}</p>}
                 </motion.div>
               </AnimatePresence>
               <p className="widget-note">Exam answer: the main heat-loss areas are the groin, and the armpits and sides of the chest.</p>
@@ -193,6 +195,23 @@ export function HypothermiaBody() {
                       ))}
                     </ul>
                   </div>
+                  {st.warning && (
+                    <p className="hypo-warning">
+                      <strong>May appear dead:</strong> {st.warning}
+                    </p>
+                  )}
+                  {st.donts && (
+                    <div className="hypo-card hypo-donts">
+                      <p className="hypo-card-name">Don’t</p>
+                      <ul>
+                        {st.donts.map(s => (
+                          <li key={s}>{s}</li>
+                        ))}
+                      </ul>
+                      <p className="hypo-afterdrop">{AFTERDROP}</p>
+                    </div>
+                  )}
+                  {st.deckNote && <p className="hypo-deck-note">{st.deckNote}</p>}
                 </motion.div>
               </AnimatePresence>
             </>
@@ -203,50 +222,84 @@ export function HypothermiaBody() {
   )
 }
 
-/* ---------- HELP, huddle or swim ---------- */
+/* ---------- HELP, huddle, swim; tread water or drownproof without a PFD ---------- */
+
+const VERDICT_CARD = { good: 'core', fair: 'cover', bad: 'limb' } as const
+const VERDICT_SR = { good: 'longer', fair: 'shorter', bad: 'shortest' } as const
 
 export function ColdWaterPositions() {
+  const [pfd, setPfd] = useState(true)
   const [p, setP] = useState<Posture>('help')
   const [clothes, setClothes] = useState(true)
+  const [hat, setHat] = useState(true)
+  const [climb, setClimb] = useState(false)
   const reduce = useReducedMotion()
+  const choices = postureChoices(pfd)
   const info = POSTURES[p]
+  const gear = { clothes, hat, climb }
+  const wearPfd = (on: boolean) => {
+    setPfd(on)
+    setP(on ? 'help' : 'tread')
+  }
+  const rows: { key: string; short: string; v: number; verdict: 'good' | 'fair' | 'bad' | 'ref'; on: boolean }[] = choices.map(k => ({ key: k, short: POSTURES[k].short, v: relativeSurvival(k, gear), verdict: POSTURES[k].verdict, on: k === p }))
+  if (!pfd) rows.unshift({ key: 'still', short: 'Still, in a PFD', v: relativeSurvival('still', gear), verdict: 'ref', on: false })
   return (
     <div className="widget positions">
       <div className="positions-bar">
-        <Segmented label="What you do in the water" value={p} onChange={setP} options={(Object.keys(POSTURES) as Posture[]).map(k => ({ value: k, label: POSTURES[k].short }))} />
+        <label className="toggle">
+          <input type="checkbox" checked={pfd} onChange={e => wearPfd(e.target.checked)} />
+          <span>Wearing a PFD</span>
+        </label>
+        <Segmented label="What you do in the water" value={p} onChange={setP} options={choices.map(k => ({ value: k, label: POSTURES[k].short }))} />
+      </div>
+      <div className="positions-bar positions-gear" role="group" aria-label="What you have on, and getting out">
         <label className="toggle">
           <input type="checkbox" checked={clothes} onChange={e => setClothes(e.target.checked)} />
           <span>Clothes on</span>
         </label>
+        <label className="toggle">
+          <input type="checkbox" checked={hat} onChange={e => setHat(e.target.checked)} />
+          <span>Hat on</span>
+        </label>
+        <label className="toggle">
+          <input type="checkbox" checked={climb} onChange={e => setClimb(e.target.checked)} />
+          <span>Climb onto the hull</span>
+        </label>
       </div>
-      <PostureScene posture={p} clothes={clothes} wisps={heatWisps(p, clothes)} />
+      <PostureScene posture={p} clothes={clothes} hat={hat} climb={climb} wisps={heatWisps(p, gear)} />
       <div className="positions-body">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={p} className={`hypo-card verdict-${info.verdict === 'good' ? 'core' : 'limb'}`} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} aria-live="polite">
-            <p className="hypo-card-name">{info.name}</p>
-            <p>{info.body}</p>
-            {!clothes && <p className="warn-text">Keep your clothes on: the water trapped in them warms up and slows heat loss.</p>}
-          </motion.div>
-        </AnimatePresence>
+        <div aria-live="polite">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div key={p + climb} className={`hypo-card verdict-${VERDICT_CARD[info.verdict]}`} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+              <p className="hypo-card-name">{climb ? 'Partly out, on the hull' : info.name}</p>
+              {climb ? (
+                <p>Get out of the water as far as you can, as soon as you can, even partly onto a capsized hull or anything floating: air takes heat far more slowly than water. Do it before your arms stop working. And stay with the boat: it’s easier to spot than a head, and the shore is farther than it looks.</p>
+              ) : (
+                <p>{info.body}</p>
+              )}
+              {!clothes && <p className="warn-text">Keep your clothes on: the water trapped in them warms up and slows heat loss, and trapped air helps you float.</p>}
+              {!hat && p !== 'drownproof' && <p className="warn-text">Hat and shoes on: your head stays out of the water, and an uncovered head keeps losing heat to the wind.</p>}
+            </motion.div>
+          </AnimatePresence>
+          {!pfd && <p className="widget-note">HELP and the huddle need flotation to hold you still: with no PFD you have to keep moving to keep your head up.</p>}
+        </div>
         <div className="survival">
           <p className="survival-title" id="survival-title">
             Survival time, compared
           </p>
           <ul aria-labelledby="survival-title">
-            {(Object.keys(POSTURES) as Posture[]).map(k => {
-              const v = relativeSurvival(k, clothes)
-              return (
-                <li key={k} className={k === p ? 'on' : ''}>
-                  <span className="survival-name">{POSTURES[k].short}</span>
-                  <span className="survival-track">
-                    <motion.span className={`survival-fill ${POSTURES[k].verdict}`} initial={false} animate={{ width: `${v * 100}%` }} transition={{ duration: reduce ? 0 : 0.6 }} />
-                  </span>
-                  <span className="sr-only">{POSTURES[k].verdict === 'good' ? 'longer' : 'shortest'}</span>
-                </li>
-              )
-            })}
+            {rows.map(r => (
+              <li key={r.key} className={`${r.on ? 'on' : ''}${r.verdict === 'ref' ? ' ref' : ''}`}>
+                <span className="survival-name">{r.short}</span>
+                <span className="survival-track">
+                  <motion.span className={`survival-fill ${r.verdict}`} initial={false} animate={{ width: `${r.v * 100}%` }} transition={{ duration: reduce ? 0 : 0.6 }} />
+                </span>
+                <span className="sr-only">{r.verdict === 'ref' ? 'for comparison' : VERDICT_SR[r.verdict]}</span>
+              </li>
+            ))}
           </ul>
-          <p className="widget-note">Bars show which way each choice pushes your survival time, not measured minutes. The handout answer: stay as still as possible, keep your clothing on, adopt HELP (or huddle with others).</p>
+          {!pfd && <p className="survival-fact">Treading water: cooling about {Math.round(TREAD_FASTER * 100)}% faster than keeping still in a PFD (course deck).</p>}
+          <p className="widget-note">Bars show which way each choice pushes your survival time, not measured minutes. The handout answer: stay as still as possible, keep your clothing on, adopt HELP (or huddle with others). The course deck adds: hat and shoes on, get out as far as you can, stay with the boat, and tread water if you have no PFD.</p>
         </div>
       </div>
     </div>

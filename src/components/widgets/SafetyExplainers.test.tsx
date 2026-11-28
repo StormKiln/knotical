@@ -35,12 +35,12 @@ describe('hypothermia facts', () => {
   })
   it('HELP and huddle beat swimming, and keeping clothes on helps every choice', () => {
     for (const c of [true, false]) {
-      expect(relativeSurvival('help', c)).toBeGreaterThan(relativeSurvival('swim', c))
-      expect(relativeSurvival('huddle', c)).toBeGreaterThan(relativeSurvival('swim', c))
+      expect(relativeSurvival('help', { clothes: c })).toBeGreaterThan(relativeSurvival('swim', { clothes: c }))
+      expect(relativeSurvival('huddle', { clothes: c })).toBeGreaterThan(relativeSurvival('swim', { clothes: c }))
     }
     for (const p of ['swim', 'help', 'huddle'] as const) {
-      expect(relativeSurvival(p, true)).toBeGreaterThan(relativeSurvival(p, false))
-      expect(heatWisps(p, false)).toBeGreaterThan(heatWisps(p, true))
+      expect(relativeSurvival(p, { clothes: true })).toBeGreaterThan(relativeSurvival(p, { clothes: false }))
+      expect(heatWisps(p, { clothes: false })).toBeGreaterThan(heatWisps(p, { clothes: true }))
     }
   })
   it('mixes colours', () => {
@@ -62,12 +62,11 @@ describe('fire facts', () => {
     expect(bcCovers('B') && bcCovers('C')).toBe(true)
     expect(new Set(BURNING.map(b => b.cls))).toEqual(new Set(['A', 'B', 'C']))
   })
-  it('refuelling ends with the blower (at least 4 minutes) and a sniff before starting', () => {
-    const i = REFUEL_STEPS.findIndex(s => /blower/.test(s.body))
-    expect(REFUEL_STEPS[i].body).toMatch(/at least 4 minutes/)
+  it('refuelling ends with the blower (at least 4 minutes) and a check for vapour before starting', () => {
+    const i = REFUEL_STEPS.findIndex(s => /blower for at least 4 minutes/.test(s.body))
     expect(i).toBe(REFUEL_STEPS.length - 2)
-    expect(REFUEL_STEPS.at(-1)!.body).toMatch(/Sniff/)
-    expect(REFUEL_STEPS.findIndex(s => /Close hatches/.test(s.body))).toBeLessThan(REFUEL_STEPS.findIndex(s => /nozzle/.test(s.body)))
+    expect(REFUEL_STEPS.at(-1)!.body).toMatch(/vapour/)
+    expect(REFUEL_STEPS.findIndex(s => /Close all windows, ports, hatches/.test(s.body))).toBeLessThan(REFUEL_STEPS.findIndex(s => /nozzle/.test(s.body)))
   })
 })
 
@@ -137,7 +136,7 @@ describe('widgets', () => {
     )
     await user.click(screen.getByRole('radio', { name: 'Hydrogen' }))
     expect(await screen.findByText(/Often overlooked/)).toBeTruthy()
-    await user.click(screen.getByRole('button', { name: /Step 7:/ }))
-    expect(await screen.findByText(/run the blower for at least 4 minutes/)).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: /Step 12:/ }))
+    expect(await screen.findByText(/blower for at least 4 minutes/)).toBeTruthy()
   })
 })

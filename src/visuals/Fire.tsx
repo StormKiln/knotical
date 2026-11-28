@@ -1,7 +1,7 @@
 import type { KeyboardEvent } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import type { BoatGas, BurnItem, FireSide } from './spec'
-import { BLOWER_DEMO_SECONDS, CLASSES, GASES, SIDES, type FireClass } from '../components/widgets/fireFacts'
+import { BLOWER_DEMO_SECONDS, CLASSES, GASES, LEGACY_REFUEL_SCENE, REFUEL_STEPS, SIDES, refuelState, type FireClass, type RefuelState } from '../components/widgets/fireFacts'
 
 /* ---------- flame ---------- */
 
@@ -224,16 +224,35 @@ const HULL = 'M24 72 L612 80 L608 118 Q600 176 520 212 Q420 248 320 250 Q190 248
 export const GAS_COLOR: Record<BoatGas, string> = { gasoline: '#c9a227', propane: '#8a5cf6', hydrogen: '#22a6bf', methane: '#5f9e2f' }
 const GAS_SOURCE: Record<BoatGas, [number, number]> = { gasoline: [536, 150], propane: [278, 166], hydrogen: [382, 172], methane: [172, 168] }
 
-export function GasCutaway({ gas, cleared = false, label }: { gas: BoatGas; cleared?: boolean; label?: string }) {
+/** Propane leaking at the tank inside a sealed locker: down the drain and out over the side, never into the bilge. */
+const LOCKER_DRAIN: [number, number][] = [
+  [566, 92],
+  [578, 100],
+  [598, 106],
+  [614, 108],
+  [626, 132],
+]
+
+/**
+ * `locker` (propane only): the tank sits in a sealed locker that drains overboard, with a solenoid on the supply
+ * line, so a leak at the tank goes over the side.
+ */
+export function GasCutaway({ gas, cleared = false, locker = false, label }: { gas: BoatGas; cleared?: boolean; locker?: boolean; label?: string }) {
   const reduce = useReducedMotion()
   const g = GASES[gas]
   const col = GAS_COLOR[gas]
   const [sx, sy] = GAS_SOURCE[gas]
-  const show = !cleared
+  const sealed = locker && gas === 'propane'
+  const show = !cleared && !sealed
   const n = 12
   const txt = { fontFamily: 'IBM Plex Sans Condensed, sans-serif', fontSize: 15, fill: '#1c2733' }
   return (
-    <svg viewBox="0 0 640 300" className="gas-cut" role="img" aria-label={label ?? `Cutaway of a sailboat. ${g.name} from ${g.source.toLowerCase()} ${g.heavier ? 'sinks and pools in the bilge' : 'rises and gathers under the deckhead'}.`}>
+    <svg
+      viewBox="0 0 640 300"
+      className="gas-cut"
+      role="img"
+      aria-label={label ?? (sealed ? 'Cutaway of a sailboat. The propane tank sits in a sealed locker; a leak at the tank runs down the locker drain and out over the side, and a solenoid shuts the supply line. The bilge stays clear.' : `Cutaway of a sailboat. ${g.name} from ${g.source.toLowerCase()} ${g.heavier ? 'sinks and pools in the bilge' : 'rises and gathers under the deckhead'}.`)}
+    >
       <defs>
         <clipPath id="gc-in">
           <path d={HULL} />
@@ -272,17 +291,48 @@ export function GasCutaway({ gas, cleared = false, label }: { gas: BoatGas; clea
         <rect x="388" y="166" width="8" height="6" fill="#1c2733" />
         <rect x="432" y="150" width="70" height="56" rx="6" fill="#8a97a3" />
         <rect x="514" y="130" width="46" height="40" rx="5" fill="#b34f0a" />
-        <rect x="548" y="84" width="40" height="34" rx="3" fill="#f7fafb" strokeDasharray="4 3" />
-        <rect x="558" y="90" width="20" height="26" rx="8" fill="#f2f6f8" />
+        {sealed ? (
+          <>
+            <rect x="546" y="74" width="44" height="28" rx="3" fill="#ece6fb" strokeWidth="2.5" />
+            <rect x="546" y="72" width="44" height="5" rx="2" fill="#4a5967" />
+            <rect x="556" y="79" width="20" height="21" rx="7" fill="#f2f6f8" />
+            <path d="M578 100 L598 106 L612 108" fill="none" stroke="#8a5cf6" strokeWidth="3" />
+          </>
+        ) : (
+          <>
+            <rect x="548" y="84" width="40" height="34" rx="3" fill="#f7fafb" strokeDasharray="4 3" />
+            <rect x="558" y="90" width="20" height="26" rx="8" fill="#f2f6f8" />
+          </>
+        )}
       </g>
-      <path d="M548 112 C460 110 330 120 300 160" fill="none" stroke="#8a5cf6" strokeWidth="2" strokeDasharray="5 4" />
+      <path d="M548 112 C460 110 330 120 300 160" fill="none" stroke={sealed ? '#8a97a3' : '#8a5cf6'} strokeWidth="2" strokeDasharray="5 4" />
+      {sealed && (
+        <g>
+          <rect x="516" y="102" width="20" height="14" rx="3" fill="#d2232a" stroke="#1c2733" strokeWidth="1.5" />
+          <path d="M521 105 l10 8 M531 105 l-10 8" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
+        </g>
+      )}
       <g {...txt}>
         <text x="112" y="152">Head &amp; holding tank</text>
         <text x="256" y="152">Stove</text>
         <text x="356" y="160">Battery</text>
         <text x="444" y="142">Engine</text>
         <text x="512" y="188">Fuel tank</text>
-        <text x="524" y="72">Propane locker</text>
+        {sealed ? (
+          <>
+            <text x="590" y="42" textAnchor="end">
+              Sealed propane locker,
+            </text>
+            <text x="590" y="62" textAnchor="end">
+              drains overboard
+            </text>
+            <text x="508" y="98" textAnchor="end">
+              solenoid (shut)
+            </text>
+          </>
+        ) : (
+          <text x="524" y="72">Propane locker</text>
+        )}
         <text x={g.heavier ? 216 : 214} y={g.heavier ? 238 : 70} fontWeight="700" fill={col} style={{ filter: 'brightness(.7)' }}>
           {g.heavier ? 'bilge' : 'deckhead'}
         </text>
@@ -304,7 +354,25 @@ export function GasCutaway({ gas, cleared = false, label }: { gas: BoatGas; clea
             />
           )
         })}
-      <circle cx={sx} cy={sy} r="9" fill="none" stroke={col} strokeWidth="3" />
+      {sealed &&
+        !cleared &&
+        [...Array(6)].map((_, i) => {
+          if (reduce) {
+            const [x, y] = LOCKER_DRAIN[Math.min(i, LOCKER_DRAIN.length - 1)]
+            return <circle key={i} cx={x + (i > 4 ? 6 : 0)} cy={y + (i > 4 ? 12 : 0)} r="4.5" fill={col} opacity=".75" />
+          }
+          return (
+            <motion.circle
+              key={`lk${i}`}
+              r="4.5"
+              fill={col}
+              initial={{ cx: LOCKER_DRAIN[0][0], cy: LOCKER_DRAIN[0][1], opacity: 0 }}
+              animate={{ cx: LOCKER_DRAIN.map(p => p[0]), cy: LOCKER_DRAIN.map(p => p[1]), opacity: [0, 0.9, 0.9, 0.8, 0] }}
+              transition={{ duration: 2.4, delay: i * 0.4, repeat: Infinity, ease: 'linear' }}
+            />
+          )
+        })}
+      <circle cx={sealed ? 566 : sx} cy={sealed ? 90 : sy} r="9" fill="none" stroke={col} strokeWidth="3" />
     </svg>
   )
 }
@@ -320,14 +388,39 @@ function Stick({ x, y, color = '#0f3a5c' }: { x: number; y: number; color?: stri
   )
 }
 
-export function RefuelScene({ step }: { step: number }) {
+/** Where each step's subject sits, for the focus ring. */
+const FOCUS_AT: Record<NonNullable<RefuelState['focus']>, [number, number, number]> = {
+  line: [180, 156, 28],
+  engine: [574, 182, 22],
+  people: [110, 128, 34],
+  flame: [556, 122, 24],
+  smoke: [60, 54, 22],
+  battery: [258, 60, 25],
+  hatches: [340, 132, 50],
+  tank: [158, 140, 22],
+  nozzle: [508, 146, 20],
+  gauge: [544, 60, 50],
+  rag: [18, 136, 22],
+  blower: [478, 172, 20],
+  vent: [470, 170, 26],
+}
+
+const LABEL = { fontFamily: 'IBM Plex Sans Condensed, sans-serif', fill: '#0f3a5c' } as const
+
+/**
+ * The fuel dock, one step of refuelling at a time. `step` indexes REFUEL_STEPS (the course deck's 13 steps plus
+ * Transport Canada's "open up and air it out"). `legacy`: `step` is a quiz visual's number from the earlier
+ * 8-scene sequence.
+ */
+export function RefuelScene({ step: at, legacy }: { step: number; legacy?: boolean }) {
   const reduce = useReducedMotion()
-  const closed = step >= 2 && step <= 5
-  const off = step >= 1
-  const blower = step >= 6
+  const step = legacy ? (LEGACY_REFUEL_SCENE[at] ?? at) : at
+  const s = refuelState(step)
   const t = { duration: reduce ? 0 : 0.8, ease: 'easeInOut' as const }
+  const info = REFUEL_STEPS[Math.min(step, REFUEL_STEPS.length - 1)]
+  const focus = s.focus ? FOCUS_AT[s.focus] : null
   return (
-    <svg viewBox="0 0 600 280" className="refuel-scene" role="img" aria-label={`Refuelling at the fuel dock, step ${step + 1}`}>
+    <svg viewBox="0 0 600 280" className="refuel-scene" role="img" aria-label={`Refuelling at the fuel dock: ${info.n ? `step ${info.n}` : 'extra step'}, ${info.title.toLowerCase()}`}>
       <rect width="600" height="280" rx="12" fill="#f7fafb" />
       <rect y="176" width="600" height="104" fill="#cfe6f3" />
       {/* dock and pump */}
@@ -337,13 +430,21 @@ export function RefuelScene({ step }: { step: number }) {
       ))}
       <rect x="40" y="82" width="40" height="68" rx="5" fill="#d2232a" stroke="#1c2733" strokeWidth="2" />
       <rect x="47" y="90" width="26" height="16" rx="2" fill="#fff" />
-      {off && (
-        <g transform="translate(60 56)" aria-hidden>
-          <circle r="14" fill="#fff" stroke="#d2232a" strokeWidth="3" />
-          <rect x="-8" y="-2" width="16" height="4" fill="#1c2733" />
-          <line x1="-10" y1="10" x2="10" y2="-10" stroke="#d2232a" strokeWidth="3" />
-        </g>
-      )}
+      {/* a waste bin for fuel-soaked rags */}
+      <g transform="translate(18 150)">
+        <path d="M-10 -22 L10 -22 L8 0 L-8 0 Z" fill="#6b7a87" stroke="#1c2733" strokeWidth="2" />
+        <rect x="-12" y="-26" width="24" height="5" rx="2" fill="#4a5967" stroke="#1c2733" strokeWidth="1.5" />
+      </g>
+      {/* no smoking */}
+      <g transform="translate(60 56)" aria-hidden>
+        <motion.g initial={false} animate={{ opacity: s.noSmoking ? 1 : 0, scale: s.noSmoking ? 1 : 0.6 }} transition={t}>
+        <circle r="15" fill="#fff" stroke="#d2232a" strokeWidth="3" />
+        <rect x="-9" y="-2" width="15" height="4" fill="#1c2733" />
+        <rect x="6" y="-2" width="3" height="4" fill="#e8731a" />
+        <path d="M8 -4 q2 -4 0 -8" fill="none" stroke="#8a97a3" strokeWidth="1.4" />
+        <line x1="-10.5" y1="10.5" x2="10.5" y2="-10.5" stroke="#d2232a" strokeWidth="3" />
+        </motion.g>
+      </g>
       {/* mast, boom */}
       <line x1="340" y1="124" x2="340" y2="14" stroke="#1c2733" strokeWidth="3" />
       <line x1="340" y1="112" x2="452" y2="118" stroke="#1c2733" strokeWidth="3" />
@@ -351,17 +452,28 @@ export function RefuelScene({ step }: { step: number }) {
       <path d="M196 150 L566 150 L546 192 Q380 204 226 190 Z" fill="#fff" stroke="#1c2733" strokeWidth="2.5" />
       <path d="M270 150 L290 124 L440 124 L456 150 Z" fill="#f2f6f8" stroke="#1c2733" strokeWidth="2" />
       {[318, 352, 386].map((x, i) => (
-        <motion.circle key={x} cx={x} cy="138" r="6.5" stroke="#1c2733" strokeWidth="2" initial={false} animate={{ fill: closed ? '#0f3a5c' : i === 1 && !off ? '#f2c230' : '#ffffff' }} transition={t} />
+        <motion.circle key={x} cx={x} cy="138" r="6.5" stroke="#1c2733" strokeWidth="2" initial={false} animate={{ fill: s.closed ? '#0f3a5c' : i === 1 && s.power ? '#f2c230' : '#ffffff' }} transition={t} />
       ))}
+      {/* companionway door */}
+      <motion.rect x="420" y="128" width="14" height="20" rx="2" stroke="#1c2733" strokeWidth="1.5" initial={false} animate={{ fill: s.closed ? '#0f3a5c' : '#2a3440', opacity: s.closed ? 1 : 0.85 }} transition={t} />
       {/* fore hatch */}
-      <motion.rect x="296" y="119" width="30" height="5" rx="1" fill="#0f3a5c" style={{ originX: '296px', originY: '124px' }} initial={false} animate={{ rotate: closed ? 0 : -38 }} transition={t} />
+      <motion.rect x="296" y="119" width="30" height="5" rx="1" fill="#0f3a5c" style={{ originX: '296px', originY: '124px' }} initial={false} animate={{ rotate: s.closed ? 0 : -38 }} transition={t} />
+      {/* stern-rail barbecue */}
+      <g>
+        <line x1="556" y1="150" x2="556" y2="132" stroke="#1c2733" strokeWidth="2" />
+        <path d="M542 124 h28 q0 10 -14 10 q-14 0 -14 -10 Z" fill="#34465a" stroke="#1c2733" strokeWidth="1.5" />
+        <motion.g initial={false} animate={{ opacity: s.flame ? 1 : 0, scale: s.flame ? 1 : 0.3 }} style={{ originX: '556px', originY: '124px' }} transition={t}>
+          <path d="M556 124 c-7 0 -8 -6 -5 -11 c1 -3 1 -6 3 -8 c1 4 3 5 3 7 c1 -2 1 -4 2 -5 c4 5 4 10 3 13 c-1 3 -3 4 -6 4 Z" fill="#f28a2d" stroke="#b34f0a" strokeWidth="1" />
+        </motion.g>
+        {!s.flame && <path d="M556 120 q-3 -5 0 -10 q3 -5 0 -10" fill="none" stroke="#8a97a3" strokeWidth="1.6" opacity=".7" />}
+      </g>
       {/* dock line */}
       <path d="M204 152 Q180 164 156 152" fill="none" stroke="#b0157a" strokeWidth="3" />
       <rect x="150" y="146" width="12" height="5" rx="2" fill="#1c2733" />
       {/* fuel fill on deck */}
       <circle cx="508" cy="148" r="6" fill="#d2232a" stroke="#1c2733" strokeWidth="2" />
       {/* exhaust while the engine runs */}
-      {!off &&
+      {s.engine &&
         [0, 1, 2].map(i =>
           reduce ? (
             <circle key={i} cx={572 + i * 10} cy={182 - i * 10} r={5 + i * 2} fill="#8a97a3" opacity=".5" />
@@ -369,40 +481,83 @@ export function RefuelScene({ step }: { step: number }) {
             <motion.circle key={i} cx={570} cy={184} r="5" fill="#8a97a3" initial={{ opacity: 0 }} animate={{ cx: [570, 600], cy: [184, 160], r: [4, 12], opacity: [0.6, 0] }} transition={{ duration: 1.6, repeat: Infinity, delay: i * 0.5 }} />
           ),
         )}
-      {/* people: aboard at first, then on the dock */}
+      {/* people: aboard, then ashore */}
       {[0, 1].map(i => (
-        <motion.g key={i} initial={false} animate={step === 0 ? { x: [400 + i * 34, 96 + i * 26], y: 150 } : { x: 96 + i * 26, y: 150 }} transition={{ duration: reduce ? 0 : 1.6, delay: i * 0.2 }}>
+        <motion.g key={i} initial={false} animate={s.aboard ? { x: 470 - i * 30, y: 150 } : { x: 92 + i * 26, y: 150 }} transition={{ duration: reduce ? 0 : 1.6, delay: i * 0.2, ease: 'easeInOut' }}>
           <Stick x={0} y={0} color={i ? '#1f8a4c' : '#2f63c8'} />
         </motion.g>
       ))}
+      {/* the person fuelling stays aboard by the fill */}
+      <Stick x={524} y={150} color="#7a3a08" />
       {/* portable tank */}
-      <motion.g initial={false} animate={step >= 3 ? { x: 158, y: 132 } : { x: 520, y: 128 }} transition={{ duration: reduce ? 0 : 1.2, ease: 'easeInOut' }}>
+      <motion.g initial={false} animate={s.tankAshore ? { x: 160, y: 132 } : { x: 244, y: 132 }} transition={{ duration: reduce ? 0 : 1.2, ease: 'easeInOut' }}>
         <rect x="-11" y="-2" width="22" height="20" rx="3" fill="#d2232a" stroke="#1c2733" strokeWidth="2" />
         <rect x="-4" y="-7" width="8" height="5" fill="#1c2733" />
       </motion.g>
-      {/* hose and nozzle on the fill */}
-      {step >= 4 && step <= 5 && (
+      {/* hose and nozzle on the fill, metal to metal */}
+      {s.nozzle && (
         <g>
           <path d="M80 110 C180 60 400 70 502 140" fill="none" stroke="#1c2733" strokeWidth="5" />
           <path d="M496 134 l12 12" stroke="#4a5967" strokeWidth="7" strokeLinecap="round" />
           <circle cx="508" cy="146" r="11" fill="none" stroke="#1f8a4c" strokeWidth="2.5" />
         </g>
       )}
-      {step === 4 && (
-        <g transform="translate(540 30)">
-          <rect x="0" y="0" width="16" height="80" rx="4" fill="#fff" stroke="#1c2733" strokeWidth="2" />
-          <motion.rect x="2" width="12" rx="2" fill="#c9a227" initial={reduce ? false : { y: 76, height: 2 }} animate={{ y: 14, height: 64 }} transition={{ duration: reduce ? 0 : 2.4 }} />
-          <line x1="-4" y1="12" x2="20" y2="12" stroke="#d2232a" strokeWidth="2" strokeDasharray="3 2" />
+      {(s.filling || s.capacity) && (
+        <g transform="translate(552 22)">
+          <rect x="0" y="0" width="18" height="104" rx="4" fill="#fff" stroke="#1c2733" strokeWidth="2" />
+          <motion.rect key={s.capacity ? 'cap' : 'fill'} x="2" width="14" rx="2" fill="#c9a227" initial={reduce ? false : { y: 100, height: 2 }} animate={s.capacity ? { y: 26, height: 76 } : { y: 46, height: 56 }} transition={{ duration: reduce ? 0 : 2.4 }} />
+          <line x1="-4" y1="5" x2="22" y2="5" stroke="#1c2733" strokeWidth="1.5" />
+          <text x="-8" y="10" textAnchor="end" fontSize="15" {...LABEL}>
+            full
+          </text>
+          {s.capacity && (
+            <>
+              <line x1="-4" y1="24" x2="22" y2="24" stroke="#d2232a" strokeWidth="2.5" strokeDasharray="4 2" />
+              <text x="-8" y="32" textAnchor="end" fontSize="15" fontWeight="700" {...LABEL} fill="#a51b20">
+                stop here
+              </text>
+              <text x="-8" y="50" textAnchor="end" fontSize="13" {...LABEL}>
+                room to expand
+              </text>
+            </>
+          )}
         </g>
       )}
-      {step === 5 && (
+      {s.spill && (
         <g>
           <motion.ellipse cx="490" cy="151" rx="18" ry="3.5" fill="#c9a227" initial={reduce ? false : { opacity: 0.9 }} animate={{ opacity: 0.15 }} transition={{ duration: reduce ? 0 : 2, delay: 0.4 }} />
-          <motion.rect y="142" width="22" height="8" rx="3" fill="#2f63c8" initial={false} animate={reduce ? { x: 478 } : { x: [470, 492, 470, 492] }} transition={{ duration: 2 }} />
+          {s.rag && (
+            <motion.rect
+              width="22"
+              height="8"
+              rx="3"
+              fill="#2f63c8"
+              initial={false}
+              animate={reduce ? { x: 7, y: 118 } : { x: [470, 492, 470, 492, 240, 7], y: [142, 142, 142, 142, 40, 118] }}
+              transition={{ duration: reduce ? 0 : 3.4, times: [0, 0.15, 0.3, 0.45, 0.75, 1], ease: 'easeInOut' }}
+            />
+          )}
+        </g>
+      )}
+      {/* battery switch, turned to OFF */}
+      {s.batterySwitch && (
+        <g transform="translate(258 60)">
+          <rect x="-62" y="-40" width="124" height="82" rx="8" fill="#fff" stroke="#1c2733" strokeWidth="2" />
+          <circle r="22" fill="#d2232a" stroke="#1c2733" strokeWidth="2" />
+          <motion.rect x="-4" y="-20" width="8" height="40" rx="3" fill="#1c2733" initial={reduce ? false : { rotate: 0 }} animate={{ rotate: 90 }} transition={{ duration: reduce ? 0 : 0.9, delay: 0.3 }} />
+          <text x="-28" y="5" textAnchor="end" fontSize="14" fontWeight="700" {...LABEL}>
+            OFF
+          </text>
+          <text x="0" y="-26" textAnchor="middle" fontSize="12" {...LABEL} fill="#4a5967">
+            ON
+          </text>
+          <text x="0" y="37" textAnchor="middle" fontSize="13" {...LABEL}>
+            battery switch
+          </text>
         </g>
       )}
       {/* blower: vent with a spinning fan, and a 4 minute ring */}
-      {blower && (
+      {s.blower && (
         <g>
           <g transform="translate(478 172)">
             <circle r="11" fill="#dfe8ee" stroke="#1c2733" strokeWidth="2" />
@@ -412,37 +567,47 @@ export function RefuelScene({ step }: { step: number }) {
           </g>
           {[0, 1, 2].map(i =>
             reduce ? (
-              <path key={i} d={`M${476 + i * 8} 154 q4 -8 0 -16`} fill="none" stroke="#7fb3d5" strokeWidth="2.5" />
+              <path key={i} d={`M${490 + i * 8} 176 q6 -4 12 0`} fill="none" stroke="#7fb3d5" strokeWidth="2.5" />
             ) : (
-              <motion.path key={i} d={`M${476 + i * 8} 154 q4 -8 0 -16`} fill="none" stroke="#7fb3d5" strokeWidth="2.5" initial={{ opacity: 0, y: 0 }} animate={{ opacity: [0, 1, 0], y: -24 }} transition={{ duration: 1.4, repeat: Infinity, delay: i * 0.4 }} />
+              <motion.path key={i} d={`M${490} ${168 + i * 8} q6 -4 12 0`} fill="none" stroke="#7fb3d5" strokeWidth="2.5" initial={{ opacity: 0, x: 0 }} animate={{ opacity: [0, 1, 0], x: 24 }} transition={{ duration: 1.4, repeat: Infinity, delay: i * 0.4 }} />
             ),
           )}
-          {step === 6 && (
+          {s.timer && (
             <g transform="translate(548 66)">
               <circle r="30" fill="#fff" stroke="#c9d6df" strokeWidth="6" />
               <motion.circle r="30" fill="none" stroke="#b0157a" strokeWidth="6" strokeLinecap="round" transform="rotate(-90)" pathLength={1} strokeDasharray="1 1" initial={reduce ? false : { strokeDashoffset: 1 }} animate={{ strokeDashoffset: 0 }} transition={{ duration: reduce ? 0 : BLOWER_DEMO_SECONDS, ease: 'linear' }} />
-              <text y="-2" textAnchor="middle" fontFamily="IBM Plex Sans Condensed, sans-serif" fontWeight="700" fontSize="18" fill="#0f3a5c">
+              <text y="-2" textAnchor="middle" fontWeight="700" fontSize="18" {...LABEL}>
                 4
               </text>
-              <text y="15" textAnchor="middle" fontFamily="IBM Plex Sans Condensed, sans-serif" fontSize="12" fill="#4a5967">
+              <text y="15" textAnchor="middle" fontSize="12" {...LABEL} fill="#4a5967">
                 min
               </text>
             </g>
           )}
         </g>
       )}
-      {step === 7 && (
-        <g transform="translate(468 108)">
-          <path d="M-8 6 q10 -14 22 0 q-4 10 -14 8" fill="#efc6a1" stroke="#1c2733" strokeWidth="2" />
-          {[0, 1].map(i => (
-            <path key={i} d={`M${-2 + i * 10} 34 q4 -6 0 -12`} fill="none" stroke="#1f8a4c" strokeWidth="2.5" />
-          ))}
-          <g transform="translate(70 -54)">
+      {/* sniff at the blower outlet */}
+      {s.sniff && (
+        <g>
+          <g transform="translate(506 172)">
+            <path d="M14 -8 q-14 -2 -14 8 q0 8 10 8" fill="#efc6a1" stroke="#1c2733" strokeWidth="2" />
+            <path d="M-4 -2 q-6 2 -12 0 M-4 6 q-6 2 -12 0" fill="none" stroke="#7fb3d5" strokeWidth="2" />
+          </g>
+          <g transform="translate(548 66)">
             <circle r="20" fill="#1f8a4c" />
             <path d="M-9 0 l6 7 l12 -14" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
           </g>
+          <text x="548" y="106" textAnchor="middle" fontSize="12" {...LABEL}>
+            no smell: start
+          </text>
         </g>
       )}
+      {focus &&
+        (reduce ? (
+          <circle cx={focus[0]} cy={focus[1]} r={focus[2]} fill="none" stroke="#b0157a" strokeWidth="2.5" strokeDasharray="6 4" aria-hidden />
+        ) : (
+          <motion.circle key={`${step}`} cx={focus[0]} cy={focus[1]} fill="none" stroke="#b0157a" strokeWidth="2.5" strokeDasharray="6 4" initial={{ r: focus[2] * 1.6, opacity: 0 }} animate={{ r: focus[2], opacity: 1 }} transition={{ duration: 0.6, ease: 'easeOut' }} aria-hidden />
+        ))}
     </svg>
   )
 }

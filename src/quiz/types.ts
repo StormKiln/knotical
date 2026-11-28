@@ -84,7 +84,19 @@ export interface Label extends Base {
   marks?: number
 }
 
-export type Question = MCQ | TrueFalse | Multi | Match | Order | Fill | Hotspot | Label
+/**
+ * "Name the N …": several typed blanks, answered in any order. `answers` holds one entry per blank, each the set of
+ * accepted spellings for that blank (aliases, plurals and diacritics are handled by the grader). A typed answer can
+ * fill only one blank, so naming the same thing twice scores once.
+ */
+export interface ListQ extends Base {
+  kind: 'list'
+  answers: string[][]
+  /** what each blank is, for the hint and screen readers ("stay", "sail"); defaults to "answer" */
+  noun?: string
+}
+
+export type Question = MCQ | TrueFalse | Multi | Match | Order | Fill | Hotspot | Label | ListQ
 export type BankItem = Question | (() => Question)
 
 export interface Bank {

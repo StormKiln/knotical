@@ -1,5 +1,5 @@
 import { PARTS } from '../content/parts'
-import { gradeFill, gradeLabel, gradeMatch, gradeMulti, gradeOrder, gradeTf, gradeText, normalize } from '../quiz/grade'
+import { gradeFill, gradeLabel, gradeList, gradeMatch, gradeMulti, gradeOrder, gradeTf, gradeText, normalize } from '../quiz/grade'
 import type { Question } from '../quiz/types'
 
 export /** Returns problem codes for a resolved question; empty means the question is sound. */
@@ -62,6 +62,17 @@ function problems(q: Question): string[] {
       if (q.bank.some(w => !names.includes(w) && q.pins.some(p => gradeText(p.accept, w)))) out.push('extra-is-an-answer')
       if (gradeLabel(q, names).credit !== 1) out.push('answer-fails-grader')
       if (!q.key) out.push('label-without-key')
+      break
+    }
+    case 'list': {
+      if (q.answers.length < 2) out.push('too-few-blanks')
+      if (q.answers.some(a => !a.length || a.some(x => !normalize(x)))) out.push('blank-without-answer')
+      if (dup(q.answers.map(a => a[0]))) out.push('duplicate-blank-answers')
+      // two blanks sharing an accepted spelling make the question ambiguous
+      const sets = q.answers.map(a => new Set(a.map(normalize)))
+      if (sets.some((s, i) => sets.some((t, j) => j > i && [...s].some(x => t.has(x))))) out.push('overlapping-aliases')
+      if (gradeList(q, q.answers.map(a => a[0])).credit !== 1) out.push('answer-fails-grader')
+      if (gradeList(q, q.answers.map(a => a[a.length - 1]).reverse()).credit !== 1) out.push('answer-fails-grader')
       break
     }
     case 'tf':

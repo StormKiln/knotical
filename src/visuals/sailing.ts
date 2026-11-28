@@ -51,7 +51,7 @@ export function pointOfSail(heading: number): PointName {
 export const POINTS = ['Close-hauled', 'Close reach', 'Beam reach', 'Broad reach', 'Running'] as const
 
 /** Typical wind angle and how far it may wander for generated pictures, kept well inside each band. */
-const TYPICAL: Record<(typeof POINTS)[number], [base: number, spread: number]> = {
+export const TYPICAL: Record<(typeof POINTS)[number], [base: number, spread: number]> = {
   'Close-hauled': [47, 1],
   'Close reach': [65, 6],
   'Beam reach': [90, 4],

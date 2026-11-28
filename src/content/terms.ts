@@ -91,11 +91,23 @@ export const COLD_SHOCK: [string, string][] = [
         ['Cold incapacitation', 'The muscles and nerves in the arms and legs cool until they stop working properly. Within about 10 minutes you may be unable to grip, swim or climb (swim failure).'],
 ]
 
-/** sectionsB lesson “hypothermia” */
+/** sectionsB lesson “shock”: surviving in cold water (Section III Part A slides 13–20) */
+export const COLD_SURVIVAL: [string, string][] = [
+        ['Survival time', 'Water draws heat away far faster than air at the same temperature. How long you last depends on clothing, activity, body mass, body fat, age and health, injury, and the will to live.'],
+        ['Control your breathing', 'The first shock makes you over-breathe. You can inhale water, and the low carbon dioxide in your blood can make you faint and then drown. It passes in about a minute: don’t panic.'],
+        ['HELP in detail', 'Elbows tight to your sides with your arms crossed in front, thighs together, knees bent, lower legs crossed, and your head out of the water.'],
+        ['Keep clothes, hat and shoes on', 'They insulate, and air trapped inside them adds some flotation. Do your PFD up snugly.'],
+        ['Get out, even partly', 'Climb onto anything floating, even if only part of you gets out of the water, and do it early, before you lose the strength.'],
+        ['No PFD: tread water', 'The course answer. It keeps your head out, but you cool about 35% faster than holding still in a PFD. (Current advice: hold onto anything that floats, or float still on your back.)'],
+        ['Drownproofing', 'Floating face down and lifting your head every 10–15 seconds to breathe. Don’t use it in cold water: with your head in the water you lose heat fast, an express route to hypothermia.'],
+]
+
+/** sectionsB lesson “hypothermia” (handout key; deck-only points from Section III Part A slides 7–12) */
 export const HYPOTHERMIA: [string, string][] = [
-        ['Mild', 'Shivering, numb hands and feet, clumsiness, pale cold skin.'],
-        ['Moderate to severe', 'Shivering slows or stops, confusion and slurred speech, drowsiness, weak slow pulse and breathing, unconsciousness.'],
-        ['Main areas of heat loss', 'The groin, and the armpits and sides of the chest (the handout’s exam answer). The head and neck also lose a lot of heat, so wear a hat.'],
+        ['Mild', 'Shivering, numb hands and feet, clumsiness, pale cold skin. Your Section III slides add an intense feeling of cold, impaired judgement, fatigue, weakness and loss of coordination.'],
+        ['Moderate to severe', 'Shivering slows or stops, stiffness, confusion and slurred speech, apathy, exhaustion and drowsiness, weak slow pulse and breathing, unconsciousness. They may appear dead (little or no breathing, dilated pupils, cold waxy skin): start care anyway.'],
+        ['Main areas of heat loss', 'The groin, and the armpits and sides of the chest (the handout’s exam answer). Your Section III slides also list the head, so wear a hat and keep your head out of the water.'],
+        ['Afterdrop', 'The core temperature keeps falling after rescue as cold blood from the skin and limbs returns to the core. Rubbing the skin or warming the limbs makes it worse.'],
 ]
 
 /** sectionsB lesson “co” */

@@ -43,7 +43,7 @@ export function LessonCheck({ section, lesson }: { section: Section; lesson: Les
   return (
     <aside className="lesson-check" aria-labelledby={titleId}>
       <h3 id={titleId} className="lesson-check-title" ref={heading} tabIndex={-1}>
-        Check yourself
+        Check yourself<span className="sr-only">: {lesson.title}</span>
       </h3>
       {phase === 'idle' && (
         <>

@@ -3,6 +3,7 @@ import { meta } from './meta'
 import { ANCHORS, COB_RECOVERY, COIL_SECURING, COIL_STYLES, CURRENT_TERMS, POWER_HANDLING, TIDE_TERMS, VHF_BASICS, VHF_CALLS, VHF_WORDS } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { CurrentExplorer, TideExplorer } from '../components/widgets/Navigation'
+import { AnchorSequence, TelltaleTrim, UnderPower } from '../components/widgets/Explainers'
 import { COBTriangle, DockLinesExplorer, EngineChecklist, KnotTimer, KNOTS, MaydayBuilder, ScopeCalculator } from '../components/widgets/Seamanship'
 import { DOCK_LINES } from '../visuals/DockLines'
 import { fill, inLesson, mc, multi, multiFrom, num, tf } from '../quiz/helpers'
@@ -292,6 +293,8 @@ export const anchoring: Section = {
       title: 'Setting and raising the anchor',
       body: (
         <>
+          <p>Step through it, then see what to do if the anchor drags.</p>
+          <AnchorSequence />
           <Steps
             items={['Pick your spot and approach slowly into the wind (or current).', 'Stop the boat. Lower the anchor to the bottom; don’t throw it.', 'Drift or reverse slowly back, paying out rode, until you have the scope you want.', 'Snub it (cleat it off) and let the boat pull it in.', 'Set it under power: back down gently, then to half throttle astern. It shouldn’t drag.', 'Take bearings or note transits on shore to check you aren’t dragging.']}
           />
@@ -326,6 +329,11 @@ export const anchoring: Section = {
       ...inLesson('scope', [
         mc('Why use some chain next to the anchor?', 'It keeps the pull low on the anchor and resists chafe on the bottom', ['It floats the rode up clear of rocks and weed on the bottom', 'It stretches to absorb the shock as the boat surges', 'It’s lighter to haul up than the same length of rope'], 'Chain’s weight keeps the pull on the anchor nearly horizontal, and it won’t chafe through on rocks or the anchor itself.'),
         mc('Why is nylon used for the rest of the rode?', 'It stretches to absorb shock loads', ['It sinks fast and lies flat on the bottom', 'It never chafes, even on rock or coral', 'It doesn’t stretch, so the boat swings less'], 'Nylon’s stretch cushions the snatch loads as the boat surges, which helps the anchor stay set.'),
+      ]),
+      ...inLesson('setting', [
+        { kind: 'order', prompt: 'Put the steps for anchoring in order.', items: ['Approach slowly into the wind', 'Stop the boat', 'Lower the anchor to the bottom', 'Fall back, paying out rode to the scope you want', 'Snub the rode and let the boat pull the anchor in', 'Back down to half throttle astern to set it', 'Take bearings to check you aren’t dragging'], explain: 'Into the wind, stop, lower (never throw), fall back to scope, snub so it bites, set it under power at half throttle astern, then take bearings or note a transit and recheck them.' },
+        fill('To avoid grounding at anchor, what two things do you consult before anchoring? The chart and the _____.', ['tide tables', 'tide table', 'tides', 'tide tables and chart', 'tide charts', 'tide and current tables', 'tables'], 'The handout’s answer: consult the chart and the tide tables, so you know there is enough water at low tide and enough rode out for high tide.', 'Type what you consult'),
+        fill('Your anchor is dragging. What is the first action?', ['increase scope', 'increase the scope', 'let out more rode', 'more scope', 'pay out more rode', 'let out more scope', 'more rode', 'let out more chain', 'let out more line', 'increase rode'], 'The handout’s first action for a dragging anchor: increase scope. If it still drags, re-set or re-anchor using the engine.', 'Type the action'),
       ]),
       ...inLesson('setting', [
         mc('How do you test the anchor under power?', 'Back down gradually to half throttle astern; it shouldn’t drag', ['Motor ahead at half throttle over the anchor to dig it in', 'Back down hard at full throttle the moment it touches', 'Pull the rode by hand until you feel the anchor bite'], 'Afloat item 12: set the anchor so it doesn’t drag when tested under engine power at half-throttle astern.'),
@@ -560,6 +568,16 @@ export const radio: Section = {
 
 /* ============ 19. Under power ============ */
 
+/** Prop walk depends on the propeller: right-hand walks the stern to port in reverse, left-hand to starboard. */
+const propWalkQ = (): Question => {
+  const rh = Math.random() < 0.6
+  const side = rh ? 'port' : 'starboard'
+  return {
+    ...fill(`Your boat has a ${rh ? 'right' : 'left'}-hand propeller. From a standstill you go into reverse with the tiller centred. Which way does the stern walk: port or starboard?`, [side, `to ${side}`, `the stern goes to ${side}`], `Prop walk: in reverse a ${rh ? 'right' : 'left'}-hand propeller walks the stern to ${side}${rh ? ' (the usual case)' : ''}, strongest before the boat has sternway. Learn which way your boat kicks and use it.`, 'port or starboard'),
+    key: 'propwalk-side',
+  }
+}
+
 export const power: Section = {
   ...meta('power'),
   lessons: [
@@ -585,6 +603,10 @@ export const power: Section = {
       body: (
         <>
           <Legend items={POWER_HANDLING} />
+          <p>
+            Prop walk and steerage surprise everyone at the dock the first time. Try them here: back out of a slip, then turn down the fairway. The stern walks one way or the other depending on the propeller, so pick your boat’s before you start.
+          </p>
+          <UnderPower />
           <p>
             <strong>Leaving the dock:</strong> brief the crew, start and check the engine, look around, take off lines in the order the skipper calls (usually the lines holding you against the wind last), push off or spring off, and bring lines and fenders aboard once clear.
           </p>
@@ -627,12 +649,42 @@ export const power: Section = {
         mc('Why must the boat keep moving slowly rather than stop dead when manoeuvring near the dock?', 'The rudder only steers when water flows past it', ['The engine overheats if it idles too long', 'Prop walk is strongest when you’re stopped', 'It keeps the fenders against the dock'], 'No water flow, no steering. Slow is good; stopped means you’re at the mercy of wind and current.'),
         mc('At roughly what angle do you approach a dock when coming alongside?', 'A shallow angle, about 20–30°', ['Straight in at 90°', 'Parallel from the start, at speed', 'Stern first at 45°'], 'A shallow approach lets you turn parallel and use reverse to stop alongside without hitting the dock bow first.'),
         tf('Fend off with your feet between the hull and the dock if you’re coming in too fast.', false, 'Never put hands or feet between the boat and the dock. Use fenders, reverse, and go round again if needed.'),
+        propWalkQ,
+        fill('You put the engine in reverse from a standstill. Why does the boat barely answer the tiller at first? There is no water flowing past the _____.', ['rudder', 'the rudder', 'rudder blade'], 'The rudder only steers with water flowing past it. In reverse the prop wash goes forward, away from the rudder, so you have no steering until the boat gathers sternway. In forward gear the wash blows straight over the rudder.', 'Type the part'),
+        mc('Going astern with a tiller, you want the stern to go to port. Which way do you push the tiller?', 'To starboard', ['To port', 'Hold it centred', 'Either way works'], 'Going astern, the stern goes the way the rudder blade points. Pushing the tiller to starboard swings the blade to port, so the stern goes to port. (Prop walk may help or fight you, depending on the propeller.)'),
+        mc('You need to turn a stopped boat in a tight space. Why does a short burst ahead with the tiller over help?', 'The prop wash flows over the rudder before the boat gathers speed', ['Prop walk is strongest in forward gear', 'The keel pivots the boat around its stern', 'Forward gear makes the rudder bigger'], 'In forward gear the propeller blows water straight over the rudder, so it steers before the boat is really moving: a “kick ahead”. In reverse the wash goes the other way.'),
       ]),
     ],
   },
 }
 
 /* ============ 20. Under sail & COB ============ */
+
+/** Read the jib telltales (the trim explainer's skill): what to do for each picture. */
+const TT_DO = { windward: 'Trim in, or bear away', leeward: 'Ease the sheet, or head up', both: 'Leave it: the trim is right' } as const
+const TT_WRONG = ['Trim in, or head up', 'Ease the sheet, or bear away']
+const telltaleQ = (): Question => {
+  const state = pick(['windward', 'leeward', 'windward', 'leeward', 'both'] as const)
+  const right = TT_DO[state]
+  const wrong = [...TT_WRONG, ...Object.values(TT_DO).filter(v => v !== right)].slice(0, 3)
+  return {
+    ...mc(
+      'Sailing on a reach, you look at the telltales near the jib’s luff (shown from above). What should you do?',
+      right,
+      wrong,
+      state === 'windward' ? 'The windward (inside) telltale is lifting: the sail is too far out for the course, or you are pinching. Trim in, or bear away, until both stream aft.' : state === 'leeward' ? 'The leeward (outside) telltale is fluttering: the sail is stalled, in too far for the course. Ease the sheet, or head up, until both stream aft.' : 'Both telltales are streaming aft, so the air is flowing smoothly on both sides. Leave the trim alone (and keep checking: when in doubt, let it out).',
+      { type: 'telltales', state },
+    ),
+    key: 'telltale-read',
+  }
+}
+const telltaleSteerQ = (): Question => {
+  const windward = Math.random() < 0.5
+  return {
+    ...fill(`Your jib sheet is cleated. The ${windward ? 'windward (inside)' : 'leeward (outside)'} telltale starts to flutter. Which way do you steer: head up or bear away?`, windward ? ['bear away', 'bear off', 'bearing away', 'away'] : ['head up', 'heading up', 'luff up', 'up'], windward ? 'A lifting windward telltale means the wind is meeting the sail too fine: you’re pinching. Bear away (or trim in) until it streams.' : 'A fluttering leeward telltale means the sail is stalled: you’ve borne away too far for the trim. Head up (or ease) until it streams.', 'head up or bear away'),
+    key: 'telltale-steer',
+  }
+}
 
 export const undersail: Section = {
   ...meta('undersail'),
@@ -646,6 +698,10 @@ export const undersail: Section = {
           <p>
             <strong>Trim:</strong> ease the sheet until the sail just starts to luff, then bring it back in a little. Heading up means harden; bearing away means ease. Telltales streaming aft evenly on both sides of the sail mean the air is flowing smoothly.
           </p>
+          <p>
+            <strong>Reading the telltales.</strong> The short yarns near the jib’s luff show the airflow on each side. Windward (inside) one lifting: trim in, or bear away. Leeward (outside) one fluttering: ease, or head up. Steer and trim below, then try a wind shift.
+          </p>
+          <TelltaleTrim />
           <p>
             <strong>Heaving to:</strong> tack without releasing the jib sheet, so the jib is backed, then put the tiller to leeward and lash it. The boat sits almost stopped, drifting slowly. It’s a good way to pause, reef or deal with a problem.
           </p>
@@ -725,6 +781,9 @@ export const undersail: Section = {
       ...inLesson('sails', [
         mc('After hoisting, what do you do with the halyard tails?', 'Flake or coil them so they run free', ['Wrap them round the winch and cleat them', 'Tie them round the mast in a knot', 'Leave them in a pile in the cockpit'], 'Afloat item 14 includes flaking halyards, so they can run out cleanly when you need to drop a sail in a hurry.'),
         mc('How do you find the right sheet trim?', 'Ease until the sail just starts to luff, then trim in a little', ['Pull it in until the sail stops moving, then cleat it', 'Let it out until the sail flogs, then trim to stop it', 'Trim in until the boat heels, then hold it there'], 'Ease to the luff, then trim in slightly. Telltales streaming aft evenly on both sides show smooth airflow.'),
+        telltaleQ,
+        telltaleQ,
+        telltaleSteerQ,
         { kind: 'match', prompt: 'Match each change of course to the sail adjustment.', pairs: [['Heading up', 'Harden sheets'], ['Bearing away', 'Ease sheets'], ['Sails luffing', 'Trim in a little'], ['Leeward telltale stalling', 'Ease a little']], explain: 'Turning towards the wind needs the sails in; turning away needs them out. A luffing sail wants trimming in; a stalled leeward telltale means the sail is in too far, so ease it.' },
         mc('Where can you lower or furl the sails, according to the standard?', 'Under power, at anchor or on a mooring', ['Only alongside the dock, once lines are on', 'Only while running downwind under sail', 'Only once you’re inside the marina basin'], 'Afloat item 20: lower or furl sails while under power, at anchor or on a mooring, usually head to wind.'),
       ]),

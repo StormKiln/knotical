@@ -46,5 +46,7 @@ export default defineConfig({
   },
   test: {
     include: ['src/**/*.test.{ts,tsx}'],
+    // Bank-wide tests resolve every generator many times; shared CI runners need more than the 5 s default.
+    testTimeout: 30_000,
   },
 })

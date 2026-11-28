@@ -3,6 +3,7 @@ import { meta } from './meta'
 import { CHART_MARKS, COMMANDS, COMMAND_WORDS, LIGHT_CHARACTERS } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { BuoyGallery, CardinalExplorer, SymbolGallery } from '../components/widgets/Navigation'
+import { ChartMeasure } from '../components/widgets/Explainers'
 import { fill, inLesson, mc, multiFrom, num, tf } from '../quiz/helpers'
 import { between, coin, pick, sample, shuffle } from '../lib/random'
 import { labelSymbols } from '../quiz/labels'
@@ -365,6 +366,20 @@ const bottomQ = (): Question => {
   return fill(`On a chart, what kind of bottom does the abbreviation “${abbr}” mean?`, accept, `${abbr} is ${accept[0]}. The bottom letters: S sand, M mud, R rock, G gravel, Cy (or Cl) clay, Wd weed.`, 'Type the bottom')
 }
 
+/** Read a distance off the latitude scale (the measuring explainer’s skill). Ends land on tenths of a minute. */
+const dividerQ = (): Question => {
+  // ends between 45°21.2′ and 45°25.8′, inside the stretch of scale the picture shows
+  const from = 21.2 + Math.floor(Math.random() * 9) / 10
+  const span = 1.4 + Math.floor(Math.random() * 25) / 10
+  const to = Math.round((from + span) * 10) / 10
+  const nm = Math.round((to - from) * 10) / 10
+  return {
+    ...num('You set your dividers between two buoys, then lay them on the latitude scale beside them, as shown. How far apart are the buoys, in nautical miles?', nm, 'nm', `The points sit at 45°${from.toFixed(1)}′ and 45°${to.toFixed(1)}′ N: ${nm.toFixed(1)}′ of latitude. One minute of latitude is one nautical mile, so they are ${nm.toFixed(1)} nm apart.`, 0.1),
+    key: 'divider-latscale',
+    visual: { type: 'latscale', from, to },
+  }
+}
+
 export const charts: Section = {
   ...meta('charts'),
   lessons: [
@@ -420,6 +435,10 @@ export const charts: Section = {
             <strong>Finding your position from GNSS latitude and longitude:</strong> on a paper chart, find the latitude on the side scale and the longitude on the top or bottom scale, and draw (or use dividers along) each line until they cross.
           </p>
           <p>
+            Try it on a practice chart. Measure between two marks, then see what goes wrong on the longitude scale. Switch to <em>Plot a position</em> to put a GNSS fix on the chart.
+          </p>
+          <ChartMeasure />
+          <p>
             <strong>On an electronic chart</strong> (a chartplotter or an app) your GNSS position is drawn for you as a boat symbol, and you can read the latitude and longitude off the screen. Treat it as one source, not the truth: cross-check it against the buoys and landmarks you can see and the depth on the sounder, zoom in before trusting it near hazards (detail can disappear when zoomed out), and keep a paper chart in case the power or the signal fails.
           </p>
           <Callout tone="exam" title="Sample exam">
@@ -474,6 +493,12 @@ export const charts: Section = {
         { kind: 'match', prompt: 'Match each seabed abbreviation to its meaning.', pairs: [['S', 'Sand'], ['M', 'Mud'], ['R', 'Rock'], ['G', 'Gravel']], explain: 'Bottom letters are mostly obvious abbreviations: S sand, M mud, R rock, G gravel, Cy clay, Wd weed. Mixed bottoms combine them, like SM.' },
         mc('A figure on the chart is printed in brackets, like (2). What does that tell you?', 'It’s out of position: it refers to a spot right beside it', ['It’s a drying height: how far the rock stands above datum', 'It’s an estimated depth that hasn’t been surveyed', 'It’s the number of the nearest buoy or daybeacon'], 'When there isn’t room to print a figure over the point it describes, it goes beside it in brackets.'),
         mc('What does a magenta teardrop (flare) symbol mark on a chart?', 'A light', ['A wreck', 'A submarine cable', 'An anchorage'], 'A magenta flare marks a lit aid. The abbreviation beside it gives the colour and rhythm, such as Fl R 4s or Fl(3).'),
+      ]),
+      ...inLesson('position', [
+        dividerQ,
+        dividerQ,
+        mc('At about 45° N, your dividers span 6′ on the longitude scale along the top of the chart. Roughly how far is that?', 'About 4.2 nautical miles', ['Exactly 6 nautical miles', 'About 8.5 nautical miles', 'About 6 kilometres'], 'A minute of longitude shrinks with latitude: at 45° N it is only about 0.7 nm (cos 45° ≈ 0.71), so 6′ of longitude is about 4.2 nm. That is why you always carry the dividers to the latitude scale, where 1′ = 1 nm.'),
+        mc('You are measuring a long distance on a chart that covers several degrees of latitude. Where on the latitude scale do you read the dividers?', 'Level with the middle of the line you are measuring', ['At the bottom of the chart, where the scale starts', 'At the top of the chart, where the degree is printed', 'Anywhere: every minute on the scale is the same size'], 'On a Mercator chart the minutes of latitude grow towards the poles, so read the scale beside (level with) the stretch you are measuring.'),
       ]),
       ...inLesson('position', [
         mc('You have a GNSS latitude and longitude. How do you plot it on a paper chart?', 'Latitude on the side scale, longitude on the top or bottom; mark where they cross', ['Latitude on the top or bottom scale, longitude on the side; mark where they cross', 'Convert both to a bearing and distance from the nearest compass rose', 'Find the nearest sounding with the same figures and mark it there'], 'Latitude is read on the side (vertical) scales, longitude on the top and bottom. Where the two lines meet is your position.'),

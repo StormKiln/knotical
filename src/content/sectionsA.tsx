@@ -831,6 +831,23 @@ export const sailing: Section = {
   },
 }
 
+/* Section II deck quiz (slides 22–23): list the required equipment from memory. One blank per item; either/or
+ * items accept either half. Kept as constants so the 13-item list is built from the five groups. */
+const KIT_PFD = ['PFD or lifejacket for each person', 'pfd', 'lifejacket', 'life jacket', 'personal flotation device', 'pfd or lifejacket', 'lifejacket or pfd', 'pfd for each person', 'lifejacket for each person']
+const KIT_LINE = ['Buoyant heaving line or lifebuoy', 'heaving line', 'buoyant heaving line', 'throw line', 'throwing line', 'lifebuoy', 'life buoy', 'life ring', 'ring buoy', 'heaving line or lifebuoy']
+const KIT_REBOARD = ['Reboarding device', 'reboarding ladder', 'boarding ladder', 'ladder', 'swim ladder']
+const KIT_PADDLE = ['Manual propelling device or anchor with 15 m of rode', 'manual propelling device', 'paddle', 'oar', 'oars', 'anchor', 'anchor and rode', 'anchor with rode', 'anchor with 15 m of rode', 'anchor and 15 m of rode', 'paddle or anchor']
+const KIT_BAILER = ['Bailer or manual bilge pump', 'bailer', 'bucket', 'bailing bucket', 'bailing device', 'bilge pump', 'manual bilge pump', 'manual pump', 'hand pump', 'bailer or bilge pump']
+const KIT_LIGHT = ['Watertight flashlight', 'flashlight', 'waterproof flashlight', 'torch', 'watertight torch']
+const KIT_FLARES = ['6 flares', 'six flares', 'flares', 'distress flares', 'pyrotechnic distress signals', 'pyrotechnics']
+const KIT_SOUND = ['Sound-signalling device', 'sound signalling device', 'sound signaling device', 'sound signal', 'horn', 'air horn', 'whistle', 'sound signalling appliance']
+const KIT_NAVLIGHTS = ['Navigation lights', 'nav lights', 'running lights', 'lights']
+const KIT_COMPASS = ['Magnetic compass', 'compass']
+const KIT_RADAR = ['Radar reflector']
+const KIT_EXT = ['5BC fire extinguisher (if there is a motor)', '5bc fire extinguisher', '5bc extinguisher', '5bc', 'fire extinguisher', 'extinguisher']
+const KIT_EXT2 = ['Second 5BC for a fuel-burning stove, heater or fridge', 'second 5bc', 'second 5bc extinguisher', 'second fire extinguisher', 'second extinguisher', 'another extinguisher', 'another 5bc', 'another fire extinguisher', 'stove extinguisher', 'extinguisher for the stove']
+const KIT_ALL_WHY = 'The 6–9 m list in its five groups: personal (PFDs, heaving line or lifebuoy, reboarding device), boat (paddle or anchor with 15 m of rode, bailer or manual pump), visual signals (watertight flashlight, 6 flares), navigation (sound signal, navigation lights, compass, radar reflector) and fire (a 5BC with a motor, a second for a fuel-burning appliance). Section II deck quiz, slides 22–23.'
+
 /* ============ 3. Gear & equipment ============ */
 
 export const gear: Section = {
@@ -938,6 +955,19 @@ export const gear: Section = {
   bank: {
     items: [
       ...inLesson('tc', [
+        list('Name the 3 personal life-saving items a 6–9 m sailboat must carry.', [KIT_PFD, KIT_LINE, KIT_REBOARD], 'A properly sized PFD or lifejacket for each person; a 15 m buoyant heaving line or a lifebuoy on a 15 m line; and a reboarding device if the freeboard is over 0.5 m.', { noun: 'item', key: 'deck2:kit-personal' }),
+        list('Name the 2 boat-safety items a 6–9 m sailboat must carry.', [KIT_PADDLE, KIT_BAILER], 'A manual propelling device or an anchor with at least 15 m of rode, and a bailer or manual bilge pump.', { noun: 'item', key: 'deck2:kit-vessel' }),
+        list('Name the 2 visual-signal items a 6–9 m sailboat must carry.', [KIT_LIGHT, KIT_FLARES], 'A watertight flashlight and 6 flares (Type A, B, C or D, no more than 2 smoke), unless the boat is exempt from flares.', { noun: 'item', key: 'deck2:kit-visual' }),
+        list('Name the 4 navigation-safety items a 6–9 m sailboat must carry (some with exceptions).', [KIT_SOUND, KIT_NAVLIGHTS, KIT_COMPASS, KIT_RADAR], 'A sound-signalling device, navigation lights (if out between sunset and sunrise or in poor visibility), a magnetic compass and a radar reflector, each of the last three with its exceptions.', { noun: 'item', key: 'deck2:kit-nav' }),
+        list('Name the 2 fire extinguishers a 6–9 m auxiliary sailboat with a propane stove must carry.', [KIT_EXT, KIT_EXT2], 'One 5BC because it has a motor, and a second 5BC because it has a fuel-burning cooking, heating or refrigerating appliance.', { noun: 'extinguisher', key: 'deck2:kit-fire' }),
+        list('From memory, name all 13 items on the Transport Canada list for a 6–9 m auxiliary sailboat with a stove.', [KIT_PFD, KIT_LINE, KIT_REBOARD, KIT_PADDLE, KIT_BAILER, KIT_LIGHT, KIT_FLARES, KIT_SOUND, KIT_NAVLIGHTS, KIT_COMPASS, KIT_RADAR, KIT_EXT, KIT_EXT2], KIT_ALL_WHY, { noun: 'item', key: 'deck2:kit-all' }),
+        list('Name the 4 ways the 9–12 m list differs from the 6–9 m list.', [
+          ['Both a heaving line and a lifebuoy', 'heaving line and lifebuoy', 'lifebuoy and heaving line', 'both heaving line and lifebuoy', 'heaving line and life ring', 'life ring and heaving line', 'both'],
+          ['Anchor with 30 m of rode (no paddle option)', 'anchor with 30 m of rode', 'anchor with 30 m rode', 'anchor and 30 m of rode', '30 m of rode', '30 m rode', '30 m anchor rode', '30 m'],
+          ['12 flares', 'twelve flares', '12'],
+          ['10BC extinguishers', '10bc', '10bc extinguisher', '10bc fire extinguisher', '10 bc'],
+        ], 'Over 9 m: both a heaving line and a lifebuoy (not either), an anchor with 30 m of rode (no paddle option), 12 flares instead of 6, and 10BC extinguishers instead of 5BC. Navigation lights and the compass also lose their small-boat exceptions.', { noun: 'difference', key: 'deck2:kit-large' }),
+        fill('Flares aren’t required on a river, canal or lake where you can never be more than what distance from shore?', ['1 nm', '1 nautical mile', 'one nautical mile', 'one nm', '1 mile', 'one mile', '1.852 km', '1852 m'], 'One nautical mile (1.852 km). The other exemption is a boat with no sleeping quarters in, or preparing for, an official competition.', 'Distance'),
         num('Distress flares are valid for how many years from the date of manufacture?', 4, 'years', 'Four years from the date of manufacture (handout sample exam, Section A, question 8). Check the date stamped on each flare.', 0),
         num('How long must the buoyant heaving line be?', 15, 'm', 'At least 15 m. On a 6–9 m boat a lifebuoy attached to a 15 m buoyant line can replace it; a 9–12 m boat needs both.', 0),
         num('How many flares must a 6–9 m sailboat carry (where flares are required)?', 6, 'flares', 'Six flares of Type A, B, C or D, no more than two of them Type D (smoke).', 0),
@@ -955,6 +985,10 @@ export const gear: Section = {
         tf('A 6–9 m sailboat may carry a manual propelling device (such as a paddle) instead of an anchor and 15 m of rode.', true, 'On the 6–9 m list it’s either a manual propelling device or an anchor with 15 m of rode. A 9–12 m boat must carry the anchor with 30 m of rode.'),
         tf('A 9–12 m sailboat may carry either a heaving line or a lifebuoy, like a 6–9 m boat.', false, 'Over 9 m you need both: a 15 m buoyant heaving line and a lifebuoy attached to a 15 m buoyant line. Under 9 m, either one is enough.'),
         multiFrom('Which are on the Transport Canada list for a 6–9 m sailboat? (Select all that apply.)', ['A properly sized PFD or lifejacket for each person', 'A watertight flashlight', 'A bailer or manual bilge pump', 'A sound-signalling device'], ['A life raft', 'A VHF radio', 'An EPIRB', 'A 30 m anchor rode'], 'The 6–9 m list: PFDs, heaving line or lifebuoy, reboarding device (freeboard over 0.5 m), paddle or anchor with 15 m rode, bailer or manual pump, watertight flashlight, 6 flares, sound-signalling device, navigation lights, compass, radar reflector, and 5BC extinguisher(s). A VHF, EPIRB and life raft aren’t required.'),
+        mc('When is a bailer or manual bilge pump NOT required?', 'When the boat can’t hold enough water to capsize, or its watertight compartments are sealed', ['When the boat has an electric bilge pump fitted', 'When the boat stays within 1 nm of shore', 'When the boat only sails by day in good weather'], 'Two exceptions (Section II slide 7): a boat that can’t hold enough water to make it capsize, or one whose watertight compartments are sealed and not readily accessible. An electric pump doesn’t replace the manual one.'),
+        tf('The radar reflector requirement applies to boats under 20 m, or built mostly of non-metallic materials.', true, 'Section II slide 7: under 20 m or mostly non-metallic, which covers almost every Basic Cruising boat. Then the exceptions apply: too small or far from radar navigation for one to be practical, or light traffic, daylight and good conditions.'),
+        mc('Why carry a watertight flashlight even on a boat with electric lights?', 'If the electrics fail, it may be your only way to signal for help', ['Transport Canada inspects it in place of navigation lights', 'It is needed to read the compass in daylight', 'It replaces the flares on boats under 9 m'], 'After an electrical failure the watertight flashlight may be your only signal (Section II slide 15). It doesn’t replace flares or navigation lights.'),
+        tf('Flares are required on a boat sailing on the ocean.', true, 'Yes. The exemption only covers a river, canal or lake where you can never be more than 1 nm from shore; any ocean, and navigable rivers that open onto bigger water, need flares.'),
         { kind: 'match', prompt: 'Match each item to its 6–9 m requirement.', pairs: [['Heaving line', 'Buoyant, 15 m (or a lifebuoy on a 15 m line)'], ['Flares', '6 (no more than 2 smoke)'], ['Fire extinguisher', '5BC'], ['Anchor', '15 m of rode (or a paddle instead)']], explain: '6–9 m sailboat: a 15 m buoyant heaving line or a lifebuoy on a 15 m line; 6 flares, no more than 2 of them smoke; a 5BC extinguisher if it has a motor; an anchor with 15 m of rode or a manual propelling device.' },
       ]),
       ...inLesson('recommended', [
@@ -978,6 +1012,15 @@ export const gear: Section = {
         tf('Putting a PFD on in cold water is quick and easy, so it’s fine to keep it handy rather than wear it.', false, 'In cold water you gasp, your fingers go numb within minutes, and waves and heavy clothes get in the way. Wear it.'),
         mc('Where should you aim when throwing a heaving line to someone in the water?', 'Past them, and upwind or up-current of them', ['Short of them, so the line doesn’t hit them', 'Directly at their head, so they can’t miss it', 'Downwind of them, so they swim to the line'], 'Throw beyond the person and upwind or up-current, so the line drifts down onto them. Then pull them in steadily.'),
         tf('Before throwing a heaving line, keep hold of the bitter end (or stand on it).', true, 'Otherwise the whole line goes overboard with the throw.'),
+        mc('How should you clean a PFD?', 'Mild soap and running water, then air-dry', ['Have it dry-cleaned once a season', 'Scrub it with bleach to kill mould', 'Wash it hot and dry it on a heater'], 'Mild soap and running water, then air-dry away from direct heat (Section II slide 19). Dry-cleaning, harsh chemicals and heat damage the foam and fabric.'),
+        fill('Besides running water, what should you use to clean a PFD?', ['mild soap', 'soap', 'mild detergent', 'gentle soap', 'soap and water', 'mild soap and water', 'mild soap and running water'], 'Mild soap and running water. Never dry-clean it.', 'What to use'),
+        tf('To check a PFD’s straps, tug on each one to make sure it’s firmly attached and shows no wear.', true, 'Tug the straps, and keep straps, buckles and zips clean and working (Section II slide 19).'),
+        {
+          kind: 'order',
+          prompt: 'Put the steps of a PFD buoyancy check in order.',
+          items: ['Put it on and fasten every strap', 'Get into a pool or wade out from shore', 'Bend your knees and lean back', 'Check how well it floats you, with your chin clear'],
+          explain: 'Fasten it, get into a pool or wade out (the slides say waist-deep; this app’s lesson says chest-deep), bend your knees, and see how well it floats you. Do it regularly.',
+        },
         tf('A PFD that fits you snugly should ride up over your chin when lifted by the shoulders.', false, 'If it rides up past your chin or ears it’s too big or too loose.'),
       ]),
       ...inLesson('stowage', [
@@ -985,6 +1028,7 @@ export const gear: Section = {
         fill('Name the soft tapered bungs kept tied to each through-hull fitting.', ['soft wooden plugs', 'wooden plugs', 'soft wood plugs', 'plugs', 'bungs', 'wooden bungs', 'through hull plugs', 'damage control plugs'], 'Soft wooden plugs: hammered into a failed through-hull to stop the water. Handout sample exam, Section A, question 3.', 'Name them'),
         mc('What is the purpose of soft wooden plugs, and where are they kept?', 'To plug a failed through-hull; tied to each through-hull fitting', ['To stop the anchor locker draining; in the anchor locker', 'To seal the fuel tank vent; in the engine box', 'To plug the cockpit drains; in a cockpit locker'], 'Handout answer: to plug holes in the hull and stop water coming in; secured to the through-hulls so one is right there if a fitting or hose fails.'),
         multiFrom('Why is gear kept stowed in assigned places? (Select all that apply.)', ['So anyone can find it fast in an emergency, even in the dark', 'So it doesn’t fly around when the boat heels or pitches', 'To keep walkways clear of trip hazards'], ['Because Transport Canada inspects locker labels', 'So the boat floats level on its waterline', 'So the crew never has to go below underway'], 'In an emergency there’s no time to search, and loose gear on a heeling boat becomes a projectile or trip hazard. It’s about safety, not looks.'),
+        tf('Labelling where each piece of gear is stored is recommended.', true, 'Section II slide 18: give all gear a set place, and label the storage spots so anyone aboard can find things. It’s recommended, not something Transport Canada inspects.'),
         multiFrom('Which belong in a waterproof emergency kit? (Select all that apply.)', ['Handheld VHF', 'Flashlight', 'First-aid kit', 'Whistle', 'Thermal blanket', 'Drinking water'], ['Spare winch handle', 'Spare impeller for the engine', 'Ship’s logbook', 'Bosun’s chair'], 'The grab bag holds what you need to call for help and survive a few hours off the boat: VHF, flares and whistle, flashlight, first aid, water, a thermal blanket. Boat maintenance gear stays aboard.'),
       ]),
     ],

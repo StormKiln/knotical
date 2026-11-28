@@ -171,7 +171,7 @@ export default function ReviewPage() {
               Your deck is empty
             </h2>
             <p>
-              Every question you answer in a quiz, a lesson check or the mock exam is remembered here. Ones you miss come back the next day; ones you get right come back after {BOX_GAPS_DAYS.join(', ')} days.
+              Every question you answer in a quiz, a lesson check or the mock exam is remembered here. Ones you miss come back the next day; ones you get right come back after {BOX_GAPS_DAYS.slice(1).join(', ')} days, longer each time.
             </p>
             <div className="home-actions">
               <button className="btn" onClick={() => nav('/')}>

@@ -42,11 +42,11 @@ const dayToTs = (day: number) => {
 describe('Leitner scheduling (default 1, 3, 7, 14, 30 days)', () => {
   it('uses the owner-decided gaps', () => expect([...BOX_GAPS_DAYS]).toEqual([1, 3, 7, 14, 30]))
 
-  it('a first right answer is box 1, due the next day', () => {
+  it('a first-ever right answer enters at box 2, due in 3 days', () => {
     const now = at(2026, 3, 10)
     const e = applyAnswer(undefined, meta, true, now)
-    expect(e).toMatchObject({ box: 1, attempts: 1, correct: 1, lastOk: true })
-    expect(dueDay(e)).toBe(dayOf(now) + 1)
+    expect(e).toMatchObject({ box: 2, attempts: 1, correct: 1, lastOk: true })
+    expect(dueDay(e)).toBe(dayOf(now) + 3)
   })
 
   it('climbs the ladder one box per right answer and stops at the top', () => {
@@ -56,13 +56,21 @@ describe('Leitner scheduling (default 1, 3, 7, 14, 30 days)', () => {
       e = applyAnswer(e, meta, true, 1)
       boxes.push(e.box)
     }
-    expect(boxes).toEqual([1, 2, 3, 4, 5, 5, 5, 5])
+    expect(boxes).toEqual([2, 3, 4, 5, 5, 5, 5, 5])
     expect(gapDays(5, 1)).toBe(30)
   })
 
-  it('walks 1, 3, 7, 14, 30 days between reviews', () => {
+  it('walks 3, 7, 14, 30, 30 days between reviews after a first right answer', () => {
     const { days } = climb(at(2026, 3, 1), 6)
-    expect(days.slice(1).map((d, i) => d - days[i])).toEqual([1, 3, 7, 14, 30])
+    expect(days.slice(1).map((d, i) => d - days[i])).toEqual([3, 7, 14, 30, 30])
+  })
+
+  it('a right answer after a miss climbs from box 0 to box 1 (due the next day)', () => {
+    const now = at(2026, 3, 10)
+    const missed = applyAnswer(undefined, meta, false, now)
+    const fixed = applyAnswer(missed, meta, true, now)
+    expect(fixed.box).toBe(1)
+    expect(dueDay(fixed)).toBe(dayOf(now) + 1)
   })
 
   it('a miss sends the item back to box 0, due tomorrow, and keeps the counts', () => {
@@ -75,7 +83,7 @@ describe('Leitner scheduling (default 1, 3, 7, 14, 30 days)', () => {
   })
 
   it('is due from the start of the due day, not 24 hours later', () => {
-    const e = applyAnswer(undefined, meta, true, at(2026, 3, 10, 22)) // 10 pm
+    const e = applyAnswer(undefined, meta, false, at(2026, 3, 10, 22)) // missed at 10 pm
     expect(isDue(e, at(2026, 3, 10, 23))).toBe(false)
     expect(isDue(e, at(2026, 3, 11, 7))).toBe(true) // 7 am next day
   })

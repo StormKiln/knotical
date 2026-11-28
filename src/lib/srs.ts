@@ -90,7 +90,8 @@ export const isDue = (e: HistoryEntry, now: number, examDate?: string) => dueDay
 
 /** The entry after one more answer. `prev` is undefined the first time an item is seen. */
 export function applyAnswer(prev: HistoryEntry | undefined, meta: { sec: string; lesson?: string; kind: string }, correct: boolean, now: number): HistoryEntry {
-  const box = correct ? Math.min((prev?.box ?? 0) + 1, MAX_BOX) : 0
+  // a miss starts over; a right answer climbs one box; a first-ever right answer enters at box 2 (3 days), so an exam's worth of known items does not flood tomorrow
+  const box = !correct ? 0 : prev ? Math.min(prev.box + 1, MAX_BOX) : 2
   const lesson = meta.lesson ?? prev?.lesson
   return {
     sec: meta.sec,

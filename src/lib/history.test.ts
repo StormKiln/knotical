@@ -27,7 +27,7 @@ describe('migration from saves made before the review deck', () => {
     history.recordAnswer('parts:mcq:abc', { sec: 'parts', kind: 'mcq' }, true, at(2026, 3, 10))
     const saved = JSON.parse(mem.get('knotical:v1')!)
     expect(saved).toMatchObject(OLD_SAVE)
-    expect(saved.history['parts:mcq:abc']).toMatchObject({ sec: 'parts', box: 1 })
+    expect(saved.history['parts:mcq:abc']).toMatchObject({ sec: 'parts', box: 2 })
     expect(progress.getProgress().best.parts).toBe(80)
   })
   it('quiz scoring does not disturb history, and reset clears everything', async () => {
@@ -75,8 +75,8 @@ describe('the history API', () => {
     history.recordAnswer('a:mcq:2', { sec: 'a', kind: 'mcq' }, true, t)
     history.recordAnswer('b:mcq:1', { sec: 'b', kind: 'mcq' }, true, t - 5 * 86_400_000)
     const now = at(2026, 3, 11, 8)
-    expect(history.dueItems({ now }).map(d => d.id)).toEqual(['a:mcq:1', 'b:mcq:1', 'a:mcq:2'])
-    expect(history.dueCount('a', now)).toBe(2)
+    expect(history.dueItems({ now }).map(d => d.id)).toEqual(['a:mcq:1', 'b:mcq:1']) // a:mcq:2 was right first time, so it waits 3 days
+    expect(history.dueCount('a', now)).toBe(1)
     expect(history.dueCount(undefined, at(2026, 3, 10, 20))).toBe(1)
     expect(history.dueItems({ now, limit: 1 })).toHaveLength(1)
   })
@@ -122,7 +122,7 @@ describe('the history API', () => {
     vi.resetModules()
     const history = await import('./history')
     expect(() => history.recordAnswer('a:mcq:1', { sec: 'a', kind: 'mcq' }, true)).not.toThrow()
-    expect(history.getItemHistory('a:mcq:1')?.box).toBe(1)
+    expect(history.getItemHistory('a:mcq:1')?.box).toBe(2)
   })
 })
 

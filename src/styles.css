@@ -5514,6 +5514,29 @@ strong.starboard {
 }
 /* ---- end directions label ---- */
 
+/* ---- Section I parts: deck plan and bow-on rig views (#101, #119) ---- */
+.anatomy > .segmented {
+  margin-bottom: 10px;
+}
+.anatomy-card[data-corner='below'] {
+  position: static;
+  max-width: none;
+  margin-top: 8px;
+}
+.boat-profile.rig-front {
+  max-width: 420px;
+  margin: 0 auto;
+}
+.label-stage .boat-profile.rig-front {
+  max-width: 460px;
+}
+.deck-plan-tags text {
+  font-family: var(--serif);
+  font-size: 18px;
+  fill: #1c2733;
+}
+/* ---- end Section I parts views ---- */
+
 /* ===== sec1 wind: wind and points-of-sail figures (#106, #114) ===== */
 .figure .wind-fig {
   width: 100%;

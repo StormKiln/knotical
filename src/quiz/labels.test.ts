@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { SECTIONS } from '../content'
-import { directionPinsFit, labelBoat, labelDirections, labelDock, labelPoints, labelRig, labelSail, labelSymbols, labelWind } from './labels'
+import { directionPinsFit, labelBoat, labelDeck, labelDirections, labelDock, labelPoints, labelRig, labelRigFront, labelSail, labelSymbols, labelWind } from './labels'
 import { SCENE } from '../visuals/windGeometry'
 import { EXAM_LABEL_MARKS, buildExam, buildLessonCheck, isLabelItem, resolve } from './helpers'
 import { LABEL_PASS, answerText, earnedMarks, gradeLabel, isPerfect, labelPassed, marksOf } from './grade'
 import { questionIdIn } from './itemId'
 import { problems } from '../test/validate'
-import { BOAT_BOUNDS, choosePins, clash, fits, headOf } from '../visuals/labelPins'
-import { PARTS } from '../content/parts'
+import { BOAT_BOUNDS, DECK_BOUNDS, RIG_FRONT_BOUNDS, choosePins, clash, fits, headOf } from '../visuals/labelPins'
+import { DECK_PARTS, PARTS, RIG_FRONT_PARTS } from '../content/parts'
 import { seedRandom } from '../test/seed'
 import type { Label } from './types'
 
@@ -15,7 +15,7 @@ beforeEach(() => {
   seedRandom()
 })
 
-const gens = { boat: labelBoat, sail: labelSail, rig: labelRig, symbols: labelSymbols, points: labelPoints, dock: labelDock, directions: labelDirections, wind: labelWind }
+const gens = { boat: labelBoat, sail: labelSail, rig: labelRig, symbols: labelSymbols, points: labelPoints, dock: labelDock, directions: labelDirections, wind: labelWind, deck: labelDeck, rigfront: labelRigFront }
 
 describe('label generators', () => {
   for (const [name, gen] of Object.entries(gens)) {
@@ -90,6 +90,24 @@ describe('label generators', () => {
     swapped[pin('ahead')] = 'forward'
     swapped[pin('forward')] = 'ahead'
     expect(gradeLabel(q, swapped).got).toBe(4)
+  })
+
+  it('deck and bow-on rig pins stay inside their own diagrams, apart, on their parts, and the deck always has the six areas', () => {
+    for (let i = 0; i < 150; i++) {
+      for (const [q, parts, bounds] of [
+        [labelDeck(), DECK_PARTS, DECK_BOUNDS],
+        [labelRigFront(), RIG_FRONT_PARTS, RIG_FRONT_BOUNDS],
+      ] as const) {
+        const placed = q.pins.map(p => ({ x: p.x!, y: p.y!, dir: p.dir! }))
+        placed.forEach((a, j) => {
+          expect(fits(a, a.dir, bounds), q.diagram).toBe(true)
+          for (const b of placed.slice(j + 1)) expect(clash(a, b), q.diagram).toBe(false)
+        })
+        for (const p of q.pins) expect([p.x, p.y]).toEqual((({ x, y }) => [x, y])(parts.find(x => x.id === p.id)!))
+        if (q.diagram === 'deck') for (const id of ['foredeck', 'cabin', 'hatch', 'cockpit', 'lazarette', 'transom']) expect(q.pins.some(p => p.id === id), id).toBe(true)
+        else expect(q.pins).toHaveLength(RIG_FRONT_PARTS.length)
+      }
+    }
   })
 
   it('a pin head hangs clear of its own tip, above or below', () => {
@@ -169,7 +187,7 @@ describe('gradeLabel', () => {
 describe('label questions in the course', () => {
   const labelItems = SECTIONS.flatMap(s => s.bank.items.filter(isLabelItem).map(item => ({ s, item })))
   it('every diagram is in a bank, tagged with a lesson that exists', () => {
-    expect(labelItems.map(x => (resolve(x.item) as Label).diagram).sort()).toEqual(['boat', 'directions', 'dock', 'points', 'rig', 'sail', 'symbols', 'wind'])
+    expect(labelItems.map(x => (resolve(x.item) as Label).diagram).sort()).toEqual(['boat', 'deck', 'directions', 'dock', 'points', 'rig', 'rigfront', 'sail', 'symbols', 'wind'])
     for (const { s, item } of labelItems) {
       const q = resolve(item)
       expect(s.lessons.some(l => l.id === q.lesson), `${s.id}/${q.lesson}`).toBe(true)
@@ -193,7 +211,7 @@ describe('label questions in the course', () => {
   it('every variant turns up in exams', () => {
     const seen = new Set<string>()
     for (let i = 0; i < 80; i++) for (const q of buildExam(banks, 40)) if (q.kind === 'label') seen.add(q.diagram)
-    expect(seen).toEqual(new Set(['boat', 'sail', 'rig', 'symbols', 'points', 'dock', 'directions', 'wind']))
+    expect(seen).toEqual(new Set(['boat', 'sail', 'rig', 'symbols', 'points', 'dock', 'directions', 'wind', 'deck', 'rigfront']))
   })
 })
 

@@ -11,10 +11,11 @@ import { ByTheLee } from '../components/widgets/ByTheLee'
 import { PARTS, MORE_TERMS, PART_TERM_ALIASES } from './parts'
 import { FURLER_PARTS, HANKED_VS_FURLING, HEADSAILS, MAINSAIL_FITTINGS, REEF_DEFINITION, REEF_TIGHTNESS, RIGS, SAIL_CATEGORIES, SAIL_CATEGORY_ANSWERS, SAIL_PART_ALIASES, SAIL_PART_GROUPS, SAIL_PART_LESSON, SAIL_PART_TERMS, SHEET_LEAD } from './sails'
 import { fill, glossary, list, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
-import { labelBoat, labelDirections, labelPoints, labelRig, labelSail, labelWind } from '../quiz/labels'
+import { labelBoat, labelDeck, labelDirections, labelPoints, labelRig, labelRigFront, labelSail, labelWind } from '../quiz/labels'
 import { pick, sample, coin } from '../lib/random'
 import type { BankItem, Question } from '../quiz/types'
-import { POINTS, headingFor, norm, pointOfSail, tackOf, twa } from '../visuals/sailing'
+import { BANDS, POINTS, headingFor, norm, pointOfSail, tackOf, twa } from '../visuals/sailing'
+import { windName } from '../visuals/windGeometry'
 import { TopBoat } from '../visuals/TopBoat'
 import { HeadUpBearAwayFigure, LeewayFigure, PointsStrip, SailingCircleFigure, WindSidesFigure } from '../visuals/WindFigures'
 import type { RowBoat } from '../visuals/spec'
@@ -69,7 +70,7 @@ export const parts: Section = {
         <>
           <p>Every part of a boat has a name, and on the water you need them to be instant. “Ease the vang”, “check the turnbuckle”, “fender off the pushpit” only help if everyone knows what they point at. Sailing has a language of its own, and it matters most when conditions are poor: a crew that means exactly the same thing by each word works together faster and avoids accidents. Tap any dot, or pick a name from the list.</p>
           <AnatomyExplorer />
-          <p>Seen from above, the deck divides into areas you’ll hear named in every lesson, from bow to stern:</p>
+          <p>Seen from above (switch the explorer to <strong>Top</strong>), the deck divides into areas you’ll hear named in every lesson, from bow to stern:</p>
           <Legend items={termsOf(['Foredeck', 'Cabin', 'Hatch', 'Cockpit', 'Lazarette', 'Transom'])} />
           <p>A few more words for the hull and deck:</p>
           <Legend items={termsOf(['Beam', 'Ballast', 'Toe rail', 'Anchor locker', 'Bow roller', 'Sole', 'Cockpit drains'])} />
@@ -181,6 +182,8 @@ export const parts: Section = {
             <strong>Standing rigging</strong> is the fixed wire that holds up the mast and the foresail. It doesn’t move while you sail, and it comes in three kinds: the <strong>forestay</strong> (from the bow), the <strong>backstay</strong> (from the stern) and the <strong>shrouds</strong> (from each side, for sideways support). <strong>Upper shrouds</strong> run to the top of the mast over the tips of the <strong>spreaders</strong>; <strong>lower shrouds</strong> join the mast part way down.
           </p>
           <Recall title="Standing rigging: name all three" items={['Forestay', 'Backstay', 'Shrouds']} />
+          <p>Seen from ahead, the shrouds make a tall triangle each side of the mast. Switch to the side view for the stays, boom and fittings.</p>
+          <AnatomyExplorer views={['front', 'side']} group="rig" />
           <p>Follow a shroud from the top of the mast down to the hull and you meet each fitting in turn:</p>
           <Steps
             items={[
@@ -211,7 +214,8 @@ export const parts: Section = {
       ...inLesson('explore', Array.from({ length: 24 }, () => hotspot)),
       ...inLesson('explore', [labelBoat]),
       ...inLesson('sails', [labelSail]),
-      ...inLesson('rigging', [labelRig]),
+      ...inLesson('explore', [labelDeck]),
+      ...inLesson('rigging', [labelRig, labelRigFront]),
       ...(() => {
         const items = glossary(PART_TERMS, {
           noun: 'part',
@@ -295,6 +299,54 @@ export const parts: Section = {
         mc('Which of these is standing rigging?', 'Shrouds', ['Halyards', 'Sheets', 'Outhaul'], 'Standing rigging is the fixed wire that holds the mast up: shrouds and stays. Halyards, sheets and the outhaul are running rigging, adjusted while sailing.'),
         mc('Which of these is running rigging?', 'Halyards', ['Forestay', 'Shrouds', 'Backstay'], 'Halyards raise the sails and are adjusted while sailing, so they are running rigging. Forestay, backstay and shrouds are standing rigging.'),
       ]),
+      // Section I Part A deck: recall items (#103)
+      ...inLesson('explore', [
+        { ...tf('The bow is the rear part of the hull.', false, 'False: the bow is the forward (front) part of the hull, shaped to cut through the water. The rear part is the stern. (Part A deck quiz.)'), key: 'deckA:bow-rear' },
+        fill('Name the part: the forward part of the hull, shaped to cut through the water, where the forestay is attached.', ['bow'], 'Bow: the forward part of the hull. The forestay is attached there, and it often has an anchor locker and a bow roller.', 'Type the part'),
+        fill('Name the part: the back part of the hull, where the backstay is attached and a stern-hung rudder’s gudgeons are mounted.', ['stern'], 'Stern: the back (aft) part of the hull. Its back face is the transom.', 'Type the part'),
+        fill('Name the part: the low rail along both sides of the boat where the hull meets the deck.', ['toe rail', 'toerail', 'toe-rail', 'toe rails'], 'Toe rail: usually aluminium, sometimes wood or moulded fibreglass. It runs the full length of the boat on both sides.', 'Type the part'),
+        fill('Name the part: the surface that closes off the stern, the back face of the hull.', ['transom'], 'Transom: it can be flat or curved, upright or raked. A transom-hung rudder hangs on it by pintles and gudgeons.', 'Type the part'),
+        fill('Name the part: the deck at the front of the boat, forward of the cabin.', ['foredeck', 'fore deck', 'fore-deck'], 'Foredeck: where the crew work the anchor and the headsail.', 'Type the part'),
+        fill('Name the part: a storage locker under the cockpit seats, whose lid you sit on.', ['lazarette', 'lazaret', 'lazarette locker', 'lazarettes', 'cockpit locker'], 'Lazarette: a storage locker for gear; its lid doubles as a seat.', 'Type the part'),
+        fill('Name the part: the sealable door and sliding cover that close off the cabin from the cockpit.', ['hatch', 'companionway hatch', 'companionway', 'hatches'], 'Hatch: on the course’s deck plan it is the hatch to the companionway, the way below.', 'Type the part'),
+        fill('Name the part: the stainless-steel guard rail around the stern.', ['pushpit', 'stern pulpit'], 'Pushpit: the stern’s guard rail. The one around the bow is the pulpit.', 'Type the part'),
+        fill('Name the part: the stainless-steel guard rail around the bow.', ['pulpit', 'bow pulpit'], 'Pulpit: the bow’s guard rail, where the lifelines start. The one around the stern is the pushpit.', 'Type the part'),
+        fill('Name the parts: the stainless upright posts along the deck edge that hold up the lifelines.', ['stanchions', 'stanchion'], 'Stanchions: they support the lifelines every few feet between the pushpit and the pulpit.', 'Type the parts'),
+        fill('The lifelines run from the pushpit at the stern to the ___ at the bow.', ['pulpit', 'bow pulpit'], 'The pulpit. Lifelines run from the pushpit (stern) to the pulpit (bow), held up by the stanchions in between.', 'Type the part'),
+        fill('Name the term: the weight carried low in the boat, mostly in the keel, that stops it capsizing.', ['ballast'], 'Ballast: it resists the heeling force of wind and waves on the beam.', 'Type the term'),
+        fill('Name the term: the width of the boat at its widest point.', ['beam'], 'Beam: usually near the shrouds, about halfway along. The word is also used for the side of the boat (wind “on the beam”).', 'Type the term'),
+        fill('Name the part: the floor of the cockpit (or the cabin).', ['sole', 'cockpit sole', 'cabin sole'], 'Sole: the floor. Drains in the cockpit sole make the cockpit self-bailing.', 'Type the part'),
+        multiFrom('What does the keel do? (Select all that apply.)', ['Carries ballast, so the boat doesn’t capsize', 'Steadies the boat from side to side', 'Resists leeway (sliding sideways)'], ['Steers the boat', 'Holds up the mast', 'Keeps the cockpit dry'], 'The keel’s ballast keeps the boat upright against wind and waves on the beam, and its fin steadies the boat and resists leeway. The rudder steers; the standing rigging holds up the mast.'),
+        multiFrom('What is found at the bow? (Select all that apply.)', ['The forestay’s attachment', 'The anchor locker', 'The bow roller', 'The pulpit'], ['The backstay’s attachment', 'The rudder’s gudgeons', 'The pushpit', 'The lazarettes'], 'At the bow: the forestay (on the stemhead fitting), the anchor locker for the rode, the bow roller that carries the anchor, and the pulpit. The backstay, gudgeons, pushpit and lazarettes are aft.'),
+        multiFrom('What is found at the stern? (Select all that apply.)', ['The backstay’s attachment', 'The gudgeons for a transom-hung rudder', 'The pushpit', 'The transom'], ['The forestay’s attachment', 'The bow roller', 'The anchor locker', 'The pulpit'], 'At the stern: the backstay, the gudgeons that hang a transom-hung rudder, the pushpit and the transom itself. The forestay, bow roller, anchor locker and pulpit are at the bow.'),
+        mc('Going ahead, you push the tiller to port. Which way does the bow turn?', 'To starboard', ['To port', 'It doesn’t turn; only the stern moves', 'It depends on the wind'], 'The tiller swings the rudder the opposite way, so the bow turns away from the tiller: tiller to port, bow to starboard. A wheel works the other way round: turn it the way you want the bow to go.'),
+        { kind: 'hotspot', prompt: 'Tap the toe rail on the diagram.', target: 'toerail', explain: 'Toe rail: the low rail along the join of hull and deck.' },
+        { kind: 'hotspot', prompt: 'Tap the transom on the diagram.', target: 'transom', explain: 'Transom: the back face of the hull; the rudder hangs on it.' },
+        { kind: 'hotspot', prompt: 'Tap the foredeck on the diagram.', target: 'foredeck', explain: 'Foredeck: the deck forward of the cabin and mast.' },
+      ]),
+      // Section I Part B deck: recall items (#121, #118)
+      ...inLesson('rigging', [
+        fill('Name the stay: the wire that supports the mast from the bow.', ['forestay', 'fore stay', 'headstay', 'head stay'], 'Forestay: masthead to the bow (on the stemhead fitting). The headsail is set on it.', 'Type the stay'),
+        fill('Name the stay: the wire that supports the mast from the stern.', ['backstay', 'back stay'], 'Backstay: masthead to the stern.', 'Type the stay'),
+        fill('Name the wires that support the mast from side to side.', ['shrouds', 'shroud'], 'Shrouds: one or more each side. With the forestay and backstay they make up the standing rigging.', 'Type the wires'),
+        fill('Name the line: it holds up the aft end of the boom when the mainsail is down or off the boat.', ['topping lift', 'toppinglift', 'topping-lift'], 'Topping lift: from the masthead to the end of the boom.', 'Type the line'),
+        fill('Name the line: it pulls the clew out to the end of the boom and flattens the foot of the mainsail.', ['outhaul', 'out haul'], 'Outhaul: tighten it to flatten the foot, ease it for a fuller sail.', 'Type the line'),
+        fill('Name the fitting: a block and tackle from the base of the mast to part way along the boom that pulls the boom down.', ['boom vang', 'vang', 'kicker', 'boomvang', 'kicking strap'], 'Boom vang (kicker): it stops the boom rising, which keeps the mainsail’s leech from twisting open.', 'Type the fitting'),
+        fill('Name the fitting: where the forestay is attached at the bow.', ['stemhead fitting', 'stemhead', 'stem fitting', 'stem head fitting', 'stemhead chainplate'], 'Stemhead fitting: the forestay’s chainplate, at the top of the stem.', 'Type the fitting'),
+        fill('Name the parts: horizontal struts that hold the shrouds out from the mast.', ['spreaders', 'spreader', 'crosstrees'], 'Spreaders: holding the shrouds out widens their angle to the mast, which makes the rig stronger.', 'Type the parts'),
+        fill('Name the yarns or fabric strips tied in pairs to the port and starboard shrouds to show the wind.', ['telltales', 'telltale', 'tell tales', 'tell-tales', 'shroud telltales'], 'Telltales: the course defines them on the shrouds first. They are also sewn near a sail’s luff as a trimming guide.', 'Type the name'),
+        mc('Where does the course say telltales are tied, and how are they used?', 'On the shrouds, in pairs: one on the port shroud, one on the starboard', ['On the backstay, one at the top and one at the bottom', 'On the boom end, to show the sail’s twist', 'On the stanchions, one at each post along the lifelines'], 'Shroud telltales are tied in pairs, port and starboard, and stream out to show the wind. Telltales can also be attached to a sail as a guide to trim.'),
+        tf('Telltales tied to the shrouds show which way the wind is blowing over the boat.', true, 'They stream away from the wind, so a glance at the shrouds tells you where it is coming from.'),
+        mc('How do you adjust a turnbuckle?', 'Rotate its body (frame) to shorten or lengthen it', ['Slide it up or down the shroud', 'Tighten the clevis pin at the chainplate', 'Haul on a tackle at the masthead'], 'Turning the body screws both threaded ends in or out together, tightening or easing the shroud or stay. It sits between the wire and the chainplate.'),
+        {
+          kind: 'order',
+          prompt: 'Follow a shroud from the top of the mast down to the hull. Put the parts in order.',
+          items: ['Tang', 'Shroud', 'Turnbuckle', 'Chainplate', 'Hull'],
+          explain: 'The tang on the mast holds the shroud’s top end; the shroud (held out by a spreader) runs down to a turnbuckle for tension, which is pinned to a chainplate set into the hull.',
+        },
+        multiFrom('Which of these are standing rigging? (Select all that apply.)', ['Forestay', 'Backstay', 'Shrouds'], ['Halyards', 'Sheets', 'Outhaul', 'Topping lift'], 'Standing rigging is the fixed wire holding up the mast and foresail: forestay, backstay and shrouds. Halyards, sheets, outhaul and topping lift are running rigging, worked while sailing.'),
+        fill('Name the parts: the drains in the cockpit floor that make a cockpit self-bailing.', ['cockpit drains', 'drains', 'cockpit drain', 'scuppers'], 'Cockpit drains in the sole let water run straight back out on its own.', 'Type the parts'),
+      ]),
     ],
   },
 }
@@ -347,6 +399,66 @@ const leewardQ = (): Question => {
     `Boat ${leeLabel} is further downwind (lower in the picture, away from where the wind comes from), so it is the leeward boat; Boat ${windLabel} is the windward boat. On the same tack the windward boat keeps clear (Rule 12). Handout sample exam, Section A, question 6.`,
     { type: 'row', scenario: { boats } },
   )
+}
+
+
+/* ---- Section I Part D and E deck quizzes (#107, #116) ---- */
+
+const WIND_ADJ_ALT: Record<string, string[]> = {
+  N: ['north', 'northerly', 'N'],
+  NE: ['northeast', 'north east', 'north-east', 'northeasterly', 'north easterly', 'north-easterly', 'NE'],
+  E: ['east', 'easterly', 'E'],
+  SE: ['southeast', 'south east', 'south-east', 'southeasterly', 'south easterly', 'south-easterly', 'SE'],
+  S: ['south', 'southerly', 'S'],
+  SW: ['southwest', 'south west', 'south-west', 'southwesterly', 'south westerly', 'south-westerly', 'SW'],
+  W: ['west', 'westerly', 'W'],
+  NW: ['northwest', 'north west', 'north-west', 'northwesterly', 'north westerly', 'north-westerly', 'NW'],
+}
+
+/** Compass picture: name the wind (Part D quiz: wind is named for where it blows from). */
+const nameTheWindQ = (): Question => {
+  const from = pick([0, 45, 90, 135, 180, 225, 270, 315])
+  const n = windName(from)
+  const to = windName(from + 180)
+  return {
+    ...fill('The arrow shows the wind. What do sailors call this wind? (e.g. “a south wind”)', WIND_ADJ_ALT[n.short].flatMap(w => [w, `${w} wind`]), `It blows from the ${n.word} towards the ${to.word}, and wind is always named for where it comes from: a ${n.word} (${n.adj}) wind. Section I Part D.`, 'Type the wind’s name'),
+    key: 'name-the-wind',
+    visual: { type: 'windfrom', from },
+  }
+}
+
+/** Picture: is this boat heading up or bearing away? (Part D, slides 15–16). */
+const turnQ = (): Question => {
+  const up = coin()
+  const p = pick(['Close reach', 'Beam reach', 'Broad reach'] as const)
+  const heading = headingFor(p, coin() ? 'port' : 'starboard')
+  return {
+    ...fill('The wind blows from the top. The arrow shows the boat turning. Is it heading up or bearing away?', up ? ['heading up', 'head up', 'luffing up', 'luff up'] : ['bearing away', 'bear away', 'bearing off', 'bear off'], up ? 'Heading up: the bow turns towards the direction the wind is coming from (Section I Part D). Sheets are hardened as you go.' : 'Bearing away (bearing off): the bow turns away from the direction the wind is coming from (Section I Part D). Sheets are eased as you go.', 'Heading up or bearing away?'),
+    key: 'turn-up-or-away',
+    visual: { type: 'turn', heading, up },
+  }
+}
+
+/** Read the point of sail from an angle given in words, not a picture (Part E, slides 16–21). */
+const angleQ = (): Question => {
+  const p = pick(POINTS)
+  const a = { 'Close-hauled': 45, 'Close reach': pick([55, 60, 65, 70, 75]), 'Beam reach': 90, 'Broad reach': pick([110, 120, 130, 140, 150]), Running: pick([170, 175, 180]) }[p]
+  const name = pointOfSail(a)
+  return {
+    ...mc(`The wind is about ${a}° off the bow. Which point of sail is the boat on?`, name, ORDER.filter(o => o !== name), `${name}: ${BANDS.find(b => b.name === name)!.range} (Section I Part E). Close reach is about 50–80°, beam reach 80–100°, broad reach 100–160°, and a run 160–180°.`),
+    key: 'angle-to-point',
+  }
+}
+
+/** On a run the tack is named opposite the boom (Part E, slides 8, 21). */
+const runTackQ = (): Question => {
+  const boom = coin() ? 'starboard' : 'port'
+  const tack = boom === 'starboard' ? 'Port tack' : 'Starboard tack'
+  return {
+    ...mc(`A boat is on a run, wind dead astern, with the boom out to ${boom}. Which tack is it on?`, tack, [tack === 'Port tack' ? 'Starboard tack' : 'Port tack', 'Neither: a run has no tack']),
+    explain: `On a run the tack is named for the side opposite the boom: boom to ${boom}, so ${tack.toLowerCase()} (Section I Part E, the deck's secondary definition of tack).`,
+    key: 'run-tack-boom',
+  }
 }
 
 export const sailing: Section = {
@@ -523,9 +635,64 @@ export const sailing: Section = {
       ...inLesson('directions', [labelDirections]),
       ...inLesson('directions', [
         ...glossary(DIRS, { noun: 'direction' }),
+        // Section I Part A deck quiz (#103): ahead/forward is the trap
+        { ...tf('At night, the port side of a boat shows a green sidelight and the starboard side a red one.', false, 'False: port is red and starboard is green (port wine is red). Part A deck quiz.'), key: 'deckA:sidelights' },
+        { ...tf('Port is the left side of the boat as you face the bow.', true, 'True. Starboard is the right side as you face the bow. Part A deck quiz.'), key: 'deckA:port-left' },
+        { ...tf('“Forward” means the area in front of the boat, in the water.', false, 'False: that is ahead. Ahead is off the boat in the water; forward is on board, towards the bow. Part A deck quiz.'), key: 'deckA:forward-water' },
+        { ...tf('“Ahead” means the area towards the bow, on board.', false, 'False: that is forward. Forward is on board towards the bow; ahead is in front of the boat, in the water. Part A deck quiz.'), key: 'deckA:ahead-onboard' },
+        mc('The area in front of the boat, in the water, is…', 'Ahead', ['Forward', 'Abeam', 'The bow'], 'Ahead: in the water, beyond the bow. Forward is on board, towards the bow; the bow is the front of the hull itself.'),
+        mc('A crew member walks from the cockpit towards the bow. Which way are they going?', 'Forward', ['Ahead', 'Abeam', 'Astern'], 'Forward: on board, towards the bow. Ahead describes something off the boat, in the water in front of it.'),
+        fill('What colour is the starboard sidelight?', ['green'], 'Green. Port is red.', 'Type the colour'),
+        fill('Name the side: the left side of the boat as you face the bow.', ['port'], 'Port: the left side facing the bow. It shows a red sidelight at night.', 'Type the side'),
+        fill('Name the position: on board, towards the bow.', ['forward', 'forwards', 'for’ard', 'forrard'], 'Forward. Ahead is in front of the boat in the water.', 'Type the position'),
+        fill('Name the position: on board, roughly in the middle of the boat, about where the mast and shrouds are.', ['amidships', 'midships', 'amidship'], 'Amidships: the centre of the boat, between the mast and the shrouds.', 'Type the position'),
+        fill('Name the position: out to the side in the water, at right angles to the boat.', ['abeam', 'on the beam'], 'Abeam: at right angles to the side of the boat, in the water.', 'Type the position'),
+        fill('Name the position: behind the boat, in the water.', ['astern'], 'Astern: behind the boat, in the water. Aft is on board, towards the stern.', 'Type the position'),
+        fill('Name the position: on board, towards the stern.', ['aft'], 'Aft: on board, towards the stern. Astern is behind the boat, in the water.', 'Type the position'),
       ]),
-      ...inLesson('wind', [labelWind, fill('Name the term: the leeward motion of a boat caused by the wind.', ['leeway'], 'Leeway: the sideways drift to leeward caused by the wind. (Handout sample exam, Section A, question 2b.)')]),
+      ...inLesson('wind', [
+        labelWind,
+        fill('Name the term: the leeward motion of a boat caused by the wind.', ['leeway'], 'Leeway: the sideways drift to leeward caused by the wind. (Handout sample exam, Section A, question 2b.)'),
+        nameTheWindQ,
+        nameTheWindQ,
+        turnQ,
+        turnQ,
+        fill('Fill in the blank: wind direction is always stated as the direction the wind blows _____.', ['from', 'from where it comes', 'from where it comes from'], 'From: a wind is named for where it comes from, never where it is going (Section I Part D quiz).', 'Type the missing word'),
+        fill('Fill in the blank: a wind blowing from the north is called a _____ wind.', ['north', 'northerly'], 'A north (northerly) wind: it blows from the north, towards the south (Section I Part D quiz).', 'Type the missing word'),
+        fill('Name the condition: the wind pushes sideways on the sails and hull, and over time the boat moves sideways.', ['leeway', 'making leeway'], 'Leeway: the boat slides to leeward, so its course over ground is downwind of its heading (Section I Part D quiz).', 'Type the term'),
+        tf('Going more slowly through the water reduces leeway.', false, 'False: the slower a boat moves through the water, the more leeway it makes (Section I Part D).'),
+        fill('Define “heading up” by naming it: turning the boat towards the direction the wind is blowing from.', ['heading up', 'head up', 'luffing up', 'luff up'], 'Heading up: turning towards where the wind comes from (Section I Part D quiz). The opposite is bearing away (bearing off).', 'Type the term'),
+        fill('Name the term: turning the bow away from the direction the wind is coming from.', ['bearing off', 'bearing away', 'bear off', 'bear away'], 'Bearing off, also called bearing away (Section I Part D uses both).', 'Type the term'),
+        fill('The side of the boat nearest the wind is the _____ side.', ['windward', 'weather', 'upwind'], 'Windward (also called upwind or to weather). The side away from the wind is the leeward side (Section I Part D).', 'Type the side'),
+        fill('The side of the boat away from the wind is the _____ side.', ['leeward', 'lee', 'downwind'], 'Leeward, said “lew-ard” (also the lee or downwind side). The side nearest the wind is windward (Section I Part D).', 'Type the side'),
+        fill('Headed up as far as you can while the boat still makes way, you are _____.', ['close-hauled', 'close hauled', 'closehauled'], 'Close-hauled: as close to the wind as the boat will sail and still make way. Any closer and you are in irons (Section I Part D).', 'Type the point of sail'),
+        fill('Sheltered from big waves just downwind of an island, you are in the _____ of the shore.', ['lee'], 'In the lee of the shore: the land upwind shelters you. Don’t confuse it with a lee shore, which is downwind of you and dangerous (Section I Part D).', 'Type the missing word'),
+        fill('The shore upwind of you, which shelters you from big waves, is also called the _____ shore.', ['weather', 'windward'], 'The weather shore: the wind blows off it towards you, so you are in its lee (Section I Part D).', 'Type the missing word'),
+        mc('Which statement about wind direction is correct?', 'A westerly wind blows from the west towards the east', ['A westerly wind blows from the east towards the west', 'A westerly wind blows along the west shore', 'Wind is named for the direction it is heading'], 'Wind is always named for where it comes from: a westerly blows from the west (Section I Part D).'),
+      ]),
       ...inLesson('circle', [labelPoints]),
+      ...inLesson('circle', [
+        num('About how many degrees off the wind does a typical cruising boat sail when close-hauled?', 45, '°', 'About 40–45°: as close to the wind as it can sail, sails sheeted in near the centreline (Section I Part E quiz).', 5),
+        fill('Name the point of sail: as close to the wind as the boat can sail, with the sails sheeted in near the centreline.', ['close-hauled', 'close hauled', 'closehauled', 'beating'], 'Close-hauled: about 40–45° off the wind on a typical cruiser (Section I Part E quiz).', 'Type the point of sail'),
+        num('The no-sail zone (in irons) is roughly what fraction of the sailing circle, in degrees?', 90, '°', 'About a quarter of the circle, roughly 90°: about 45° either side of the wind (Section I Part E).', 10),
+        mc('A boat keeps heading up until the sails can no longer drive it. Where is it?', 'In irons, in the no-sail zone', ['Close-hauled', 'On a close reach', 'Sailing by the lee'], 'In irons: head to wind in the no-sail zone, where the sails just flap (Section I Part E quiz). Close-hauled is the last point where the sails still drive the boat.'),
+        fill('Describe it in two words: the boat is head to wind in the no-sail zone and the sails can’t drive it. It is _____.', ['in irons', 'irons'], 'In irons (Section I Part E quiz): about a quarter of the circle, roughly 45° either side of the wind.', 'Type the term'),
+        list('Name the five points of sail.', [['Close-hauled', 'close hauled', 'closehauled', 'beating'], ['Close reach'], ['Beam reach'], ['Broad reach'], ['Run', 'running']], 'From closest to the wind: close-hauled, close reach, beam reach, broad reach and run, the same five on each tack (Section I Part E quiz).', { noun: 'point of sail', key: 'five-points-of-sail' }),
+        tf('There are five points of sail on each tack.', true, 'True: close-hauled, close reach, beam reach, broad reach and run, mirrored on port and starboard tack (Section I Part E).'),
+        runTackQ,
+        runTackQ,
+        fill('Name the term: on a run, the foresail is set out on the opposite side from the mainsail.', ['wing on wing', 'wing and wing', 'goosewinged', 'goose winged', 'goosewinging', 'wing-on-wing'], 'Wing on wing (also wing and wing, or goosewinged). With the boom out to starboard that boat is on port tack (Section I Part E).', 'Type the term'),
+        multiFrom('Which points of sail count as sailing downwind? (Select all)', ['Broad reach', 'Run'], ['Close-hauled', 'Close reach', 'Beam reach'], 'Once the wind is aft of the beam you are sailing downwind: a broad reach and a run (Section I Part E).'),
+        angleQ,
+        angleQ,
+        angleQ,
+        {
+          kind: 'order',
+          prompt: 'A boat bears away from close-hauled to a run. Put the mainsail’s positions in order.',
+          items: ['Pulled in near the centreline', 'Eased a little', 'Eased about halfway out', 'Well out', 'Let right out, nearly square to the boat'],
+          explain: 'Bearing away you ease the sails point by point: in near the centreline close-hauled, eased a little on a close reach, about halfway on a beam reach, well out on a broad reach, and right out on a run. Heading up, you trim them back in (Section I Part E).',
+        },
+      ]),
       ...inLesson('circle', [
         ...Array.from({ length: 3 }, () => leewardQ),
         ...Array.from({ length: 4 }, () => (): Question => {

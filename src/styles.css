@@ -5424,3 +5424,13 @@ strong.starboard {
 .list-missed .label-fix {
   margin: 2px 0;
 }
+
+/* ---------- sails (#122–#125) ---------- */
+.lesson h3 {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.35rem;
+  color: var(--navy);
+  margin: 36px 0 10px;
+}

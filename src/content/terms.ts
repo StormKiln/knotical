@@ -151,12 +151,27 @@ export const SAFE_RULES: [string, string][] = [
         ['Never fend off with arms or legs', 'Even in a small boat the forces can cause severe injury. Keep hands and feet inside the boat when casting off or coming alongside a dock or another boat.'],
 ]
 
-/** sectionsB lesson “flares” */
+/** sectionsB lesson “flares” (heights and burn times: Section III Part B slides 17–20) */
 export const FLARE_TYPES: [string, string][] = [
-        ['Type A', 'Rocket parachute flare: climbs highest and can be seen from farthest away.'],
-        ['Type B', 'Multi-star flare: fires two or more red stars.'],
-        ['Type C', 'Hand-held flare: shows your exact position to a nearby rescuer.'],
-        ['Type D', 'Smoke flare: orange smoke, daytime only.'],
+        ['Type A', 'Rocket parachute flare: one red star that climbs to about 300 m and drifts down slowly under a parachute, burning at least 40 seconds. Seen from farthest away.'],
+        // Single-star Type B counting is the 2014 deck's rule; kept pending the instructor (#166 item 7).
+        ['Type B', 'Multi-star flare: two red stars that reach about 100 m and burn 4–5 seconds each. With a single-star launcher, fire two within 15 seconds, so carry double the cartridges.'],
+        ['Type C', 'Hand-held flare: a red flame burning at least 1 minute. Limited range on the surface; best for pinpointing your position for a nearby boat or an air search. Hold it clear, downwind.'],
+        ['Type D', 'Smoke flare: dense orange smoke for about 3 minutes (some small-craft ones last 1 minute and come in threes). Daytime only; set it downwind.'],
+]
+
+/** sectionsB lesson “local”: hazards to plan around (Section III Part B slides 6–13). Also the source for the deck quiz's “name five hazards”. */
+export const LOCAL_HAZARDS: [string, string][] = [
+        ['Overhead obstacles and bridges', 'Check the chart’s clearance against your mast height, antennas included. Hitting an overhead hazard can kill or wreck the boat.'],
+        ['Overhead power lines', 'Electrocution: current can arc to a mast that isn’t even touching the line.'],
+        ['Underwater cables', 'Marked on the chart. Don’t anchor over them.'],
+        ['Shoals and shoaling waves', 'Waves get bigger and steeper, quickly, where the bottom comes up.'],
+        ['Tides and currents', 'Find out the local times and directions from tide tables and current atlases.'],
+        ['Sudden winds, such as outflow winds', 'Cold air pouring off the land, down valleys and inlets, can arrive suddenly and hard.'],
+        ['Swimming areas', 'Keep clear: even a canoe can injure a swimmer.'],
+        ['Being too close to shore', 'Rocks, shallows, swimmers and overhead hazards, with little room to get out of trouble.'],
+        ['Low-head dams', 'A small dam or weir with a powerful current recirculating below it that can trap a boat or a swimmer. Ask locals where they are.'],
+        ['Rapids and white water', 'Fast, broken water over rocks. Ask locals where they are if the area isn’t charted.'],
 ]
 
 export const RULE_TERMS: [string, string][] = [

@@ -25,7 +25,7 @@ const STATE_WORD: Record<PinState, string> = { idle: 'empty', filled: 'filled in
 
 /** What a screen reader hears for the whole picture; the numbered list beside it is the way in. */
 export const diagramName = (q: Label) => {
-  const what = { boat: 'a sailboat', sail: 'the sails of a sailboat', rig: 'the rig of a sailboat', symbols: 'chart symbols', points: 'boats on different points of sail', dock: 'a boat lying alongside a dock with its lines and fenders', sailplan: SAIL_DIAGRAMS.sailplan.title, furler: SAIL_DIAGRAMS.furler.title, sheetlead: SAIL_DIAGRAMS.sheetlead.title, reef: SAIL_DIAGRAMS.reef.title }[q.diagram]
+  const what = { boat: 'a sailboat', sail: 'the sails of a sailboat', rig: 'the rig of a sailboat', symbols: 'chart symbols', points: 'boats on different points of sail', dock: 'a boat lying alongside a dock with its lines and fenders', sailplan: SAIL_DIAGRAMS.sailplan.title, furler: SAIL_DIAGRAMS.furler.title, sheetlead: SAIL_DIAGRAMS.sheetlead.title, reef: SAIL_DIAGRAMS.reef.title, sailparts: SAIL_DIAGRAMS.sailparts.title }[q.diagram]
   return `Diagram of ${what} with ${q.pins.length} numbered pins. Name each one in the list below.`
 }
 
@@ -86,7 +86,7 @@ export function LabelDiagram({ q, states, active, onPick }: Props) {
     )
   }
 
-  if (q.diagram === 'sailplan' || q.diagram === 'furler' || q.diagram === 'sheetlead' || q.diagram === 'reef') {
+  if (q.diagram === 'sailplan' || q.diagram === 'furler' || q.diagram === 'sheetlead' || q.diagram === 'reef' || q.diagram === 'sailparts') {
     return (
       <SailDiagram id={q.diagram} label={diagramName(q)}>
         {q.pins.map((p, i) => (

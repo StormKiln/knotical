@@ -2,7 +2,7 @@ import { useRef, type MouseEvent, type ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import { nearestPart } from '../content/parts'
 import { HEADSAILS, type HeadsailId } from '../content/sails'
-import { CLEW_OUT, FOIL, HEAD_T, REEF, SAIL_DIAGRAMS, SHEET, SWIVEL_T, MAST_X as M, pointOnFoil, reefRows, sailPlan, type Pt, type Rig, type SailDiagramId } from './sailGeometry'
+import { CLEW_OUT, FOIL, HEAD_INSET, HEAD_T, MAIN, leechAt, REEF, SAIL_DIAGRAMS, SHEET, SWIVEL_T, MAST_X as M, pointOnFoil, reefRows, sailPlan, type Pt, type Rig, type SailDiagramId } from './sailGeometry'
 
 const INK = '#1c2733'
 const SAIL_FILL: Record<HeadsailId, string> = { g1: '#f6f9fb', g2: '#eef3f6', j3: '#dfe8ee', s4: '#c3d1db' }
@@ -300,6 +300,83 @@ function ReefArt({ luff = 1, leech = 1, tied = true, tight = false, slack = fals
   )
 }
 
+/* ---------- 5. parts of sails ---------- */
+
+function SailPartsArt() {
+  const { mastX, head, tack, clew, roach, reefY, deckY } = MAIN
+  const ink = { stroke: INK, strokeWidth: 1.6 }
+  const reefL = { x: mastX + 8, y: reefY }
+  const reefR = leechAt(reefY)
+  return (
+    <>
+      <defs>
+        <linearGradient id="sd-kite" x1="0" x2="1" y1="0" y2="1">
+          <stop offset="0" stopColor="#fbeaf3" />
+          <stop offset="1" stopColor="#f3d3e5" />
+        </linearGradient>
+        <clipPath id="sd-kite-clip">
+          <path d="M338 46 C560 40 690 230 626 428 Q500 470 386 432 C404 300 372 150 338 46 Z" />
+        </clipPath>
+      </defs>
+      {/* deck and a hint of the hull */}
+      <path d={`M40 ${deckY} L664 ${deckY - 8} Q650 560 600 568 L90 570 Q52 560 40 ${deckY} Z`} fill="#fff" {...ink} />
+      {/* spinnaker, flown ahead on its pole, with its sheet and guy */}
+      <line x1={mastX} y1="36" x2="338" y2="46" {...ink} strokeWidth={1.2} />
+      <line x1={mastX + 4} y1="404" x2="626" y2="426" stroke="#6b7885" strokeWidth="5" strokeLinecap="round" />
+      <path d="M338 46 C560 40 690 230 626 428 Q500 470 386 432 C404 300 372 150 338 46 Z" fill="url(#sd-kite)" {...ink} />
+      <g clipPath="url(#sd-kite-clip)" stroke="#c98fb0" strokeWidth="1.2" fill="none">
+        {[110, 180, 250, 320, 390].map(y => (
+          <path key={y} d={`M330 ${y} Q520 ${y + 26} 700 ${y - 8}`} />
+        ))}
+      </g>
+      <path d="M386 432 L250 520" stroke="#b0157a" strokeWidth="2" fill="none" />
+      <path d="M626 428 L640 520" stroke="#b0157a" strokeWidth="2" fill="none" />
+      {/* mast and boom */}
+      <rect x={mastX - 5} y="30" width="10" height={deckY - 30} rx="2" fill="#6b7885" stroke={INK} strokeWidth="1" />
+      <line x1={mastX} y1={tack.y + 8} x2={clew.x - 14} y2={clew.y + 8} stroke={INK} strokeWidth="7" strokeLinecap="round" />
+      {/* mainsail */}
+      <path d={`M${pt(head)} Q${pt(roach)} ${pt(clew)} L${pt(tack)} Z`} fill="url(#sd-sailfill)" {...ink} strokeLinejoin="round" />
+      {/* partial battens along the leech */}
+      {[150, 230, 310].map(y => {
+        const l = leechAt(y)
+        return <line key={y} x1={l.x + 2} y1={y} x2={l.x + 46} y2={y} stroke="#8b98a5" strokeWidth="3" strokeLinecap="round" />
+      })}
+      {/* slides on the luff */}
+      {Array.from({ length: 11 }, (_, i) => 70 + i * 36).map(y => (
+        <rect key={y} x={mastX + 2} y={y - 4} width="7" height="8" rx="1.5" fill="#c9d3db" stroke={INK} strokeWidth="1" />
+      ))}
+      {/* first reef: cringles at luff and leech, reef points between */}
+      <path d={`M${pt(reefL)} L${pt(reefR)}`} stroke="#8b98a5" strokeDasharray="5 5" />
+      {Array.from({ length: 6 }, (_, i) => reefR.x + 22 + i * ((reefL.x - reefR.x - 40) / 5)).map(x => (
+        <g key={x}>
+          <circle cx={x} cy={reefY} r="2.4" fill={INK} />
+          <path d={`M${x} ${reefY} q-3 10 1 18`} fill="none" stroke={INK} strokeWidth="1.2" />
+        </g>
+      ))}
+      <circle cx={reefL.x} cy={reefY} r="5" fill="#fff" stroke={INK} strokeWidth="2" />
+      <circle cx={reefR.x + 4} cy={reefY} r="5" fill="#fff" stroke={INK} strokeWidth="2" />
+      {/* cunningham cringle just above the tack */}
+      <circle cx={mastX + 10} cy="428" r="4.5" fill="#fff" stroke={INK} strokeWidth="2" />
+      {/* mainsheet: blocks on the boom and the deck */}
+      <g>
+        <circle cx="128" cy="478" r="6" fill="#fff" stroke={INK} strokeWidth="1.6" />
+        <circle cx="128" cy="516" r="6" fill="#fff" stroke={INK} strokeWidth="1.6" />
+        <path d={`M124 478 L124 516 M132 478 L132 516 M128 522 L128 ${deckY}`} stroke="#b0157a" strokeWidth="2" />
+      </g>
+      {/* the head, magnified */}
+      <path d={`M${HEAD_INSET.x + HEAD_INSET.r * 0.7} ${HEAD_INSET.y - HEAD_INSET.r * 0.3} L${head.x - 6} ${head.y + 4}`} stroke="#8b98a5" strokeDasharray="4 4" />
+      <circle cx={HEAD_INSET.x} cy={HEAD_INSET.y} r={HEAD_INSET.r} fill="#fff" stroke="#8b98a5" strokeWidth="1.4" />
+      <g transform={`translate(${HEAD_INSET.x} ${HEAD_INSET.y})`}>
+        <path d="M30 -18 L-30 58 L30 58 Z" fill="url(#sd-sailfill)" stroke={INK} strokeWidth="1.6" />
+        <rect x="30" y="-64" width="10" height="128" fill="#6b7885" />
+        <circle cx="18" cy="4" r="9" fill="none" stroke={INK} strokeWidth="3" />
+        <path d="M12 -6 L12 -22 A6 6 0 0 1 24 -22 L24 -6" fill="none" stroke={INK} strokeWidth="2.6" />
+        <path d="M18 -28 L18 -62" stroke="#b0157a" strokeWidth="2.4" />
+      </g>
+    </>
+  )
+}
+
 /* ---------- the shared frame ---------- */
 
 interface Props extends DiagramState {
@@ -344,6 +421,7 @@ export function SailDiagram({ id, active, onPick, hotspots, children, label, ...
       {id === 'furler' && <FurlerArt {...state} />}
       {id === 'sheetlead' && <SheetLeadArt />}
       {id === 'reef' && <ReefArt {...state} />}
+      {id === 'sailparts' && <SailPartsArt />}
       {parts.map(p => (
         <g
           key={p.id}

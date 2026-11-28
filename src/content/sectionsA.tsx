@@ -4,11 +4,11 @@ import { DIRS, PFD_CARE, SAIL_ALIASES, SAIL_TERMS } from './terms'
 import { Callout, Figure, Legend, Recall, Steps } from '../components/ui'
 import { AnatomyExplorer, PointsOfSailDial, TackGybeDemo } from '../components/widgets/Sailing'
 import { EquipmentChecklist } from '../components/widgets/Safety'
-import { FurlExplainer, FurlerExplorer, HeadsailWind, ReefExplorer, SailPlanExplorer, SheetLeadExplorer } from '../components/widgets/Explainers'
+import { FurlExplainer, FurlerExplorer, HeadsailWind, ReefExplorer, SailPartsExplorer, SailPlanExplorer, SheetLeadExplorer } from '../components/widgets/Explainers'
 import { PARTS, MORE_TERMS, PART_TERM_ALIASES } from './parts'
 import { HANKED_VS_FURLING, HEADSAILS, MAINSAIL_FITTINGS, REEF_DEFINITION, REEF_TIGHTNESS, RIGS, SAIL_CATEGORIES, SAIL_CATEGORY_ANSWERS, SAIL_PART_ALIASES, SAIL_PART_GROUPS, SAIL_PART_LESSON, SAIL_PART_TERMS, SHEET_LEAD } from './sails'
 import { fill, glossary, list, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
-import { labelBoat, labelFurler, labelPoints, labelRig, labelSail, labelSailPlan, labelSheetLead } from '../quiz/labels'
+import { labelBoat, labelFurler, labelPoints, labelRig, labelSail, labelSailParts, labelSailPlan, labelSheetLead } from '../quiz/labels'
 import { pick, sample, coin } from '../lib/random'
 import type { BankItem, Question } from '../quiz/types'
 import { POINTS, headingFor, norm, pointOfSail, tackOf, twa } from '../visuals/sailing'
@@ -166,6 +166,8 @@ export const parts: Section = {
           <h3>Mainsail fittings</h3>
           <p>A <strong>cringle</strong> is a reinforced ring sewn into a sail. The mainsail has several, each named for its job:</p>
           <Legend items={MAINSAIL_FITTINGS} />
+          <p>All the parts of the sails together, as in your course materials’ diagram, with a spinnaker set ahead:</p>
+          <SailPartsExplorer />
           <p>
             <strong>Reefing</strong>: {REEF_DEFINITION.charAt(0).toLowerCase() + REEF_DEFINITION.slice(1)} With jiffy (slab) reefing, the first-reef cringles at the luff and leech become the new tack and clew, and the row of <strong>reef points</strong> between them gathers the loose sail. A second row of cringles and reef points higher up waits for a second reef. More in Seamanship, Reducing sail.
           </p>
@@ -214,7 +216,7 @@ export const parts: Section = {
     items: [
       ...inLesson('explore', Array.from({ length: 24 }, () => hotspot)),
       ...inLesson('explore', [labelBoat]),
-      ...inLesson('sails', [labelSail]),
+      ...inLesson('sails', [labelSail, labelSailParts]),
       ...inLesson('rigging', [labelRig]),
       ...(() => {
         const items = glossary(PART_TERMS, {

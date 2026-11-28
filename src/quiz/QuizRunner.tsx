@@ -4,6 +4,8 @@ import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-
 import confetti from 'canvas-confetti'
 import type { Question } from './types'
 import { QuestionView, answerText, type Answer } from './QuestionView'
+import { LabelView } from './LabelView'
+import { earnedMarks, isPerfect, marksOf } from './grade'
 import { retryQuestions } from './helpers'
 import { recordQuestion } from './itemId'
 import { PASS } from '../lib/progress'
@@ -25,7 +27,16 @@ interface Props {
 const RIGHT = ['Right on.', 'Nailed it.', 'Spot on.', 'Correct.', 'That’s it.', 'Well sailed.']
 const WRONG = ['Not quite.', 'Close, but no.', 'Not this time.', 'Missed that one.']
 
+/** Marks print whole when they are whole ("39 of 44") and to one decimal otherwise ("38.5 of 44"). */
+const fmt = (n: number) => (Number.isInteger(n) ? String(n) : (Math.round(n * 10) / 10).toFixed(1))
+
 const sectionOf = (q: Question): Section | undefined => (q.source ? SECTIONS.find(s => s.bank === q.source) : undefined)
+
+function labelVerdict(pins: number, credit: number, marks: number) {
+  const got = Math.round(credit * pins)
+  const head = got === pins ? 'Every pin right.' : `${got} of ${pins} labels right.`
+  return marks > 1 ? `${head} ${fmt(marks * credit)} of ${marks} marks.` : head
+}
 
 /** Where to send a student who missed `q`: its section, and the exact lesson when the question names one. */
 function lessonTarget(q: Question) {
@@ -57,8 +68,12 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
   const recorded = useRef(new Set<number>())
   const q = questions[i]
   const a = answers[i]
-  const score = answers.filter(x => x?.correct).length
-  const pct = Math.round((score / questions.length) * 100)
+  // each question is worth one mark, except a label-the-diagram question (the mock exam gives it several) which earns
+  // its marks in proportion to the pins right
+  const score = questions.reduce((t, qq, j) => t + earnedMarks(qq, answers[j]), 0)
+  const total = questions.reduce((t, qq) => t + marksOf(qq), 0)
+  const marked = questions.some(qq => marksOf(qq) !== 1)
+  const pct = Math.round((score / total) * 100)
 
   // the first answer to a question stands, even if a second click lands before the UI locks
   const answer = (ans: Answer) => {
@@ -90,7 +105,8 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
     return <QuizRunner key={retry.round} questions={retry.questions} practice onFinish={() => {}} onRestart={onRestart} backLabel={backLabel} onBack={onBack} />
   }
   if (done) {
-    const missed = questions.map((qq, j) => ({ q: qq, a: answers[j] })).filter(x => !x.a?.correct)
+    // a label question with a pin wrong is shown for review even when enough pins were right to count as correct
+    const missed = questions.map((qq, j) => ({ q: qq, a: answers[j] })).filter(x => !isPerfect(x.a))
     const pass = pct >= PASS
     // group misses by section (in course order) so students know what to reread
     const groups = SECTIONS.map(sec => ({ sec, items: missed.filter(m => sectionOf(m.q) === sec) })).filter(g => g.items.length > 0)
@@ -103,7 +119,7 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
             <div>
               <p className="results-title">{practice && missed.length === 0 ? 'All fixed' : pass ? 'Passed' : 'Keep practising'}</p>
               <p>
-                {score} of {questions.length} correct.{' '}
+                {fmt(score)} of {fmt(total)} {marked ? 'marks' : 'correct'}.{' '}
                 {practice ? 'This was practice, so your best score is unchanged.' : `The written exam pass mark is ${PASS}%.`}
               </p>
             </div>
@@ -138,12 +154,18 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
                   {g.items.map(({ q: mq, a: ma }, k) => (
                     <motion.div key={k} className="review-item" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 + Math.min(k, 6) * 0.05 }}>
                       <p className="review-q">{mq.prompt}</p>
-                      <p className="review-a">
-                        <span className="label-wrong">You said</span> {ma?.given ?? '(skipped)'}
-                      </p>
-                      <p className="review-a">
-                        <span className="label-right">Answer</span> {answerText(mq)}
-                      </p>
+                      {mq.kind === 'label' && ma?.pins ? (
+                        <LabelView q={mq} locked reveal initial={ma.pins} onAnswer={() => {}} />
+                      ) : (
+                        <>
+                          <p className="review-a">
+                            <span className="label-wrong">You said</span> {ma?.given ?? '(skipped)'}
+                          </p>
+                          <p className="review-a">
+                            <span className="label-right">Answer</span> {answerText(mq)}
+                          </p>
+                        </>
+                      )}
                       {mq.explain && (
                         <p className="review-x">
                           <span className="why-label">Why</span> {mq.explain}
@@ -191,8 +213,8 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
               <AnimatePresence>
                 {showFeedback && (
                   <motion.div className={`feedback ${a!.correct ? 'ok' : 'no'}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-                    <p className="verdict">{a!.correct ? RIGHT[i % RIGHT.length] : WRONG[i % WRONG.length]}</p>
-                    {!a!.correct && q.kind !== 'mcq' && q.kind !== 'tf' && (
+                    <p className="verdict">{q.kind === 'label' ? labelVerdict(q.pins.length, a!.credit ?? 0, marksOf(q)) : a!.correct ? RIGHT[i % RIGHT.length] : WRONG[i % WRONG.length]}</p>
+                    {!a!.correct && q.kind !== 'mcq' && q.kind !== 'tf' && q.kind !== 'label' && (
                       <p>
                         <strong>Answer:</strong> {answerText(q)}
                       </p>

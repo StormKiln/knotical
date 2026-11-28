@@ -1,0 +1,116 @@
+import type { CSSProperties } from 'react'
+import type { Label, LabelPin } from '../quiz/types'
+import { BoatProfile } from './BoatProfile'
+import { ChartSymbol } from './ChartSymbol'
+import type { ChartSym } from './spec'
+import { TopBoat, WindArrow } from './TopBoat'
+import { PIN_LIFT, PIN_R } from './labelPins'
+
+/** How a pin looks: waiting, answered, being filled in now, or (after checking) right or wrong. `done` is answered with the verdict hidden. */
+export type PinState = 'idle' | 'filled' | 'active' | 'right' | 'wrong' | 'done'
+
+interface Props {
+  q: Label
+  states: readonly PinState[]
+  /** the pin being filled in now, if any */
+  active?: number | null
+  /** a pointer tap on a pin; the lists below the diagram are the keyboard route */
+  onPick?: (i: number) => void
+}
+
+const STATE_WORD: Record<PinState, string> = { idle: 'empty', filled: 'filled in', active: 'selected', right: 'right', wrong: 'wrong', done: 'answered' }
+
+/** What a screen reader hears for the whole picture; the numbered list beside it is the way in. */
+export const diagramName = (q: Label) => {
+  const what = { boat: 'a sailboat', sail: 'the sails of a sailboat', symbols: 'chart symbols', points: 'boats on different points of sail' }[q.diagram]
+  return `Diagram of ${what} with ${q.pins.length} numbered pins. Name each one in the list below.`
+}
+
+/** A map-pin: the tip touches the thing named, the numbered head hangs clear of it. */
+function Pin({ n, x, y, dir, state, delay, onPick }: { n: number; x: number; y: number; dir: 1 | -1; state: PinState; delay: number; onPick?: () => void }) {
+  const cy = dir * PIN_LIFT
+  // the tail runs from the tip to the head's tangent points (x = ±16.8, y = -19.8 on a head of radius 22 centred 34 up)
+  const shape = `M0 0 L-16.8 -19.8 A${PIN_R} ${PIN_R} 0 1 1 16.8 -19.8 Z`
+  return (
+    <g className={`lp lp-${state}${dir === 1 ? ' lp-down' : ''}`} transform={`translate(${x} ${y})`} style={{ '--d': `${delay}ms` } as CSSProperties} onClick={onPick} aria-hidden="true">
+      <circle className="lp-hit" cx="0" cy={cy} r={PIN_R + 8} />
+      <g className="lp-body">
+        <g transform={dir === 1 ? 'scale(1 -1)' : undefined}>
+          <path className="lp-shape" d={shape} />
+        </g>
+        <circle className="lp-tip" r="3.2" />
+        <text className="lp-n" x="0" y={cy} dy="0.36em" textAnchor="middle">
+          {n}
+        </text>
+        {(state === 'right' || state === 'wrong') && (
+          <g className="lp-badge" transform={`translate(15 ${cy - 16})`}>
+            <circle r="9.5" />
+            <path d={state === 'right' ? 'M-4.2 0.4 L-1.2 3.4 L4.4 -3' : 'M-3.6 -3.6 L3.6 3.6 M3.6 -3.6 L-3.6 3.6'} />
+          </g>
+        )}
+      </g>
+    </g>
+  )
+}
+
+/** Where each boat of the points-of-sail diagram sits: on a ring round the middle, bow pointing outwards along its heading. */
+export const RING = 98
+export function pointsLayout(pin: LabelPin) {
+  const h = ((pin.heading ?? 0) * Math.PI) / 180
+  const u = { x: Math.sin(h), y: -Math.cos(h) }
+  const boat = { x: u.x * RING, y: u.y * RING }
+  const tip = { x: boat.x + u.x * 36, y: boat.y + u.y * 36 }
+  return { boat, tip, dir: (u.y <= 0.05 ? -1 : 1) as 1 | -1 }
+}
+
+export function LabelDiagram({ q, states, active, onPick }: Props) {
+  const state = (i: number): PinState => (active === i && (states[i] === 'idle' || states[i] === 'filled') ? 'active' : (states[i] ?? 'idle'))
+
+  if (q.diagram === 'symbols') {
+    return (
+      <div className="label-symbols" role="img" aria-label={diagramName(q)}>
+        {q.pins.map((p, i) => {
+          const s = state(i)
+          return (
+            <div key={p.id} className={`lsym lp-${s}`} style={{ '--d': `${i * 45}ms` } as CSSProperties} onClick={() => onPick?.(i)} aria-hidden="true">
+              <span className="lsym-n">{i + 1}</span>
+              <ChartSymbol sym={p.id as ChartSym} size={88} />
+              {(s === 'right' || s === 'wrong') && <span className="lsym-badge">{s === 'right' ? '✓' : '✕'}</span>}
+            </div>
+          )
+        })}
+      </div>
+    )
+  }
+
+  if (q.diagram === 'points') {
+    return (
+      <svg viewBox="-190 -190 380 385" className="label-points" role="img" aria-label={diagramName(q)}>
+        <circle r="150" fill="#cfe6f3" opacity=".55" />
+        <circle r={RING} fill="none" stroke="#7fb3d5" strokeDasharray="2 7" />
+        <WindArrow x={-172} y={-178} len={40} />
+        {q.pins.map(p => {
+          const { boat } = pointsLayout(p)
+          return <TopBoat key={p.id} x={boat.x} y={boat.y} heading={p.heading ?? 0} scale={0.95} />
+        })}
+        {q.pins.map((p, i) => {
+          const { tip, dir } = pointsLayout(p)
+          return <Pin key={p.id} n={i + 1} x={tip.x} y={tip.y} dir={dir} state={state(i)} delay={i * 60} onPick={() => onPick?.(i)} />
+        })}
+      </svg>
+    )
+  }
+
+  return (
+    <BoatProfile show={NONE} label={diagramName(q)}>
+      {q.pins.map((p, i) => (
+        <Pin key={p.id} n={i + 1} x={p.x ?? 0} y={p.y ?? 0} dir={p.dir ?? -1} state={state(i)} delay={i * 55} onPick={() => onPick?.(i)} />
+      ))}
+    </BoatProfile>
+  )
+}
+
+const NONE: ReadonlySet<string> = new Set()
+
+/** The word for a pin's state, for the text that sits beside the picture. */
+export const pinStateWord = (s: PinState) => STATE_WORD[s]

@@ -5,6 +5,7 @@ import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { BuoyGallery, CardinalExplorer, SymbolGallery } from '../components/widgets/Navigation'
 import { fill, inLesson, mc, multiFrom, num, tf } from '../quiz/helpers'
 import { between, coin, pick, sample, shuffle } from '../lib/random'
+import { labelSymbols } from '../quiz/labels'
 import type { Question } from '../quiz/types'
 import { BUOYS, CARDINAL, LATERAL, SPECIAL } from './buoys'
 import type { BuoyKind, ChannelRoute, ChartSym } from '../visuals/spec'
@@ -430,6 +431,7 @@ export const charts: Section = {
   ],
   bank: {
     items: [
+      ...inLesson('symbols', [labelSymbols]),
       ...inLesson('symbols', [
         ...Array.from({ length: 5 }, () => symQ),
         mc('What does this chart symbol show?', 'Dangerous underwater rock', ['Rock awash at chart datum', 'Rock that covers and uncovers', 'Dangerous wreck, depth unknown'], 'A plain cross inside the dotted danger line is a dangerous underwater rock of unknown depth (the handout’s symbol 10). Add a dot in each corner of the cross and it’s a rock awash (symbol 7). On some charts the dangerous rock is a plain cross without the circle.', { type: 'symbol', sym: 'rock' }),

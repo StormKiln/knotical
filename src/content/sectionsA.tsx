@@ -6,6 +6,7 @@ import { AnatomyExplorer, PointsOfSailDial, TackGybeDemo } from '../components/w
 import { EquipmentChecklist } from '../components/widgets/Safety'
 import { PARTS, MORE_TERMS } from './parts'
 import { fill, glossary, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
+import { labelBoat, labelPoints, labelSail } from '../quiz/labels'
 import { pick, sample, coin } from '../lib/random'
 import type { BankItem, Question } from '../quiz/types'
 import { POINTS, headingFor, norm, pointOfSail, tackOf, twa } from '../visuals/sailing'
@@ -112,6 +113,8 @@ export const parts: Section = {
   bank: {
     items: [
       ...inLesson('explore', Array.from({ length: 24 }, () => hotspot)),
+      ...inLesson('explore', [labelBoat]),
+      ...inLesson('sails', [labelSail]),
       ...(() => {
         const items = glossary(PART_TERMS, {
           noun: 'part',
@@ -277,6 +280,7 @@ export const sailing: Section = {
       ...inLesson('directions', [
         ...glossary(DIRS, { noun: 'direction' }),
       ]),
+      ...inLesson('circle', [labelPoints]),
       ...inLesson('circle', [
         ...Array.from({ length: 3 }, () => leewardQ),
         ...Array.from({ length: 4 }, () => (): Question => {

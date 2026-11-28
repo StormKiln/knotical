@@ -7,11 +7,16 @@ import { useRovingRadios } from '../lib/roving'
 import { Visual } from '../visuals/Visual'
 import { BoatProfile } from '../visuals/BoatProfile'
 import { PARTS } from '../content/parts'
+import { LabelView } from './LabelView'
 
 export interface Answer {
   correct: boolean
   /** short description of what the person answered */
   given: string
+  /** label-the-diagram: what was written against each pin, in pin order */
+  pins?: string[]
+  /** label-the-diagram: the share of pins right (0–1); `correct` means enough of them were (see LABEL_PASS) */
+  credit?: number
 }
 
 export { answerText } from './grade'
@@ -45,6 +50,7 @@ export function QuestionView({ q, locked, reveal, onAnswer, focusPrompt }: Props
       {q.kind === 'match' && <MatchView q={q} locked={locked} reveal={reveal} onAnswer={onAnswer} />}
       {q.kind === 'order' && <OrderView q={q} locked={locked} reveal={reveal} onAnswer={onAnswer} />}
       {q.kind === 'fill' && <FillView q={q} locked={locked} reveal={reveal} onAnswer={onAnswer} />}
+      {q.kind === 'label' && <LabelView q={q} locked={locked} reveal={reveal} onAnswer={onAnswer} />}
       {q.kind === 'hotspot' && <HotspotView target={q.target} locked={locked} reveal={reveal} onAnswer={onAnswer} />}
     </div>
   )

@@ -1,4 +1,4 @@
-import type { Fill, Question } from './types'
+import type { Fill, Label, Question } from './types'
 import { PARTS } from '../content/parts'
 
 /** Pure grading and answer-description functions, kept free of React so they can be tested directly. */
@@ -65,6 +65,40 @@ export function gradeTf(answer: boolean, pickedIndex: number): boolean {
   return (pickedIndex === 0) === answer
 }
 
+/** Share of the pins a student must get right for a label-the-diagram question to count as answered correctly. */
+export const LABEL_PASS = 0.8
+
+export interface LabelGrade {
+  /** per pin, in pin order */
+  right: boolean[]
+  got: number
+  total: number
+  /** 0–1: the share of pins right, which is the partial credit */
+  credit: number
+}
+
+/** Grade each pin on its own; `typed[i]` is what the student wrote against pin i (blank counts as wrong). */
+export function gradeLabel(q: Pick<Label, 'pins'>, typed: readonly string[]): LabelGrade {
+  const right = q.pins.map((p, i) => gradeText(p.accept, typed[i] ?? ''))
+  const got = right.filter(Boolean).length
+  return { right, got, total: q.pins.length, credit: q.pins.length ? got / q.pins.length : 0 }
+}
+
+/** What counts as "correct" for the review history and the pass/miss colouring: enough of the pins right. */
+export const labelPassed = (credit: number) => credit >= LABEL_PASS
+
+/** Marks a question is worth: one, except a label-the-diagram question that carries more. */
+export const marksOf = (q: Question) => (q.kind === 'label' ? (q.marks ?? 1) : 1)
+
+/** Marks earned for an answer: all or nothing, or the share of pins right for a label question. */
+export function earnedMarks(q: Question, a: { correct: boolean; credit?: number } | null | undefined) {
+  if (!a) return 0
+  return marksOf(q) * (a.credit ?? (a.correct ? 1 : 0))
+}
+
+/** Whole answer right: every pin for a label question. Anything less is shown for review. */
+export const isPerfect = (a: { correct: boolean; credit?: number } | null | undefined) => !!a && (a.credit !== undefined ? a.credit >= 1 : a.correct)
+
 export function answerText(q: Question): string {
   switch (q.kind) {
     case 'mcq':
@@ -81,5 +115,7 @@ export function answerText(q: Question): string {
       return q.numeric ? `${q.numeric.value}${q.numeric.unit ? ' ' + q.numeric.unit : ''}` : (q.accept?.[0] ?? '')
     case 'hotspot':
       return PARTS.find(p => p.id === q.target)?.name ?? q.target
+    case 'label':
+      return q.pins.map((p, i) => `${i + 1}. ${p.accept[0]}`).join('\n')
   }
 }

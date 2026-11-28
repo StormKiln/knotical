@@ -1,0 +1,159 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { SECTIONS } from '../content'
+import { labelBoat, labelPoints, labelSail, labelSymbols } from './labels'
+import { EXAM_LABEL_MARKS, buildExam, buildLessonCheck, isLabelItem, resolve } from './helpers'
+import { LABEL_PASS, answerText, earnedMarks, gradeLabel, isPerfect, labelPassed, marksOf } from './grade'
+import { questionIdIn } from './itemId'
+import { problems } from '../test/validate'
+import { BOAT_BOUNDS, choosePins, clash, fits, headOf } from '../visuals/labelPins'
+import { PARTS } from '../content/parts'
+import { seedRandom } from '../test/seed'
+import type { Label } from './types'
+
+beforeEach(() => {
+  seedRandom()
+})
+
+const gens = { boat: labelBoat, sail: labelSail, symbols: labelSymbols, points: labelPoints }
+
+describe('label generators', () => {
+  for (const [name, gen] of Object.entries(gens)) {
+    it(`${name}: pins, word bank and answers are sound across many draws`, () => {
+      for (let i = 0; i < 150; i++) {
+        const q = gen()
+        expect(problems(q), name).toEqual([])
+        expect(q.pins.length).toBeGreaterThanOrEqual(name === 'points' ? 6 : 8)
+        expect(q.pins.length).toBeLessThanOrEqual(12)
+        const extras = q.bank.length - q.pins.length
+        expect(extras).toBeGreaterThanOrEqual(3)
+        expect(extras).toBeLessThanOrEqual(4)
+      }
+    })
+  }
+
+  it('boat and sail pins never overlap each other and stay inside the diagram', () => {
+    for (let i = 0; i < 150; i++) {
+      for (const q of [labelBoat(), labelSail()]) {
+        const placed = q.pins.map(p => ({ x: p.x!, y: p.y!, dir: p.dir! }))
+        placed.forEach((a, j) => {
+          expect(fits(a, a.dir, BOAT_BOUNDS)).toBe(true)
+          for (const b of placed.slice(j + 1)) expect(clash(a, b), `${q.diagram}: ${JSON.stringify(a)} vs ${JSON.stringify(b)}`).toBe(false)
+        })
+      }
+    }
+  })
+
+  it('boat pins sit where the part is, and sail pins are only sail parts', () => {
+    for (let i = 0; i < 40; i++) {
+      for (const p of labelBoat().pins) {
+        const part = PARTS.find(x => x.id === p.id)!
+        expect([p.x, p.y]).toEqual([part.x, part.y])
+      }
+      for (const p of labelSail().pins) expect(PARTS.find(x => x.id === p.id)!.group).toBe('sail')
+    }
+  })
+
+  it('a pin head hangs clear of its own tip, above or below', () => {
+    const p = labelBoat().pins[0]
+    expect(Math.abs(headOf({ x: p.x!, y: p.y!, dir: p.dir! }).y - p.y!)).toBeGreaterThan(20)
+  })
+
+  it('choosePins returns fewer pins only when the diagram cannot hold them', () => {
+    const crowded = Array.from({ length: 10 }, (_, i) => ({ x: 400 + i, y: 300 }))
+    expect(choosePins(crowded, 5, BOAT_BOUNDS).length).toBe(1)
+  })
+
+  it('word-bank extras are never an accepted answer and are not repeated', () => {
+    for (const gen of Object.values(gens))
+      for (let i = 0; i < 60; i++) {
+        const q = gen()
+        expect(new Set(q.bank.map(w => w.toLowerCase())).size).toBe(q.bank.length)
+        for (const w of q.bank.filter(w => !q.pins.some(p => p.accept[0] === w))) expect(gradeLabel(q, q.pins.map(() => w)).got).toBe(0)
+      }
+  })
+
+  it('numbers the pins in a different order each time', () => {
+    const orders = new Set(Array.from({ length: 12 }, () => labelPoints().pins.map(p => p.id).join()))
+    expect(orders.size).toBeGreaterThan(3)
+  })
+
+  it('gives each diagram one stable history key', () => {
+    for (const [name, gen] of Object.entries(gens)) {
+      const ids = new Set(Array.from({ length: 30 }, () => questionIdIn('parts', resolve(gen))))
+      expect(ids.size, name).toBe(1)
+    }
+  })
+})
+
+describe('gradeLabel', () => {
+  const q: Pick<Label, 'pins'> = {
+    pins: [
+      { id: 'a', accept: ['Boom vang', 'vang'] },
+      { id: 'b', accept: ['Sheets', 'sheet'] },
+      { id: 'c', accept: ['Tack'] },
+      { id: 'd', accept: ['Jiffy (slab) reefing', 'jiffy', 'slab reefing'] },
+      { id: 'e', accept: ['Sécurité'] },
+    ],
+  }
+  it('marks each pin on its own and reports per-pin feedback', () => {
+    const g = gradeLabel(q, ['vang', 'sheet', 'clew', '', 'securite'])
+    expect(g.right).toEqual([true, true, false, false, true])
+    expect(g.got).toBe(3)
+    expect(g.credit).toBeCloseTo(0.6)
+  })
+  it('accepts aliases, plurals, case, spacing, hyphens and diacritics', () => {
+    expect(gradeLabel(q, ['BOOM  VANG', 'Sheets', 'the tack', 'slab reefing', 'Sécurité']).credit).toBe(1)
+    expect(gradeLabel(q, ['boomvang', 'sheet.', 'Tack', 'jiffy', 'securite']).credit).toBe(1)
+  })
+  it('counts a missing answer as wrong, never as an error', () => {
+    expect(gradeLabel(q, []).credit).toBe(0)
+  })
+  it('does not accept another pin’s name', () => {
+    expect(gradeLabel(q, ['sheets', 'vang', 'tack', 'tack', 'tack']).right).toEqual([false, false, true, false, false])
+  })
+  it('maps partial credit to a pass, marks and review', () => {
+    expect(labelPassed(LABEL_PASS)).toBe(true)
+    expect(labelPassed(0.79)).toBe(false)
+    const lq: Label = { ...labelPoints(), marks: 5 }
+    expect(marksOf(lq)).toBe(5)
+    expect(earnedMarks(lq, { correct: false, credit: 0.5 })).toBe(2.5)
+    expect(earnedMarks({ ...lq, marks: undefined }, { correct: true, credit: 1 })).toBe(1)
+    expect(earnedMarks({ kind: 'tf', prompt: 'p', answer: true }, { correct: true })).toBe(1)
+    expect(isPerfect({ correct: true, credit: 0.9 })).toBe(false)
+    expect(isPerfect({ correct: true, credit: 1 })).toBe(true)
+  })
+  it('describes the answer pin by pin', () => {
+    expect(answerText({ kind: 'label', prompt: 'p', diagram: 'boat', pins: q.pins, bank: [] })).toBe('1. Boom vang\n2. Sheets\n3. Tack\n4. Jiffy (slab) reefing\n5. Sécurité')
+  })
+})
+
+describe('label questions in the course', () => {
+  const labelItems = SECTIONS.flatMap(s => s.bank.items.filter(isLabelItem).map(item => ({ s, item })))
+  it('every diagram is in a bank, tagged with a lesson that exists', () => {
+    expect(labelItems.map(x => (resolve(x.item) as Label).diagram).sort()).toEqual(['boat', 'points', 'sail', 'symbols'])
+    for (const { s, item } of labelItems) {
+      const q = resolve(item)
+      expect(s.lessons.some(l => l.id === q.lesson), `${s.id}/${q.lesson}`).toBe(true)
+      expect(q.explain).toBeTruthy()
+    }
+  })
+  it('the lesson check leaves them out', () => {
+    for (const { s, item } of labelItems) expect(buildLessonCheck(s.bank, resolve(item).lesson!, 10).some(q => q.kind === 'label')).toBe(false)
+  })
+  const banks = SECTIONS.map(s => s.bank)
+  it.each([40, 60])('a %i-question exam has exactly one, worth several marks', n => {
+    for (let i = 0; i < 25; i++) {
+      const labels = buildExam(banks, n).filter((q): q is Label => q.kind === 'label')
+      expect(labels).toHaveLength(1)
+      expect(labels[0].marks).toBe(EXAM_LABEL_MARKS)
+    }
+  })
+  it.each([20, 25, 33])('a %i-question exam has none', n => {
+    for (let i = 0; i < 25; i++) expect(buildExam(banks, n).some(q => q.kind === 'label')).toBe(false)
+  })
+  it('every variant turns up in exams', () => {
+    const seen = new Set<string>()
+    for (let i = 0; i < 80; i++) for (const q of buildExam(banks, 40)) if (q.kind === 'label') seen.add(q.diagram)
+    expect(seen).toEqual(new Set(['boat', 'sail', 'symbols', 'points']))
+  })
+})

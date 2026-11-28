@@ -12,6 +12,7 @@ import { BUOYS, CARDINAL, LATERAL, SPECIAL } from './buoys'
 import type { BuoyKind, ChannelRoute, ChartSym } from '../visuals/spec'
 import { SYMBOL_INFO } from '../visuals/ChartSymbol'
 import { LIGHT } from '../visuals/Buoy'
+import { REEF_DEFINITION, REEF_TIGHTNESS } from './sails'
 import { EMERGENCIES, HEEL_COSTS, HEEL_COSTS_PROSE, LEE_SHORE, REEF_SIGNS, REEF_STEPS, WEATHER_HELM, firstActionDistractors, followUp, lower } from './seamanship'
 import { COMPASS_WORD, SIDE_LETTER, compass, downwind, norm, sideFor } from '../visuals/leeShore'
 import { heelState, type SailPlanId } from '../visuals/heel'
@@ -202,6 +203,9 @@ export const seamanship: Section = {
       title: 'Reducing sail',
       body: (
         <>
+          <p>
+            <strong>Reefing</strong>: {REEF_DEFINITION.charAt(0).toLowerCase() + REEF_DEFINITION.slice(1)} Less sail, less force, less heel, and usually a more comfortable and often faster boat.
+          </p>
           <p>Reef when you first think about it. Two signs say it’s time: <strong>{REEF_SIGNS[0].toLowerCase()}</strong> and <strong>{REEF_SIGNS[1].toLowerCase()}</strong>.</p>
           <Legend
             items={[
@@ -213,6 +217,10 @@ export const seamanship: Section = {
           <HeelHelm />
           <p>A typical sequence as the wind builds (the exact order depends on the boat and rig):</p>
           <Steps items={REEF_STEPS.map(r => r.long)} />
+          <p>Each reef in the mainsail is a jiffy (slab) reef: lower the main a little, pull the first-reef cringle at the luff down to the gooseneck, haul the first-reef cringle at the leech down to the boom, then gather the loose sail with the row of reef points. The second reef uses the next row of cringles and reef points up the sail.</p>
+          <Callout tone="exam" title="Loose points, tight corners">
+            <p>{REEF_TIGHTNESS.points} {REEF_TIGHTNESS.lines} {REEF_TIGHTNESS.why}</p>
+          </Callout>
           <Callout tone="note" title="Check with your instructor">
             <p>On a masthead rig with a big genoa, the headsail usually comes in first. On some boats you reef the main first. Learn the order for the boat you’re sailing.</p>
           </Callout>
@@ -273,6 +281,10 @@ export const seamanship: Section = {
         { kind: 'match', prompt: 'Match each emergency to the first action.', pairs: [['A shroud breaks', 'Tack'], ['The forestay breaks', 'Turn downwind'], ['The anchor drags', 'Increase scope'], ['The propeller is fouled', 'Stop the engine']], explain: 'Tacking puts a broken shroud on the unloaded leeward side; turning downwind loads the backstay instead of a broken forestay; more scope helps a dragging anchor bite; and a fouled prop needs the engine stopped before anything else.' },
       ]),
       ...inLesson('reef', [
+        mc('Choose the right words: “Reefing means to _____ the size of the mainsail and headsails so that, as the wind increases, the wind’s force on the sails is _____, which in turn reduces heeling.”', 'reduce … reduced', ['increase … increased', 'reduce … increased', 'increase … reduced'], REEF_DEFINITION),
+        fill('Reefing means to _____ the size of the mainsail and headsails as the wind increases. Type the missing word.', ['reduce', 'decrease', 'lessen', 'shrink', 'cut', 'cut down'], `Reduce. ${REEF_DEFINITION}`, 'Type one word'),
+        fill('Reefing reduces sail area so that, as the wind increases, the wind’s force on the sails is _____, which in turn reduces heeling. Type the missing word.', ['reduced', 'decreased', 'lessened', 'lower', 'less', 'smaller'], `Reduced. ${REEF_DEFINITION}`, 'Type one word'),
+        tf('Reef points should be tied as tight as you can get them.', false, `False. ${REEF_TIGHTNESS.points} ${REEF_TIGHTNESS.lines}`),
         multiFrom('When the wind is increasing, what tells you to reduce sail? (Select all that apply.)', [...REEF_SIGNS], ['The sails are luffing in light air', 'Lee helm when sailing close-hauled', 'The boat is going slowly on a run', 'The telltales are streaming evenly'], 'The handout’s answer: the two signs are excessive heel and strong weather helm.'),
         { kind: 'order', prompt: 'The wind keeps building. Put a typical sail-reduction sequence in order.', items: ['Depower: flatten the sails and ease the main in gusts', 'Reduce the headsail (partly furl it or change down)', 'Put the first reef in the mainsail', 'Second reef, and reduce the headsail further', 'Storm jib and deepest reef, or drop the main'], explain: 'Standard item 27 asks for the sequence of sail reduction as the wind increases. This is the typical order; on some boats the main is reefed before the headsail, so learn the order for the boat you sail.' },
         mc('The wind is building and you’ve already flattened the sails. On a masthead rig with a big roller-furling genoa, what usually comes next?', 'Partly furl the genoa', ['Put in the second reef', 'Hoist the storm jib', 'Drop the mainsail'], 'On a masthead rig the big genoa is most of the sail area, so it usually comes in first, then you reef the main. Some boats reef the main first; check with your instructor.'),

@@ -1,20 +1,45 @@
 import type { Section } from './types'
 import { meta } from './meta'
-import { Callout, Figure, Legend, Recall } from '../components/ui'
+import { Callout, Figure, Legend, Recall, Steps } from '../components/ui'
 import { AnatomyExplorer, PointsOfSailDial, TackGybeDemo } from '../components/widgets/Sailing'
 import { EquipmentChecklist } from '../components/widgets/Safety'
 import { PARTS, MORE_TERMS } from './parts'
 import { fill, glossary, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
 import { pick, sample, coin } from '../lib/random'
-import type { Question } from '../quiz/types'
-import { POINTS, headingFor, pointOfSail, tackOf, twa } from '../visuals/sailing'
+import type { BankItem, Question } from '../quiz/types'
+import { POINTS, headingFor, norm, pointOfSail, tackOf, twa } from '../visuals/sailing'
 import { TopBoat } from '../visuals/TopBoat'
+import type { RowBoat } from '../visuals/spec'
+
+/**
+ * Tag glossary items with the lesson that teaches each term. `glossary()` returns one item per entry, in order,
+ * followed by its matching rounds, which go to `rest`. Generating from the whole list keeps the distractor pool wide.
+ */
+function tagGlossary(entries: [string, string][], items: BankItem[], lessonOf: (term: string) => string | undefined, rest: string): BankItem[] {
+  return items.flatMap((item, i) => inLesson((i < entries.length && lessonOf(entries[i][0])) || rest, [item]))
+}
 
 /* ============ 1. Parts of the boat ============ */
 
 const hotspot = (): Question => {
   const p = pick(PARTS)
-  return { kind: 'hotspot', prompt: `Tap the ${p.name.toLowerCase().replace(' (corner)', '')} on the diagram.`, target: p.id, explain: `${p.name}: ${p.def}` }
+  const what = p.ask ?? `the ${p.name.toLowerCase().replace(' (corner)', '')}`
+  return { kind: 'hotspot', prompt: `Tap ${what} on the diagram.`, target: p.id, explain: `${p.name}: ${p.def}` }
+}
+
+/** Terms taught in the sails and rigging lessons rather than on the explorer. */
+const PART_LESSON: Record<string, string> = {
+  Jib: 'sails',
+  'Storm jib': 'sails',
+  Spinnaker: 'sails',
+  Slides: 'sails',
+  'Running rigging': 'rigging',
+  'Standing rigging': 'rigging',
+  'Roller reefing': 'rigging',
+  'Roller furling': 'rigging',
+  'Spring line': 'rigging',
+  'Breast line': 'rigging',
+  Cunningham: 'rigging',
 }
 
 const PART_TERMS: [string, string][] = [...PARTS.map(p => [p.name.replace(' (corner)', ''), p.def] as [string, string]), ...MORE_TERMS]
@@ -56,7 +81,7 @@ export const parts: Section = {
             items={[
               ['Mainsail', 'Set behind the mast on the boom.'],
               ['Jib', 'Headsail on the forestay that doesn’t reach past the mast.'],
-              ['Genoa', 'A big headsail whose clew overlaps the mast.'],
+              ['Genoa', 'A big headsail whose clew overlaps the mast. The headsail on the diagram (and in the handout’s exam figure) is a genoa.'],
               ['Storm jib', 'A tiny, heavy headsail for strong winds.'],
               ['Spinnaker', 'A large, light, balloon-shaped downwind sail.'],
             ]}
@@ -75,7 +100,7 @@ export const parts: Section = {
           <p>
             <strong>Running rigging</strong> is everything you pull on: <strong>halyards</strong> raise sails, <strong>sheets</strong> trim them, and control lines like the <strong>outhaul</strong>, <strong>cunningham</strong>, <strong>boom vang</strong> and <strong>topping lift</strong> shape the sail and hold the boom.
           </p>
-          <p>Reducing sail is called reefing. With <strong>roller reefing or furling</strong>, the sail rolls up around a stay or spar. With <strong>jiffy (slab) reefing</strong>, you lower the main partway, hook the luff <strong>cringle</strong> down at the gooseneck, haul the leech cringle down to the boom, and tidy the loose cloth with the <strong>reef points</strong>.</p>
+          <p>Reducing sail is called reefing. With <strong>roller reefing or furling</strong>, the sail rolls up around a stay or spar. With <strong>jiffy (slab) reefing</strong>, you lower the main partway, hook the luff <strong>cringle</strong> down at the gooseneck, haul the leech cringle down to the boom, and tidy the loose cloth with the <strong>reef points</strong>. The inset at the top right of the diagram shows a jiffy reef tied in.</p>
           <Callout tone="note" title="Dock lines">
             <p>A <strong>spring line</strong> runs diagonally fore and aft to stop the boat surging along the dock. A <strong>breast line</strong> runs straight across to hold the boat in. More in Knots, lines and docking.</p>
           </Callout>
@@ -85,9 +110,9 @@ export const parts: Section = {
   ],
   bank: {
     items: [
-      ...inLesson('explore', [
-        ...Array.from({ length: 24 }, () => hotspot),
-        ...glossary(PART_TERMS, {
+      ...inLesson('explore', Array.from({ length: 24 }, () => hotspot)),
+      ...(() => {
+        const items = glossary(PART_TERMS, {
           noun: 'part',
           groups: [
             ['Roller reefing', 'Roller furling', 'Jiffy (slab) reefing'],
@@ -99,16 +124,29 @@ export const parts: Section = {
             ['Tiller', 'Wheel'],
             ['Cringles', 'Reef points'],
             ['Hull', 'Keel'],
+            ['Pintle', 'Gudgeon'],
           ],
-        }),
+        })
+        return tagGlossary(PART_TERMS, items, t => PART_LESSON[t], 'explore')
+      })(),
+      ...inLesson('explore', [
+        fill('Name the part: the pin, usually on the rudder, that drops into a socket to hang the rudder.', ['pintle', 'pintles'], 'Pintle: the pin. It drops into a gudgeon, the socket (eye), usually on the transom. Handout exam figure: pintle 1, gudgeon 16.', 'Type the part'),
+        fill('Name the part: the socket (eye), usually on the transom, that the rudder’s pin drops into.', ['gudgeon', 'gudgeons'], 'Gudgeon: the socket. The pin that drops into it is the pintle.', 'Type the part'),
+        fill('Name the part: the swivelling joint that connects the boom to the mast.', ['gooseneck'], 'Gooseneck: the universal joint at the front of the boom.', 'Type the part'),
+        fill('Name the part: the strong metal strap bolted to the hull where a shroud is anchored.', ['chainplate', 'chain plate', 'chainplates'], 'Chainplate: bolted to the hull (or a bulkhead); the turnbuckle at the foot of the shroud connects to it.', 'Type the part'),
+        fill('Name the part: the threaded adjuster used to set the tension of a shroud or stay.', ['turnbuckle', 'turnbuckles', 'rigging screw', 'bottlescrew'], 'Turnbuckle (also called a rigging screw): it sits between the shroud and the chainplate.', 'Type the part'),
+        fill('Name the part: the fitting on the mast where standing rigging is attached.', ['tang', 'tangs'], 'Tang: a metal fitting on the mast for the shrouds and stays.', 'Type the part'),
+        fill('Name the part: the hatch and steps leading from the cockpit down into the cabin.', ['companionway', 'companion way'], 'Companionway: the entrance to the cabin from the cockpit.', 'Type the part'),
         tf('Gudgeons are the pins and pintles are the sockets they drop into.', false, 'It’s the other way round: pintles are the pins and gudgeons are the sockets. Usually the pintles are on the rudder and the gudgeons on the transom.'),
         tf('A self-bailing cockpit drains water overboard on its own.', true, 'Its floor is above the waterline and it has drains, so water runs straight back overboard.'),
       ]),
       ...inLesson('sails', [
+        fill('Name the sail: a large headsail whose clew reaches back past the mast.', ['genoa', 'genny', 'jenny', 'genoa jib'], 'A genoa overlaps the mast; a jib doesn’t. The handout’s exam figure labels the headsail a genoa.', 'Type the sail'),
         mc('Which corner of a sail does the halyard attach to?', 'Head', ['Tack', 'Clew', 'Luff'], 'The halyard hoists the sail by its head, the top corner. The tack is the lower front corner and the clew the lower back corner; the luff is an edge, not a corner.'),
         mc('Battens are found along which edge of the sail?', 'Leech', ['Luff', 'Foot', 'Head'], 'Battens sit in pockets along the leech (back edge) to help it hold its shape.'),
       ]),
       ...inLesson('rigging', [
+        fill('Name the type of reefing: lower the mainsail partway, haul the luff and leech cringles down to the boom, and tie up the loose cloth.', ['jiffy reefing', 'slab reefing', 'jiffy', 'slab', 'jiffy slab reefing', 'jiffy (slab) reefing', 'jiffy or slab reefing', 'jiffy reef', 'slab reef'], 'Jiffy (slab) reefing. Roller reefing rolls the sail around a spar or stay instead; roller furling rolls a headsail around the forestay.', 'Type the kind of reefing'),
         mc('Which of these is standing rigging?', 'Shrouds', ['Halyards', 'Sheets', 'Outhaul'], 'Standing rigging is the fixed wire that holds the mast up: shrouds and stays. Halyards, sheets and the outhaul are running rigging, adjusted while sailing.'),
         mc('Which of these is running rigging?', 'Halyards', ['Forestay', 'Shrouds', 'Backstay'], 'Halyards raise the sails and are adjusted while sailing, so they are running rigging. Forestay, backstay and shrouds are standing rigging.'),
       ]),
@@ -154,6 +192,43 @@ const SAIL_TERMS: [string, string][] = [
 
 const ORDER = ['Close-hauled', 'Close reach', 'Beam reach', 'Broad reach', 'Running'] as const
 
+/** Where each SAIL_TERMS entry is taught; everything else is in 'circle'. */
+const SAIL_LESSON: Record<string, string> = {
+  Port: 'directions',
+  Starboard: 'directions',
+  Tacking: 'manoeuvres',
+  Gybing: 'manoeuvres',
+  Leeway: 'manoeuvres',
+  Wash: 'manoeuvres',
+  Wake: 'manoeuvres',
+  Underway: 'manoeuvres',
+  'No way': 'manoeuvres',
+  Luffing: 'manoeuvres',
+}
+
+/** Two boats on the same tack, one clearly further downwind (handout sample exam, Section A, question 6). */
+const leewardQ = (): Question => {
+  const starboard = coin()
+  const a = 45 + Math.round(Math.random() * 40) // both on the same point of sail or close to it
+  const heading = starboard ? norm(-a) : norm(a)
+  const up = { x: 110 + Math.round(Math.random() * 180), y: 60 + Math.round(Math.random() * 30) }
+  const down = { x: Math.min(330, Math.max(70, up.x + (Math.random() < 0.5 ? -1 : 1) * (60 + Math.round(Math.random() * 50)))), y: up.y + 120 + Math.round(Math.random() * 40) }
+  const [windLabel, leeLabel] = coin() ? ['A', 'B'] : ['B', 'A']
+  const boats: RowBoat[] = [
+    { ...up, heading, type: 'sail' as const, label: windLabel },
+    { ...down, heading, type: 'sail' as const, label: leeLabel },
+  ].sort((p, q) => p.label.localeCompare(q.label))
+  const askLee = coin()
+  const ans = askLee ? leeLabel : windLabel
+  return mc(
+    `Both boats are on ${tackOf(heading)} tack, with the wind from the top of the picture. Which boat is ${askLee ? 'leeward' : 'windward'}?`,
+    `Boat ${ans}`,
+    [`Boat ${ans === 'A' ? 'B' : 'A'}`],
+    `Boat ${leeLabel} is further downwind (lower in the picture, away from where the wind comes from), so it is the leeward boat; Boat ${windLabel} is the windward boat. On the same tack the windward boat keeps clear (Rule 12). Handout sample exam, Section A, question 6.`,
+    { type: 'row', scenario: { boats } },
+  )
+}
+
 export const sailing: Section = {
   ...meta('sailing'),
   lessons: [
@@ -198,6 +273,11 @@ export const sailing: Section = {
           </p>
           <Legend
             items={[
+              ['Windward', 'Towards the wind: the side the wind comes over, or the boat that is further upwind.'],
+              ['Leeward', 'Away from the wind (say “loo-ard”). The boom and sails swing out to leeward, and of two boats the one further downwind is the leeward boat.'],
+              ['Running', 'Sailing with the wind from behind.'],
+              ['Reaching', 'Sailing with the wind roughly across the boat: a close, beam or broad reach, between close-hauled and a run.'],
+              ['On a tack', 'Sailing with the wind on one side or the other. Every boat under sail is on port or starboard tack.'],
               ['Heading up', 'Turning towards the wind. Harden (pull in) the sheets as you go.'],
               ['Bearing away', 'Turning away from the wind. Ease (let out) the sheets.'],
               ['Beating', 'Getting upwind by zigzagging close-hauled from tack to tack.'],
@@ -229,6 +309,7 @@ export const sailing: Section = {
         ...glossary(DIRS, { noun: 'direction' }),
       ]),
       ...inLesson('circle', [
+        ...Array.from({ length: 3 }, () => leewardQ),
         ...Array.from({ length: 4 }, () => (): Question => {
           const p = pick(POINTS)
           const h = headingFor(p, coin() ? 'port' : 'starboard')
@@ -259,7 +340,14 @@ export const sailing: Section = {
           items: ['Close-hauled', 'Close reach', 'Beam reach', 'Broad reach', 'Run'],
           explain: 'Going round from the no-go zone: close-hauled (about 45° off the wind), close reach, beam reach (wind abeam), broad reach (wind over the quarter), then a run (wind from astern).',
         },
-        ...glossary(SAIL_TERMS, {
+        fill('Name the term: away from the direction the wind is blowing from.', ['leeward', 'lee'], 'Leeward (pronounced “loo-ard”).'),
+        fill('Name the term: under sail, head to wind, with no steerage.', ['in irons', 'irons'], 'In irons: stopped head to wind in the no-go zone, with no way on and so no steerage.'),
+        fill('Name the term: altering course towards the wind.', ['heading up', 'head up', 'luffing up', 'luff up'], 'Heading up: turning towards the wind. Turning away from it is bearing away.'),
+        tf('A boat with its boom out to starboard is on port tack.', true, 'The boom goes to leeward, so the wind is coming over the port side: port tack.'),
+      ]),
+      ...tagGlossary(
+        SAIL_TERMS,
+        glossary(SAIL_TERMS, {
           noun: 'term',
           groups: [
             ['Running', 'Sailing by the lee'],
@@ -271,15 +359,13 @@ export const sailing: Section = {
             ['Reaching', 'Running', 'Close-hauled'],
           ],
         }),
-        fill('Name the term: away from the direction the wind is blowing from.', ['leeward', 'lee'], 'Leeward (pronounced “loo-ard”).'),
-        fill('Name the term: under sail, head to wind, with no steerage.', ['in irons', 'irons'], 'In irons: stopped head to wind in the no-go zone, with no way on and so no steerage.'),
-        fill('Name the term: altering course towards the wind.', ['heading up', 'head up', 'luffing up', 'luff up'], 'Heading up: turning towards the wind. Turning away from it is bearing away.'),
-        tf('A boat with its boom out to starboard is on port tack.', true, 'The boom goes to leeward, so the wind is coming over the port side: port tack.'),
-      ]),
+        t => SAIL_LESSON[t],
+        'circle',
+      ),
       ...inLesson('manoeuvres', [
         fill('Name the term: the bow passes through head to wind while underway.', ['tacking', 'tack', 'coming about', 'come about'], 'Tacking (coming about): the bow passes through the wind. When the stern passes through the wind it’s a gybe.'),
         fill('Name the term: the leeward motion of a boat caused by the wind.', ['leeway'], 'Leeway: the sideways drift to leeward caused by the wind. (Handout sample exam, Section A, question 2b.)'),
-        mc('In a gybe, which part of the boat passes through the wind?', 'The stern', ['The bow', 'The keel', 'Nothing; the boat stops'], 'Gybing turns the stern through the wind, so the boom swings across. Tacking turns the bow through the wind.'),
+        mc('In a gybe, which part of the boat passes through the wind?', 'The stern', ['The bow', 'The keel', 'The mast'], 'Gybing turns the stern through the wind, so the boom swings across. Tacking turns the bow through the wind.'),
       ]),
     ],
   },
@@ -297,19 +383,20 @@ export const gear: Section = {
         <>
           <p>The Small Vessel Regulations set minimum safety equipment by boat type and length. You’re expected to list it from memory for the boat you sail. Basic Cruising boats are 6–10 m, so most students need the 6–9 m list; a boat over 9 m needs the 9–12 m list.</p>
           <EquipmentChecklist />
+          <p>Two items on the 6–9 m list come with conditions. <strong>Navigation lights</strong> are only required if you operate between sunset and sunrise or in reduced visibility. A <strong>radar reflector</strong> can be left off if the boat is too small to fit or use one, or operates away from radar navigation, or sails only in limited traffic, by day and in good conditions, where a reflector isn’t essential to its safety.</p>
           <Callout tone="exam" title="Numbers that come up">
             <p>Flares are valid for <strong>4 years</strong> from the date of manufacture. Heaving lines are <strong>15 m</strong>. Anchor rode is <strong>15 m</strong> (6–9 m) or <strong>30 m</strong> (9–12 m). A reboarding device is needed when freeboard is over <strong>0.5 m</strong>.</p>
           </Callout>
           <p>Fire extinguisher ratings: <strong>B</strong> is for flammable liquids and gases, <strong>C</strong> is for electrical fires. The number is its rating: a 10BC can put out a larger fire than a 5BC. Boats 6–9 m need 5BC; 9–12 m need 10BC. You need one if the boat has a motor (it is then a power-driven vessel), and a second one if it has a fuel-burning stove, heater or fridge, so an auxiliary sailboat with a propane stove carries two.</p>
           <Callout tone="note" title="Where the handout and the regulations differ">
-            <p>The handout’s 6–9 m checklist says the compass can be skipped on a boat of 8 m or less operating “in sight of navigation lights”. The Small Vessel Regulations (s. 215) say “within sight of seamarks”, meaning navigation marks such as buoys and beacons, by day as well as night. The handout also leaves out one flare rule: on a boat over 6 m, the number of flares can be cut by up to half if the boat carries a two-way radio, a 406 MHz EPIRB, or a 406 MHz PLB worn by the operator (s. 213(3)).</p>
+            <p>The handout’s 6–9 m checklist says the compass can be skipped on a boat of 8 m or less operating “in sight of navigation lights”, so that is the answer for the course exam. The Small Vessel Regulations (s. 215) actually say “within sight of seamarks”, meaning navigation marks such as buoys and beacons, by day as well as night. The handout also leaves out one flare rule: on a boat over 6 m, the number of flares can be cut by up to half if the boat carries a two-way radio, a 406 MHz EPIRB, or a 406 MHz PLB worn by the operator (s. 213(3)).</p>
           </Callout>
         </>
       ),
     },
     {
       id: 'pfd',
-      title: 'Caring for and testing PFDs',
+      title: 'PFDs and heaving lines: care, testing and use',
       body: (
         <>
           <p>A PFD only works if it fits and floats. Look it over every time you put it on, and test it in the water regularly, as the manufacturer recommends. Transport Canada doesn’t consider a ripped or badly worn device approved.</p>
@@ -326,6 +413,21 @@ export const gear: Section = {
             <p>With all straps fastened, wade into chest-deep water, bend your knees and float on your back. The PFD should keep your chin above the water so you can breathe easily. For an inflatable, also follow the manufacturer’s checks.</p>
           </Callout>
           <p>The same habit applies to all required gear: check expiry dates on flares, the gauge on extinguishers, the batteries in the flashlight, and that the heaving line isn’t tangled.</p>
+          <p>
+            <strong>Putting on a PFD in the water</strong> is much harder than on the dock, especially in cold water, in waves or in heavy clothes, which is the best argument for wearing it before you need it. If you do have to:
+          </p>
+          <Steps
+            items={[
+              'Grab it and hug it to your chest so it floats you, and get your breathing under control first.',
+              'Spread it open in front of you, inside facing you and the collar up by your chin.',
+              'Put one arm through its armhole, then the other (or lean back into it).',
+              'Fasten every zip and buckle and tighten the straps; get help from a crewmate if your fingers are numb.',
+              'Then stay still in the HELP position, or huddle with the others, and wait for pickup.',
+            ]}
+          />
+          <p>
+            <strong>Throwing a heaving line:</strong> coil it so it runs free, keep hold of the bitter end (or stand on it), shout to get the person’s attention, and throw past them and upwind or up-current, so the line drifts down onto them. Once they hold it, pull them in steadily, hand over hand. The standard also points to the <strong>Sail Canada Cruising Boat Checklist</strong> for checking all of this gear before you sail.
+          </p>
         </>
       ),
     },
@@ -362,24 +464,38 @@ export const gear: Section = {
         num('A 6–9 m sailboat without a manual propelling device needs an anchor with at least how many metres of rode?', 15, 'm', 'At least 15 m of cable, rope or chain in any combination. (A 9–12 m boat needs 30 m and can’t substitute a paddle.)', 0),
         mc('What size of fire extinguisher is required on a 6–9 m sailboat with an inboard engine?', '5BC', ['10BC', '2A', '20ABC'], 'A 6–9 m boat with a motor needs a 5BC extinguisher (plus a second 5BC if it has a fuel-burning stove, heater or fridge). 10BC is the size for 9–12 m boats.'),
         mc('A 9–12 m sailboat has an inboard engine and a propane stove. What fire extinguishers does it need?', 'Two 10BC extinguishers', ['One 5BC extinguisher', 'One 10BC extinguisher', 'None; sailboats are exempt'], 'One 10BC because it has a motor, and another 10BC because it has a fuel-burning cooking appliance (handout p. 13; Small Vessel Regulations s. 208).'),
-        mc('What do the letters B and C on a fire extinguisher mean?', 'B: flammable liquids and gas; C: electrical', ['B: burning wood; C: chemicals', 'B: boats; C: cabins', 'B: batteries; C: cooking fat'], 'Class B fires are flammable liquids and gases (fuel, propane); Class C fires are electrical. The number in front (5 or 10) is the size of fire it can handle.'),
-        mc('When is a reboarding device required?', 'When the freeboard is over 0.5 m', ['Always', 'Only on boats over 9 m', 'Only at night'], 'A reboarding device (such as a ladder) is required only when the freeboard, the height from the water to the deck you climb onto, is more than 0.5 m.'),
-        mc('When can a boat of 8 m or less skip carrying a magnetic compass?', 'When operating in sight of navigation marks', ['Never', 'When it has GPS', 'On rivers only'], 'The Small Vessel Regulations exempt boats of 8 m or less navigating within sight of seamarks (navigation marks). The handout checklist says “in sight of navigation lights”, but the regulation means marks, by day or night. GPS is no substitute.'),
-        mc('When are flares NOT required?', 'On a river, canal or lake where you can never be more than 1 nautical mile from shore', ['In daylight', 'On boats under 9 m', 'When you carry a VHF radio'], 'Flares aren’t required where you can never be more than 1 nm from shore on a river, canal or lake, or on a boat with no sleeping quarters in an official competition. A two-way radio only lets a boat over 6 m reduce the number by up to half.'),
+        mc('What do the letters B and C on a fire extinguisher mean?', 'B: flammable liquids and gas; C: electrical', ['B: ordinary combustibles; C: cooking oils', 'B: burning metals; C: chemical spills', 'B: wood and paper; C: combustible metals'], 'Class B fires are flammable liquids and gases (fuel, propane); Class C fires are electrical. The number in front (5 or 10) is the size of fire it can handle.'),
+        mc('When is a reboarding device required?', 'When the freeboard is over 0.5 m', ['When the freeboard is over 1 m', 'On every boat over 6 m long', 'Only when sailing beyond 1 nm'], 'A reboarding device (such as a ladder) is required only when the freeboard, the height from the water to the deck you climb onto, is more than 0.5 m.'),
+        mc('When can a boat of 8 m or less skip carrying a magnetic compass?', 'When operating within sight of navigation lights', ['When it carries a working GPS chartplotter', 'When it stays within 1 nm of the shore', 'When it only operates in daylight hours'], 'Handout (exam) answer: in sight of navigation lights. The Small Vessel Regulations (s. 215) actually say within sight of seamarks, meaning navigation marks such as buoys and beacons, by day or night. GPS is no substitute.'),
+        mc('When are flares NOT required?', 'On a lake, river or canal, never more than 1 nm from shore', ['In daylight, on a boat that never goes out after dark', 'On a boat under 9 m that carries a VHF radio', 'Within sight of a Coast Guard station or marina'], 'Flares aren’t required where you can never be more than 1 nm from shore on a river, canal or lake, or on a boat with no sleeping quarters in an official competition. A two-way radio only lets a boat over 6 m reduce the number by up to half.'),
+        mc('When does a 6–9 m sailboat have to carry navigation lights?', 'Only if it operates between sunset and sunrise or in reduced visibility', ['At all times, by day and night, whenever it is underway', 'Only if it has an engine and operates after sunset', 'Only if it ever operates more than 1 nm from shore'], 'Handout checklist (6–9 m): navigation lights are only required if the boat operates before sunrise, after sunset or in periods of reduced visibility. A 9–12 m boat must carry them.'),
+        tf('A radar reflector may be left off a small boat that only sails in limited traffic, by day and in good conditions, where it isn’t essential to safety.', true, 'Handout checklist (both lengths): not required if the boat is too small to fit or use one, operates away from radar navigation, or is used in limited traffic, daylight and favourable conditions where a reflector isn’t essential to its safety.'),
         tf('A 6–9 m sailboat may carry a manual propelling device (such as a paddle) instead of an anchor and 15 m of rode.', true, 'On the 6–9 m list it’s either a manual propelling device or an anchor with 15 m of rode. A 9–12 m boat must carry the anchor with 30 m of rode.'),
         tf('A 9–12 m sailboat may carry either a heaving line or a lifebuoy, like a 6–9 m boat.', false, 'Over 9 m you need both: a 15 m buoyant heaving line and a lifebuoy attached to a 15 m buoyant line. Under 9 m, either one is enough.'),
         multiFrom('Which are on the Transport Canada list for a 6–9 m sailboat? (Select all that apply.)', ['A properly sized PFD or lifejacket for each person', 'A watertight flashlight', 'A bailer or manual bilge pump', 'A sound-signalling device'], ['A life raft', 'A VHF radio', 'An EPIRB', 'A 30 m anchor rode'], 'The 6–9 m list: PFDs, heaving line or lifebuoy, reboarding device (freeboard over 0.5 m), paddle or anchor with 15 m rode, bailer or manual pump, watertight flashlight, 6 flares, sound-signalling device, navigation lights, compass, radar reflector, and 5BC extinguisher(s). A VHF, EPIRB and life raft aren’t required.'),
         { kind: 'match', prompt: 'Match each item to its 6–9 m requirement.', pairs: [['Heaving line', 'Buoyant, 15 m (or a lifebuoy on a 15 m line)'], ['Flares', '6 (no more than 2 smoke)'], ['Fire extinguisher', '5BC'], ['Anchor', '15 m of rode (or a paddle instead)']], explain: '6–9 m sailboat: a 15 m buoyant heaving line or a lifebuoy on a 15 m line; 6 flares, no more than 2 of them smoke; a 5BC extinguisher if it has a motor; an anchor with 15 m of rode or a manual propelling device.' },
       ]),
       ...inLesson('pfd', [
-        mc('What is the recommended way to test a PFD’s buoyancy?', 'Wear it into chest-deep water, bend your knees and float on your back; it should keep your chin above water', ['Hang a 10 kg weight from it in a pool', 'Squeeze it to check for air', 'Throw it in the water and see if it floats'], 'Test it on you: fastened, in chest-deep water, knees bent, floating on your back. It should hold your chin clear so you can breathe easily. Inflatables also need the manufacturer’s checks.'),
+        mc('What is the recommended way to test a PFD’s buoyancy?', 'Wear it in chest-deep water, knees bent, and check it floats your chin clear', ['Hang a 10 kg weight from it in a pool and see if it stays afloat', 'Squeeze the foam to check no air escapes, then hang it to dry', 'Throw it into the water and check that it floats high and level'], 'Test it on you: fastened, in chest-deep water, knees bent, floating on your back. It should hold your chin clear so you can breathe easily. Inflatables also need the manufacturer’s checks.'),
         multiFrom('Which of these are good PFD care practices? (Select all that apply.)', ['Rinse it in fresh water after use', 'Air-dry it away from direct heat', 'Store it in a dry, ventilated place', 'Inspect it for rips and broken buckles'], ['Use it as a cockpit cushion', 'Dry-clean it once a season', 'Dry it on the engine or a heater', 'Use it as a fender in a pinch'], 'Rinse, air-dry away from heat, store dry and ventilated, and inspect before use. Sitting on it, dry-cleaning or heat damage the foam, and a ripped or altered PFD is no longer approved.'),
+        multiFrom('Which checks keep the other required safety gear ready to use? (Select all that apply.)', ['Check the expiry dates on the flares', 'Check the extinguisher gauge is in the green', 'Test the flashlight and its batteries', 'Keep the heaving line flaked and untangled'], ['Discharge the extinguisher each spring to test it', 'Store the flares in the bilge where they stay cool', 'Keep the flashlight batteries out until you need it', 'Tie the heaving line in a tight bundle so it stays tidy'], 'Same habit as for PFDs: flares within 4 years of manufacture, extinguisher gauge in the green (discharging it empties it), flashlight working, heaving line ready to run. Flares belong somewhere dry and easy to reach, not the bilge.'),
+        {
+          kind: 'order',
+          prompt: 'You’re in the water without your PFD on, but you’ve grabbed it. Put the steps for putting it on in order.',
+          items: ['Hug it to your chest and get your breathing under control', 'Spread it open in front of you, inside facing you, collar up', 'Put your arms through the armholes', 'Fasten the zips and buckles and tighten the straps', 'Adopt the HELP position and wait for pickup'],
+          explain: 'Float on it first and beat the cold-shock gasp, then open it in front of you, arms through, fasten and tighten everything, and only then settle into HELP (or a huddle). In cold water your fingers fail fast, which is why you wear it before you fall in.',
+        },
+        tf('Putting a PFD on in cold water is quick and easy, so it’s fine to keep it handy rather than wear it.', false, 'In cold water you gasp, your fingers go numb within minutes, and waves and heavy clothes get in the way. Wear it.'),
+        mc('Where should you aim when throwing a heaving line to someone in the water?', 'Past them, and upwind or up-current of them', ['Short of them, so the line doesn’t hit them', 'Directly at their head, so they can’t miss it', 'Downwind of them, so they swim to the line'], 'Throw beyond the person and upwind or up-current, so the line drifts down onto them. Then pull them in steadily.'),
+        tf('Before throwing a heaving line, keep hold of the bitter end (or stand on it).', true, 'Otherwise the whole line goes overboard with the throw.'),
         tf('A PFD that fits you snugly should ride up over your chin when lifted by the shoulders.', false, 'If it rides up past your chin or ears it’s too big or too loose.'),
       ]),
       ...inLesson('stowage', [
-        mc('What is the purpose of soft wooden plugs, and where are they kept?', 'To plug a failed through-hull; tied to each through-hull fitting', ['To stop the anchor locker draining; in the anchor locker', 'To seal the fuel tank vent; in the engine box', 'Spare tiller pins; in the cockpit locker'], 'Handout answer: to plug holes in the hull and stop water coming in; secured to the through-hulls so one is right there if a fitting or hose fails.'),
-        multiFrom('Why is gear kept stowed in assigned places? (Select all that apply.)', ['So anyone can find it fast in an emergency, even in the dark', 'So it doesn’t fly around when the boat heels or pitches', 'To keep walkways clear of trip hazards'], ['So the boat looks tidy for photos', 'Because Transport Canada inspects locker labels', 'To make the boat go faster'], 'In an emergency there’s no time to search, and loose gear on a heeling boat becomes a projectile or trip hazard. It’s about safety, not looks.'),
-        multiFrom('Which belong in a waterproof emergency kit? (Select all that apply.)', ['Handheld VHF', 'Flashlight', 'First-aid kit', 'Whistle', 'Thermal blanket', 'Drinking water'], ['Spare winch handle', 'Bottom paint', 'Deck brush', 'Spinnaker'], 'The grab bag holds what you need to call for help and survive a few hours off the boat: VHF, flares and whistle, flashlight, first aid, water, a thermal blanket. Boat maintenance gear stays aboard.'),
+        { kind: 'match', prompt: 'Match each maintenance check to how often you do it.', pairs: [['Bilge, fuel and engine kill cord', 'Before every sail'], ['Through-hulls, hoses and chafe on lines', 'Periodically'], ['Zincs, engine service and a full inventory with expiry dates', 'Each season']], explain: 'Before every sail: bilge, engine (fuel, kill cord), rigging pins and turnbuckles, safety gear. Periodically: through-hulls and hoses, chafe on sails and lines, electrical connections. Each season: haul-out jobs (hull, zincs, engine service) and a full inventory of required equipment and expiry dates.' },
+        fill('Name the soft tapered bungs kept tied to each through-hull fitting.', ['soft wooden plugs', 'wooden plugs', 'soft wood plugs', 'plugs', 'bungs', 'wooden bungs', 'through hull plugs', 'damage control plugs'], 'Soft wooden plugs: hammered into a failed through-hull to stop the water. Handout sample exam, Section A, question 3.', 'Name them'),
+        mc('What is the purpose of soft wooden plugs, and where are they kept?', 'To plug a failed through-hull; tied to each through-hull fitting', ['To stop the anchor locker draining; in the anchor locker', 'To seal the fuel tank vent; in the engine box', 'To plug the cockpit drains; in a cockpit locker'], 'Handout answer: to plug holes in the hull and stop water coming in; secured to the through-hulls so one is right there if a fitting or hose fails.'),
+        multiFrom('Why is gear kept stowed in assigned places? (Select all that apply.)', ['So anyone can find it fast in an emergency, even in the dark', 'So it doesn’t fly around when the boat heels or pitches', 'To keep walkways clear of trip hazards'], ['Because Transport Canada inspects locker labels', 'So the boat floats level on its waterline', 'So the crew never has to go below underway'], 'In an emergency there’s no time to search, and loose gear on a heeling boat becomes a projectile or trip hazard. It’s about safety, not looks.'),
+        multiFrom('Which belong in a waterproof emergency kit? (Select all that apply.)', ['Handheld VHF', 'Flashlight', 'First-aid kit', 'Whistle', 'Thermal blanket', 'Drinking water'], ['Spare winch handle', 'Spare impeller for the engine', 'Ship’s logbook', 'Bosun’s chair'], 'The grab bag holds what you need to call for help and survive a few hours off the boat: VHF, flares and whistle, flashlight, first aid, water, a thermal blanket. Boat maintenance gear stays aboard.'),
       ]),
     ],
   },

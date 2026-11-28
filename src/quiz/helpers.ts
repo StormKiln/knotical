@@ -57,7 +57,7 @@ const TERM_GROUP: Record<string, Part['group']> = (() => {
   const m: Record<string, Part['group']> = {}
   for (const p of PARTS) m[key(p.name.replace(' (corner)', ''))] = p.group
   const extra: Record<Part['group'], string[]> = {
-    sail: ['Genoa', 'Storm jib', 'Spinnaker', 'Slides', 'Roller reefing', 'Jiffy (slab) reefing', 'Roller furling'],
+    sail: ['Jib', 'Storm jib', 'Spinnaker', 'Slides', 'Roller reefing', 'Roller furling', 'Cunningham'],
     rig: ['Running rigging', 'Standing rigging'],
     hull: ['Beam'],
     deck: ['Self-bailing cockpit', 'Wheel', 'Spring line', 'Breast line'],

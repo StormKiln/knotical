@@ -146,3 +146,14 @@ describe('Section IV Part B speed items in the mock exam (#197)', () => {
     expect(exams).toBeGreaterThan(0)
   })
 })
+
+describe('Section V fog items in the mock exam (#215)', () => {
+  it('the deck5 fog and visibility items are exam-eligible and get drawn', () => {
+    const items = ['rules', 'weather'].flatMap(id => SECTIONS.find(s => s.id === id)!.bank.items.filter(i => typeof i !== 'function' && (i.key?.startsWith('deck5:') || i.key === 'handout:c9-visibility')))
+    expect(items.length).toBeGreaterThanOrEqual(13)
+    for (const i of items) expect(isLabelItem(i) || isHotspotItem(i), typeof i === 'function' ? '' : i.key).toBe(false)
+    let exams = 0
+    for (let i = 0; i < EXAMS; i++) if (buildExam(banks, 60).some(q => q.key?.startsWith('deck5:'))) exams++
+    expect(exams).toBeGreaterThan(0)
+  })
+})

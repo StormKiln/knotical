@@ -1,0 +1,296 @@
+/* How fog forms: radiation, advection and steam fog (#215). */
+
+.fog-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  margin-top: 4px;
+}
+.fog-star {
+  fill: #ffffff;
+}
+.fog-sun {
+  fill: #ffd36b;
+  stroke: #f2a93b;
+  stroke-width: 3;
+}
+.fog-cloud ellipse {
+  fill: #5b6672;
+}
+.fog-heat path,
+.fog-heat-back path {
+  fill: none;
+  stroke: #ff9a6b;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 8 4;
+  opacity: 0.85;
+}
+.fog-heat-back path {
+  stroke: #ffc49b;
+  stroke-dasharray: 5 5;
+}
+.fog-streak {
+  stroke: #ffffff;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.fog-ground {
+  fill: #2f4a35;
+}
+.fog-river {
+  fill: #31597a;
+}
+.fog-ripple {
+  stroke: #7fb3d5;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  fill: none;
+  opacity: 0.7;
+}
+.fog-tree rect {
+  fill: #4a3523;
+}
+.fog-tree path {
+  fill: #1d3524;
+}
+.fog-layer {
+  fill: #f4f7fa;
+  transition: opacity 0.4s;
+}
+.fog-scene-label rect {
+  fill: rgba(15, 58, 92, 0.88);
+}
+.fog-scene-label text {
+  fill: #ffffff;
+  font-family: var(--ui);
+  font-size: 15px;
+  font-weight: 600;
+}
+.fog-river-label {
+  fill: #e6f1f8;
+  font-family: var(--ui);
+  font-size: 13px;
+}
+
+/* advection */
+.fog-warmland {
+  fill: #c9b27a;
+}
+.fog-wave {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.45);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.fog-wind line,
+.fog-wind path {
+  stroke: #0f3a5c;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.fog-boat path {
+  fill: #ffffff;
+  stroke: #0f3a5c;
+  stroke-width: 1.5;
+}
+.fog-boat path.sail {
+  fill: #fdfaf2;
+}
+.fog-boat line {
+  stroke: #0f3a5c;
+  stroke-width: 2;
+}
+.fog-chart-dew {
+  stroke: #1b5fae;
+  stroke-width: 2;
+  stroke-dasharray: 7 5;
+}
+.fog-chart-water {
+  stroke: #1c2733;
+  stroke-width: 1.2;
+  stroke-dasharray: 2 4;
+  opacity: 0.7;
+}
+.fog-chart-air {
+  fill: none;
+  stroke: #c0392b;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.fog-chart-drop {
+  stroke: #1b5fae;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+.fog-chart-dot {
+  fill: #ffffff;
+  stroke: #1b5fae;
+  stroke-width: 3;
+}
+.fog-chart-text {
+  font-family: var(--ui);
+  font-size: 14px;
+  font-weight: 600;
+  fill: #1c2733;
+}
+.fog-chart-text.dew {
+  fill: #154d8d;
+}
+.fog-chart-text.air {
+  fill: #a0291d;
+}
+.fog-axis {
+  font-family: var(--ui);
+  font-size: 13px;
+  fill: #ffffff;
+}
+
+/* steam */
+.fog-frost {
+  fill: #dfe7ee;
+  stroke: #b7c6d3;
+}
+.fog-coldriver {
+  fill: #24506f;
+}
+.fog-steam ellipse {
+  fill: #ffffff;
+}
+
+/* readouts */
+.fog-status {
+  font-family: var(--ui);
+  font-size: 16px;
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin: 12px 0 0;
+  border: 1px solid var(--line);
+  background: #f2f7fa;
+  min-height: 3.4em;
+}
+.fog-status.foggy {
+  border-color: #7fb3d5;
+  background: #e8f1f8;
+}
+.fog-gauge {
+  margin-top: 12px;
+  font-family: var(--ui);
+}
+.fog-gauge-row {
+  margin-bottom: 10px;
+}
+.fog-gauge-label {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+.fog-badge {
+  display: inline-block;
+  background: #0f3a5c;
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 0 10px;
+  font-weight: 600;
+}
+.fog-track {
+  position: relative;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(to right, #9cc9ea, #f6e3b4, #f2b38c);
+}
+.fog-gap {
+  position: absolute;
+  top: 3px;
+  height: 6px;
+  background: rgba(28, 39, 51, 0.35);
+  border-radius: 3px;
+  transition:
+    left 0.2s,
+    width 0.2s;
+}
+.fog-mark {
+  position: absolute;
+  top: -5px;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  border-radius: 50%;
+  border: 3px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(15, 58, 92, 0.35);
+  transition: left 0.2s;
+}
+.fog-mark.dew {
+  background: #1b5fae;
+  border-radius: 50% 50% 50% 0;
+  rotate: -45deg;
+}
+.fog-mark.air {
+  background: #c0392b;
+}
+.fog-gauge-row.sat .fog-mark.air {
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  top: -1px;
+}
+.fog-ticks {
+  position: relative;
+  height: 18px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.fog-ticks span {
+  position: absolute;
+  translate: -50% 0;
+  top: 2px;
+}
+.fog-key {
+  font-size: 13px;
+  color: var(--ink-2);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.fog-key-air,
+.fog-key-dew {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #c0392b;
+}
+.fog-key-dew {
+  background: #1b5fae;
+  border-radius: 50% 50% 50% 0;
+  rotate: -45deg;
+  margin-left: 8px;
+}
+.fog-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 8px;
+}
+.fog-controls .chips {
+  margin: 0;
+}
+.fog-sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 4px 20px;
+  margin-top: 6px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fog-layer,
+  .fog-gap,
+  .fog-mark {
+    transition: none;
+  }
+}

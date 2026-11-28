@@ -37,3 +37,5 @@ export const CloudExplorer = deferred(() => import('./CloudAtlas').then(m => ({ 
 export const CumulusLifeCycle = deferred(() => import('./CloudAtlas').then(m => ({ default: m.CumulusLifeCycle })), 640, 'the cumulus life cycle')
 /* thunderstorm / squall-line approach (#214) */
 export const SquallApproach = deferred(() => import('./Squall'), 900, 'the thunderstorm approach explainer')
+/* fog formation (#215) */
+export const FogFormation = deferred(() => import('./Fog'), 820, 'the fog formation explainer')

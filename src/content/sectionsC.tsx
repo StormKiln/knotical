@@ -1,13 +1,13 @@
 import type { Section } from './types'
 import { Link } from 'react-router-dom'
 import { meta } from './meta'
-import { ACTS, GIVE_WAY, LIGHT_TERMS, READING_LIGHTS, REG_TERMS, RULE_TERMS, SPEED_TERMS, VESSEL_TERMS, WEATHER_HAZARDS, WIND_WORDS } from './terms'
+import { ACTS, FOG_TERMS, GIVE_WAY, LIGHT_TERMS, READING_LIGHTS, REG_TERMS, RULE_TERMS, SPEED_TERMS, VESSEL_TERMS, WEATHER_HAZARDS, WIND_WORDS } from './terms'
 import { Callout, HazardTable, Legend, Recall, Steps } from '../components/ui'
 import { LightsExplorer, NightIdDrill, RowTrainer, SetYourLights, SoundSignals } from '../components/widgets/Rules'
 import { SteadyBearing } from '../components/widgets/Bearing'
 import { BalloonPuzzle } from '../components/widgets/Fleet'
 import { WindScale, windCategory } from '../components/widgets/Safety'
-import { SquallApproach } from '../components/widgets/Explainers'
+import { FogFormation, SquallApproach } from '../components/widgets/Explainers'
 import { CapacityPlateFigure } from '../visuals/CapacityPlate'
 import { SpeedZone } from '../visuals/SpeedZone'
 import { SHORE_KMH, SHORE_M, SHORE_RULE_WATERS, WATERS, shoreLegal, shoreVerdict } from '../visuals/speedRule'
@@ -26,6 +26,26 @@ import { BALLOON, explainBoat, FOUR_POWER, giveWayList, randomFleet, standOnOver
 import type { FleetScenario } from '../visuals/spec'
 
 /* ============ 7. Navigation lights ============ */
+
+/**
+ * Actions in reduced visibility (#215): the handout's nine (exam Section C Q9, "list 6") and the Section V deck's
+ * extras (slides 20 and 22, quiz Q2, "name five"), one entry per action, each with its usual wordings. #218 item 10:
+ * the union counts until the instructor says otherwise.
+ */
+export const VISIBILITY_ACTIONS: string[][] = [
+  ['determine and plot your position', 'plot your position', 'plot position', 'plot position on chart', 'plot your position on the chart', 'determine your position', 'fix your position', 'know your position', 'check your position', 'update navigation', 'update your navigation', 'update your position', 'keep your navigation up to date', 'navigate', 'position'],
+  ['turn on navigation lights', 'navigation lights', 'nav lights', 'turn on nav lights', 'lights on', 'turn on lights', 'lights', 'running lights', 'navigation lights on', 'turn on the navigation lights', 'show navigation lights'],
+  ['turn on the depth sounder', 'depth sounder', 'turn on depth sounder', 'depth sounder on', 'sounder', 'echo sounder', 'depth finder', 'fish finder', 'watch the depth', 'monitor depth'],
+  ['slow down', 'reduce speed', 'safe speed', 'slow speed', 'proceed at a safe speed', 'go slow', 'slow', 'reduce your speed', 'slow down to a safe speed'],
+  ['post a lookout', 'lookout', 'post lookout', 'keep a lookout', 'proper lookout', 'keep a proper lookout', 'post a look out', 'look out', 'post a bow lookout', 'bow lookout', 'watch'],
+  ['make sound signals', 'sound signals', 'make the correct sound signals', 'make correct sound signals', 'fog signals', 'sound fog signals', 'sound the horn', 'horn', 'foghorn', 'fog horn', 'sound signals every 2 minutes', 'answer signals', 'respond to sound signals', 'answer sound signals', 'answer signals you hear', 'respond to signals'],
+  ['hoist the radar reflector', 'radar reflector', 'hoist radar reflector', 'hoist a radar reflector', 'put up the radar reflector', 'raise the radar reflector', 'radar reflector up', 'deploy the radar reflector', 'deploy radar reflector'],
+  ['avoid traffic and charted hazards', 'avoid traffic', 'avoid shipping', 'avoid shipping traffic', 'avoid charted hazards', 'avoid hazards', 'avoid shipping lanes', 'stay out of shipping lanes', 'avoid channels', 'keep clear of traffic', 'avoid traffic and hazards'],
+  ['anchor if feasible', 'anchor', 'anchor if possible', 'anchor if it is feasible', 'anchor well clear of the channel', 'anchor away from the channel', 'anchor well away from the channel', 'anchor out of the channel', 'anchor clear of the channel', 'anchor well away from channel'],
+  ['pfds on', 'put on pfds', 'wear pfds', 'everyone in pfds', 'crew in pfds', 'place crew in pfds', 'lifejackets on', 'put on lifejackets', 'wear lifejackets', 'pfd', 'pfds', 'life jackets on', 'everyone wears a pfd'],
+  ['turn on radar', 'radar', 'radar on', 'use radar', 'radar watch', 'post a radar watch', 'keep a radar watch', 'turn on radar and post a radar watch', 'turn on radar if available', 'turn on the radar', 'watch the radar'],
+  ['listen for sound signals', 'listen', 'listen for signals', 'listen for other vessels', 'listen for engines', 'listen for engine noise', 'listen for sound signals and engine noise', 'listen for other boats', 'listen for fog signals', 'post a listener', 'keep quiet and listen'],
+]
 
 const lightQ = (): Question => {
   const c = pick(LIGHT_CASES)
@@ -300,8 +320,24 @@ export const rules: Section = {
           </p>
           <Recall
             title="Actions to take in reduced visibility"
-            items={['Determine and plot your position', 'Turn on navigation lights', 'Turn on the depth sounder', 'Slow down to a safe speed', 'Post a lookout (and listen)', 'Make the correct sound signals', 'Hoist the radar reflector', 'Avoid shipping traffic and charted hazards', 'Anchor if it’s feasible', 'Everyone in PFDs']}
+            items={[
+              'Determine and plot your position, and keep your navigation up to date',
+              'Turn on navigation lights',
+              'Turn on the depth sounder',
+              'Slow down to a safe speed',
+              'Post a lookout',
+              'Listen for other vessels’ sound signals and engines',
+              'Make the correct sound signals, and answer any you hear',
+              'Hoist the radar reflector',
+              'Turn on radar if you have it, and keep a radar watch',
+              'Avoid shipping traffic and charted hazards',
+              'Anchor if it’s feasible, well clear of the channel',
+              'Everyone in PFDs',
+            ]}
           />
+          <p>
+            The handout lists nine of these (its exam asks for six); your Section V course slides add PFDs, a radar watch, listening for engines and anchoring well clear of the channel (its quiz asks for five). Any from either list count. Why fog forms, and when to expect it: <Link to={{ pathname: '/s/weather', search: '?lesson=fog' }}>fog and reduced visibility</Link>.
+          </p>
           <p>Boats under 12 m don’t have to give the full fog signals, but if they don’t, they must make some other efficient sound signal at least every 2 minutes.</p>
           <p>
             <strong>Commercial traffic lanes:</strong> keep out of them where you can. If you must cross, cross at right angles and as quickly as possible. Vessels under 20 m and sailing vessels must not impede power-driven vessels following the lane. Monitor the local traffic channel and channel 16, stay visible, and remember ships have a blind zone that can stretch hundreds of metres ahead of the bow.
@@ -425,12 +461,24 @@ export const rules: Section = {
         mc('In fog you hear a bell rung rapidly for about 5 seconds, once a minute. What is it?', 'A vessel at anchor', ['A sailing vessel underway', 'A power vessel making way', 'A vessel in distress'], 'Rule 35: a vessel at anchor rings a bell rapidly for about 5 seconds at intervals of not more than 1 minute.'),
         num('In fog, a sailing vessel underway sounds one prolonged blast followed by how many short blasts?', 2, 'short blasts', 'Rule 35: one prolonged and two short, at intervals of not more than 2 minutes.', 0),
         num('In fog, how often (at most every how many minutes) does a power-driven vessel making way sound its prolonged blast?', 2, 'minutes', 'Rule 35: one prolonged blast at intervals of not more than 2 minutes.', 0),
-        fill('Name one action to take in reduced visibility (the handout lists nine).', ['plot your position', 'determine and plot your position', 'determine your position', 'fix your position', 'turn on navigation lights', 'navigation lights', 'nav lights', 'lights on', 'turn on the depth sounder', 'depth sounder', 'slow down', 'reduce speed', 'safe speed', 'post a lookout', 'lookout', 'make sound signals', 'sound signals', 'fog signals', 'hoist the radar reflector', 'radar reflector', 'avoid traffic and charted hazards', 'avoid traffic', 'avoid shipping', 'avoid charted hazards', 'anchor', 'anchor if feasible', 'pfds on', 'put on pfds', 'wear pfds', 'listen'], 'Handout answer: determine and plot your position, turn on navigation lights, turn on the depth sounder, slow down, post a lookout, make sound signals, hoist the radar reflector, avoid traffic and charted hazards, and anchor if feasible. On the exam you are asked for six.', 'One action'),
+        fill('Name one action to take in reduced visibility (the handout lists nine).', VISIBILITY_ACTIONS.flat(), 'Handout answer: determine and plot your position, turn on navigation lights, turn on the depth sounder, slow down, post a lookout, make sound signals, hoist the radar reflector, avoid traffic and charted hazards, and anchor if feasible. On the exam you are asked for six. Your Section V slides add PFDs on, radar on with a radar watch, and listening for other vessels’ signals and engines.', 'One action'),
         tf('A boat under 12 m doesn’t have to make the full fog signals, but must make some other efficient sound signal at least every 2 minutes.', true, 'Rule 35 lets vessels under 12 m skip the prescribed signals, provided they make some other efficient sound signal at intervals of not more than 2 minutes.'),
         { kind: 'match', prompt: 'Match the manoeuvring signal to its meaning.', pairs: [['One short blast', 'Altering course to starboard'], ['Two short blasts', 'Altering course to port'], ['Three short blasts', 'Operating astern propulsion'], ['Five or more short', 'Doubt or danger']], explain: 'Rule 34, power-driven vessels in sight of one another: one short, altering to starboard; two short, altering to port; three short, operating astern propulsion. Five or more short and rapid blasts: I doubt your intentions.' },
         mc('You must cross a shipping lane. How?', 'At right angles, as quickly as possible', ['Diagonally to spend less time turning', 'Along the lane until you find a gap', 'Slowly, so ships can see you'], 'Rule 10: avoid crossing lanes, but if you must, cross on a heading as nearly as practicable at right angles to the traffic flow, and get across without delay.'),
         multiFrom('What are your responsibilities near a commercial traffic lane? (Select all that apply.)', ['Don’t impede power-driven vessels following the lane', 'Cross at right angles if you must cross', 'Monitor channel 16 and the local traffic channel', 'Remember ships have a large blind zone ahead'], ['Ships must keep clear of sailboats in the lane', 'Sail along the middle of the lane for the best wind', 'Cross diagonally to save time'], 'Vessels under 20 m and sailing vessels must not impede vessels following the lane (Rule 10). Keep out where you can, cross at right angles, listen on the radio and stay visible.'),
         multiFrom('Actions in reduced visibility include… (Select all that apply.)', ['Plot your position', 'Turn on navigation lights', 'Slow down', 'Post a lookout', 'Make sound signals', 'Hoist the radar reflector', 'Turn on the depth sounder', 'Anchor if feasible'], ['Turn off the depth sounder to save power', 'Speed up to clear the fog bank quickly', 'Steer for the shipping lane, where it is deepest'], 'Handout answer: determine and plot your position, turn on navigation lights and the depth sounder, slow down, post a lookout, make sound signals, hoist the radar reflector, avoid traffic and charted hazards, and anchor if feasible.'),
+        list(
+          'Name five actions you should take in reduced visibility.',
+          VISIBILITY_ACTIONS,
+          'Section V quiz Q2. Your course slides: slow down, update your navigation (plot your position), post a lookout, navigation lights on, sound signals (and answer any you hear), radar reflector up, PFDs on, radar on with a radar watch, depth sounder on, listen for other vessels’ signals and engines, and anchor well clear of the channel. The handout adds avoiding traffic and charted hazards. Any five count.',
+          { noun: 'action', key: 'deck5:q2-visibility', pick: 5 },
+        ),
+        list(
+          'List six actions to take in reduced visibility.',
+          VISIBILITY_ACTIONS,
+          'Handout exam Section C Q9. Its answer: determine and plot your position, turn on navigation lights, turn on the depth sounder, slow down, post a lookout, make sound signals, hoist the radar reflector, avoid traffic and charted hazards, and anchor if feasible. The Section V slides’ extras (PFDs on, a radar watch, listening for engines) count too.',
+          { noun: 'action', key: 'handout:c9-visibility', pick: 6 },
+        ),
       ]),
     ],
   },
@@ -784,6 +832,17 @@ const cloudBandQ = (): Question => {
 
 const accepts = (id: keyof typeof CLOUD) => [CLOUD[id].name, ...CLOUD[id].aka]
 
+/** Typed answers for "What is advection fog and how is it caused?" (Section V quiz Q4): the deck's idea in the usual wordings. */
+const ADVECTION_ANSWERS = (() => {
+  // kept to a few hundred spellings: the bank checks every accepted spelling against the grader
+  const air = ['warm moist air', 'warm humid air', 'moist air', 'warm air']
+  const move = ['over', 'moving over', 'blowing over', 'blown over', 'moves over']
+  const surface = ['cold water', 'colder water', 'cool water', 'a cold surface', 'a colder surface', 'cooler land']
+  const out: string[] = []
+  for (const a of air) for (const m of move) for (const s of surface) for (const e of ['', ' and cooled below its dew point', ' cooled below its dew point']) out.push(`${a} ${m} ${s}${e}`)
+  return [...out, 'warm air cooled below its dew point by cold water', 'warm moist air cooled by cold water', 'warm moist air cooled below its dew point by a colder surface', 'air cooled below its dew point by cold water']
+})()
+
 export const weather: Section = {
   ...meta('weather'),
   lessons: [
@@ -913,6 +972,40 @@ export const weather: Section = {
         </>
       ),
     },
+    {
+      id: 'fog',
+      title: 'Fog and reduced visibility',
+      body: (
+        <>
+          <p>
+            All air holds some invisible water vapour, even over a desert, and <strong>warm air can hold more than cold air</strong>. Air that can hold no more is <strong>saturated</strong>. Cool air far enough and it reaches its <strong>dew point</strong>, the temperature at which it is saturated: the vapour condenses into droplets you can see. <strong>Fog</strong> is a mass of those droplets floating at the surface, a cloud sitting on the land or the water. Every fog comes from the same meeting: the air’s temperature falling to its dew point (or, in steam fog, the dew point rising to meet the temperature).
+          </p>
+          <FogFormation />
+          <Legend items={FOG_TERMS} />
+          <Callout tone="exam" title="Course quiz: what is advection fog and how is it caused?">
+            <p>
+              <strong>Warm, moist air moving over a colder surface</strong>, usually cold water, is cooled below its dew point. Unlike radiation fog it can form in any season and at any time of day or night, it comes <strong>with wind</strong>, and it can persist for a long time. Your course slides also describe it the other way round: moist air from over the water turning to fog as it flows over cooler land. Either way, it is moving air cooled by a colder surface.
+            </p>
+          </Callout>
+          <p>
+            <strong>When to expect it:</strong> radiation fog after a clear, calm night in late summer or fall, thickest around dawn and burning off by mid-morning (later over cold water); advection fog when warm, humid air blows over cold water, often in spring and early summer when the water is still cold, and it won’t clear until the wind or the air changes. Check the forecast’s visibility line before you go.
+          </p>
+          <Steps
+            items={[
+              'As soon as visibility drops, slow down and fix your position on the chart.',
+              <>
+                Then work through the full list of actions (lights, sound signals, lookout, radar reflector, PFDs, listening) in{' '}
+                <Link to={{ pathname: '/s/rules', search: '?lesson=sound' }}>sound signals and restricted visibility</Link>.
+              </>,
+              <>
+                Get the radar reflector up high, in the catch-rain position, and keep it clear of a wet sail:{' '}
+                <Link to={{ pathname: '/s/hazards', search: '?lesson=compass' }}>radar reflectors</Link>.
+              </>,
+            ]}
+          />
+        </>
+      ),
+    },
   ],
   bank: {
     items: [
@@ -1009,7 +1102,21 @@ export const weather: Section = {
         { ...mc('On the lakes of central Canada, from which direction do thunderstorms usually build?', 'The west', ['The east', 'The north-east', 'Directly overhead, without warning'], 'Course slide 13: thunderstorms develop to the west, as single clouds or a wall of cloud. Keep an eye on the western sky through the afternoon.'), key: 'deck5:ts-west' },
         { ...mc('A thunderstorm is approaching. What is the first thing to do with the sails?', 'Get all sail down quickly', ['Reef the main and keep sailing', 'Shake out any reef to reach shelter faster', 'Ease the sheets and wait for the first gust'], 'Course slide 15: at the approach of a thunderstorm, get all sails down quickly and motor. The gust front arrives too fast and too hard to sail through.'), key: 'deck5:ts-sails' },
         { ...mc('In the lake areas of central Canada, thunderstorms are most often…', 'An afternoon event', ['An early-morning event', 'A midnight event', 'A winter event'], 'Course slide 15: they usually occur in the afternoon, after the day’s heating, and less often on the Atlantic and Pacific coasts.'), key: 'deck5:ts-afternoon' },
-        tf('Fog only forms in the early morning.', false, 'Fog can form any time warm, moist air passes over colder water (or cold air over warmer water), and it can roll in quickly.'),
+      ]),
+      ...inLesson('fog', [
+        tf('Fog only forms in the early morning.', false, 'False. Radiation fog is thickest around dawn after a clear, calm night, but advection fog (warm, moist air moving over colder water) can form in any season and at any time of day or night, and it can roll in quickly.'),
+        { ...fill('What is advection fog and how is it caused?', ADVECTION_ANSWERS, 'Section V quiz Q4: fog formed when warm, moist air moves over a colder surface (usually cold water) and is cooled below its dew point. It can form at any time, comes with wind and can last a long time.', 'e.g. warm moist air over…'), key: 'deck5:q4-advection' },
+        { ...fill('Advection fog forms when warm, moist air moves over a _____ surface and is cooled below its dew point.', ['colder', 'cold', 'cooler', 'cool', 'colder water', 'cold water', 'cooler water'], 'Colder: warm, moist air moving over a colder surface (usually cold water) is cooled below its dew point (course slides 17 and 19).', 'One word'), key: 'deck5:q4-surface' },
+        { ...mc('What causes advection fog?', 'Warm, moist air moving over a colder surface', ['The ground chilling the air on a clear, calm night', 'Very cold air moving over much warmer water', 'Warm rain falling into colder air below a front'], 'Advection means carried by the wind: warm, moist air moving over a colder surface (usually cold water) is cooled below its dew point (Section V quiz Q4). The clear, calm night is radiation fog; cold air over warm water is steam fog.'), key: 'deck5:q4-mc' },
+        { ...mc('Radiation fog forms…', 'Over land on a clear, calm night', ['Over cold water on a windy afternoon', 'Over land on a cloudy, windy night', 'Over warm water on a frosty morning'], 'Course slides 17–18: on a clear night the ground radiates its heat away to the sky and chills the air just above it below its dew point. It needs calm air: wind mixes in warmer air from above.'), key: 'deck5:radiation' },
+        { ...tf('Radiation fog forms most readily on nights with strong winds.', false, 'False (course slide 18): wind mixes the air and stops a cool layer forming next to the ground, so radiation fog needs a calm (or nearly calm), clear night.'), key: 'deck5:radiation-wind' },
+        { ...tf('Advection fog can develop in any season and at any time of the day or night.', true, 'True (course slide 19). It needs only warm, moist air moving over a colder surface, and it can come with wind and persist for a long time.'), key: 'deck5:advection-any' },
+        { ...tf('Radiation fog that spreads out over cold water can be slow to burn off.', true, 'True (course slide 18): the sun burns it off the land as it climbs, but cold water keeps the air over it below its dew point for longer.'), key: 'deck5:radiation-water' },
+        { ...mc('The dew point is…', 'The temperature at which air becomes saturated', ['The temperature of the water at the surface', 'The temperature at which the dew evaporates', 'The coldest temperature reached overnight'], 'Course slide 17: the dew point is the temperature at which the air becomes saturated, so its invisible vapour condenses into visible droplets. When the air temperature falls to it, fog (or dew) forms.'), key: 'deck5:dew-point' },
+        { ...fill('Cool air to its _____ and it becomes saturated: the water vapour condenses into visible droplets.', ['dew point', 'dewpoint', 'dew-point'], 'The dew point (course slide 17). Fog forms when the air temperature and the dew point meet near the surface.', 'Two words'), key: 'deck5:dew-point-fill' },
+        { ...tf('Warm air can hold more water vapour than cold air.', true, 'True (course slide 17). That is why cooling air, without adding any water, can saturate it and make fog.'), key: 'deck5:warm-air' },
+        { ...fill('Fog that forms over land on clear, calm nights in late summer and fall is called _____ fog.', ['radiation', 'radiation fog'], 'Radiation fog (course slide 17): the ground radiates its heat to the clear sky and chills the air just above it.', 'One word'), key: 'deck5:radiation-name' },
+        { ...mc('On a frosty fall morning, wisps of fog rise off a river much warmer than the air. This is…', 'Steam fog', ['Advection fog', 'Radiation fog', 'Frontal fog'], 'Steam fog: very cold air over much warmer water. The water evaporates into the cold air and saturates it, so fog rises like steam. Advection fog is the opposite: warm air over cold water.'), key: 'deck5:steam' },
       ]),
       // the thunderstorm approach explainer (#214): picture questions from its stages, and the order of the signs
       ...inLesson('local', [

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { SECTIONS } from '../content'
-import { buildExam, pickExamLabel } from './helpers'
+import { buildExam, isHotspotItem, isLabelItem, pickExamLabel } from './helpers'
 import { seedRandom } from '../test/seed'
 
 /** Mock exam integration for the Section I material (#104). */
@@ -53,5 +53,34 @@ describe('mock exam (#104)', () => {
     let exams = 0
     for (let i = 0; i < EXAMS; i++) if (buildExam(banks, 50).some(q => q.key?.startsWith('deck3B:'))) exams++
     expect(exams).toBeGreaterThan(0)
+  })
+})
+
+describe('Section III Part A in the mock exam (#177)', () => {
+  const safety = ['cold', 'hazards', 'distress'].map(id => SECTIONS.find(s => s.id === id)!)
+
+  it('every deck3A item is exam-eligible: in a bank, and not a label or tap-the-part item', () => {
+    const items = safety.flatMap(s => s.bank.items.filter(i => typeof i !== 'function' && i.key?.startsWith('deck3A:')))
+    expect(items.length).toBeGreaterThanOrEqual(30)
+    for (const i of items) expect(isLabelItem(i) || isHotspotItem(i), typeof i === 'function' ? '' : i.key).toBe(false)
+  })
+
+  it('draws deck3A items into mock exams', () => {
+    let exams = 0
+    for (let i = 0; i < EXAMS; i++) if (buildExam(banks, 60).some(q => q.key?.startsWith('deck3A:'))) exams++
+    expect(exams).toBeGreaterThan(EXAMS / 4)
+  })
+
+  it('puts label:body in the exam label pool', () => {
+    const seen = new Set<string>()
+    for (let i = 0; i < 400; i++) seen.add(pickExamLabel(banks)?.diagram ?? '')
+    expect(seen.has('body')).toBe(true)
+  })
+
+  it('keeps typed lists a minority of each safety bank, so they don’t swamp its draws', () => {
+    for (const s of safety) {
+      const qs = s.bank.items.map(i => (typeof i === 'function' ? i() : i))
+      expect(qs.filter(q => q.kind === 'list').length / qs.length, s.id).toBeLessThanOrEqual(0.2)
+    }
   })
 })

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SECTION_META } from '../content/meta'
-import { COMMANDS } from '../content/terms'
+import { COLD_SURVIVAL, COMMANDS, DIVE_FLAGS, LOCAL_HAZARDS, REFUEL_STEPS, SAFE_RULES } from '../content/terms'
 import { EMERGENCIES, followUp } from '../content/seamanship'
 import { allCards, deckFor, deckSize, defaultSize, drawCards, sectionDeck, sizeOptions } from './decks'
 import { cardId, isCardId } from '../quiz/itemId'
@@ -63,5 +63,19 @@ describe('deck size and drawing', () => {
     const missed = new Set(cards.slice(0, 5).map(c => c.id))
     const d = drawCards(cards, 5, id => (missed.has(id) ? false : true))
     expect(d.every(c => missed.has(c.id))).toBe(true)
+  })
+})
+
+describe('Section III safety cards (#177)', () => {
+  it('carry the new term lists, each tagged with the lesson that teaches it', () => {
+    const has = (sec: string, rows: [string, string][], lesson: string) => {
+      for (const [term] of rows) expect(sectionDeck(sec).find(c => c.term === term)?.lesson, `${sec} ${term}`).toBe(lesson)
+    }
+    has('cold', COLD_SURVIVAL, 'shock')
+    has('distress', SAFE_RULES, 'rules')
+    has('hazards', REFUEL_STEPS, 'refuel')
+    has('hazards', LOCAL_HAZARDS, 'local')
+    has('hazards', DIVE_FLAGS, 'compass')
+    expect(REFUEL_STEPS).toHaveLength(13)
   })
 })

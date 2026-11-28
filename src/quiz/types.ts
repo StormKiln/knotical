@@ -8,6 +8,8 @@ interface Base {
   lesson?: string
   /** the bank this question was drawn from; set by buildQuiz/buildExam, used to link back to the section */
   source?: Bank
+  /** the bank item this was resolved from; lets a retry re-roll a generator or reshuffle a fixed question */
+  origin?: BankItem
 }
 
 export interface MCQ extends Base {

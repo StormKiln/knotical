@@ -203,6 +203,18 @@ export function resolve(item: BankItem): Question {
   return shuffleOptions(typeof item === 'function' ? item() : item)
 }
 
+/**
+ * A fresh version of each missed question for a retry round: generator items are re-rolled (a new scenario of
+ * the same kind), fixed items keep their text with the options reshuffled.
+ */
+export function retryQuestions(missed: Question[]): Question[] {
+  return missed.map(q => {
+    if (!q.origin) return shuffleOptions(q)
+    const fresh = resolve(q.origin)
+    return { ...fresh, source: q.source, origin: q.origin }
+  })
+}
+
 /** Identity of a question for de-duplication: the same prompt, picture and answer material. */
 export function questionKey(q: Question): string {
   let body = ''
@@ -232,11 +244,12 @@ export function questionKey(q: Question): string {
 /** Next question from `pool` that is not already in `seen`; generators can land on an earlier question by chance. */
 function drawDistinct(pool: BankItem[], bank: Bank, seen: Set<string>): Question | undefined {
   while (pool.length) {
-    const q = resolve(pool.pop()!)
+    const item = pool.pop()!
+    const q = resolve(item)
     const k = questionKey(q)
     if (seen.has(k)) continue
     seen.add(k)
-    return { ...q, source: bank }
+    return { ...q, source: bank, origin: item }
   }
 }
 

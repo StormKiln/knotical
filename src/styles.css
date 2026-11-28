@@ -3403,6 +3403,240 @@ strong.starboard {
   .drill-scene {
     max-width: 320px;
   }
+}
+
+/* ---------- crew: share progress by link ---------- */
+.crew-page .lede {
+  margin: 6px 0 0;
+}
+.crew-card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: clamp(16px, 3.5vw, 26px);
+  margin: 0 0 22px;
+  font-family: var(--ui);
+}
+.crew-card h2 {
+  margin: 0 0 8px;
+  font-size: 1.3rem;
+  color: var(--navy);
+}
+.crew-card p {
+  margin: 0 0 12px;
+}
+.crew-kicker {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--magenta);
+  margin: 0 0 4px;
+}
+.crew-incoming {
+  border: 2px solid var(--magenta);
+  box-shadow: 0 10px 30px rgba(176, 21, 122, 0.12);
+}
+.crew-problem {
+  border: 2px solid var(--stbd);
+}
+.crew-note {
+  min-height: 0;
+}
+.crew-note p {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: #e3f3e9;
+  color: var(--port-text);
+  font-family: var(--ui);
+  font-weight: 600;
+}
+.crew-label {
+  display: block;
+  font-weight: 600;
+  margin: 8px 0 4px;
+}
+.crew-name,
+.crew-link {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 2px solid var(--navy);
+  border-radius: 10px;
+  background: var(--white);
+  font-size: 17px;
+}
+.crew-link {
+  font-size: 14px;
+  font-family: ui-monospace, Menlo, monospace;
+  text-overflow: ellipsis;
+  background: var(--paper);
+}
+.crew-share {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 28px;
+  align-items: flex-start;
+  margin-top: 16px;
+}
+.crew-qr {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.crew-qr .qr {
+  width: min(220px, 62vw);
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.crew-qr p {
+  margin: 0;
+}
+.crew-linkbox {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.crew-status {
+  min-height: 1.4em;
+  margin: 8px 0 0 !important;
+}
+.crew-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 12px 0;
+}
+.crew-stats div {
+  min-width: 5.5em;
+}
+.crew-stats dt {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.crew-stats dd {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+}
+.crewchart {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 10px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+  gap: 6px 4px;
+  background: linear-gradient(var(--shallow), #e8f3f9);
+  border: 1px solid var(--contour);
+  border-radius: var(--r-md);
+}
+.cc-cell {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 4px 0 2px;
+  border-radius: 8px;
+  line-height: 1.1;
+}
+.cc-cell.hl {
+  outline: 2px dashed var(--magenta);
+  outline-offset: -1px;
+  background: rgba(255, 255, 255, 0.55);
+}
+.cc-n {
+  font-size: 11px;
+  color: var(--ink-2);
+}
+.cc-pct {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+}
+.cc-cell.passed .cc-pct {
+  color: var(--port-text);
+}
+.crew-topic {
+  background: #fdf3d3;
+  border: 1px solid var(--yellow);
+  border-radius: var(--r-md);
+  padding: 12px 16px 2px;
+  margin-bottom: 18px;
+}
+.crew-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.crew-member {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 14px 16px 6px;
+  overflow: hidden;
+}
+.crew-member h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--navy);
+}
+.crew-member p {
+  margin: 2px 0 0;
+}
+.crew-member-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+.crew-member-actions {
+  display: flex;
+  gap: 18px;
+}
+.crew-member-actions .btn-text,
+.crew-rename .btn-text {
+  min-height: 44px;
+  padding: 0 4px;
+}
+.crew-rename {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  width: 100%;
+}
+.crew-rename .crew-name {
+  flex: 1 1 180px;
+  width: auto;
+}
+.crew-remove,
+.crew-error {
+  color: var(--stbd);
+}
+.crew-danger {
+  background: var(--stbd);
+  border-color: var(--stbd);
+}
+.crew-danger:hover {
+  background: #a31a20;
+  border-color: #a31a20;
+}
+.crew-compare {
+  padding-left: 1.2em;
+  margin: 0 0 12px;
+}
+@media (max-width: 480px) {
+  .crew-share {
+    justify-content: center;
+  }
+  .crewchart {
+    grid-template-columns: repeat(5, 1fr);
+  }
 /* ---------- safety explainers (#42) ---------- */
 .hypo-grid {
   display: grid;

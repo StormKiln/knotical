@@ -64,6 +64,12 @@ const findQ = (bank: { items: unknown[] }, re: RegExp) => {
   expect(q, String(re)).toBeTruthy()
   return q!
 }
+/** The bank item (usually a generator) whose questions match `re`; call it to draw a fresh question. */
+const findItem = (bank: { items: unknown[] }, re: RegExp) => {
+  const item = bank.items.find(it => re.test((typeof it === 'function' ? (it as () => Question)() : (it as Question)).prompt))
+  expect(item, String(re)).toBeTruthy()
+  return () => (typeof item === 'function' ? (item as () => Question)() : (item as Question))
+}
 const typed = (q: Question, answer: string) => {
   if (q.kind === 'fill') return q.numeric ? gradeNumeric(q.numeric, answer) : gradeText(q.accept ?? [], answer)
   throw new Error(`${q.prompt} is not typed`)
@@ -91,8 +97,9 @@ describe('deck quiz questions are answerable in the app, typed', () => {
   })
 
   it('names the wind in the picture for where it blows from', () => {
+    const draw = findItem(sailing.bank, /What do sailors call this wind/)
     for (let i = 0; i < 40; i++) {
-      const q = findQ(sailing.bank, /What do sailors call this wind/)
+      const q = draw()
       if (q.visual?.type !== 'windfrom' || q.kind !== 'fill') throw new Error('bad picture')
       const n = q.visual.from
       const word = { 0: 'northerly', 45: 'north-easterly', 90: 'east wind', 135: 'SE', 180: 'south', 225: 'southwesterly', 270: 'westerly', 315: 'north west' }[n]!
@@ -102,8 +109,9 @@ describe('deck quiz questions are answerable in the app, typed', () => {
   })
 
   it('the turn picture matches its answer', () => {
+    const draw = findItem(sailing.bank, /heading up or bearing away\?$/)
     for (let i = 0; i < 40; i++) {
-      const q = findQ(sailing.bank, /heading up or bearing away\?$/)
+      const q = draw()
       if (q.visual?.type !== 'turn') throw new Error('bad picture')
       expect(typed(q, q.visual.up ? 'head up' : 'bearing off')).toBe(true)
       expect(typed(q, q.visual.up ? 'bearing away' : 'heading up')).toBe(false)

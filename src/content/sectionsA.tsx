@@ -7,7 +7,7 @@ import { ManoeuvreSteps, TackGybe } from '../components/widgets/TackGybe'
 import { Link } from 'react-router-dom'
 import { EquipmentChecklist } from '../components/widgets/Safety'
 import { PortStarboardDrill, PositionsDrill, TillerDemo } from '../components/widgets/Positions'
-import { FurlerExplorer, SailPlanExplorer, SheetLeadExplorer } from '../components/widgets/Explainers'
+import { FurlerExplorer, FurlExplainer, HeadsailWind, ReefExplorer, SailPlanExplorer, SheetLeadExplorer } from '../components/widgets/Explainers'
 import { WindExplorer } from '../components/widgets/WindExplorer'
 import { ByTheLee } from '../components/widgets/ByTheLee'
 import { PARTS, MORE_TERMS, PART_TERM_ALIASES } from './parts'
@@ -107,6 +107,8 @@ export const parts: Section = {
           <Legend items={HEADSAILS.map(h => [h.name, `${h.pct ? `${h.pct.charAt(0).toUpperCase()}${h.pct.slice(1)} of the foretriangle. ` : 'Much smaller again. '}${h.wind}`])} />
           <p>The course’s picture shows the three sizes nested on one boat, with the foretriangle outlined in yellow. Pick a single sail to see its size on its own, and switch the rig to see how the foretriangle changes.</p>
           <SailPlanExplorer />
+          <p>Which one to set depends on the wind. Slide the wind up and watch the headsail change down:</p>
+          <HeadsailWind />
           <Callout tone="exam" title="Two ways to say “genoa”">
             <p>Your course materials say a genoa <strong>overlaps the mainsail</strong>; the handout says its clew <strong>reaches back past the mast</strong>. They describe the same sail, so recognise either wording.</p>
           </Callout>
@@ -136,6 +138,8 @@ export const parts: Section = {
               ['Roller furling', HANKED_VS_FURLING.furling],
             ]}
           />
+          <p>Pull the furling line and the sail rolls up round the forestay; partly furled, it is a reefed headsail:</p>
+          <FurlExplainer />
           <p>The roller-furling gear, from the top of the forestay down. The circle is a slice through the foil, showing how the sail is held in it.</p>
           <FurlerExplorer />
           <p>Whichever kind of headsail you have, its sheet follows the same path from the sail to the crew’s hands:</p>
@@ -174,6 +178,7 @@ export const parts: Section = {
           <p>
             <strong>Reefing</strong>: {REEF_DEFINITION.charAt(0).toLowerCase() + REEF_DEFINITION.slice(1)} With jiffy (slab) reefing, the first-reef cringles at the luff and leech become the new tack and clew, and the row of <strong>reef points</strong> between them gathers the loose sail. A second row of cringles and reef points higher up waits for a second reef. More in Seamanship, Reducing sail.
           </p>
+          <ReefExplorer />
           <Callout tone="exam" title="Loose points, tight corners">
             <p>{REEF_TIGHTNESS.points} {REEF_TIGHTNESS.lines}</p>
           </Callout>

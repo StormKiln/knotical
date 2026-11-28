@@ -144,12 +144,20 @@ export const SHEET = {
 export const REEF = {
   mastX: 104,
   boomY: 430,
-  boomEnd: 606,
-  /** the first reef row (the reefed sail's new foot) */
-  row1: 384,
-  row2: 214,
-  /** the leech's x at height y */
-  leechX: (y: number) => 520 + (y / 384) * 40,
+  boomEnd: 632,
+  /** how far the reef takes the sail down: the first-reef cringles start this far above the boom */
+  depth: 64,
+  /** height of the first-reef row before reefing, and of the second row */
+  row1: 358,
+  row2: 188,
+  /** the leech's x at height y (it leans out towards the clew) */
+  leechX: (y: number) => 520 + (y / 422) * 44,
+}
+
+/** Where the reef cringles are when the luff and leech have each been pulled down by `luff` and `leech` (0 to 1). */
+export function reefRows(luff: number, leech: number) {
+  const { depth, row1, row2 } = REEF
+  return { luff1: row1 + depth * luff, leech1: row1 + depth * leech, luff2: row2 + depth * luff, leech2: row2 + depth * leech }
 }
 
 /* ---------- the registry ---------- */
@@ -194,16 +202,16 @@ export const SAIL_DIAGRAMS: Record<SailDiagramId, SailDiagramInfo> = {
   },
   reef: {
     title: 'a mainsail with the first jiffy reef tied in',
-    viewBox: [40, 0, 600, 500],
+    viewBox: [40, 0, 610, 500],
     parts: [
-      { id: 'luff1', name: 'Luff reef cringle', def: 'The first reef’s cringle (grommet) at the luff, pulled down and hooked at the gooseneck: the reefed sail’s new tack.', x: REEF.mastX + 24, y: REEF.row1, aka: ['1st reef luff cringle', 'first reef luff cringle', 'luff cringle', 'tack reef cringle', 'luff reef grommet', 'reef tack cringle'] },
-      { id: 'leech1', name: 'Leech reef cringle', def: 'The first reef’s cringle at the leech, hauled down to the boom by the reefing line: the reefed sail’s new clew.', x: REEF.leechX(REEF.row1), y: REEF.row1, aka: ['1st reef leech cringle', 'first reef leech cringle', 'leech cringle', 'clew reef cringle', 'leech reef grommet', 'reef clew cringle'] },
-      { id: 'points1', name: 'Reef points', def: 'The first reef’s row of short ties, tied loosely round the gathered sail.', x: 300, y: REEF.row1 + 14, aka: ['1st reef points', 'first reef points', 'reef point', 'reef ties'] },
-      { id: 'cringles2', name: '2nd reef cringle', def: 'The second reef’s cringles, not used yet. They become the new tack and clew if you take a second reef.', x: REEF.leechX(REEF.row2), y: REEF.row2, aka: ['second reef cringle', '2nd reef cringles', '2nd reef leech cringle', 'second reef leech cringle', '2nd reef grommet'] },
-      { id: 'points2', name: '2nd reef points', def: 'The second reef’s row of reef points, waiting for a second reef.', x: 330, y: REEF.row2 + 6, aka: ['second reef points', '2nd reef point', 'second row of reef points'] },
-      { id: 'reefline', name: 'Reefing line', def: 'Runs from the boom up through the leech reef cringle and back down, then forward to the mast or cockpit, to haul the cringle down tight.', x: 470, y: REEF.boomY + 22, aka: ['reef line', 'leech reefing line', 'slab reefing line', 'reefing pennant', 'clew reefing line'] },
-      { id: 'boom', name: 'Boom', def: 'The spar along the foot of the mainsail.', x: 220, y: REEF.boomY + 6 },
-      { id: 'gooseneck', name: 'Gooseneck', def: 'The swivelling joint between boom and mast; the reef hook there holds the luff cringle.', x: REEF.mastX + 2, y: REEF.boomY + 7, aka: ['goose neck', 'reef hook', 'reefing hook'] },
+      { id: 'luff1', name: 'Luff reef cringle', def: 'The first reef’s cringle (grommet) at the luff, pulled down to the boom and hooked at the gooseneck: the reefed sail’s new tack.', x: REEF.mastX + 20, y: REEF.row1 + REEF.depth, aka: ['1st reef luff cringle', 'first reef luff cringle', 'luff cringle', 'tack reef cringle', 'luff reef grommet', 'reef tack cringle'] },
+      { id: 'leech1', name: 'Leech reef cringle', def: 'The first reef’s cringle at the leech, hauled down to the boom by the reefing line: the reefed sail’s new clew.', x: REEF.leechX(REEF.row1 + REEF.depth), y: REEF.row1 + REEF.depth, aka: ['1st reef leech cringle', 'first reef leech cringle', 'leech cringle', 'clew reef cringle', 'leech reef grommet', 'reef clew cringle'] },
+      { id: 'points1', name: 'Reef points', def: 'The first reef’s row of short ties, tied loosely round the gathered sail.', x: 316, y: REEF.boomY + 4, aka: ['1st reef points', 'first reef points', 'reef point', 'reef ties'] },
+      { id: 'cringles2', name: '2nd reef cringle', def: 'The second reef’s cringles, not used yet. They become the new tack and clew if you take a second reef.', x: REEF.leechX(REEF.row2 + REEF.depth), y: REEF.row2 + REEF.depth, aka: ['second reef cringle', '2nd reef cringles', '2nd reef leech cringle', 'second reef leech cringle', '2nd reef grommet'] },
+      { id: 'points2', name: '2nd reef points', def: 'The second reef’s row of reef points, waiting for a second reef.', x: 330, y: REEF.row2 + REEF.depth + 8, aka: ['second reef points', '2nd reef point', 'second row of reef points'] },
+      { id: 'reefline', name: 'Reefing line', def: 'Runs from the boom up through the leech reef cringle and back down, then forward along the boom to the mast or cockpit, to haul the cringle down tight.', x: 470, y: REEF.boomY + 24, aka: ['reef line', 'leech reefing line', 'slab reefing line', 'reefing pennant', 'clew reefing line'] },
+      { id: 'boom', name: 'Boom', def: 'The spar along the foot of the mainsail.', x: REEF.boomEnd - 20, y: REEF.boomY + 7 },
+      { id: 'mast', name: 'Mast', def: 'The mainsail’s luff runs up it on slides; the gooseneck at its foot holds the boom and the reef hook.', x: REEF.mastX - 8, y: 120 },
     ],
   },
 }

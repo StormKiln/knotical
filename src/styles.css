@@ -5851,3 +5851,110 @@ strong.starboard {
 .sx-card p {
   margin: 0;
 }
+
+/* ---------- sail-area explainers (#124) ---------- */
+.furl-x .sail-diagram,
+.hsw-x .sail-diagram {
+  max-width: 560px;
+  margin: 0 auto;
+}
+.fx-actions,
+.jx-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 10px;
+}
+.jx-nav {
+  justify-content: space-between;
+}
+.fx-readout,
+.jx-text {
+  font-family: var(--ui);
+  font-size: 16px;
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  min-height: 3.4em;
+}
+.fx-readout p,
+.jx-text p {
+  margin: 0;
+}
+.fx-readout p + p,
+.jx-text p + p {
+  margin-top: 6px;
+}
+.hsw-band {
+  color: var(--ink-2);
+  font-size: 15px;
+}
+.jx-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+}
+.jx-steps button {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  font-family: var(--ui);
+  font-size: 14px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--white);
+  cursor: pointer;
+}
+.jx-steps button.done {
+  background: #eef7f1;
+  border-color: #b9dcc6;
+}
+.jx-steps button.on {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+}
+.jx-n {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.jx-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.jx-meters {
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+}
+.jx-title {
+  font-weight: 600;
+  color: var(--navy);
+}
+.jx-tight {
+  font-family: var(--ui);
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+@media (max-width: 640px) {
+  .jx-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jx-meters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -25,3 +25,8 @@ export const SailPlanExplorer = deferred(() => import('./SailExplorer').then(m =
 export const FurlerExplorer = deferred(() => import('./SailExplorer').then(m => ({ default: m.FurlerExplorer })), 640, 'the roller furler diagram')
 export const SheetLeadExplorer = deferred(() => import('./SailExplorer').then(m => ({ default: m.SheetLeadExplorer })), 480, 'the jib sheet lead diagram')
 export const ReefExplorer = deferred(() => import('./SailExplorer').then(m => ({ default: m.ReefExplorer })), 600, 'the jiffy reef diagram')
+
+/* sail-area explainers (#124) */
+export const FurlExplainer = deferred(() => import('./FurlReef').then(m => ({ default: m.FurlExplainer })), 760, 'the roller-furling explainer')
+export const JiffyReef = deferred(() => import('./FurlReef').then(m => ({ default: m.JiffyReef })), 820, 'the jiffy reef step-through')
+export const HeadsailWind = deferred(() => import('./FurlReef').then(m => ({ default: m.HeadsailWind })), 760, 'the headsail and wind explainer')

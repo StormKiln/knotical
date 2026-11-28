@@ -2,7 +2,7 @@ import { useRef, type MouseEvent, type ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import { nearestPart } from '../content/parts'
 import { HEADSAILS, type HeadsailId } from '../content/sails'
-import { CLEW_OUT, FOIL, HEAD_T, REEF, SAIL_DIAGRAMS, SHEET, SWIVEL_T, MAST_X as M, pointOnFoil, sailPlan, type Pt, type Rig, type SailDiagramId } from './sailGeometry'
+import { CLEW_OUT, FOIL, HEAD_T, REEF, SAIL_DIAGRAMS, SHEET, SWIVEL_T, MAST_X as M, pointOnFoil, reefRows, sailPlan, type Pt, type Rig, type SailDiagramId } from './sailGeometry'
 
 const INK = '#1c2733'
 const SAIL_FILL: Record<HeadsailId, string> = { g1: '#f6f9fb', g2: '#eef3f6', j3: '#dfe8ee', s4: '#c3d1db' }
@@ -16,9 +16,13 @@ export interface DiagramState {
   sails?: readonly HeadsailId[]
   /** roller furler: 0 all out, 1 rolled away */
   furl?: number
-  /** jiffy reef: 0 full sail, 1 reef tied in; `tight` draws the reef points strained */
-  reef?: number
+  /** jiffy reef: how far the luff and leech reef cringles are down (0 to 1), whether the reef points are tied, and tied too tight */
+  luff?: number
+  leech?: number
+  tied?: boolean
   tight?: boolean
+  /** the halyard is eased (drawn slack) */
+  slack?: boolean
   /** animate changes (off for reduced motion and in quiz pictures) */
   animate?: boolean
 }
@@ -74,6 +78,8 @@ function SailPlanArt({ rig = 'fractional', sails = ['g1', 'j3', 's4'], active, a
           />
         )
       })}
+      {/* the foretriangle's outline again, over the sails, so each sail can be compared with it */}
+      <motion.path initial={false} animate={{ d: `M${pt(g.hounds)} L${pt(g.bow)} L${pt(g.mastBase)} Z` }} transition={t} fill="none" stroke="#d9a400" strokeWidth="2" strokeDasharray="7 5" opacity=".9" />
       {/* forestay, mast, hanks */}
       <motion.line initial={false} animate={{ x2: g.hounds.x, y2: g.hounds.y }} transition={t} x1={g.bow.x} y1={g.bow.y} stroke={INK} strokeWidth="1.8" />
       <rect x={M - 4} y="40" width="8" height="396" rx="2" fill="#6b7885" stroke={INK} strokeWidth="1" />
@@ -99,7 +105,7 @@ function FurlerArt({ furl = 0, animate }: DiagramState) {
   const bow = 46 * (1 - f)
   const leechCtl = { x: (head.x + clew.x) / 2 - (chord.y / len) * bow, y: (head.y + clew.y) / 2 + (chord.x / len) * bow }
   const footCtl = { x: (tack.x + clew.x) / 2, y: Math.max(tack.y, clew.y) + 26 * (1 - f) }
-  const roll = 3 + 15 * f
+  const roll = 3 + 8 * f
   const swivel = pointOnFoil(SWIVEL_T)
   const shackle = pointOnFoil(HEAD_T - 0.03)
   const t = animate ? { type: 'spring' as const, stiffness: 90, damping: 18 } : { duration: 0 }
@@ -127,7 +133,7 @@ function FurlerArt({ furl = 0, animate }: DiagramState) {
       {/* foil, fattening as the sail rolls onto it */}
       <line x1={FOIL.top.x} y1={FOIL.top.y} x2={FOIL.bottom.x} y2={FOIL.bottom.y} stroke="#9aa7b3" strokeWidth="9" strokeLinecap="round" />
       <motion.line initial={false} animate={{ strokeWidth: roll * 2 }} transition={t} x1={head.x} y1={head.y} x2={tack.x} y2={tack.y} stroke="#dfe8ee" strokeLinecap="round" opacity={f > 0.02 ? 1 : 0} />
-      <motion.line initial={false} animate={{ strokeWidth: roll * 2 }} transition={t} x1={head.x} y1={head.y} x2={tack.x} y2={tack.y} stroke={INK} strokeLinecap="round" strokeDasharray="2 9" opacity={f > 0.02 ? 0.5 : 0} />
+      <motion.line initial={false} animate={{ strokeWidth: roll * 2 }} transition={t} x1={head.x} y1={head.y} x2={tack.x} y2={tack.y} stroke="#8b98a5" strokeLinecap="butt" strokeDasharray="1.5 6" opacity={f > 0.02 ? 0.6 : 0} />
       {/* swivel and head shackle */}
       <g transform={`translate(${pt(swivel)}) rotate(${ang})`}>
         <rect x="-11" y="-16" width="22" height="32" rx="4" fill="#c9d3db" stroke={INK} strokeWidth="1.6" />
@@ -218,13 +224,16 @@ function SheetLeadArt() {
 
 /* ---------- 4. jiffy reef ---------- */
 
-function ReefArt({ reef = 1, tight = false, animate }: DiagramState) {
-  const { mastX, boomY, boomEnd, row1, row2, leechX } = REEF
-  const r = Math.max(0, Math.min(1, reef))
-  // the tack and clew of the sail come down from the first reef row to the boom as the reef is taken in
-  const footY = row1 + (boomY - 6 - row1) * (1 - r)
-  const t = animate ? { duration: 0.6, ease: 'easeInOut' as const } : { duration: 0 }
-  const pointsX = [196, 276, 356, 436, 508]
+function ReefArt({ luff = 1, leech = 1, tied = true, tight = false, slack = false, animate }: DiagramState) {
+  const { mastX, boomY, boomEnd, leechX } = REEF
+  const r = reefRows(luff, leech)
+  const bunt = Math.min(luff, leech)
+  const t = animate ? { duration: 0.7, ease: 'easeInOut' as const } : { duration: 0 }
+  const L1 = { x: mastX + 20, y: r.luff1 }
+  const R1 = { x: leechX(r.leech1), y: r.leech1 }
+  const clew = { x: leechX(boomY - 4), y: boomY - 4 }
+  const pointsX = [196, 276, 356, 436, 506]
+  const along = (x: number, a: Pt, b: Pt) => a.y + ((x - a.x) / (b.x - a.x)) * (b.y - a.y)
   return (
     <>
       <defs>
@@ -234,55 +243,57 @@ function ReefArt({ reef = 1, tight = false, animate }: DiagramState) {
           <stop offset="1" stopColor="#eef3f6" />
         </linearGradient>
       </defs>
-      {/* the gathered sail (the bunt) along the boom, only once the reef is in */}
-      <motion.path initial={false} animate={{ opacity: r }} transition={t} d={`M${mastX + 22} ${row1 + 2} C200 ${row1 + 30} 260 ${boomY - 2} 330 ${row1 + 26} S470 ${row1 + 34} ${leechX(row1) + 6} ${row1 + 4} L${leechX(row1) + 18} ${boomY} L${mastX + 6} ${boomY} Z`} fill="#e6edf2" stroke={INK} strokeWidth="1.3" />
-      {/* the sail above, fading out at the top (it carries on up the mast) */}
-      <motion.path
-        initial={false}
-        animate={{ d: `M${mastX + 2} 0 L${leechX(0)} 0 L${leechX(footY)} ${footY} Q${(mastX + leechX(footY)) / 2} ${footY + 8} ${mastX + 20} ${footY} L${mastX + 2} ${footY - 16} Z` }}
-        transition={t}
-        fill="url(#sd-fadeup)"
-        stroke={INK}
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
+      {/* the part of the sail below the reef row: it folds away as the cringles come down */}
+      <motion.path initial={false} animate={{ d: `M${pt(L1)} L${pt(R1)} L${pt(clew)} L${mastX + 4} ${boomY - 4} Z`, opacity: 1 - bunt }} transition={t} fill="#f3f6f8" stroke={INK} strokeWidth="1.3" />
+      {/* the sail above the reef row, fading out at the top (it carries on up the mast) */}
+      <motion.path initial={false} animate={{ d: `M${mastX + 2} 0 L${leechX(0)} 0 L${pt(R1)} Q${(L1.x + R1.x) / 2} ${(L1.y + R1.y) / 2 + 8} ${pt(L1)} L${mastX + 2} ${L1.y - 14} Z` }} transition={t} fill="url(#sd-fadeup)" stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
+      {/* a slack halyard shows as a wrinkled luff */}
+      <motion.path initial={false} animate={{ opacity: slack ? 1 : 0 }} transition={t} d={`M${mastX + 8} 60 q24 30 0 60 q24 30 0 60 q24 30 0 60`} fill="none" stroke="#8b98a5" strokeWidth="1.4" />
       {/* second reef row, waiting */}
-      <path d={`M${mastX + 6} ${row2} Q330 ${row2 + 12} ${leechX(row2)} ${row2}`} fill="none" stroke="#8b98a5" strokeWidth="1.4" strokeDasharray="6 5" />
-      <circle cx={mastX + 8} cy={row2} r="6" fill="#fff" stroke={INK} strokeWidth="2" />
-      <circle cx={leechX(row2) - 8} cy={row2} r="6" fill="#fff" stroke={INK} strokeWidth="2" />
+      <motion.path initial={false} animate={{ d: `M${mastX + 6} ${r.luff2} Q330 ${(r.luff2 + r.leech2) / 2 + 12} ${leechX(r.leech2)} ${r.leech2}` }} transition={t} fill="none" stroke="#8b98a5" strokeWidth="1.4" strokeDasharray="6 5" />
+      <motion.circle initial={false} animate={{ cy: r.luff2 }} transition={t} cx={mastX + 9} r="6" fill="#fff" stroke={INK} strokeWidth="2" />
+      <motion.circle initial={false} animate={{ cx: leechX(r.leech2) - 7, cy: r.leech2 }} transition={t} r="6" fill="#fff" stroke={INK} strokeWidth="2" />
       {pointsX.map(x => (
-        <g key={x}>
-          <circle cx={x} cy={row2 + 8} r="2.6" fill={INK} />
-          <path d={`M${x} ${row2 + 8} q-4 12 2 24`} fill="none" stroke={INK} strokeWidth="1.4" />
-        </g>
+        <motion.g key={x} initial={false} animate={{ y: along(x, { x: mastX, y: r.luff2 }, { x: leechX(r.leech2), y: r.leech2 }) + 6 }} transition={t}>
+          <circle cx={x} cy={0} r="2.6" fill={INK} />
+          <path d={`M${x} 0 q-4 12 2 24`} fill="none" stroke={INK} strokeWidth="1.4" />
+        </motion.g>
       ))}
-      {/* first reef row: cringles at luff and leech, reef points round the bunt */}
-      <motion.g initial={false} animate={{ y: footY - row1 }} transition={t}>
-        <circle cx={mastX + 20} cy={row1} r="6.5" fill="#fff" stroke={INK} strokeWidth="2.2" />
-        <circle cx={leechX(row1)} cy={row1} r="6.5" fill="#fff" stroke={INK} strokeWidth="2.2" />
-      </motion.g>
-      <motion.g initial={false} animate={{ opacity: r }} transition={t}>
+      {/* first reef row: reef points hang loose until tied */}
+      {!tied &&
+        pointsX.map(x => (
+          <motion.g key={x} initial={false} animate={{ y: along(x, L1, R1) + 4 }} transition={t}>
+            <circle cx={x} cy={0} r="2.6" fill={INK} />
+            <path d={`M${x} 0 q-5 14 2 28`} fill="none" stroke={INK} strokeWidth="1.4" />
+          </motion.g>
+        ))}
+      {/* mast and boom */}
+      <rect x={mastX - 16} y="0" width="16" height="500" fill="#6b7885" stroke={INK} strokeWidth="1.2" />
+      <rect x={mastX} y={boomY} width={boomEnd - mastX} height="14" rx="3" fill="#8b98a5" stroke={INK} strokeWidth="1.4" />
+      {/* the gathered sail (the bunt) rolled along the boom */}
+      <motion.path initial={false} animate={{ opacity: bunt }} transition={t} d={`M${mastX + 20} ${boomY - 6} C200 ${boomY - 18} 440 ${boomY - 18} ${clew.x - 4} ${boomY - 6} C${clew.x + 8} ${boomY + 26} 420 ${boomY + 36} 300 ${boomY + 32} C200 ${boomY + 30} ${mastX + 20} ${boomY + 26} ${mastX + 20} ${boomY - 6} Z`} fill="#e6edf2" stroke={INK} strokeWidth="1.3" />
+      <motion.g initial={false} animate={{ opacity: tied ? 1 : 0 }} transition={t}>
         {pointsX.map(x =>
           tight ? (
             <g key={x}>
-              <path d={`M${x} ${row1 + 4} L${x - 3} ${boomY - 4} L${x + 3} ${boomY - 4} Z`} fill="#d2232a" opacity=".85" />
-              <path d={`M${x - 10} ${row1 - 2} L${x} ${row1 + 6} L${x + 10} ${row1 - 2}`} fill="none" stroke="#d2232a" strokeWidth="1.6" />
+              <path d={`M${x} ${boomY - 8} L${x - 3} ${boomY + 30} L${x + 3} ${boomY + 30} Z`} fill="#d2232a" opacity=".85" />
+              <path d={`M${x - 12} ${boomY - 16} L${x} ${boomY - 6} L${x + 12} ${boomY - 16}`} fill="none" stroke="#d2232a" strokeWidth="1.8" />
             </g>
           ) : (
             <g key={x}>
-              <path d={`M${x} ${row1 + 3} c-14 8 -16 30 -2 36 c14 -2 16 -26 2 -36`} fill="none" stroke={INK} strokeWidth="1.6" />
-              <path d={`M${x - 2} ${row1 + 39} l-6 9 M${x - 2} ${row1 + 39} l6 9`} stroke={INK} strokeWidth="1.4" />
+              <path d={`M${x} ${boomY - 8} c-16 10 -16 34 -2 40 c14 -4 16 -30 2 -40`} fill="none" stroke={INK} strokeWidth="1.6" />
+              <path d={`M${x - 2} ${boomY + 32} l-6 9 M${x - 2} ${boomY + 32} l6 9`} stroke={INK} strokeWidth="1.4" />
             </g>
           ),
         )}
-        {/* reef hook at the gooseneck holding the luff cringle */}
-        <path d={`M${mastX + 4} ${boomY} L${mastX + 16} ${row1 + 8}`} stroke={INK} strokeWidth="2.4" fill="none" />
-        {/* reefing line: boom, up through the leech cringle, down and forward under the boom */}
-        <path d={`M${boomEnd - 18} ${boomY} L${leechX(row1)} ${row1} L${leechX(row1) + 12} ${boomY + 8} L${leechX(row1) + 12} ${boomY + 21} L${mastX + 30} ${boomY + 21}`} fill="none" stroke="#b0157a" strokeWidth="2.6" strokeLinejoin="round" />
       </motion.g>
-      {/* mast, boom and gooseneck */}
-      <rect x={mastX - 16} y="0" width="16" height="500" fill="#6b7885" stroke={INK} strokeWidth="1.2" />
-      <rect x={mastX} y={boomY} width={boomEnd - mastX} height="14" rx="3" fill="#8b98a5" stroke={INK} strokeWidth="1.4" />
+      {/* first-reef cringles */}
+      <motion.circle initial={false} animate={{ cy: L1.y }} transition={t} cx={L1.x} r="6.5" fill="#fff" stroke={INK} strokeWidth="2.2" />
+      <motion.circle initial={false} animate={{ cx: R1.x, cy: R1.y }} transition={t} r="6.5" fill="#fff" stroke={INK} strokeWidth="2.2" />
+      {/* reef hook at the gooseneck, holding the luff cringle once it is down */}
+      <path d={`M${mastX + 4} ${boomY} L${mastX + 14} ${boomY - 14}`} stroke={INK} strokeWidth="2.6" opacity={luff > 0.95 ? 1 : 0.35} />
+      {/* reefing line: boom end, up through the leech cringle, down and forward along the boom */}
+      <motion.path initial={false} animate={{ d: `M${boomEnd - 34} ${boomY} L${pt(R1)} L${R1.x + 14} ${boomY + 8} L${R1.x + 14} ${boomY + 22} L${mastX + 30} ${boomY + 22}` }} transition={t} fill="none" stroke="#b0157a" strokeWidth="2.6" strokeLinejoin="round" />
       <rect x={mastX - 6} y={boomY - 2} width="16" height="18" rx="3" fill="#c9d3db" stroke={INK} strokeWidth="1.6" />
       <circle cx={mastX + 2} cy={boomY + 7} r="3" fill={INK} />
     </>

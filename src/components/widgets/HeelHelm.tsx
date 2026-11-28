@@ -8,13 +8,13 @@ import { usePhase, useTween } from '../../lib/motion'
 
 const GUST = 7
 
-function Meter({ label, value, unit, max, warn, tone, note }: { label: string; value: number; unit: string; max: number; warn?: number; tone: string; note?: string }) {
+export function Meter({ label, value, unit, max, warn, tone, note }: { label: string; value: number; unit: string; max: number; warn?: number; tone: string; note?: string }) {
   return (
     <div className="hh-meter">
       <p className="hh-meter-label">{label}</p>
       <p className="hh-meter-value" style={{ color: tone }}>
         {value.toFixed(unit === 'kn' ? 1 : 0)}
-        <span>{unit === 'kn' ? ' kn' : '°'}</span>
+        <span>{unit === 'kn' ? ' kn' : unit}</span>
       </p>
       <div className="hh-bar" aria-hidden="true">
         <div style={{ width: `${Math.min(100, (value / max) * 100)}%`, background: tone }} />

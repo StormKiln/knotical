@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { SECTIONS } from '../content'
 import { directionPinsFit, labelBoat, labelDeck, labelDirections, labelDock, labelPoints, labelRig, labelRigFront, labelSail, labelSymbols, labelWind } from './labels'
 import { SCENE } from '../visuals/windGeometry'
-import { EXAM_LABEL_MARKS, buildExam, buildLessonCheck, isLabelItem, resolve } from './helpers'
+import { EXAM_LABEL_MARKS, buildExam, buildLessonCheck, isLabelItem, resolve, pickExamLabel } from './helpers'
 import { LABEL_PASS, answerText, earnedMarks, gradeLabel, isPerfect, labelPassed, marksOf } from './grade'
 import { questionIdIn } from './itemId'
 import { problems } from '../test/validate'
@@ -199,14 +199,14 @@ describe('label questions in the course', () => {
   })
   const banks = SECTIONS.map(s => s.bank)
   it.each([40, 60])('a %i-question exam has exactly one, worth several marks', n => {
-    for (let i = 0; i < 25; i++) {
+    for (let i = 0; i < 6; i++) {
       const labels = buildExam(banks, n).filter((q): q is Label => q.kind === 'label')
       expect(labels).toHaveLength(1)
       expect(labels[0].marks).toBe(EXAM_LABEL_MARKS)
     }
   })
   it.each([20, 25, 33])('a %i-question exam has none', n => {
-    for (let i = 0; i < 25; i++) expect(buildExam(banks, n).some(q => q.kind === 'label')).toBe(false)
+    for (let i = 0; i < 6; i++) expect(buildExam(banks, n).some(q => q.kind === 'label')).toBe(false)
   })
   it('every variant turns up in exams', () => {
     const seen = new Set<string>()

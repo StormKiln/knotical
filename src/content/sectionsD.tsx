@@ -4,7 +4,7 @@ import { BEFORE_DOCK, CHART_MARKS, COMMANDS, COMMAND_WORDS, CREW_DUTIES, INCIDEN
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { Link } from 'react-router-dom'
 import { BuoyGallery, CardinalExplorer, SymbolGallery } from '../components/widgets/Navigation'
-import { ChartMeasure, DutySorter, JiffyReef } from '../components/widgets/Explainers'
+import { BriefingWalkthrough, ChartMeasure, DutySorter, JiffyReef } from '../components/widgets/Explainers'
 import { fill, inLesson, list, mc, multi, multiFrom, num, tf } from '../quiz/helpers'
 import { between, coin, pick, sample, shuffle } from '../lib/random'
 import { labelReef, labelSymbols } from '../quiz/labels'
@@ -106,6 +106,7 @@ export const crew: Section = {
           <Steps
             items={['Get the weather and decide if the trip suits this boat and crew.', 'Check the boat: safety gear, bilge, engine, rigging, fuel.', 'Brief the crew: PFDs, where the safety gear is, how to use the radio, crew-overboard drill, heads, hand holds, “one hand for you, one for the boat”.', 'Assign jobs: helm, sheets, lines and fenders, lookout.', 'Confirm the boat and everyone aboard are fit for what you’ve planned.']}
           />
+          <BriefingWalkthrough />
           <p>
             The forecast isn’t finished with once you’re out: keep monitoring it. And leave a <Link to={{ pathname: '/s/distress', search: '?lesson=capsize' }}>float plan</Link> with someone ashore before you go.
           </p>
@@ -192,6 +193,10 @@ export const crew: Section = {
       ...inLesson('briefing', [
         { kind: 'order', prompt: 'Put the skipper’s preparation of the vessel and crew in order (afloat item 3).', items: ['Obtain and interpret the weather forecast', 'Complete a crew briefing', 'Confirm the vessel and crew are fit for the planned activities'], explain: 'Afloat item 3: get and apply a weather forecast, brief the crew, then confirm the boat and everyone aboard are fit for the plan.' },
         multiFrom('What belongs in a crew briefing before leaving the dock? (Select all that apply.)', ['Where the PFDs and safety gear are and how to use them', 'The crew-overboard drill', 'How to use the VHF radio', 'Who does which job'], ['The boat’s purchase price and insurer', 'The tide tables for the whole month', 'How to tune the rig and adjust the shrouds'], 'A briefing covers safety gear and how to use it, emergency drills including crew overboard, the radio, and assigned jobs.'),
+        // the pre-departure walkthrough (#227)
+        { ...mc('Who should the skipper brief on where the safety gear is and how to use it?', 'Everyone aboard, experienced crew included', ['Only crew who are new to boats', 'Only the person who will be on the helm', 'Only the crew member put in charge of the gear'], 'Everyone gets the briefing before getting underway (standard 26 b; Section VI slide 6). Even experienced crew need it: every boat keeps its gear in different places.'), key: 'deck6:brief-everyone' },
+        { ...mc('Why does the skipper show the crew the thru-hulls (seacocks) during the briefing?', 'So they can close them, or plug a failed fitting, if water comes in', ['So they can open them to drain the cockpit', 'So they know where the boat takes on fuel', 'So they can check the engine oil through them'], 'If water is coming in, close the seacocks; if a fitting fails, hammer in the soft wooden plug tied beside it. A handle across the pipe is closed, in line with it is open.'), key: 'deck6:brief-seacocks' },
+        { ...mc('This morning’s forecast: light winds, increasing to 15–20 knots early this afternoon. You’re a new Basic Cruising skipper. What’s the best plan?', 'Sail this morning, be back before the wind builds, and keep checking the forecast', ['Sail all afternoon as planned, reefing if it gets windy', 'Cancel, since any wind in the forecast means staying in', 'Go out once the wind arrives, for the practice'], 'Basic Cruising prepares you for winds under 15 knots. Use the light morning, plan to be in before it builds, and keep monitoring the forecast while you’re out (Section VI slide 6).'), key: 'deck6:brief-forecast' },
       ]),
       ...inLesson('duties', [
         mc('Which of these shows respect for other boaters?', 'Slowing down to cut your wake near docks and small boats', ['Anchoring as close as possible to another boat', 'Playing loud music in a quiet anchorage', 'Tying up to someone else’s mooring without asking'], 'Respecting others means watching your wake, keeping noise down, giving anchored boats room, and leaving moorings and docks as you found them.'),

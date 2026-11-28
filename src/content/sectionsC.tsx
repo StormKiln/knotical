@@ -1,6 +1,6 @@
 import type { Section } from './types'
 import { meta } from './meta'
-import { ACTS, GIVE_WAY, LIGHT_TERMS, READING_LIGHTS, RULE_TERMS, VESSEL_TERMS, WEATHER_HAZARDS, WIND_WORDS } from './terms'
+import { ACTS, GIVE_WAY, LIGHT_TERMS, READING_LIGHTS, REG_TERMS, RULE_TERMS, VESSEL_TERMS, WEATHER_HAZARDS, WIND_WORDS } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { LightsExplorer, NightIdDrill, RowTrainer, SetYourLights, SoundSignals } from '../components/widgets/Rules'
 import { BalloonPuzzle } from '../components/widgets/Fleet'
@@ -335,6 +335,41 @@ export const regs: Section = {
       ),
     },
     {
+      id: 'registration',
+      title: 'Licence or registration?',
+      body: (
+        <>
+          <p>Every boat should have its paperwork in order. Your course slides divide boats into two groups: those that are <strong>licensed</strong> and those that are <strong>registered</strong>. They are different processes and give the boat a different kind of identity.</p>
+          <Legend
+            items={[
+              ['Licence', <>Course slides: a boat <strong>under 15 gross tons</strong> with engines of <strong>10 hp (7.5 kW)</strong> or more (it may be registered instead if the owner prefers). Issued by <strong>Transport Canada</strong>. Identified by its <strong>licence number</strong> on both sides of the bow.</>],
+              ['Registration', <>Course slides: a boat of <strong>15 gross tons or more</strong> must be registered. Kept in the <strong>Canadian Register of Vessels</strong> (Transport Canada, Marine Safety). Identified by its <strong>name</strong> rather than a licence number, and its official number.</>],
+            ]}
+          />
+          <Callout tone="exam" title="On the course exam">
+            <p>A boat of <strong>15 gross tons or more</strong> is <strong>registered</strong>, a different process from licensing, and is identified by its <strong>name</strong> rather than a licence number. Every boat should be documented, <strong>especially a dinghy or tender</strong> that goes with a larger boat.</p>
+          </Callout>
+          <Callout tone="note" title="What the rules say today">
+            <p>
+              The 15-ton line comes from the old Canada Shipping Act. Under the Canada Shipping Act, 2001, registration is <strong>optional for a pleasure craft of any size</strong>, and a registered boat is marked with its name and its <strong>official number</strong>. Your 2014 slides also name the Canada Border Services Agency as the licensing office; licences are now issued by <strong>Transport Canada</strong>. Use the course answers on the exam; this is the rule you’ll meet when you buy a boat.
+            </p>
+          </Callout>
+          {/* the licence and registration rows of REG_TERMS are covered by the comparison above */}
+          <Legend items={REG_TERMS.filter(([t]) => !['Pleasure craft licence', 'Registration'].includes(t)).map(([a, b]) => [a, b])} />
+          <Recall
+            title="Papers and tenders"
+            items={[
+              'A tender with its own engine of 10 hp or more needs its own licence: the mother boat’s licence doesn’t cover it.',
+              'Missing papers can mean delays clearing US–Canada customs, and a fine.',
+              'Keep the boat’s papers (a copy of the licence, or the certificate of registry) aboard.',
+              'Selling? Fill in the transfer details and give them to the new owner. They may operate the boat for up to 30 days with those documents aboard while the licence is transferred.',
+              'Moved or changed your name? Tell Transport Canada within 30 days.',
+            ]}
+          />
+        </>
+      ),
+    },
+    {
       id: 'acts',
       title: 'Acts, regulations and publications',
       body: (
@@ -364,6 +399,24 @@ export const regs: Section = {
         mc('Where must the licence number be displayed?', 'Both sides of the bow, above the waterline', ['On the transom, under the boat’s name', 'Both sides of the stern, above the waterline', 'On the cabin top, readable from the air'], 'On both sides of the bow, as far forward as practical, above the waterline and where it can easily be seen.'),
         fill('Where on the boat must the licence number be displayed?', ['both sides of the bow', 'on both sides of the bow', 'both sides of the bow above the waterline', 'on both sides of the bow above the waterline', 'bow', 'on the bow', 'each side of the bow', 'either side of the bow'], 'On both sides of the bow, as far forward as practical, above the waterline, in block characters at least 7.5 cm high that contrast with the hull.', 'Where'),
         tf('A sailboat over 6 m with no engine will never need a pleasure craft licence.', false, 'Amendments to the Small Vessel Regulations (SOR/2025-272) require a licence for wind-powered pleasure craft over 6 m from 31 December 2027, whatever their engine power.'),
+      ]),
+      // Section IV Part A deck slides 6–12 and quiz slide 24 Q2–Q3 (#196); the deck's 15 GT and CBSA points are flagged in #194
+      ...inLesson('registration', [
+        ...glossary(REG_TERMS, { noun: 'term', fillable: false }),
+        { ...tf('All vessels must be documented, especially dinghies or tenders that accompany a larger boat.', true, 'True (Section IV slides 7, 12 and quiz). A tender with its own engine of 10 hp (7.5 kW) or more needs a licence of its own, and missing papers can mean delays at US–Canada customs and a fine.'), key: 'deck4a:documented' },
+        {
+          ...fill('Vessels of 15 gross tons or more must be ____, which is a different process from licensing.', ['registered', 'register', 'registration', 'be registered', 'registered vessels'], 'Registered (Section IV slide 8 and quiz): entered in the Canadian Register of Vessels. That is the course answer. Under the Canada Shipping Act, 2001, registration is now optional for a pleasure craft of any tonnage.', 'One word'),
+          key: 'deck4a:registered',
+        },
+        {
+          ...fill('A vessel of 15 gross tons or more is identified by a ____ rather than a licence number.', ['name', 'its name', 'a name', 'vessel name', 'the vessel name', 'vessel’s name', 'registered name', 'boat name', 'the boat’s name', 'its registered name'], 'Its name (Section IV slide 8 and quiz). Today a registered vessel is marked with its name and its official number from the Canadian Register of Vessels.', 'One word'),
+          key: 'deck4a:name',
+        },
+        tf('A dinghy with a 15 hp outboard is covered by the licence of the larger boat it goes with.', false, 'False. A tender with its own engine of 10 hp (7.5 kW) or more must be licensed separately (Section IV slide 7).'),
+        mc('Who issues pleasure craft licences today?', 'Transport Canada', ['Canada Border Services Agency', 'Canadian Coast Guard', 'Your provincial government'], 'Transport Canada (Small Vessel Regulations s. 101). Your 2014 course slides name the Canada Border Services Agency, which handled licences before Transport Canada took them over.'),
+        num('After buying a licensed boat, for up to how many days may the new owner operate it with the transfer documents aboard?', 30, 'days', 'Up to 30 days, with documents showing the new owner’s name and address and the date of transfer aboard, while the licence is transferred (Small Vessel Regulations s. 103).', 0),
+        tf('You should keep your boat’s papers aboard.', true, 'True. Keep a copy of the licence (or the certificate of registry) with the boat (Section IV slide 9).'),
+        mc('Selling your licensed boat: what should you do with the licence?', 'Complete the transfer details and give them to the new owner', ['Cancel it and keep the number for your next boat', 'Nothing: the licence stays with the boat automatically', 'Return it to the Canada Border Services Agency'], 'Complete the transfer information and give it to the new owner, who applies to transfer the licence (Section IV slide 9).'),
       ]),
       ...inLesson('acts', [
         ...glossary(ACTS, { noun: 'act or regulation', fillable: false }),

@@ -289,3 +289,11 @@ export const COMMANDS: [command: string, response: string, alert: string][] = [
   ['“Ease sheets”', '', ''],
   ['“Harden sheets”', '', ''],
 ]
+
+/** sectionsA lesson “bythelee” (Section I Part F, slides 17–21) */
+export const BY_THE_LEE: [string, string][] = [
+  ['Sailing by the lee', 'Running with the wind on the same side as the boom, usually from inattention or waves pushing the stern round.'],
+  ['Accidental (uncontrolled) gybe', 'The wind gets behind the mainsail and throws the boom across without warning. It can injure crew or damage the boat.'],
+  ['Tiller towards the boom', 'The fix when you find yourself by the lee: move the tiller quickly towards the boom, which brings the wind back to the side opposite the boom before it gybes.'],
+  ['Keep the wind opposite the boom', 'Running downwind the wind creeps towards the stern. Watch your course so it stays on the side opposite the boom.'],
+]

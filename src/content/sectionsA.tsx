@@ -1,9 +1,10 @@
 import type { Section } from './types'
 import { meta } from './meta'
-import { DIRS, PFD_CARE, SAIL_ALIASES, SAIL_TERMS } from './terms'
+import { BY_THE_LEE, DIRS, PFD_CARE, SAIL_ALIASES, SAIL_TERMS } from './terms'
 import { Callout, Figure, Legend, Recall, Steps } from '../components/ui'
 import { AnatomyExplorer, PointsOfSailDial, TackGybeDemo } from '../components/widgets/Sailing'
 import { EquipmentChecklist } from '../components/widgets/Safety'
+import { ByTheLee } from '../components/widgets/ByTheLee'
 import { PARTS, MORE_TERMS } from './parts'
 import { fill, glossary, list, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
 import { labelBoat, labelPoints, labelRig, labelSail } from '../quiz/labels'
@@ -307,6 +308,28 @@ export const sailing: Section = {
         </>
       ),
     },
+    {
+      id: 'bythelee',
+      title: 'Sailing by the lee and the accidental gybe',
+      body: (
+        <>
+          <p>
+            Sailing downwind, the wind comes from behind you, but on the side <strong>opposite</strong> the boom. Let it creep across the stern onto the <strong>same side</strong> as the boom and you are <strong>sailing by the lee</strong>. It usually happens through inattention, or because waves keep pushing the stern round. In a seaway with bigger waves it happens easily if the helm isn’t watching the course.
+          </p>
+          <p>
+            The danger: at any moment the wind can get behind the mainsail and whip the boom across to the other side. That is an <strong>accidental</strong> or <strong>uncontrolled gybe</strong>, and it can damage the boat or injure someone in the boom’s path. New sailors and racers are most often caught out, but experienced sailors can be too if they stop paying attention.
+          </p>
+          <ByTheLee />
+          <Callout tone="warn" title="The fix: tiller towards the boom">
+            <p>If you find yourself by the lee, quickly move the tiller in the direction of the boom. The bow turns away from the boom side, the stern swings back under the wind, and the wind returns to the side opposite the boom before the main can gybe.</p>
+          </Callout>
+          <Legend items={BY_THE_LEE} />
+          <Callout tone="exam" title="On the exam">
+            <p>“What are the dangers of sailing by the lee?” An accidental (uncontrolled) gybe: the boom comes across without warning and can injure crew or damage the boat. “True or false: to get control before an uncontrolled gybe, move the tiller in the direction of the boom.” True.</p>
+          </Callout>
+        </>
+      ),
+    },
   ],
   bank: {
     items: [
@@ -350,6 +373,20 @@ export const sailing: Section = {
         fill('Name the term: under sail, head to wind, with no steerage.', ['in irons', 'irons'], 'In irons: stopped head to wind in the no-go zone, with no way on and so no steerage.'),
         fill('Name the term: altering course towards the wind.', ['heading up', 'head up', 'luffing up', 'luff up'], 'Heading up: turning towards the wind. Turning away from it is bearing away.'),
         tf('A boat with its boom out to starboard is on port tack.', true, 'The boom goes to leeward, so the wind is coming over the port side: port tack.'),
+      ]),
+      ...inLesson('bythelee', [
+        multiFrom(
+          'Which are dangers of sailing by the lee? (Select all that apply.)',
+          ['An accidental (uncontrolled) gybe', 'The boom swinging across without warning', 'Injury to a crew member hit by the boom', 'Damage to the boat or rig'],
+          ['Being caught in irons', 'Too much weather helm', 'Losing steerage from leeway'],
+          'Section I Part F: by the lee, the wind can get behind the mainsail at any moment and throw it across, an accidental or uncontrolled gybe that can damage the boat or injure crew. Irons happens head to wind, not downwind.',
+        ),
+        fill('Sailing by the lee risks an ___ gybe.', ['accidental', 'uncontrolled', 'unplanned', 'accidental gybe', 'uncontrolled gybe'], 'An accidental (uncontrolled) gybe: the wind gets behind the main and whips the boom across, which can damage the boat or injure crew.', 'Type the word'),
+        tf('To get control before an uncontrolled gybe happens, the helm must quickly move the tiller in the direction of the boom.', true, 'True (Section I Part F quiz). Tiller towards the boom turns the bow away from the boom side, bringing the wind back to the side opposite the boom.'),
+        mc('You’re running and notice you’re sailing by the lee. Which way do you move the tiller?', 'Quickly towards the boom', ['Quickly away from the boom', 'Centre it and hold the course', 'Let go of it and duck'], 'Move the tiller towards the boom, quickly. That swings the stern back under the wind so the wind is on the side opposite the boom again.'),
+        fill('Name the term: running with the wind on the same side as the boom.', ['sailing by the lee', 'by the lee', 'running by the lee'], 'Sailing by the lee: the wind has crossed the stern onto the boom side, and an accidental gybe can follow at any moment.'),
+        mc('Sailing downwind, which side should the wind stay on?', 'The side opposite the boom', ['The same side as the boom', 'Dead astern, exactly on the centreline', 'It doesn’t matter on a run'], 'Keep the wind on the side opposite the boom. As it creeps round towards the stern, watch your course: once it crosses to the boom side you’re by the lee.'),
+        tf('In bigger waves an accidental gybe can happen easily if the helm isn’t watching the course.', true, 'Waves push the stern around. If the helm isn’t paying attention, the wind crosses to the boom side and the boom comes over.'),
       ]),
       ...tagGlossary(
         SAIL_TERMS,

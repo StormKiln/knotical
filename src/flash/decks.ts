@@ -52,7 +52,7 @@ const SOURCES: Record<string, () => Card[]> = {
     })
     return [...onDiagram, ...pairs('parts', MORE_TERMS, { termLabel: 'Part' })]
   },
-  sailing: () => [...pairs('sailing', T.DIRS, { lesson: 'directions', termLabel: 'Direction' }), ...pairs('sailing', T.SAIL_TERMS)],
+  sailing: () => [...pairs('sailing', T.DIRS, { lesson: 'directions', termLabel: 'Direction' }), ...pairs('sailing', T.SAIL_TERMS), ...pairs('sailing', T.BY_THE_LEE, { lesson: 'bythelee' })],
   gear: () => pairs('gear', T.PFD_CARE, { lesson: 'pfd', termLabel: 'PFD care' }),
   cold: () => [
     ...pairs('cold', T.COLD_SHOCK, { lesson: 'shock' }),

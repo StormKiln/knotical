@@ -1,4 +1,5 @@
 import type { Section } from './types'
+import { meta } from './meta'
 import { Callout, Figure, Legend, Recall } from '../components/ui'
 import { AnatomyExplorer, PointsOfSailDial, TackGybeDemo } from '../components/widgets/Sailing'
 import { EquipmentChecklist } from '../components/widgets/Safety'
@@ -19,11 +20,7 @@ const hotspot = (): Question => {
 const PART_TERMS: [string, string][] = [...PARTS.map(p => [p.name.replace(' (corner)', ''), p.def] as [string, string]), ...MORE_TERMS]
 
 export const parts: Section = {
-  id: 'parts',
-  title: 'Parts of the boat',
-  short: 'Parts of the boat',
-  summary: 'Hull, deck, rigging and sails: the names you’ll hear on board from the first minute.',
-  standard: 'Ashore knowledge, Section I (item 1)',
+  ...meta('parts'),
   lessons: [
     {
       id: 'explore',
@@ -158,11 +155,7 @@ const SAIL_TERMS: [string, string][] = [
 const ORDER = ['Close-hauled', 'Close reach', 'Beam reach', 'Broad reach', 'Running'] as const
 
 export const sailing: Section = {
-  id: 'sailing',
-  title: 'Points of sail and manoeuvres',
-  short: 'Points of sail',
-  summary: 'Port and starboard tack, the sailing circle, tacking and gybing, and the words that go with them.',
-  standard: 'Ashore knowledge, Section I (items 2–3)',
+  ...meta('sailing'),
   lessons: [
     {
       id: 'directions',
@@ -295,11 +288,7 @@ export const sailing: Section = {
 /* ============ 3. Gear & equipment ============ */
 
 export const gear: Section = {
-  id: 'gear',
-  title: 'Required gear and equipment',
-  short: 'Gear & equipment',
-  summary: 'What Transport Canada requires aboard, caring for and testing PFDs, stowage, maintenance and your grab bag.',
-  standard: 'Ashore knowledge, Section II (items 4–5)',
+  ...meta('gear'),
   lessons: [
     {
       id: 'tc',

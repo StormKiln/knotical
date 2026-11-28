@@ -1,4 +1,5 @@
 import type { Section } from './types'
+import { meta } from './meta'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { LightsExplorer, RowTrainer, SoundSignals } from '../components/widgets/Rules'
 import { WindScale, windCategory } from '../components/widgets/Safety'
@@ -27,11 +28,7 @@ const lightQ = (): Question => {
 }
 
 export const lights: Section = {
-  id: 'lights',
-  title: 'Navigation lights',
-  short: 'Navigation lights',
-  summary: 'Which lights you show under sail, under power and at anchor, their arcs, and reading other boats at night.',
-  standard: 'Ashore knowledge, Section III (item 7)',
+  ...meta('lights'),
   lessons: [
     {
       id: 'arcs',
@@ -121,11 +118,7 @@ const RULE_TERMS: [string, string][] = [
 ]
 
 export const rules: Section = {
-  id: 'rules',
-  title: 'Rules of the road',
-  short: 'Rules of the road',
-  summary: 'The Collision Regulations: lookout, safe speed, who gives way, sound signals, fog and shipping lanes.',
-  standard: 'Ashore knowledge, Section IV (items 19, 21) and afloat items 11, 15',
+  ...meta('rules'),
   lessons: [
     {
       id: 'conduct',
@@ -252,11 +245,7 @@ const VESSEL_TERMS: [string, string][] = [
 ]
 
 export const regs: Section = {
-  id: 'regs',
-  title: 'Canadian regulations',
-  short: 'Canadian regulations',
-  summary: 'The laws that apply to boaters, vessel definitions, licensing, and the publications you need.',
-  standard: 'Ashore knowledge, Section IV (items 20, 22)',
+  ...meta('regs'),
   lessons: [
     {
       id: 'definitions',
@@ -335,11 +324,7 @@ const windQ = (): Question => {
 }
 
 export const weather: Section = {
-  id: 'weather',
-  title: 'Weather',
-  short: 'Weather',
-  summary: 'Where to get forecasts, what the wind categories and warnings mean, and local hazards like thunderstorms.',
-  standard: 'Ashore knowledge, Section V (items 23–25)',
+  ...meta('weather'),
   lessons: [
     {
       id: 'sources',

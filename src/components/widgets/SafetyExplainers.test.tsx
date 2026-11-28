@@ -35,12 +35,12 @@ describe('hypothermia facts', () => {
   })
   it('HELP and huddle beat swimming, and keeping clothes on helps every choice', () => {
     for (const c of [true, false]) {
-      expect(relativeSurvival('help', c)).toBeGreaterThan(relativeSurvival('swim', c))
-      expect(relativeSurvival('huddle', c)).toBeGreaterThan(relativeSurvival('swim', c))
+      expect(relativeSurvival('help', { clothes: c })).toBeGreaterThan(relativeSurvival('swim', { clothes: c }))
+      expect(relativeSurvival('huddle', { clothes: c })).toBeGreaterThan(relativeSurvival('swim', { clothes: c }))
     }
     for (const p of ['swim', 'help', 'huddle'] as const) {
-      expect(relativeSurvival(p, true)).toBeGreaterThan(relativeSurvival(p, false))
-      expect(heatWisps(p, false)).toBeGreaterThan(heatWisps(p, true))
+      expect(relativeSurvival(p, { clothes: true })).toBeGreaterThan(relativeSurvival(p, { clothes: false }))
+      expect(heatWisps(p, { clothes: false })).toBeGreaterThan(heatWisps(p, { clothes: true }))
     }
   })
   it('mixes colours', () => {

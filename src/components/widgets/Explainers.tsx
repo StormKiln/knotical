@@ -31,3 +31,6 @@ export const ReefExplorer = deferred(() => import('./SailExplorer').then(m => ({
 export const FurlExplainer = deferred(() => import('./FurlReef').then(m => ({ default: m.FurlExplainer })), 760, 'the roller-furling explainer')
 export const JiffyReef = deferred(() => import('./FurlReef').then(m => ({ default: m.JiffyReef })), 820, 'the jiffy reef step-through')
 export const HeadsailWind = deferred(() => import('./FurlReef').then(m => ({ default: m.HeadsailWind })), 760, 'the headsail and wind explainer')
+
+/* thunderstorm / squall-line approach (#214) */
+export const SquallApproach = deferred(() => import('./Squall'), 900, 'the thunderstorm approach explainer')

@@ -7,6 +7,9 @@ import { RigExplorer } from '../components/widgets/RigExplorer'
 import { ManoeuvreSteps, TackGybe } from '../components/widgets/TackGybe'
 import { Link } from 'react-router-dom'
 import { EquipmentChecklist } from '../components/widgets/Safety'
+import { SafetyKit } from '../visuals/SafetyKit'
+import { PfdFigure } from '../visuals/PfdTypes'
+import { labelKit } from '../quiz/labels'
 import { PortStarboardDrill, PositionsDrill, TillerDemo } from '../components/widgets/Positions'
 import { FurlerExplorer, FurlExplainer, HeadsailWind, ReefExplorer, SailPartsExplorer, SailPlanExplorer, SheetLeadExplorer } from '../components/widgets/Explainers'
 import { WindExplorer } from '../components/widgets/WindExplorer'
@@ -840,6 +843,7 @@ export const gear: Section = {
       body: (
         <>
           <p>The Small Vessel Regulations set minimum safety equipment by boat type and length. You’re expected to list it from memory for the boat you sail. Basic Cruising boats are 6–10 m, so most students need the 6–9 m list; a boat over 9 m needs the 9–12 m list.</p>
+          <SafetyKit />
           <EquipmentChecklist />
           <p>Two items on the 6–9 m list come with conditions. <strong>Navigation lights</strong> are only required if you operate between sunset and sunrise or in reduced visibility. A <strong>radar reflector</strong> can be left off if the boat is too small to fit or use one, or operates away from radar navigation, or sails only in limited traffic, by day and in good conditions, where a reflector isn’t essential to its safety.</p>
           <Callout tone="exam" title="Numbers that come up">
@@ -858,6 +862,7 @@ export const gear: Section = {
       body: (
         <>
           <p>A PFD only works if it fits and floats. Look it over every time you put it on, and test it in the water regularly, as the manufacturer recommends. Transport Canada doesn’t consider a ripped or badly worn device approved.</p>
+          <PfdFigure />
           <Legend items={PFD_CARE} />
           <Callout tone="note" title="Testing buoyancy">
             <p>With all straps fastened, wade into chest-deep water, bend your knees and float on your back. The PFD should keep your chin above the water so you can breathe easily. For an inflatable, also follow the manufacturer’s checks.</p>
@@ -906,6 +911,7 @@ export const gear: Section = {
   bank: {
     items: [
       ...inLesson('tc', [
+        labelKit,
         num('Distress flares are valid for how many years from the date of manufacture?', 4, 'years', 'Four years from the date of manufacture (handout sample exam, Section A, question 8). Check the date stamped on each flare.', 0),
         num('How long must the buoyant heaving line be?', 15, 'm', 'At least 15 m. On a 6–9 m boat a lifebuoy attached to a 15 m buoyant line can replace it; a 9–12 m boat needs both.', 0),
         num('How many flares must a 6–9 m sailboat carry (where flares are required)?', 6, 'flares', 'Six flares of Type A, B, C or D, no more than two of them Type D (smoke).', 0),

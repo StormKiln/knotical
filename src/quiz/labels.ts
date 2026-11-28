@@ -12,6 +12,8 @@ import { DOCK_LINES, FENDER_DEF } from '../visuals/DockLines'
 import { between, coin, sample, shuffle } from '../lib/random'
 import { sceneGeometry } from '../visuals/windGeometry'
 import { DIRS, SAIL_ALIASES, SAIL_TERMS } from '../content/terms'
+import { NUMBERED_KIT } from '../visuals/SafetyKit'
+import { PLATE_PARTS } from '../visuals/CapacityPlate'
 
 /**
  * Generators for label-the-diagram questions, in the handout's exam format (Section A Q1 boat parts, A4 points of
@@ -343,3 +345,39 @@ export const labelFurler = () => labelSailDiagram('furler')
 export const labelSheetLead = () => labelSailDiagram('sheetlead')
 export const labelReef = () => labelSailDiagram('reef')
 export const labelSailParts = () => labelSailDiagram('sailparts')
+
+/* ---------- Section II: the required kit and the capacity plate (#155) ---------- */
+
+/** Wrong words for the kit: real boat gear that is not on the required list (or not in the picture). */
+const KIT_POOL: Entry[] = [
+  ['VHF radio', 'A marine radio. Recommended, not required on a 6–9 m sailboat.'],
+  ['EPIRB', 'A distress beacon that alerts rescuers by satellite. Not required on a 6–9 m sailboat.'],
+  ['Life raft', 'An inflatable survival craft. Not required on a 6–9 m sailboat.'],
+  ['First-aid kit', 'Recommended by Sail Canada, not a Transport Canada requirement.'],
+  ['Safety harness', 'Clips you to the boat in rough weather or at night. Recommended, not required.'],
+  ['Boat hook', 'A pole with a hook for picking up lines and moorings.'],
+  ['Fender', 'A cushion between the hull and the dock.'],
+]
+
+/**
+ * Name the ten numbered pictures of required gear (Section II deck, slide 6). Always all ten; the numbering varies.
+ * Aliases follow the wording on the deck, the handout and the regulations.
+ */
+export function labelKit(): Label {
+  const pins: LabelPin[] = NUMBERED_KIT.map(k => ({ id: k.id, accept: [k.name, ...k.aka], def: `6–9 m: ${k.small}.` }))
+  return build('kit', 'label:kit', 'Name each numbered piece of required safety equipment for a 6–9 m sailboat.', pins, KIT_POOL, 'The ten pictures of the course’s required kit: PFD or lifejacket for each person, a heaving line or lifebuoy, a reboarding device, an anchor or paddle, a bailer or manual bilge pump, a fire extinguisher, a watertight flashlight, flares, a sound-signalling device and navigation lights. The ones you missed are listed above.', between(3, 4))
+}
+
+const PLATE_POOL: Entry[] = [
+  ['Pleasure craft licence number', 'Shown on both sides of the bow in block characters at least 7.5 cm high.'],
+  ['Fuel tank capacity', 'How much fuel the tank holds.'],
+  ['Waterline length', 'The length of the hull where it sits in the water.'],
+  ['Displacement', 'The weight of water the boat pushes aside: its own weight.'],
+  ['Ballast', 'Weight low in the keel that keeps a sailboat upright.'],
+]
+
+/** Name the fields of a capacity plate and compliance notice, and the hull serial number beside them (standard item 20). */
+export function labelPlate(): Label {
+  const pins: LabelPin[] = PLATE_PARTS.map(p => ({ id: p.id, accept: [p.name, ...p.aka], def: p.def, x: p.x, y: p.y, dir: p.dir }))
+  return build('plate', 'label:plate', 'Name each numbered part of this boat’s label, and the number moulded into the transom below it.', pins, PLATE_POOL, 'The capacity plate gives the builder’s recommended safe limits: the maximum number of persons, the recommended gross load capacity (people, engine, fuel and gear together) and the recommended safe limit of engine power. Under them, the compliance notice declares the boat met Canada’s construction standards when built. The hull serial number is separate, on the transom. The ones you missed are listed above.', between(3, 4))
+}

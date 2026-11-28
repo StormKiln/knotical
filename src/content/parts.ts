@@ -30,7 +30,7 @@ export const PARTS: Part[] = [
   { id: 'pushpit', name: 'Pushpit', def: 'The metal guard rail around the stern.', x: 148, y: 400, group: 'deck' },
   { id: 'stanchion', name: 'Stanchions', def: 'Upright posts along the edge of the deck that hold up the lifelines.', x: 607, y: 396, group: 'deck' },
   { id: 'lifelines', name: 'Lifelines', def: 'Wires or lines strung around the deck on stanchions to help keep the crew aboard.', x: 540, y: 388, group: 'deck' },
-  { id: 'fender', name: 'Fenders', def: 'Cushions hung over the side to protect the hull from the dock or another boat.', x: 590, y: 458, group: 'deck' },
+  { id: 'fender', name: 'Fenders', def: 'Inflated cushions hung over the side, at the widest part of the boat (the beam) where the hull meets the dock, to protect the hull from the dock or another boat.', x: 590, y: 458, group: 'deck' },
   { id: 'mast', name: 'Mast', def: 'The tall vertical spar that holds up the sails.', x: 438, y: 180, group: 'rig' },
   { id: 'boom', name: 'Boom', def: 'The horizontal spar along the bottom (foot) of the mainsail.', x: 290, y: 355, group: 'rig' },
   { id: 'spreader', name: 'Spreader', def: 'A strut sticking out from the mast that spreads the shrouds wider so they support the mast better.', x: 484, y: 221, group: 'rig' },

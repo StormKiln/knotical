@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { SECTIONS } from '../content'
-import { labelBoat, labelPoints, labelSail, labelSymbols } from './labels'
+import { labelBoat, labelDock, labelPoints, labelSail, labelSymbols } from './labels'
 import { EXAM_LABEL_MARKS, buildExam, buildLessonCheck, isLabelItem, resolve } from './helpers'
 import { LABEL_PASS, answerText, earnedMarks, gradeLabel, isPerfect, labelPassed, marksOf } from './grade'
 import { questionIdIn } from './itemId'
@@ -14,7 +14,7 @@ beforeEach(() => {
   seedRandom()
 })
 
-const gens = { boat: labelBoat, sail: labelSail, symbols: labelSymbols, points: labelPoints }
+const gens = { boat: labelBoat, sail: labelSail, symbols: labelSymbols, points: labelPoints, dock: labelDock }
 
 describe('label generators', () => {
   for (const [name, gen] of Object.entries(gens)) {
@@ -22,7 +22,7 @@ describe('label generators', () => {
       for (let i = 0; i < 150; i++) {
         const q = gen()
         expect(problems(q), name).toEqual([])
-        expect(q.pins.length).toBeGreaterThanOrEqual(name === 'points' ? 6 : 8)
+        expect(q.pins.length).toBeGreaterThanOrEqual(name === 'points' ? 6 : name === 'dock' ? 5 : 8)
         expect(q.pins.length).toBeLessThanOrEqual(12)
         const extras = q.bank.length - q.pins.length
         expect(extras).toBeGreaterThanOrEqual(3)
@@ -130,7 +130,7 @@ describe('gradeLabel', () => {
 describe('label questions in the course', () => {
   const labelItems = SECTIONS.flatMap(s => s.bank.items.filter(isLabelItem).map(item => ({ s, item })))
   it('every diagram is in a bank, tagged with a lesson that exists', () => {
-    expect(labelItems.map(x => (resolve(x.item) as Label).diagram).sort()).toEqual(['boat', 'points', 'sail', 'symbols'])
+    expect(labelItems.map(x => (resolve(x.item) as Label).diagram).sort()).toEqual(['boat', 'dock', 'points', 'sail', 'symbols'])
     for (const { s, item } of labelItems) {
       const q = resolve(item)
       expect(s.lessons.some(l => l.id === q.lesson), `${s.id}/${q.lesson}`).toBe(true)
@@ -154,6 +154,14 @@ describe('label questions in the course', () => {
   it('every variant turns up in exams', () => {
     const seen = new Set<string>()
     for (let i = 0; i < 80; i++) for (const q of buildExam(banks, 40)) if (q.kind === 'label') seen.add(q.diagram)
-    expect(seen).toEqual(new Set(['boat', 'sail', 'symbols', 'points']))
+    expect(seen).toEqual(new Set(['boat', 'sail', 'symbols', 'points', 'dock']))
+  })
+})
+
+describe('dock label', () => {
+  it('accepts the deck spelling and the names with or without "line"', () => {
+    const q = labelDock()
+    const typed = (...w: string[]) => q.pins.map(p => (p.id.startsWith('breast') ? w[0] : p.id.endsWith('spring') ? w[1] : w[2]) ?? '')
+    for (const w of [['breast line', 'spring line', 'fender'], ['Brest', 'Spring', 'Fenders'], ['brest line', 'spring lines', 'fender']]) expect(gradeLabel(q, typed(...w)).credit).toBe(1)
   })
 })

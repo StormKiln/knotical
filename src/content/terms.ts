@@ -418,6 +418,37 @@ export const ANCHORS: [string, string][] = [
   ['Grapnel', 'Small folding anchor for dinghies and rocky bottoms.'],
 ]
 
+/**
+ * Scope ratios: the one place they live (#233). `course` is the Section VII Part B deck's figure (slide 10) and the
+ * exam answer; `common` is the more conservative rule of thumb many sailors use, kept as a note. If the instructor
+ * keys different figures (#240, item B1), change them here.
+ */
+export interface ScopeRule {
+  id: 'lunch' | 'overnight' | 'rough'
+  /** short label, e.g. for a button */
+  label: string
+  /** for a sentence: “anchoring for …” */
+  phrase: string
+  course: number
+  common: number
+}
+export const SCOPE_RULES: ScopeRule[] = [
+  { id: 'lunch', label: 'Lunch stop', phrase: 'a lunch stop', course: 3, common: 5 },
+  { id: 'overnight', label: 'Overnight', phrase: 'an overnight stay', course: 5, common: 7 },
+  { id: 'rough', label: 'High wind and waves', phrase: 'high wind and waves', course: 7, common: 10 },
+]
+export const scopeRule = (id: ScopeRule['id']) => SCOPE_RULES.find(r => r.id === id)!
+/** “3:1” */
+export const ratio = (r: number) => `${r}:1`
+/** “lunch stop 3:1, overnight 5:1, high wind and waves 7:1” (or the conservative figures) */
+export const scopeSummary = (which: 'course' | 'common' = 'course') => SCOPE_RULES.map(r => `${r.label.toLowerCase()} ${ratio(r[which])}`).join(', ')
+/** The deck's worked example (slide 10): 20 ft charted + 5 ft tide + 5 ft to the bow chock = 30 ft. */
+export const SCOPE_EXAMPLE = { charted: 20, tide: 5, bow: 5 } as const
+/** Rode needed: (charted depth + tide or water-level rise + bow height) × ratio. */
+export const rodeNeeded = (charted: number, tide: number, bow: number, r: number) => (charted + tide + bow) * r
+/** The advantages of a chain rode (slide 10). */
+export const CHAIN_ADVANTAGES = ['It makes the pull on the anchor more horizontal', 'It acts as a snubber, damping the boat’s surges', 'It resists abrasion on the bottom'] as const
+
 /** sectionsE lesson “tides” */
 export const TIDE_TERMS: [string, string][] = [
         ['Flood tide', 'The tide rising, between low and high water.'],

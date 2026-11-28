@@ -2,6 +2,7 @@
  * Terminology and “first action” data for the lessons’ Legend lists, the flashcard decks and the glossary question banks.
  * Lessons render these arrays and the flashcards read them, so each wording lives in exactly one place.
  */
+import { FLARE_SPECS } from '../visuals/SafetyKit'
 
 export const DIRS: [string, string][] = [
   ['Ahead', 'The area in front of the boat, in the water beyond the bow.'],
@@ -151,14 +152,15 @@ export const SAFE_RULES: [string, string][] = [
         ['Never fend off with arms or legs', 'Even in a small boat the forces can cause severe injury. Keep hands and feet inside the boat when casting off or coming alongside a dock or another boat.'],
 ]
 
-/** sectionsB lesson “flares” (heights and burn times: Section III Part B slides 17–20) */
-export const FLARE_TYPES: [string, string][] = [
-        ['Type A', 'Rocket parachute flare: one red star that climbs to about 300 m and drifts down slowly under a parachute, burning at least 40 seconds. Seen from farthest away.'],
-        // Single-star Type B counting is the 2014 deck's rule; kept pending the instructor (#166 item 7).
-        ['Type B', 'Multi-star flare: two red stars that reach about 100 m and burn 4–5 seconds each. With a single-star launcher, fire two within 15 seconds, so carry double the cartridges.'],
-        ['Type C', 'Hand-held flare: a red flame burning at least 1 minute. Limited range on the surface; best for pinpointing your position for a nearby boat or an air search. Hold it clear, downwind.'],
-        ['Type D', 'Smoke flare: dense orange smoke for about 3 minutes (some small-craft ones last 1 minute and come in threes). Daytime only; set it downwind.'],
-]
+/**
+ * sectionsB lesson “flares”. Heights and burn times come from FLARE_SPECS (Section III Part B slides 17–20), the same
+ * data the flare figure draws, so the legend, the flashcards and the figure can't drift apart. The single-star Type B
+ * rule is the 2014 deck's, kept pending the instructor (#166 item 7).
+ */
+export const FLARE_TYPES: [string, string][] = FLARE_SPECS.map(f => [
+        `Type ${f.type}`,
+        `${f.name} flare. ${f.heightM ? `Reaches ${f.height} and burns ${f.burn}` : `Used at the surface; lasts ${f.burn}`}. ${f.note}`,
+])
 
 /** sectionsB lesson “local”: hazards to plan around (Section III Part B slides 6–13). Also the source for the deck quiz's “name five hazards”. */
 export const LOCAL_HAZARDS: [string, string][] = [

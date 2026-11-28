@@ -12,8 +12,11 @@ import './styles.css'
 import './lights.css'
 import App from './App'
 import { installPreloadReload } from './lib/preloadReload'
+import { applyPendingUpdate } from './lib/pwa'
+import { registerPwa } from './pwaRegister'
 
-installPreloadReload()
+installPreloadReload(applyPendingUpdate)
+registerPwa()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

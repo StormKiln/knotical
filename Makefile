@@ -1,4 +1,8 @@
-.PHONY: install dev lint typecheck test build ci preview
+.PHONY: icons install dev lint typecheck test build ci preview
+
+# Regenerate the committed PWA icon PNGs from public/favicon.svg.
+icons:
+	node scripts/gen-icons.mjs
 
 install:
 	npm ci

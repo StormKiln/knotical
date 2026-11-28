@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArcDiagram, ArcView, NightView } from '../../visuals/NavLights'
 import { LIGHT_CASES, type LightCase } from '../../visuals/lightCases'
@@ -6,7 +6,8 @@ import { checkLights, gradeId, HEADINGS, SITUATIONS, SWITCHES, WHATS, type Headi
 import { pick as pickOne } from '../../lib/random'
 import type { LightVessel } from '../../visuals/spec'
 import { RowView } from '../../visuals/RowView'
-import { rowCase, type RowCase } from '../../visuals/rightOfWay'
+import { DECK4B_CASES, rowCase, type RowCase } from '../../visuals/rightOfWay'
+import { avoidingAction } from '../../visuals/avoid'
 import { Segmented } from '../ui'
 
 const VESSELS: { value: LightVessel; label: string }[] = [
@@ -258,43 +259,84 @@ export function SetYourLights() {
   )
 }
 
+type RowMode = 'course' | 'random'
+
+/**
+ * Who keeps clear? Two modes: the course slides' figures in order (Section IV Part B, slides 11–13), then random
+ * cases; or random cases from the start. After each answer the avoiding action plays on the picture.
+ */
 export function RowTrainer() {
-  const [c, setC] = useState<RowCase>(() => rowCase('opposite'))
+  const [mode, setMode] = useState<RowMode>('course')
+  const [step, setStep] = useState(0)
+  const [c, setC] = useState<RowCase>(DECK4B_CASES[0])
   const [pick, setPick] = useState<string | null>(null)
   const [score, setScore] = useState({ right: 0, total: 0 })
+  const [replay, setReplay] = useState(0)
+  const avoid = useMemo(() => (pick ? avoidingAction(c) : undefined), [c, pick])
   const choose = (p: string) => {
     if (pick) return
     setPick(p)
     setScore(s => ({ right: s.right + (p === c.answer ? 1 : 0), total: s.total + 1 }))
   }
-  const next = () => {
-    setC(rowCase())
+  const go = (m: RowMode, n: number) => {
+    setStep(n)
+    setC(m === 'course' && n < DECK4B_CASES.length ? DECK4B_CASES[n] : rowCase())
     setPick(null)
+    setReplay(0)
   }
   const opts = c.kind === 'headon' ? ['A', 'B', 'both'] : ['A', 'B']
+  const course = mode === 'course' && step < DECK4B_CASES.length
   return (
     <div className="widget row-trainer">
+      <Segmented
+        label="Which situations"
+        value={mode}
+        onChange={m => {
+          setMode(m)
+          go(m, 0)
+        }}
+        options={[
+          { value: 'course', label: 'Course slides' },
+          { value: 'random', label: 'Random' },
+        ]}
+      />
       <div className="row-head">
-        <p className="widget-sub">{c.stem}</p>
-        <span className="score-pill">
+        <p className="widget-sub">
+          {course && (
+            <span className="row-source">
+              {c.source} · {step + 1} of {DECK4B_CASES.length}
+            </span>
+          )}
+          {mode === 'course' && !course && <span className="row-source">Course slides done: random situations now</span>}
+          {c.stem}
+        </p>
+        <span className="score-pill" aria-label={`Score ${score.right} of ${score.total}`}>
           {score.right}/{score.total}
         </span>
       </div>
-      <RowView scenario={c.scenario} />
+      <RowView key={`${mode}-${step}-${replay}-${pick ?? ''}`} scenario={c.scenario} avoid={avoid} />
       <div className="row-opts">
         {opts.map(o => (
-          <button key={o} className={`opt${pick ? (o === c.answer ? ' correct' : o === pick ? ' wrong' : ' dim') : ''}`} onClick={() => choose(o)}>
+          <button key={o} className={`opt${pick ? (o === c.answer ? ' correct' : o === pick ? ' wrong' : ' dim') : ''}`} aria-pressed={pick === o} onClick={() => choose(o)}>
             {o === 'both' ? 'Both alter to starboard' : `Boat ${o} keeps clear`}
           </button>
         ))}
       </div>
       <AnimatePresence>
         {pick && (
-          <motion.div className={`feedback ${pick === c.answer ? 'ok' : 'no'}`} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0 }}>
-            <p>{c.explain}</p>
-            <button className="btn" onClick={next}>
-              Next scenario
-            </button>
+          <motion.div className={`feedback ${pick === c.answer ? 'ok' : 'no'}`} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0 }} aria-live="polite">
+            <p>
+              <strong>{pick === c.answer ? 'Right.' : 'Not quite.'}</strong> {c.explain}
+            </p>
+            <p className="widget-note">The orange dashed line is the avoiding action{c.answer === 'both' ? ': both boats alter course to starboard and pass port to port.' : `: Boat ${c.answer} keeps clear while the stand-on boat holds its course and speed (Rule 17).`}</p>
+            <div className="row-opts">
+              <button className="btn" onClick={() => go(mode, step + 1)}>
+                Next scenario
+              </button>
+              <button className="btn-ghost" onClick={() => setReplay(r => r + 1)}>
+                Play the avoiding action again
+              </button>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

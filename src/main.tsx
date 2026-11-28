@@ -11,6 +11,9 @@ import '@fontsource/ibm-plex-sans-condensed/700.css'
 import './styles.css'
 import './lights.css'
 import App from './App'
+import { installPreloadReload } from './lib/preloadReload'
+
+installPreloadReload()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

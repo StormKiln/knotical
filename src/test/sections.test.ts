@@ -5,11 +5,10 @@ import { rowCase, type RowKind } from '../visuals/rightOfWay'
 import { norm, tackOf } from '../visuals/sailing'
 import { visible } from '../visuals/NavLights'
 
-const IDS = ['parts', 'sailing', 'gear', 'cold', 'hazards', 'distress', 'lights', 'rules', 'regs', 'weather']
-const mine = SECTIONS.filter(s => IDS.includes(s.id))
+const mine = SECTIONS
 
-describe('sections 1–10 banks', () => {
-  it('covers all ten sections', () => expect(mine.map(s => s.id).sort()).toEqual([...IDS].sort()))
+describe('section banks', () => {
+  it('covers all twenty sections', () => expect(mine).toHaveLength(20))
 
   for (const s of mine) {
     it(`${s.id}: at least 20 items`, () => expect(s.bank.items.length).toBeGreaterThanOrEqual(20))

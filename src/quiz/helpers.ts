@@ -126,6 +126,7 @@ export function pickDistractors(entry: Entry, candidates: Entry[], n: number, fi
  * Turn a glossary into many randomized question styles:
  * term → definition, definition → term, fill-in-the-term, matching, and true/false pairs.
  * Wrong answers are drawn from the same category and near-miss terms, not at random.
+ * Every item it returns, in every style, carries its own explanation.
  */
 export function glossary(entries: [string, string][], opts: { noun?: string; fillable?: boolean; groups?: string[][] } = {}): BankItem[] {
   const noun = opts.noun ?? 'term'
@@ -150,7 +151,7 @@ export function glossary(entries: [string, string][], opts: { noun?: string; fil
         const shown = truth ? def : (pickDistractors(entry, others, 3, 1)[0] ?? def)
         return tf(`True or false: “${term}” means ${lowerFirst(shown)}`, shown === def, why)
       }
-      return fill(`Name the ${noun}: ${def}`, [term, ...aliases(term)], undefined, `Type the ${noun}`)
+      return fill(`Name the ${noun}: ${def}`, [term, ...aliases(term)], `${term}: ${sentence(def)}`, `Type the ${noun}`)
     })
   }
   // matching rounds
@@ -159,12 +160,15 @@ export function glossary(entries: [string, string][], opts: { noun?: string; fil
       items.push(() => {
         let picks = sample(entries, 4)
         for (let i = 0; i < 20 && picks.some((p, j) => picks.some((q, k) => k > j && related(p[0], q[0]))); i++) picks = sample(entries, 4)
-        return { kind: 'match', prompt: `Match each ${noun} to its meaning.`, pairs: picks.map(([t]) => [t, defOf(t)] as [string, string]) }
+        return { kind: 'match', prompt: `Match each ${noun} to its meaning.`, pairs: picks.map(([t]) => [t, defOf(t)] as [string, string]), explain: picks.map(([t]) => `${t}: ${sentence(defOf(t))}`).join(' ') }
       })
     }
   }
   return items
 }
+
+/** End a definition with a full stop unless it already has terminal punctuation. */
+const sentence = (s: string) => (/[.!?]$/.test(s) ? s : `${s}.`)
 
 /** Lower-case a sentence start for mid-sentence use, leaving acronyms and proper nouns ("VHF", "CPR") alone. */
 function lowerFirst(s: string) {

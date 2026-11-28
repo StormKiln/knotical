@@ -1,4 +1,5 @@
 import type { Section } from './types'
+import { meta } from './meta'
 import { Callout, Legend, Recall, Steps, Figure } from '../components/ui'
 import { ColdWaterTimeline } from '../components/widgets/Safety'
 import { Flag } from '../visuals/ChartSymbol'
@@ -7,11 +8,7 @@ import { fill, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
 /* ============ 4. Cold water, hypothermia & CO ============ */
 
 export const cold: Section = {
-  id: 'cold',
-  title: 'Cold water, hypothermia and carbon monoxide',
-  short: 'Cold water & CO',
-  summary: 'What cold water does to you minute by minute, treating hypothermia, and the invisible gas that mimics seasickness.',
-  standard: 'Ashore knowledge, Section III (items 8–10)',
+  ...meta('cold'),
   lessons: [
     {
       id: 'shock',
@@ -127,11 +124,7 @@ export const cold: Section = {
 /* ============ 5. Fire, fuel & onboard hazards ============ */
 
 export const hazards: Section = {
-  id: 'hazards',
-  title: 'Fire, fuel and onboard hazards',
-  short: 'Fire & hazards',
-  summary: 'Fire and explosion sources, safe refuelling, batteries, the compass, radar reflectors, power lines and divers.',
-  standard: 'Ashore knowledge, Section III (items 11–17)',
+  ...meta('hazards'),
   lessons: [
     {
       id: 'fire',
@@ -261,11 +254,7 @@ export const hazards: Section = {
 /* ============ 6. Emergencies, signals & float plans ============ */
 
 export const distress: Section = {
-  id: 'distress',
-  title: 'Harnesses, flares, distress signals and float plans',
-  short: 'Distress & float plans',
-  summary: 'Staying aboard, calling for help visually, what to do in a capsize, and telling someone where you’re going.',
-  standard: 'Ashore knowledge, Section III (items 6, 15, 18)',
+  ...meta('distress'),
   lessons: [
     {
       id: 'harness',

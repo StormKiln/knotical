@@ -3,6 +3,7 @@ import { HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-rou
 import { Home, NotFound } from './pages'
 import { SECTION_META as SECTIONS } from './content/meta'
 import { PASS, useProgress } from './lib/progress'
+import { ErrorBoundary } from './components/ErrorBoundary'
 
 const SectionPage = lazy(() => import('./pages-section'))
 const QuizPage = lazy(() => import('./pages-quiz').then(m => ({ default: m.QuizPage })))
@@ -44,6 +45,24 @@ function Header() {
   )
 }
 
+/** Catches render and lazy-chunk errors for the routed page; navigating elsewhere clears the error. */
+function RoutedPages() {
+  const { pathname } = useLocation()
+  return (
+    <ErrorBoundary resetKey={pathname}>
+      <Suspense fallback={<div className="route-loading" role="status" aria-label="Loading"><span /></div>}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/s/:id" element={<SectionPage />} />
+          <Route path="/s/:id/quiz" element={<QuizPage />} />
+          <Route path="/exam" element={<ExamPage />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
+    </ErrorBoundary>
+  )
+}
+
 export default function App() {
   return (
     <HashRouter>
@@ -56,15 +75,7 @@ export default function App() {
       <ScrollToTop />
       <Header />
       <main id="main" tabIndex={-1}>
-        <Suspense fallback={<div className="route-loading" role="status" aria-label="Loading"><span /></div>}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/s/:id" element={<SectionPage />} />
-          <Route path="/s/:id/quiz" element={<QuizPage />} />
-          <Route path="/exam" element={<ExamPage />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-        </Suspense>
+        <RoutedPages />
       </main>
     </HashRouter>
   )

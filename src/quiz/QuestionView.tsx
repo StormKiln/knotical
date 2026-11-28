@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Reorder } from 'framer-motion'
 import type { Fill, Match, Multi, Order, Question } from './types'
 import { gradeFill, gradeMatch, gradeMulti, gradeOrder, gradeTf } from './grade'
-import { shuffle } from '../lib/random'
+import { shuffle, shuffleMoved } from '../lib/random'
 import { Visual } from '../visuals/Visual'
 import { BoatProfile } from '../visuals/BoatProfile'
 import { PARTS } from '../content/parts'
@@ -133,7 +133,7 @@ function MultiView({ q, locked, reveal, onAnswer }: { q: Multi } & Omit<Props, '
 const PAIR_COLORS = ['#0f3a5c', '#b0157a', '#1f8a4c', '#e8731a', '#6a4bc4', '#d2232a']
 
 function MatchView({ q, locked, reveal, onAnswer }: { q: Match } & Omit<Props, 'q'>) {
-  const rights = useMemo(() => shuffle(q.pairs.map(p => p[1])), [q])
+  const rights = useMemo(() => shuffleMoved(q.pairs.map(p => p[1])), [q])
   const [left, setLeft] = useState<number | null>(null)
   const [pairs, setPairs] = useState<Record<number, number>>({}) // leftIdx -> rightIdx
   const pairOfRight = (r: number) => Object.entries(pairs).find(([, v]) => v === r)?.[0]

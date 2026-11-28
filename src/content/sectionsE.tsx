@@ -1,4 +1,5 @@
 import type { Section } from './types'
+import { meta } from './meta'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { CurrentExplorer, TideExplorer } from '../components/widgets/Navigation'
 import { COBTriangle, DockLinesExplorer, EngineChecklist, KnotTimer, KNOTS, MaydayBuilder, ScopeCalculator } from '../components/widgets/Seamanship'
@@ -114,11 +115,7 @@ const phaseQ = (): Question => {
 }
 
 export const tides: Section = {
-  id: 'tides',
-  title: 'Tides and currents',
-  short: 'Tides & currents',
-  summary: 'Reading tide and current tables, converting to daylight time, and working out real depth.',
-  standard: 'Ashore knowledge, Section VII (item 30)',
+  ...meta('tides'),
   lessons: [
     {
       id: 'tides',
@@ -256,11 +253,7 @@ const scopeRatioQ = (): Question => {
 }
 
 export const anchoring: Section = {
-  id: 'anchoring',
-  title: 'Anchoring',
-  short: 'Anchoring',
-  summary: 'Choosing a spot, types of anchors, rode, scope, and setting and weighing anchor under power.',
-  standard: 'Ashore knowledge, Section VII (item 31) and afloat items 12–13',
+  ...meta('anchoring'),
   lessons: [
     {
       id: 'where',
@@ -359,11 +352,7 @@ export const anchoring: Section = {
 /* ============ 17. Knots, lines & docking ============ */
 
 export const knots: Section = {
-  id: 'knots',
-  title: 'Knots, lines and docking',
-  short: 'Knots & lines',
-  summary: 'The seven knots, coiling and stowing lines, winch safety, and securing the boat to a dock.',
-  standard: 'Ashore knowledge, Section VII (item 33) and afloat items 5–7, 21, 23',
+  ...meta('knots'),
   lessons: [
     {
       id: 'knots',
@@ -451,11 +440,7 @@ export const knots: Section = {
 /* ============ 18. VHF radio ============ */
 
 export const radio: Section = {
-  id: 'radio',
-  title: 'VHF radio',
-  short: 'VHF radio',
-  summary: 'Getting weather on the radio, channel 16, and making Mayday, Pan-Pan and Sécurité calls.',
-  standard: 'Ashore knowledge, Section VII (item 34)',
+  ...meta('radio'),
   lessons: [
     {
       id: 'basics',
@@ -565,11 +550,7 @@ export const radio: Section = {
 /* ============ 19. Under power ============ */
 
 export const power: Section = {
-  id: 'power',
-  title: 'Engine and handling under power',
-  short: 'Under power',
-  summary: 'Starting and troubleshooting the outboard, leaving and returning to the dock, stopping, and steering in reverse.',
-  standard: 'Afloat skills, Section IX (items 8–13)',
+  ...meta('power'),
   lessons: [
     {
       id: 'engine',
@@ -648,11 +629,7 @@ export const power: Section = {
 /* ============ 20. Under sail & COB ============ */
 
 export const undersail: Section = {
-  id: 'undersail',
-  title: 'Handling under sail and crew overboard',
-  short: 'Under sail & COB',
-  summary: 'Hoisting and dousing sails, reefing on the water, heaving to, and getting a person back aboard.',
-  standard: 'Afloat skills, Section X (items 14–20)',
+  ...meta('undersail'),
   lessons: [
     {
       id: 'sails',

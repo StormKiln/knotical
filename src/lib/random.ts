@@ -11,3 +11,13 @@ export function shuffle<T>(a: readonly T[]): T[] {
 export const sample = <T,>(a: readonly T[], n: number) => shuffle(a).slice(0, n)
 export const between = (lo: number, hi: number) => lo + rand(hi - lo + 1)
 export const coin = () => Math.random() < 0.5
+
+/** A shuffle that is never in the original order (for 2+ items), so a matching column is never pre-solved. */
+export function shuffleMoved<T>(a: readonly T[]): T[] {
+  if (a.length < 2) return [...a]
+  for (let i = 0; i < 10; i++) {
+    const s = shuffle(a)
+    if (s.some((x, j) => x !== a[j])) return s
+  }
+  return [...a.slice(1), a[0]]
+}

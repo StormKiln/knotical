@@ -22,8 +22,8 @@ export default function SectionPage() {
   const [params] = useSearchParams()
   const lesson = params.get('lesson')
   useEffect(() => {
-    if (lesson) document.getElementById(`lesson-${lesson}`)?.scrollIntoView({ behavior: 'auto', block: 'start' })
-  }, [s, lesson])
+    if (lesson) document.getElementById(`lesson-${lesson}`)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+  }, [s, lesson, reduce])
   if (!s) return <NotFound />
   const prev = SECTIONS[idx - 1]
   const next = SECTIONS[idx + 1]
@@ -52,12 +52,9 @@ export default function SectionPage() {
           <ol>
             {s.lessons.map(l => (
               <li key={l.id}>
-                <a href={`#${l.id}`} onClick={e => {
-                  e.preventDefault()
-                  document.getElementById(`lesson-${l.id}`)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' })
-                }}>
+                <Link to={{ pathname: `/s/${s.id}`, search: `?lesson=${l.id}` }} replace>
                   {l.title}
-                </a>
+                </Link>
               </li>
             ))}
           </ol>

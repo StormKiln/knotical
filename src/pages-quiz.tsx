@@ -7,7 +7,13 @@ import { buildExam, buildQuiz } from './quiz/helpers'
 import { Segmented } from './components/ui'
 import { NotFound } from './pages'
 
+/** Keyed by section id: React Router reuses this component when only `:id` changes, which would keep the old answers. */
 export function QuizPage() {
+  const { id = '' } = useParams()
+  return <SectionQuiz key={id} />
+}
+
+function SectionQuiz() {
   const { id = '' } = useParams()
   const s = sectionById(id)
   const nav = useNavigate()

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArcDiagram, NightView } from '../../visuals/NavLights'
 import type { LightVessel } from '../../visuals/spec'
@@ -116,17 +116,40 @@ const SIGNALS: { name: string; when: string; pattern: Blast[]; bell?: boolean }[
   { name: 'Rapid bell for 5 seconds', when: 'In fog: vessel at anchor, every minute.', pattern: [], bell: true },
 ]
 
+/** One AudioContext for the whole page: browsers cap how many may exist, and each holds an audio thread. */
+let sharedCtx: AudioContext | null = null
+const audioContext = () => (sharedCtx ??= new AudioContext())
+
 export function SoundSignals() {
-  const ctx = useRef<AudioContext | null>(null)
   const [playing, setPlaying] = useState<string | null>(null)
+  /** the signal currently sounding: its output gain, oscillators and the timer that clears the highlight */
+  const active = useRef<{ out: GainNode; oscs: OscillatorNode[]; timer?: number } | null>(null)
+  const stop = () => {
+    const a = active.current
+    active.current = null
+    if (!a) return
+    window.clearTimeout(a.timer)
+    for (const o of a.oscs) {
+      try {
+        o.stop()
+      } catch {
+        /* already stopped */
+      }
+    }
+    a.out.disconnect()
+  }
+  // leaving the page silences the signal; the shared context stays for the next visit
+  useEffect(() => stop, [])
   const play = (sig: (typeof SIGNALS)[number]) => {
     try {
-      ctx.current ??= new AudioContext()
-      const ac = ctx.current
+      stop()
+      const ac = audioContext()
+      void ac.resume?.()
       let t = ac.currentTime + 0.05
       const out = ac.createGain()
       out.gain.value = 0.18
       out.connect(ac.destination)
+      const oscs: OscillatorNode[] = []
       if (sig.bell) {
         for (let i = 0; i < 20; i++) {
           const o = ac.createOscillator()
@@ -138,6 +161,7 @@ export function SoundSignals() {
           o.connect(g).connect(out)
           o.start(t)
           o.stop(t + 0.25)
+          oscs.push(o)
           t += 0.25
         }
       } else {
@@ -155,12 +179,17 @@ export function SoundSignals() {
             o.connect(g).connect(out)
             o.start(t)
             o.stop(t + len)
+            oscs.push(o)
           }
           t += len + 0.7
         }
       }
+      const timer = window.setTimeout(() => {
+        if (active.current?.out === out) active.current = null
+        setPlaying(p => (p === sig.name ? null : p))
+      }, (t - ac.currentTime) * 1000)
+      active.current = { out, oscs, timer }
       setPlaying(sig.name)
-      window.setTimeout(() => setPlaying(p => (p === sig.name ? null : p)), (t - ac.currentTime) * 1000)
     } catch {
       /* audio unavailable */
     }

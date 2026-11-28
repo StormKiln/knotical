@@ -1,10 +1,10 @@
 import type { Section } from './types'
+import { meta } from './meta'
 import { Callout, Figure, Legend, Recall } from '../components/ui'
 import { AnatomyExplorer, PointsOfSailDial, TackGybeDemo } from '../components/widgets/Sailing'
 import { EquipmentChecklist } from '../components/widgets/Safety'
 import { PARTS, MORE_TERMS } from './parts'
 import { fill, glossary, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
-import { explainGlossary } from './explain'
 import { pick, sample, coin } from '../lib/random'
 import type { Question } from '../quiz/types'
 import { POINTS, headingFor, pointOfSail, tackOf, twa } from '../visuals/sailing'
@@ -20,11 +20,7 @@ const hotspot = (): Question => {
 const PART_TERMS: [string, string][] = [...PARTS.map(p => [p.name.replace(' (corner)', ''), p.def] as [string, string]), ...MORE_TERMS]
 
 export const parts: Section = {
-  id: 'parts',
-  title: 'Parts of the boat',
-  short: 'Parts of the boat',
-  summary: 'Hull, deck, rigging and sails: the names you’ll hear on board from the first minute.',
-  standard: 'Ashore knowledge, Section I (item 1)',
+  ...meta('parts'),
   lessons: [
     {
       id: 'explore',
@@ -91,23 +87,20 @@ export const parts: Section = {
     items: [
       ...inLesson('explore', [
         ...Array.from({ length: 24 }, () => hotspot),
-        ...explainGlossary(
-          glossary(PART_TERMS, {
-            noun: 'part',
-            groups: [
-              ['Roller reefing', 'Roller furling', 'Jiffy (slab) reefing'],
-              ['Jib', 'Genoa', 'Storm jib'],
-              ['Shrouds', 'Forestay', 'Backstay', 'Standing rigging'],
-              ['Halyards', 'Sheets', 'Running rigging', 'Outhaul', 'Cunningham', 'Topping lift', 'Boom vang'],
-              ['Hanks', 'Slides'],
-              ['Cockpit', 'Self-bailing cockpit'],
-              ['Tiller', 'Wheel'],
-              ['Cringles', 'Reef points'],
-              ['Hull', 'Keel'],
-            ],
-          }),
-          PART_TERMS,
-        ),
+        ...glossary(PART_TERMS, {
+          noun: 'part',
+          groups: [
+            ['Roller reefing', 'Roller furling', 'Jiffy (slab) reefing'],
+            ['Jib', 'Genoa', 'Storm jib'],
+            ['Shrouds', 'Forestay', 'Backstay', 'Standing rigging'],
+            ['Halyards', 'Sheets', 'Running rigging', 'Outhaul', 'Cunningham', 'Topping lift', 'Boom vang'],
+            ['Hanks', 'Slides'],
+            ['Cockpit', 'Self-bailing cockpit'],
+            ['Tiller', 'Wheel'],
+            ['Cringles', 'Reef points'],
+            ['Hull', 'Keel'],
+          ],
+        }),
         tf('Gudgeons are the pins and pintles are the sockets they drop into.', false, 'It’s the other way round: pintles are the pins and gudgeons are the sockets. Usually the pintles are on the rudder and the gudgeons on the transom.'),
         tf('A self-bailing cockpit drains water overboard on its own.', true, 'Its floor is above the waterline and it has drains, so water runs straight back overboard.'),
       ]),
@@ -162,11 +155,7 @@ const SAIL_TERMS: [string, string][] = [
 const ORDER = ['Close-hauled', 'Close reach', 'Beam reach', 'Broad reach', 'Running'] as const
 
 export const sailing: Section = {
-  id: 'sailing',
-  title: 'Points of sail and manoeuvres',
-  short: 'Points of sail',
-  summary: 'Port and starboard tack, the sailing circle, tacking and gybing, and the words that go with them.',
-  standard: 'Ashore knowledge, Section I (items 2–3)',
+  ...meta('sailing'),
   lessons: [
     {
       id: 'directions',
@@ -237,7 +226,7 @@ export const sailing: Section = {
   bank: {
     items: [
       ...inLesson('directions', [
-        ...explainGlossary(glossary(DIRS, { noun: 'direction' }), DIRS),
+        ...glossary(DIRS, { noun: 'direction' }),
       ]),
       ...inLesson('circle', [
         ...Array.from({ length: 4 }, () => (): Question => {
@@ -270,7 +259,7 @@ export const sailing: Section = {
           items: ['Close-hauled', 'Close reach', 'Beam reach', 'Broad reach', 'Run'],
           explain: 'Going round from the no-go zone: close-hauled (about 45° off the wind), close reach, beam reach (wind abeam), broad reach (wind over the quarter), then a run (wind from astern).',
         },
-        ...explainGlossary(glossary(SAIL_TERMS, {
+        ...glossary(SAIL_TERMS, {
           noun: 'term',
           groups: [
             ['Running', 'Sailing by the lee'],
@@ -281,7 +270,7 @@ export const sailing: Section = {
             ['In irons', 'No way'],
             ['Reaching', 'Running', 'Close-hauled'],
           ],
-        }), SAIL_TERMS),
+        }),
         fill('Name the term: away from the direction the wind is blowing from.', ['leeward', 'lee'], 'Leeward (pronounced “loo-ard”).'),
         fill('Name the term: under sail, head to wind, with no steerage.', ['in irons', 'irons'], 'In irons: stopped head to wind in the no-go zone, with no way on and so no steerage.'),
         fill('Name the term: altering course towards the wind.', ['heading up', 'head up', 'luffing up', 'luff up'], 'Heading up: turning towards the wind. Turning away from it is bearing away.'),
@@ -299,11 +288,7 @@ export const sailing: Section = {
 /* ============ 3. Gear & equipment ============ */
 
 export const gear: Section = {
-  id: 'gear',
-  title: 'Required gear and equipment',
-  short: 'Gear & equipment',
-  summary: 'What Transport Canada requires aboard, caring for and testing PFDs, stowage, maintenance and your grab bag.',
-  standard: 'Ashore knowledge, Section II (items 4–5)',
+  ...meta('gear'),
   lessons: [
     {
       id: 'tc',

@@ -1,4 +1,5 @@
 import type { Section } from './types'
+import { meta } from './meta'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { BuoyGallery, CardinalExplorer, SymbolGallery } from '../components/widgets/Navigation'
 import { fill, inLesson, mc, multiFrom, num, tf } from '../quiz/helpers'
@@ -12,11 +13,7 @@ import { LIGHT } from '../visuals/Buoy'
 /* ============ 11. Skipper & crew ============ */
 
 export const crew: Section = {
-  id: 'crew',
-  title: 'Skipper, crew and commands',
-  short: 'Skipper & crew',
-  summary: 'Who is responsible for what, the crew briefing, and the standard commands and responses.',
-  standard: 'Ashore knowledge, Section VI (item 26) and afloat items 3, 16',
+  ...meta('crew'),
   lessons: [
     {
       id: 'duties',
@@ -148,11 +145,7 @@ const EMERGENCIES: [string, string, string][] = [
 ]
 
 export const seamanship: Section = {
-  id: 'seamanship',
-  title: 'Reefing, lee shores and emergencies',
-  short: 'Seamanship',
-  summary: 'When and how to reduce sail, why a lee shore is dangerous, and the first move in common emergencies.',
-  standard: 'Ashore knowledge, Section VII (items 27, 28, 32)',
+  ...meta('seamanship'),
   lessons: [
     {
       id: 'reef',
@@ -256,11 +249,7 @@ const symQ = (): Question => {
 }
 
 export const charts: Section = {
-  id: 'charts',
-  title: 'Charts and chart symbols',
-  short: 'Charts',
-  summary: 'Reading a Canadian Hydrographic Service chart: depths, the bottom, hazards, lights, distance and position.',
-  standard: 'Ashore knowledge, Section VII (item 29)',
+  ...meta('charts'),
   lessons: [
     {
       id: 'chart',
@@ -383,11 +372,7 @@ const lightQ = (): Question => {
 }
 
 export const buoys: Section = {
-  id: 'buoys',
-  title: 'Buoys and aids to navigation',
-  short: 'Buoys',
-  summary: 'The Canadian lateral system, bifurcation, fairway, isolated danger, cardinal and special buoys.',
-  standard: 'Ashore knowledge, Section VII (item 29)',
+  ...meta('buoys'),
   lessons: [
     {
       id: 'lateral',

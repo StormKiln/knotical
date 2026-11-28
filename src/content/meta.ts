@@ -1,8 +1,10 @@
 import type { Section } from './types'
 
 /**
- * Lightweight section list for the chart, header and home page, so they don't pull in every lesson and
- * question bank. Must stay in step with SECTIONS in ./index (a test checks it).
+ * The single source for each section's id, titles, summary and standard citation, and for the section order.
+ * The section files spread `meta('<id>')` into their `Section`, and SECTIONS in ./index is built in this order.
+ * It is also a lightweight list for the chart, header and home page, which therefore don't pull in every lesson
+ * and question bank.
  */
 export type SectionMeta = Pick<Section, 'id' | 'title' | 'short' | 'summary' | 'standard'>
 
@@ -28,5 +30,11 @@ export const SECTION_META: SectionMeta[] = [
   { id: 'power', title: 'Engine and handling under power', short: 'Under power', summary: 'Starting and troubleshooting the outboard, leaving and returning to the dock, stopping, and steering in reverse.', standard: 'Afloat skills, Section IX (items 8–13)' },
   { id: 'undersail', title: 'Handling under sail and crew overboard', short: 'Under sail & COB', summary: 'Hoisting and dousing sails, reefing on the water, heaving to, and getting a person back aboard.', standard: 'Afloat skills, Section X (items 14–20)' },
 ]
+
+export function meta(id: string): SectionMeta {
+  const m = SECTION_META.find(s => s.id === id)
+  if (!m) throw new Error(`No section meta for "${id}"`)
+  return m
+}
 
 export const metaIndex = (id: string) => SECTION_META.findIndex(s => s.id === id)

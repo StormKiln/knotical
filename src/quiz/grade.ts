@@ -6,6 +6,8 @@ import { PARTS } from '../content/parts'
 export function normalize(s: string) {
   return s
     .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '') // fold diacritics: "Sécurité" → "securite", not "s curit"
     .replace(/[’']/g, '')
     .replace(/[^a-z0-9.\- ]/g, ' ')
     .replace(/-/g, ' ')

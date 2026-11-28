@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { sectionById } from '.'
 import { gradeFill, gradeList } from '../quiz/grade'
 import type { Fill, Question } from '../quiz/types'
+import { LOCAL_HAZARDS } from './terms'
+import { LOCAL_HAZARD_ANSWERS } from './sectionsB'
 
 /** The fixed (non-generator) items of a section's bank. */
 const fixed = (id: string) => sectionById(id)!.bank.items.filter((i): i is Question => typeof i !== 'function')
@@ -153,5 +155,39 @@ describe('Section III Part B deck quiz (#171)', () => {
     if (four.kind !== 'list') throw new Error('not a list')
     expect(gradeList(four, ['steaming light', 'stern light', 'green sidelight', 'red sidelight']).credit).toBe(1)
     expect(gradeFill(find('lights', 'What may a sailing vessel show at the top of its mast') as Fill, 'red over green')).toBe(true)
+  })
+})
+
+describe('Section III Part B: five hazards and the slide 14–25 recall (#171)', () => {
+  const five = () => {
+    const q = fixed('hazards').find(i => i.key === 'deck3B:hazards-five')
+    if (!q || q.kind !== 'list') throw new Error('no deck3B:hazards-five')
+    return q
+  }
+  it('is in the local lesson, takes any five, and every LOCAL_HAZARDS entry has typed answers', () => {
+    expect(five().lesson).toBe('local')
+    expect(five().pick).toBe(5)
+    for (const [name] of LOCAL_HAZARDS) expect(LOCAL_HAZARD_ANSWERS[name], name).toBeTruthy()
+    expect(five().answers.length).toBe(11)
+  })
+  it('accepts five in any order and spelling', () => {
+    for (const typed of [
+      ['power lines', 'low head dam', 'white water', 'tides', 'currents'],
+      ['bridges', 'underwater cables', 'shoaling waves', 'outflow winds', 'swimmers'],
+      ['too close to shore', 'weirs', 'rapids', 'overhead obstacles', 'sudden winds'],
+    ])
+      expect(gradeList(five(), typed).credit, typed.join(', ')).toBe(1)
+    // Part A's hazards aren't counted (#166 item 8), and naming one hazard twice scores once
+    expect(gradeList(five(), ['divers', 'fuel vapour', 'rapids', 'white water', 'dams']).got).toBe(2)
+  })
+  it('has the flare and radar numbers and facts', () => {
+    expect(gradeFill(find('distress', 'About how high does a Type A') as Fill, '300')).toBe(true)
+    expect(gradeFill(find('distress', 'A Type A (parachute) flare burns') as Fill, '40')).toBe(true)
+    expect(gradeFill(find('distress', 'About how high do the stars of a Type B') as Fill, '100')).toBe(true)
+    expect(gradeFill(find('distress', 'With a single-star Type B') as Fill, '15')).toBe(true)
+    expect(gradeFill(find('distress', 'A Type C (hand-held) flare burns') as Fill, '1')).toBe(true)
+    expect(gradeFill(find('distress', 'About how many minutes does a Type D') as Fill, '3')).toBe(true)
+    expect(find('hazards', 'If a ship has radar, it has seen you.').kind).toBe('tf')
+    expect(find('hazards', 'Which radar reflector does the course deck say').kind).toBe('mcq')
   })
 })

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { BoatProfile } from '../../visuals/BoatProfile'
 import { PARTS, type Part } from '../../content/parts'
@@ -7,25 +7,37 @@ import { norm, pointOfSail, tackOf, twa } from '../../visuals/sailing'
 import { Segmented } from '../ui'
 
 const GROUPS: { value: Part['group'] | 'all'; label: string }[] = [
-  { value: 'all', label: 'All' },
   { value: 'hull', label: 'Hull' },
   { value: 'deck', label: 'Deck' },
   { value: 'rig', label: 'Rigging' },
   { value: 'sail', label: 'Sails' },
+  { value: 'all', label: 'All' },
 ]
 
+/** Park the name card in the corner of the diagram farthest from the part it describes. */
+function cardCorner(p: Part) {
+  const right = (p.x - 80) / 680 < 0.5
+  const bottom = (p.y - 20) / 590 < 0.5
+  return `${bottom ? 'b' : 't'}${right ? 'r' : 'l'}`
+}
+
 export function AnatomyExplorer() {
-  const [active, setActive] = useState<string | null>('mast')
-  const [group, setGroup] = useState<Part['group'] | 'all'>('all')
+  const [active, setActive] = useState<string | null>('hull')
+  const [group, setGroup] = useState<Part['group'] | 'all'>('hull')
   const part = PARTS.find(p => p.id === active)
   const list = PARTS.filter(p => group === 'all' || p.group === group)
+  const shown = useMemo(() => new Set(list.map(p => p.id)), [list])
+  const pickGroup = (g: Part['group'] | 'all') => {
+    setGroup(g)
+    setActive(PARTS.find(p => g === 'all' || p.group === g)?.id ?? null)
+  }
   return (
     <div className="widget anatomy">
       <div className="anatomy-stage">
-        <BoatProfile active={active} onPick={setActive} />
+        <BoatProfile active={active} onPick={setActive} show={shown} />
         <AnimatePresence mode="wait">
           {part && (
-            <motion.div key={part.id} className="anatomy-card" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.18 }}>
+            <motion.div key={part.id} className="anatomy-card" data-corner={cardCorner(part)} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.18 }}>
               <p className="anatomy-name">{part.name}</p>
               <p>{part.def}</p>
             </motion.div>
@@ -33,7 +45,7 @@ export function AnatomyExplorer() {
         </AnimatePresence>
       </div>
       <div className="anatomy-list">
-        <Segmented label="Filter parts" value={group} options={GROUPS} onChange={setGroup} />
+        <Segmented label="Filter parts" value={group} options={GROUPS} onChange={pickGroup} />
         <div className="chips">
           {list.map(p => (
             <button key={p.id} className={`chip${active === p.id ? ' on' : ''}`} onClick={() => setActive(p.id)}>

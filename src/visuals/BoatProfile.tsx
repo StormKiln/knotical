@@ -6,12 +6,14 @@ interface Props {
   /** show hotspots without names (quiz mode) */
   anonymous?: boolean
   reveal?: { correct: string; picked?: string | null }
+  /** only draw hotspots for these part ids (the active one is always drawn); default is all */
+  show?: ReadonlySet<string>
 }
 
 const INK = '#1c2733'
 
 /** Side view of a small cruising sloop with tappable hotspots. */
-export function BoatProfile({ active, onPick, anonymous, reveal }: Props) {
+export function BoatProfile({ active, onPick, anonymous, reveal, show }: Props) {
   return (
     <svg viewBox="80 20 680 590" className="boat-profile" role="group" aria-label="Diagram of a sailboat">
       <defs>
@@ -109,7 +111,7 @@ export function BoatProfile({ active, onPick, anonymous, reveal }: Props) {
       <path d="M80 470 Q110 464 140 470 T200 470 M690 470 Q720 464 760 470" fill="none" stroke="#fff" strokeWidth="2" opacity=".9" />
 
       {/* hotspots */}
-      {PARTS.map(p => {
+      {PARTS.filter(p => !show || show.has(p.id) || p.id === active).map(p => {
         const isActive = active === p.id
         const isCorrect = reveal?.correct === p.id
         const isWrong = reveal?.picked === p.id && !isCorrect
@@ -129,10 +131,10 @@ export function BoatProfile({ active, onPick, anonymous, reveal }: Props) {
               }
             }}
           >
-            <circle r="15" className="hs-hit" />
-            <circle r="7" className="hs-dot" />
-            {(isActive || isCorrect) && !anonymous && <circle r="12" className="hs-ring" />}
-            {isCorrect && anonymous && <circle r="12" className="hs-ring" />}
+            <circle r="26" className="hs-hit" />
+            <circle r="8" className="hs-dot" />
+            {(isActive || isCorrect) && !anonymous && <circle r="13" className="hs-ring" />}
+            {isCorrect && anonymous && <circle r="13" className="hs-ring" />}
           </g>
         )
       })}

@@ -1,0 +1,95 @@
+import { useEffect } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { useReducedMotion } from 'framer-motion'
+import { SECTIONS, sectionById, sectionIndex } from './content'
+import { Buoy } from './visuals/Buoy'
+import { PASS, markVisited, useProgress } from './lib/progress'
+import { NotFound } from './pages'
+
+export default function SectionPage() {
+  const { id = '' } = useParams()
+  const s = sectionById(id)
+  const idx = sectionIndex(id)
+  const p = useProgress()
+  const reduce = useReducedMotion()
+  useEffect(() => {
+    if (s) {
+      markVisited(s.id)
+      document.title = `${s.title}: Knotical`
+    }
+  }, [s])
+  if (!s) return <NotFound />
+  const prev = SECTIONS[idx - 1]
+  const next = SECTIONS[idx + 1]
+  const best = p.best[s.id]
+  return (
+    <article className="section-page">
+      <header className="section-head">
+        <div className="section-buoy">
+          <Buoy kind={idx % 2 ? 'starboard' : 'port'} num={idx + 1} size={96} lit={(best ?? 0) >= PASS} />
+        </div>
+        <div>
+          <p className="section-std">{s.standard}</p>
+          <h1>{s.title}</h1>
+          <p className="section-summary">{s.summary}</p>
+          <div className="section-actions">
+            <Link className="btn" to={`/s/${s.id}/quiz`}>
+              Take the quiz
+            </Link>
+            {best !== undefined && <span className="best-pill">Best {best}%</span>}
+          </div>
+        </div>
+      </header>
+      <div className="section-body">
+        <nav className="toc" aria-label="Lessons in this section">
+          <p className="toc-title">Lessons</p>
+          <ol>
+            {s.lessons.map(l => (
+              <li key={l.id}>
+                <a href={`#${l.id}`} onClick={e => {
+                  e.preventDefault()
+                  document.getElementById(`lesson-${l.id}`)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' })
+                }}>
+                  {l.title}
+                </a>
+              </li>
+            ))}
+          </ol>
+          <Link className="toc-quiz" to={`/s/${s.id}/quiz`}>
+            Quiz yourself
+          </Link>
+        </nav>
+        <div className="lessons">
+          {s.lessons.map(l => (
+            <section key={l.id} id={`lesson-${l.id}`} className="lesson">
+              <h2>{l.title}</h2>
+              {l.body}
+            </section>
+          ))}
+          <div className="section-end">
+            <p>Ready? Ten questions, mixed styles, a new set each time.</p>
+            <Link className="btn" to={`/s/${s.id}/quiz`}>
+              Take the {s.short.toLowerCase()} quiz
+            </Link>
+          </div>
+          <nav className="pager" aria-label="Other sections">
+            {prev ? (
+              <Link to={`/s/${prev.id}`} className="pager-link">
+                <span>Previous</span>
+                {idx}. {prev.short}
+              </Link>
+            ) : (
+              <span />
+            )}
+            {next && (
+              <Link to={`/s/${next.id}`} className="pager-link right">
+                <span>Next</span>
+                {idx + 2}. {next.short}
+              </Link>
+            )}
+          </nav>
+        </div>
+      </div>
+    </article>
+  )
+}

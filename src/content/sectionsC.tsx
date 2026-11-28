@@ -41,10 +41,30 @@ export const lights: Section = {
       title: 'Lights and their arcs',
       body: (
         <>
-          <p>Lights are shown from <strong>sunset to sunrise</strong>, and in restricted visibility (fog, heavy rain). Each one shines over a fixed arc, so the lights you can see tell you which way another boat is pointing.</p>
+          <p>Lights tell other boats two things about you: <strong>where you are and what kind of vessel you are</strong> (sailing, under power, at anchor). Each light shines over a fixed arc, so the lights you can see also tell you which way another boat is pointing. You need to show the right ones on your own boat and read everyone else’s.</p>
+          <Callout tone="exam" title="When must you show lights?">
+            <p>Three circumstances (course answer): <strong>from sunset to sunrise</strong>, in <strong>reduced visibility</strong> (fog, heavy rain, snow) and <strong>at anchor</strong>. The Collision Regulations name only the first two; at anchor is about <em>which</em> lights: an anchored boat shows the white all-round anchor light instead of its running lights. (A boat under 7 m anchored well away from channels, fairways and anchorages doesn’t have to show one.) The handout’s answer is the first two.</p>
+          </Callout>
           <Legend items={LIGHT_TERMS} />
           <p>The sidelight and sternlight arcs add up to the full circle: 112.5 + 112.5 + 135 = 360. Move the observer around the boat and watch which lights appear.</p>
+          <Callout tone="exam" title="Engine in gear: you’re a powerboat">
+            <p>However much sail is up, once the engine is running and in gear the boat is a <strong>power-driven vessel</strong>. Add the white masthead light, and turn off the tricolour and the all-round red over green. (The Collision Regulations say “propelled by machinery”, so motor-sailing counts; your course materials say “engine started and in gear”.)</p>
+          </Callout>
+          <Callout tone="note" title="Tricolour or hull lights, never both">
+            <p>A sailing vessel under 20 m may show a <strong>tricolour</strong> at the top of the mast instead of the sidelights and sternlight on the hull. Being high up, it’s easier to see over waves. Use one set or the other, never both together and never with a masthead light. It is for sailing only: under power, switch to the hull sidelights and sternlight plus the masthead light.</p>
+            <p>The optional <strong>all-round red over green</strong> goes at the masthead <em>as well as</em> the hull sidelights and sternlight, never with the tricolour, and again only under sail (Rule 25(c)). One slide in the course deck says it may stay on under power; the regulation doesn’t allow that, because the red-over-green says “I am sailing”.</p>
+          </Callout>
+          <Callout tone="note" title="Canoes, kayaks, rowboats and small sailboats">
+            <p>A canoe, kayak, rowboat or rowing shell (the course deck says under 6 m), or a sailboat under 7 m, should show the sailing lights if it can. If it can’t, it must have a <strong>flashlight or lantern showing a white light</strong> ready to show in time to prevent a collision. The course deck words this as a white light that shines all round (360°); either answer describes the same white light.</p>
+          </Callout>
           <LightsExplorer />
+          <p>
+            Further reading: Transport Canada’s{' '}
+            <a href="https://tc.canada.ca/en/marine-transportation/marine-safety/safe-boating-guide" target="_blank" rel="noreferrer">
+              Safe Boating Guide
+            </a>
+            , which has the lights for every size of boat.
+          </p>
         </>
       ),
     },

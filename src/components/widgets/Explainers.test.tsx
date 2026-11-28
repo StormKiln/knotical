@@ -120,3 +120,27 @@ describe('explainer quiz questions', () => {
     }
   })
 })
+
+describe('rig explorer', () => {
+  it('straightens the mast when you tighten the turnbuckle', async () => {
+    const u = userEvent.setup()
+    const { RigExplorer } = await import('./RigExplorer')
+    render(<RigExplorer />)
+    await u.click(screen.getByRole('button', { name: 'Tighten' }))
+    await u.click(screen.getByRole('button', { name: 'Tighten' }))
+    await u.click(screen.getByRole('button', { name: 'Tighten' }))
+    expect(screen.getAllByText(/Tight: the shrouds are taut/).length).toBeGreaterThan(0)
+  })
+
+  it('compares the vang with the topping lift', async () => {
+    const u = userEvent.setup()
+    const { RigExplorer } = await import('./RigExplorer')
+    render(<RigExplorer />)
+    await u.click(screen.getByRole('radio', { name: 'Vang & topping lift' }))
+    expect(screen.getAllByText(/Vang part-on/).length).toBeGreaterThan(0)
+    await u.click(screen.getByRole('radio', { name: 'Main down' }))
+    expect(screen.getAllByText(/so it drops/).length).toBeGreaterThan(0)
+    await u.click(screen.getByRole('button', { name: 'Take up the topping lift' }))
+    expect(screen.getAllByText(/topping lift carries the weight/).length).toBeGreaterThan(0)
+  })
+})

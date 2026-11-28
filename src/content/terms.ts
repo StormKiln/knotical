@@ -1,0 +1,278 @@
+/**
+ * Terminology and “first action” data for the lessons’ Legend lists, the flashcard decks and the glossary question banks.
+ * Lessons render these arrays and the flashcards read them, so each wording lives in exactly one place.
+ */
+
+export const DIRS: [string, string][] = [
+  ['Ahead', 'In front of the boat, beyond the bow.'],
+  ['Astern', 'Behind the boat, beyond the stern.'],
+  ['Abeam', 'Directly out to the side, at right angles to the boat.'],
+  ['Forward', 'Towards the bow, on board.'],
+  ['Aft', 'Towards the stern, on board.'],
+]
+
+export const SAIL_TERMS: [string, string][] = [
+  ['Port', 'The left side of the boat when facing forward.'],
+  ['Starboard', 'The right side of the boat when facing forward.'],
+  ['Windward', 'Towards the direction the wind is blowing from.'],
+  ['Leeward', 'Away from the direction the wind is blowing from.'],
+  ['Tacking', 'Turning the bow through the wind to change from one tack to the other.'],
+  ['Gybing', 'Turning the stern through the wind to change tacks.'],
+  ['Close-hauled', 'Sailing as close to the wind as the boat will go, sails pulled in tight.'],
+  ['Port tack', 'Sailing with the wind coming over the port side (boom out to starboard).'],
+  ['Starboard tack', 'Sailing with the wind coming over the starboard side (boom out to port).'],
+  ['Leeway', 'The sideways drift of a boat to leeward caused by the wind.'],
+  ['Wash', 'The waves a moving boat sends out to the sides.'],
+  ['Wake', 'The track of disturbed water left behind a moving boat.'],
+  ['Underway', 'Not at anchor, not made fast to the shore, and not aground.'],
+  ['No way', 'Not moving through the water.'],
+  ['In irons', 'Stopped head to wind with no steerage.'],
+  ['Beating', 'Sailing towards the wind in a zigzag of tacks.'],
+  ['Sailing by the lee', 'Running with the wind coming over the same side the boom is on, risking an accidental gybe.'],
+  ['Running', 'Sailing with the wind from behind.'],
+  ['Luffing', 'A sail flapping along its front edge because it isn’t trimmed in enough, or the boat is too close to the wind.'],
+  ['Heading up', 'Turning towards the wind.'],
+  ['Bearing away', 'Turning away from the wind.'],
+  ['Reaching', 'Sailing with the wind roughly across the boat, between close-hauled and a run: a close, beam or broad reach.'],
+  ['On a tack', 'Sailing with the wind on one side or the other; every sailing boat is on either port or starboard tack.'],
+]
+
+/** sectionsA lesson “pfd” */
+export const PFD_CARE: [string, string][] = [
+        ['Fit', 'Snug when fastened. Lift it by the shoulders: it shouldn’t ride up past your ears or chin.'],
+        ['Inspect', 'Look for rips, tears, broken zips or buckles, and waterlogged or hardened foam. Inflatables: check the cylinder and indicator.'],
+        ['Clean and dry', 'Rinse in fresh water, air-dry away from direct heat, and store somewhere dry and ventilated.'],
+        ['Don’t', 'Use it as a fender, cushion or kneeling pad; dry-clean it; or leave it baking in the sun.'],
+        ['Replace', 'Anything damaged, altered or that no longer floats you properly.'],
+]
+
+/** sectionsB lesson “shock” */
+export const COLD_SHOCK: [string, string][] = [
+        ['Signs of cold-water shock', 'Gasping, rapid breathing (hyperventilation), muscle spasms, raised heart rate and blood pressure, confusion, disorientation, and possibly loss of consciousness.'],
+        ['Why it’s deadly', 'An involuntary gasp underwater means inhaling water, and the strain on the heart can trigger cardiac arrest. Many cold-water deaths happen in the first two stages (cold shock and cold incapacitation), long before hypothermia has time to set in.'],
+        ['Cold incapacitation', 'The muscles and nerves in the arms and legs cool until they stop working properly. Within about 10 minutes you may be unable to grip, swim or climb (swim failure).'],
+]
+
+/** sectionsB lesson “hypothermia” */
+export const HYPOTHERMIA: [string, string][] = [
+        ['Mild', 'Shivering, numb hands and feet, clumsiness, pale cold skin.'],
+        ['Moderate to severe', 'Shivering slows or stops, confusion and slurred speech, drowsiness, weak slow pulse and breathing, unconsciousness.'],
+        ['Main areas of heat loss', 'The groin, and the armpits and sides of the chest (the handout’s exam answer). The head and neck also lose a lot of heat, so wear a hat.'],
+]
+
+/** sectionsB lesson “co” */
+export const CO_POISONING: [string, string][] = [
+        ['Signs and symptoms', 'Headache, dizziness, nausea, fatigue, irritated eyes, confusion, then collapse. It is easily mistaken for seasickness.'],
+        ['Prevention', 'Fit and test a marine CO alarm. Ventilate the cabin. Maintain exhaust systems. Don’t let exhaust blow back into the cockpit (the “station wagon effect” when motoring), and keep away from the transom and other boats’ exhausts while engines or generators run.'],
+        ['Treatment', 'Get the person into fresh air, shut off the source, give oxygen if available, call for medical help, and start CPR if they aren’t breathing.'],
+]
+
+/** sectionsB lesson “fire” */
+export const FIRE_SOURCES: [string, string][] = [
+        ['Gasoline vapour', 'Heavier than air: it sinks into the bilge and waits for a spark.'],
+        ['Propane', 'Also heavier than air. Leaks collect low in the boat.'],
+        ['Galley stoves', 'Open flames, hot fat, and flare-ups when lighting alcohol stoves.'],
+        ['Electrical faults', 'Chafed wiring, loose connections and overloaded circuits.'],
+        ['Hydrogen', 'Given off by charging batteries. Often overlooked.'],
+        ['Methane', 'Given off by the head (toilet) and holding tank. Often overlooked.'],
+]
+
+/** sectionsB lesson “flares” */
+export const FLARE_TYPES: [string, string][] = [
+        ['Type A', 'Rocket parachute flare: climbs highest and can be seen from farthest away.'],
+        ['Type B', 'Multi-star flare: fires two or more red stars.'],
+        ['Type C', 'Hand-held flare: shows your exact position to a nearby rescuer.'],
+        ['Type D', 'Smoke flare: orange smoke, daytime only.'],
+]
+
+export const RULE_TERMS: [string, string][] = [
+  ['Rule 5: Lookout', 'Keep a proper lookout at all times, by sight and hearing and every other available means.'],
+  ['Rule 6: Safe speed', 'Always go at a speed that lets you take proper action to avoid a collision and stop in time.'],
+  ['Rule 7: Risk of collision', 'If an approaching vessel’s compass bearing doesn’t change appreciably, risk of collision exists. It can exist even when the bearing is changing, especially with a large vessel, a tow, or at close range.'],
+  ['Rule 8: Action to avoid collision', 'Action should be positive, made in plenty of time, and large enough to be readily apparent to the other vessel: early, substantial and obvious.'],
+  ['Rule 9: Narrow channels', 'Keep as near to the starboard side of the channel as is safe. Vessels under 20 m and sailing vessels must not impede a vessel that can only navigate safely within the channel.'],
+  ['Rule 10: Traffic separation schemes', 'Go with the flow in the correct lane, avoid crossing lanes but cross as nearly as possible at right angles if you must, and (if under 20 m or under sail) don’t impede power-driven vessels following the lane.'],
+]
+
+export const ACTS: [string, string][] = [
+  ['Canada Shipping Act, 2001', 'The main federal law for shipping and boating, under which most boating regulations are made. Includes the duty to help people in danger.'],
+  ['Small Vessel Regulations', 'Safety equipment, construction standards, capacity plates, licensing and safe operation of small boats.'],
+  ['Collision Regulations', 'The rules of the road: lights, sound signals, and who gives way.'],
+  ['Vessel Operation Restriction Regulations', 'Local restrictions on specific waters, such as speed limits, no-motor zones and rules on towing.'],
+  ['Competency of Operators of Pleasure Craft Regulations', 'Proof of competency (such as the PCOC) and age and horsepower limits for operators.'],
+  ['Contraventions Act', 'Lets officers issue tickets with fines for many regulatory offences instead of going to court.'],
+  ['Criminal Code of Canada', 'Serious offences such as impaired or dangerous operation, and failing to stop and help at an accident.'],
+]
+
+export const VESSEL_TERMS: [string, string][] = [
+  ['Pleasure craft', 'A boat used for recreation or pleasure, not for commercial purposes.'],
+  ['Power-driven vessel', 'Any vessel propelled by machinery, including a sailboat with its engine running.'],
+  ['Sailing vessel', 'A vessel under sail, provided any machinery is not being used.'],
+  ['Recommended gross load capacity', 'The maximum combined weight of people, engine, fuel and gear the boat should carry.'],
+  ['Capacity plate', 'A label on boats up to 6 m designed for a motor, showing the recommended maximum load, number of people and engine power.'],
+  ['Compliance notice', 'A builder’s label stating that the boat met Canadian construction standards when built.'],
+  ['Recommended safe limit of engine power', 'The largest engine the boat is designed to carry safely.'],
+]
+
+/** sectionsC lesson “arcs” */
+export const LIGHT_TERMS: [string, string][] = [
+        ['Sidelights', 'Red to port, green to starboard. Each covers 112.5°, from dead ahead to 22.5° abaft the beam.'],
+        ['Sternlight', 'White, 135°, shining aft.'],
+        ['Masthead light', 'White, 225°, shining forward. Only for power-driven vessels (including a sailboat motoring). Under 12 m, a power-driven vessel may show an all-round white light instead of the masthead light and sternlight.'],
+        ['Anchor light', 'White, all-round (360°), where it can best be seen.'],
+        ['Unpowered boat under 6 m', 'A small sailboat (under 7 m) or rowboat shows the sailing lights if practicable; if not, it must have a flashlight or lantern showing white light, ready to show in time to prevent a collision.'],
+]
+
+/** sectionsC lesson “reading” */
+export const READING_LIGHTS: [string, string][] = [
+        ['Red and green together', 'It’s pointing straight at you.'],
+        ['Green only', 'You’re on its starboard side. It’s crossing from your left to your right.'],
+        ['Red only', 'You’re on its port side. It’s crossing from your right to your left.'],
+        ['White above the coloured light', 'It’s power-driven.'],
+        ['Single white light', 'You’re astern of it, or it’s at anchor.'],
+]
+
+/** sectionsC lesson “giveway” */
+export const GIVE_WAY: [string, string][] = [
+        ['Sail, opposite tacks (Rule 12)', 'Port tack keeps clear of starboard tack.'],
+        ['Sail, same tack (Rule 12)', 'Windward boat keeps clear of leeward boat.'],
+        ['Overtaking (Rule 13)', 'The overtaking vessel keeps clear, whatever kind of vessel it is. You’re overtaking if you approach from more than 22.5° abaft the other’s beam.'],
+        ['Head-on, power (Rule 14)', 'Both alter course to starboard and pass port to port. There is no stand-on vessel.'],
+        ['Crossing, power (Rule 15)', 'The vessel that has the other on its own starboard side keeps clear.'],
+        ['Give-way vessel (Rule 16)', 'Take early and substantial action to keep well clear.'],
+        ['Stand-on vessel (Rule 17)', 'Keep your course and speed. You may act once it’s clear the give-way vessel isn’t taking proper action, and you must act if collision can’t be avoided by its action alone. A power-driven stand-on vessel should not turn to port for a vessel on its own port side.'],
+        ['Pecking order (Rule 18)', 'Power gives way to sail; both give way to vessels engaged in fishing (with gear that restricts their manoeuvrability, not trolling lines), vessels restricted in their ability to manoeuvre, and vessels not under command, and should avoid impeding a vessel constrained by its draft. Rules 9, 10 and 13 (channels, traffic lanes and overtaking) come first.'],
+]
+
+/** sectionsC lesson “wind” */
+export const WIND_WORDS: [string, string][] = [
+        ['Light winds', 'Under 12 knots.'],
+        ['Moderate winds', '12 to 19 knots.'],
+        ['Strong winds', '20 to 33 knots (Environment Canada).'],
+        ['Strong wind warning', '22 to 33 knots: the handout’s answer key, so write this on the exam. Environment Canada’s current definition is 20 to 33 knots. Only issued for certain areas and seasons (on the Great Lakes, 1 May to 30 November).'],
+        ['Gale warning', '34 to 47 knots.'],
+        ['Storm warning', '48 to 63 knots.'],
+        ['Hurricane force wind warning', '64 knots and over.'],
+        ['Note', 'Warning speeds exclude gusts.'],
+]
+
+/** sectionsC lesson “local” */
+export const WEATHER_HAZARDS: [string, string][] = [
+        ['Thunderstorms', 'Towering cumulonimbus with an anvil top, distant thunder, lightning, static on AM radio. Warning time: from under an hour to a few hours. Hazards: violent gusty winds, squalls, lightning, heavy rain or hail, poor visibility, waterspouts.'],
+        ['Squall lines and gust fronts', 'A dark roll cloud and a line of whitecaps racing towards you. Warning time: minutes.'],
+        ['Fog', 'Warm moist air over cold water, or cold air over warmer water. Can form quickly.'],
+        ['Sea and lake breezes', 'Afternoon onshore winds that build on sunny days and die at evening.'],
+        ['Funnelling and gusts', 'Wind accelerating between hills, islands and buildings.'],
+]
+
+
+/** sectionsD lesson “commands” */
+export const COMMAND_WORDS: [string, string][] = [
+        ['Ease', 'Let a sheet out.'],
+        ['Harden', 'Pull a sheet in.'],
+        ['Helm’s a-lee', 'The tiller is being pushed to leeward and the boat is turning into the wind now.'],
+        ['Gybe-ho', 'The stern is crossing the wind and the boom is coming across. Heads down.'],
+]
+
+/** sectionsD lesson “symbols” */
+export const CHART_MARKS: [string, string][] = [
+        ['A plain number', 'A sounding: depth below chart datum.'],
+        ['Underlined number', 'A drying height: how far something sticks up above chart datum.'],
+        ['Number in brackets', 'Out of position: it refers to a spot nearby.'],
+        ['Letters', 'The bottom: S sand, M mud, R rock, G gravel, Cy or Cl clay, Wd weed. Mixed bottoms combine them, like SM.'],
+        ['Feathered arrow', 'Flood current (feathers = flood). Plain arrow: ebb. The number is its rate in knots.'],
+        ['Shoal', 'An area of shallow water, a hazard to navigation. Look for blue tint, small soundings and often a dotted danger line round it.'],
+        ['Crib', 'A timber frame filled with stone, used for old docks, booms and breakwaters. Many on the Ottawa River and in Ontario harbours are now broken down and submerged, where they can hole a hull. Charts mark them (often “Crib” or “Ruins”); give them a wide berth.'],
+]
+
+/** sectionsD lesson “symbols” */
+export const LIGHT_CHARACTERS: [string, string][] = [
+        ['F', 'Fixed: a steady light that doesn’t flash.'],
+        ['Fl', 'Flashing: one flash, then a longer dark period.'],
+        ['Q (and VQ)', 'Quick flashing, about 60 flashes a minute (very quick: about 120).'],
+        ['Fl(3) or GpFl(3)', 'Group flashing: a group of 3 flashes, then a pause.'],
+        ['LFl, Mo(A)', 'A long flash; Morse code “A” (short-long), used on fairway buoys.'],
+        ['R, G, W, Y', 'Colour: red, green, white, yellow. No letter usually means white.'],
+        ['4s', 'Period: one complete cycle of the pattern takes 4 seconds. “Fl G 4s” is one green flash every 4 seconds.'],
+]
+
+export const ANCHORS: [string, string][] = [
+  ['Fluke (Danforth)', 'Light, with great holding in sand and mud. Can struggle to dig into weed or rock and may not reset when the wind shifts.'],
+  ['Plough (CQR, Delta)', 'Plough-shaped blade on a hinged or fixed shank. Good general-purpose holding in sand, mud and weed, and it buries deeper as the load builds.'],
+  ['Claw (Bruce)', 'Sets quickly in many bottoms including some rock and resets well; less holding for its weight in soft mud.'],
+  ['Mushroom', 'For permanent moorings in soft mud, where it gradually buries itself.'],
+  ['Grapnel', 'Small folding anchor for dinghies and rocky bottoms.'],
+]
+
+/** sectionsE lesson “tides” */
+export const TIDE_TERMS: [string, string][] = [
+        ['Flood tide', 'The tide rising, between low and high water.'],
+        ['Ebb tide', 'The tide falling, between high and low water.'],
+        ['Range', 'The difference between a high and a low. On 14 July: 15.1 − 4.9 = 10.2 ft. That’s how much more water you’ll have by the evening high if you anchor at the afternoon low.'],
+]
+
+/** sectionsE lesson “currents” */
+export const CURRENT_TERMS: [string, string][] = [
+        ['Flood current', 'As the tide rises, water moves towards the shore. Shown with a + sign.'],
+        ['Ebb current', 'As the tide falls, water moves away from the shore. Shown with a − sign.'],
+        ['Slack water (turn)', 'The moment the current stops and reverses. The safe time to go through a narrow pass.'],
+]
+
+/** sectionsE lesson “lines” */
+export const COIL_STYLES: [string, string][] = [
+        ['Perfect coil', 'Loops laid the same way round, each the same size.'],
+        ['Figure-eight coil', 'Loops laid in a figure eight, which keeps twists from building up in the line.'],
+]
+
+/** sectionsE lesson “lines” */
+export const COIL_SECURING: [string, string][] = [
+        ['Temporary', 'A couple of quick turns of the tail round the coil, tucked so it holds while you work. Fast to undo.'],
+        ['Sea-coil', 'The tail wrapped several times round the top of the coil, then a loop pushed through the coil and back over its top, so it can’t shake loose at sea.'],
+        ['Pull-through', 'For a line already made fast to a cleat: reach through the coil, pull a loop of the cleated part back through, twist it and hang it over the cleat.'],
+]
+
+/** sectionsE lesson “basics” */
+export const VHF_BASICS: [string, string][] = [
+        ['Channel 16', 'The international distress, safety and calling channel. Monitor it whenever you’re underway.'],
+        ['Weather channels', 'The Canadian Coast Guard’s continuous marine broadcast on the WX channels, where available: forecasts, warnings and conditions, repeating around the clock.'],
+        ['Licence', 'In Canada you need a Restricted Operator Certificate (Maritime), the ROC(M), to operate a marine VHF.'],
+        ['DSC', 'Digital Selective Calling. A radio programmed with your MMSI number can send a distress alert at the press of its red button, including your position if it’s connected to GPS.'],
+]
+
+/** sectionsE lesson “basics” */
+export const VHF_WORDS: [string, string][] = [
+        ['MAYDAY', 'Grave and imminent danger to a vessel or person; immediate help needed.'],
+        ['PAN-PAN', 'Urgent, but no immediate danger to life: for example a medical problem, or a disabled engine drifting towards hazards.'],
+        ['SÉCURITÉ', 'Safety information for others, such as a navigation hazard or a weather warning.'],
+]
+
+/** sectionsE lesson “mayday” */
+export const VHF_CALLS: [string, string][] = [
+        ['Pan-Pan call', '“PAN-PAN, PAN-PAN, PAN-PAN. All stations, all stations, all stations. This is (boat name ×3)”, then position, the problem, the help you need, and “Over”.'],
+        ['Sécurité call', '“SÉCURITÉ ×3. All stations ×3. This is (boat name ×3)”, then the hazard or warning. Long messages are announced on 16 and read on a working channel.'],
+        ['Who answers', 'In Canada, Canadian Coast Guard Marine Communications and Traffic Services (MCTS) stations keep watch on channel 16 and DSC channel 70, and pass distress traffic to the Joint Rescue Coordination Centre.'],
+]
+
+/** sectionsE lesson “manoeuvres” */
+export const POWER_HANDLING: [string, string][] = [
+        ['Steerage', 'The rudder only works with water flowing past it. Slow is good; dead stopped means no steering.'],
+        ['Prop walk', 'In reverse, the propeller pulls the stern sideways (to port with a typical right-handed prop). Learn which way your boat kicks and use it.'],
+        ['Stopping', 'There are no brakes: stop with reverse. The afloat test asks you to stop with the bow half a boat length from a buoy, keeping a straight course, to learn your stopping distance.'],
+        ['Wind and current', 'Approach into whichever is stronger. It slows you down and gives you more control.'],
+]
+
+/** sectionsE lesson “cob” */
+export const COB_RECOVERY: [string, string][] = [
+        ['Getting them aboard', 'A swim or boarding ladder; a rescue sling (such as a Lifesling) hauled up with a halyard on a winch; or parbuckling, rolling them up the side in a lowered sail.'],
+        ['Recovery under power', 'Bring the boat into irons, start the engine, lower or furl the sails, and make sure every line is aboard so nothing fouls the prop. Approach slowly and put the engine in neutral before you reach them.'],
+        ['Two-person crew', 'The person left aboard must keep sight of the victim, throw buoyancy, stop the boat (heave to or tack immediately), send a Mayday or DSC alert, and return under power or sail.'],
+]
+/** Skipper commands, the crew response and the helm's alert, as the commands lesson's table shows them. */
+export const COMMANDS: [command: string, response: string, alert: string][] = [
+  ['“Ready about”', '“Ready”', '“Helm’s a-lee”'],
+  ['“Ready to gybe”', '“Ready”', '“Gybe-ho”'],
+  ['“Head up”', '', ''],
+  ['“Bear away”', '', ''],
+  ['“Ease sheets”', '', ''],
+  ['“Harden sheets”', '', ''],
+]

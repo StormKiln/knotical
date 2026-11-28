@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest'
+import { SECTION_META } from '../content/meta'
+import { COMMANDS } from '../content/terms'
+import { EMERGENCIES, followUp } from '../content/seamanship'
+import { allCards, deckFor, deckSize, defaultSize, drawCards, sectionDeck, sizeOptions } from './decks'
+import { cardId, isCardId } from '../quiz/itemId'
+
+describe('decks', () => {
+  it('every section has a deck', () => {
+    for (const s of SECTION_META) expect(sectionDeck(s.id).length, s.id).toBeGreaterThan(0)
+  })
+  it('card ids are unique across all decks and well formed', () => {
+    const ids = allCards().map(c => c.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const c of allCards()) {
+      expect(isCardId(c.id)).toBe(true)
+      expect(c.id.startsWith(`${c.sec}:card:`)).toBe(true)
+      expect(c.term.trim()).not.toBe('')
+      expect(c.meaning.trim()).not.toBe('')
+    }
+  })
+  it('ids follow the term, not the wording of the meaning', () => {
+    expect(cardId('knots', 'Bowline')).toBe(cardId('knots', 'bowline '))
+    expect(cardId('knots', 'Bowline')).not.toBe(cardId('buoys', 'Bowline'))
+  })
+  it('builds seamanship from the emergency data, with the first action as the meaning', () => {
+    const d = sectionDeck('seamanship')
+    expect(d).toHaveLength(EMERGENCIES.length)
+    expect(d[0]).toMatchObject({ term: EMERGENCIES[0].what, meaning: EMERGENCIES[0].first, more: followUp(EMERGENCIES[0]) })
+  })
+  it('crew cards come from commands that have a response', () => {
+    const withResponse = COMMANDS.filter(c => c[1]).map(c => c[0])
+    for (const t of withResponse) expect(sectionDeck('crew').some(c => c.term === t && c.meaning.includes('Response'))).toBe(true)
+  })
+  it('picture cards reuse the existing visuals', () => {
+    expect(sectionDeck('buoys').every(c => c.picture?.type === 'visual')).toBe(true)
+    expect(sectionDeck('charts').filter(c => c.picture).length).toBeGreaterThan(10)
+    expect(sectionDeck('parts').some(c => c.picture?.type === 'part')).toBe(true)
+    expect(sectionDeck('knots').some(c => c.picture?.type === 'visual' && c.picture.spec.type === 'docklines')).toBe(true)
+  })
+  it('deckFor resolves sections and "all"', () => {
+    expect(deckFor('all')).toHaveLength(allCards().length)
+    expect(deckFor('nope')).toBeUndefined()
+    expect(deckSize('buoys')).toBe(sectionDeck('buoys').length)
+  })
+})
+
+describe('deck size and drawing', () => {
+  it('offers sizes that fit, ending with the whole deck', () => {
+    expect(sizeOptions(64)).toEqual([10, 20, 40, 64])
+    expect(sizeOptions(15)).toEqual([10, 15])
+    expect(sizeOptions(5)).toEqual([5])
+    expect(defaultSize(64)).toBe(20)
+    expect(defaultSize(5)).toBe(5)
+  })
+  const cards = sectionDeck('parts')
+  it('draws the requested number of distinct cards', () => {
+    const d = drawCards(cards, 10)
+    expect(d).toHaveLength(10)
+    expect(new Set(d.map(c => c.id)).size).toBe(10)
+  })
+  it('puts cards missed last time into a short draw', () => {
+    const missed = new Set(cards.slice(0, 5).map(c => c.id))
+    const d = drawCards(cards, 5, id => (missed.has(id) ? false : true))
+    expect(d.every(c => missed.has(c.id))).toBe(true)
+  })
+})

@@ -105,6 +105,12 @@ export function applyAnswer(prev: HistoryEntry | undefined, meta: { sec: string;
   }
 }
 
+/**
+ * Flashcard answers are tracked in the same history (kind "card", ids like `lights:card:1k3x9qa`) so a section's
+ * weakness reflects them, but a card is not a question: the review deck cannot ask it, so it is never "due".
+ */
+export const isCard = (e: Pick<HistoryEntry, 'kind'>) => e.kind === 'card'
+
 export interface DueItem {
   id: string
   entry: HistoryEntry
@@ -122,7 +128,7 @@ export function dueItems(history: History, now: number, examDate?: string, secti
   const today = dayOf(now)
   const out: DueItem[] = []
   for (const [id, entry] of Object.entries(history)) {
-    if (section && entry.sec !== section) continue
+    if ((section && entry.sec !== section) || isCard(entry)) continue
     const d = dueDay(entry, examDate)
     if (d <= today) out.push({ id, entry, dueDay: d, overdueDays: today - d })
   }
@@ -136,6 +142,7 @@ export function nextDueDay(history: History, now: number, examDate?: string): nu
   const today = dayOf(now)
   let best: number | undefined
   for (const e of Object.values(history)) {
+    if (isCard(e)) continue
     const d = dueDay(e, examDate)
     if (d > today && (best === undefined || d < best)) best = d
   }
@@ -177,7 +184,7 @@ export function sectionWeakness(history: History, section: string, now: number, 
     correct += e.correct
     if (!e.lastOk) lapsed++
     const overdue = dueDay(e, examDate) <= today
-    if (overdue) due++
+    if (overdue && !isCard(e)) due++
     sum += Math.min(1, 1 - e.box / MAX_BOX + (overdue && e.lastOk ? 0.25 * (e.box / MAX_BOX) : 0))
   }
   return {

@@ -1,5 +1,6 @@
 import type { Section } from './types'
 import { meta } from './meta'
+import { DIRS, PFD_CARE, SAIL_TERMS } from './terms'
 import { Callout, Figure, Legend, Recall, Steps } from '../components/ui'
 import { AnatomyExplorer, PointsOfSailDial, TackGybeDemo } from '../components/widgets/Sailing'
 import { EquipmentChecklist } from '../components/widgets/Safety'
@@ -159,39 +160,7 @@ export const parts: Section = {
 
 /* ============ 2. Points of sail ============ */
 
-const DIRS: [string, string][] = [
-  ['Ahead', 'In front of the boat, beyond the bow.'],
-  ['Astern', 'Behind the boat, beyond the stern.'],
-  ['Abeam', 'Directly out to the side, at right angles to the boat.'],
-  ['Forward', 'Towards the bow, on board.'],
-  ['Aft', 'Towards the stern, on board.'],
-]
 
-const SAIL_TERMS: [string, string][] = [
-  ['Port', 'The left side of the boat when facing forward.'],
-  ['Starboard', 'The right side of the boat when facing forward.'],
-  ['Windward', 'Towards the direction the wind is blowing from.'],
-  ['Leeward', 'Away from the direction the wind is blowing from.'],
-  ['Tacking', 'Turning the bow through the wind to change from one tack to the other.'],
-  ['Gybing', 'Turning the stern through the wind to change tacks.'],
-  ['Close-hauled', 'Sailing as close to the wind as the boat will go, sails pulled in tight.'],
-  ['Port tack', 'Sailing with the wind coming over the port side (boom out to starboard).'],
-  ['Starboard tack', 'Sailing with the wind coming over the starboard side (boom out to port).'],
-  ['Leeway', 'The sideways drift of a boat to leeward caused by the wind.'],
-  ['Wash', 'The waves a moving boat sends out to the sides.'],
-  ['Wake', 'The track of disturbed water left behind a moving boat.'],
-  ['Underway', 'Not at anchor, not made fast to the shore, and not aground.'],
-  ['No way', 'Not moving through the water.'],
-  ['In irons', 'Stopped head to wind with no steerage.'],
-  ['Beating', 'Sailing towards the wind in a zigzag of tacks.'],
-  ['Sailing by the lee', 'Running with the wind coming over the same side the boom is on, risking an accidental gybe.'],
-  ['Running', 'Sailing with the wind from behind.'],
-  ['Luffing', 'A sail flapping along its front edge because it isn’t trimmed in enough, or the boat is too close to the wind.'],
-  ['Heading up', 'Turning towards the wind.'],
-  ['Bearing away', 'Turning away from the wind.'],
-  ['Reaching', 'Sailing with the wind roughly across the boat, between close-hauled and a run: a close, beam or broad reach.'],
-  ['On a tack', 'Sailing with the wind on one side or the other; every sailing boat is on either port or starboard tack.'],
-]
 
 const ORDER = ['Close-hauled', 'Close reach', 'Beam reach', 'Broad reach', 'Running'] as const
 
@@ -404,15 +373,7 @@ export const gear: Section = {
       body: (
         <>
           <p>A PFD only works if it fits and floats. Look it over every time you put it on, and test it in the water regularly, as the manufacturer recommends. Transport Canada doesn’t consider a ripped or badly worn device approved.</p>
-          <Legend
-            items={[
-              ['Fit', 'Snug when fastened. Lift it by the shoulders: it shouldn’t ride up past your ears or chin.'],
-              ['Inspect', 'Look for rips, tears, broken zips or buckles, and waterlogged or hardened foam. Inflatables: check the cylinder and indicator.'],
-              ['Clean and dry', 'Rinse in fresh water, air-dry away from direct heat, and store somewhere dry and ventilated.'],
-              ['Don’t', 'Use it as a fender, cushion or kneeling pad; dry-clean it; or leave it baking in the sun.'],
-              ['Replace', 'Anything damaged, altered or that no longer floats you properly.'],
-            ]}
-          />
+          <Legend items={PFD_CARE} />
           <Callout tone="note" title="Testing buoyancy">
             <p>With all straps fastened, wade into chest-deep water, bend your knees and float on your back. The PFD should keep your chin above the water so you can breathe easily. For an inflatable, also follow the manufacturer’s checks.</p>
           </Callout>

@@ -72,6 +72,16 @@ export function questionHash(q: Question): string {
 /** Id of `q` within `sectionId`. */
 export const questionIdIn = (sectionId: string, q: Question) => `${sectionId}:${q.kind}:${questionHash(q)}`
 
+/**
+ * Id of a flashcard: `<section id>:card:<hash of the normalized term>`. The term is the card's identity, so flipping the
+ * direction, rewording the meaning or moving the card between decks keeps its history. Cards share the question
+ * history under kind "card"; the review deck cannot ask them (see isCardId and quiz/review.ts).
+ */
+export const cardId = (sectionId: string, term: string) => `${sectionId}:card:${fnv1a(plain(term))}`
+
+/** True for ids made by `cardId`. */
+export const isCardId = (id: string) => /^[^:]+:card:[0-9a-z]+$/.test(id)
+
 const sectionByBank = new WeakMap<Bank, string>()
 /** The section whose bank `q` was drawn from, when known. */
 export function sectionIdOf(q: Question): string | undefined {

@@ -5,6 +5,11 @@ import { PARTS, type Part } from '../content/parts'
 import type { VisualSpec } from '../visuals/spec'
 
 /** Multiple choice with the correct answer first in `options`; shuffled at build time. */
+/** Tag bank items with the lesson that teaches them, so a missed question links straight to it. */
+export function inLesson(lesson: string, items: BankItem[]): BankItem[] {
+  return items.map(it => (typeof it === 'function' ? () => ({ ...it(), lesson }) : { ...it, lesson }))
+}
+
 export function mc(prompt: string, correct: string, wrong: string[], explain?: string, visual?: VisualSpec): MCQ {
   return { kind: 'mcq', prompt, options: [correct, ...wrong], answer: 0, explain, visual }
 }

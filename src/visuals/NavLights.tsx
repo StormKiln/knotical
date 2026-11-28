@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import type { LightVessel } from './spec'
+import type { LightSwitch } from './lightRules'
 import { norm } from './sailing'
 
 export interface Lamp {
@@ -143,48 +144,66 @@ export function wedge(from: number, to: number, r: number) {
   return `M0 0 L${x1} ${y1} A${r} ${r} 0 ${large} 1 ${x2} ${y2} Z`
 }
 
-const ARC_LABEL: Partial<Record<LightVessel, string>> = {
-  anchor: 'all-round 360°',
-  small: 'white light, all round',
+/** the switches that are on for a vessel, as ArcView draws them */
+export const SWITCHES_FOR: Record<LightVessel, LightSwitch[]> = {
+  sail: ['sidelights', 'stern'],
+  tricolour: ['tricolour'],
+  redgreen: ['sidelights', 'stern', 'redgreen'],
+  power: ['sidelights', 'stern', 'masthead'],
+  anchor: ['allround'],
+  small: ['torch'],
+}
+
+const SPECIAL_LABEL: Partial<Record<LightSwitch, string>> = {
   tricolour: 'tricolour, at the masthead',
   redgreen: 'red over green, 360°',
+  allround: 'all-round white 360°',
+  torch: 'white light, ready to show',
 }
 
 /** Top-down diagram of light arcs around a vessel. */
 export function ArcDiagram({ vessel, observer }: { vessel: LightVessel; observer?: number }) {
+  return <ArcView on={SWITCHES_FOR[vessel]} observer={observer} />
+}
+
+/** Top-down arcs for any combination of switches (also used by the set-your-lights drill). */
+export function ArcView({ on, observer, label = 'Arcs of visibility for navigation lights' }: { on: readonly LightSwitch[]; observer?: number; label?: string }) {
   const reduce = useReducedMotion()
   const R = 110
-  const has = (id: Lamp['id']) => lampsFor(vessel).some(l => l.id === id)
-  const tri = vessel === 'tricolour'
+  const has = (s: LightSwitch) => on.includes(s)
+  const side = has('sidelights') || has('tricolour')
+  const stern = has('stern') || has('tricolour')
   const t = reduce ? { duration: 0 } : { duration: 0.5 }
   const fadeProps = (o: number) => ({ initial: { opacity: 0 }, animate: { opacity: o, transition: t }, exit: { opacity: 0, transition: t } })
+  const specials = SWITCH_ORDER.filter(s => has(s) && SPECIAL_LABEL[s])
   return (
-    <svg viewBox="-150 -150 300 300" className="arc-diagram" role="img" aria-label="Arcs of visibility for navigation lights">
+    <svg viewBox="-150 -150 300 300" className="arc-diagram" role="img" aria-label={label}>
       <circle r="140" fill="#0b1c2c" />
       <AnimatePresence initial={false}>
-        {(vessel === 'anchor' || vessel === 'small') && <motion.circle key="round" r={R} fill={WHITE} {...fadeProps(0.25)} />}
+        {has('allround') && <motion.circle key="round" r={R} fill={WHITE} {...fadeProps(0.25)} />}
+        {has('torch') && <motion.circle key="torch" r={R * 0.6} fill={WHITE} {...fadeProps(0.2)} />}
         {has('masthead') && <motion.path key="masthead" d={wedge(247.5, 112.5, R + 22)} fill={WHITE} {...fadeProps(0.16)} />}
-        {has('green') && <motion.path key="green" d={wedge(0, 112.5, R)} fill={GREEN} {...fadeProps(0.42)} />}
-        {has('red') && <motion.path key="red" d={wedge(247.5, 360, R)} fill={RED} {...fadeProps(0.42)} />}
-        {has('stern') && <motion.path key="stern" d={wedge(112.5, 247.5, R)} fill={WHITE} {...fadeProps(0.35)} />}
-        {has('allred') && <motion.circle key="allred" r={R + 21} fill="none" stroke={RED} strokeWidth="5" {...fadeProps(0.9)} />}
-        {has('allgreen') && <motion.circle key="allgreen" r={R + 13} fill="none" stroke={GREEN} strokeWidth="5" {...fadeProps(0.9)} />}
-        {tri && <motion.circle key="tri-ring" r={R} fill="none" stroke="#cfe6f3" strokeWidth="1.5" strokeDasharray="2 5" {...fadeProps(0.8)} />}
+        {side && <motion.path key="green" d={wedge(0, 112.5, R)} fill={GREEN} {...fadeProps(0.42)} />}
+        {side && <motion.path key="red" d={wedge(247.5, 360, R)} fill={RED} {...fadeProps(0.42)} />}
+        {stern && <motion.path key="stern" d={wedge(112.5, 247.5, R)} fill={WHITE} {...fadeProps(0.35)} />}
+        {has('redgreen') && <motion.circle key="allred" r={R + 21} fill="none" stroke={RED} strokeWidth="5" {...fadeProps(0.9)} />}
+        {has('redgreen') && <motion.circle key="allgreen" r={R + 13} fill="none" stroke={GREEN} strokeWidth="5" {...fadeProps(0.9)} />}
+        {has('tricolour') && <motion.circle key="tri-ring" r={R} fill="none" stroke="#cfe6f3" strokeWidth="1.5" strokeDasharray="2 5" {...fadeProps(0.8)} />}
       </AnimatePresence>
       <g fill="#cfe6f3" fontSize="10" fontFamily="IBM Plex Sans Condensed" textAnchor="middle">
-        {has('green') && <text x="58" y="-30">112.5°</text>}
-        {has('red') && <text x="-58" y="-30">112.5°</text>}
-        {has('stern') && <text x="0" y="78">135°</text>}
+        {side && <text x="58" y="-30">112.5°</text>}
+        {side && <text x="-58" y="-30">112.5°</text>}
+        {stern && <text x="0" y="78">135°</text>}
         {has('masthead') && <text x="0" y="-118">masthead 225°</text>}
-        {ARC_LABEL[vessel] && (
-          <text x="0" y={vessel === 'redgreen' ? 100 : -118} fontWeight={600}>
-            {ARC_LABEL[vessel]}
+        {specials.map((s, i) => (
+          <text key={s} x="0" y={96 + i * 12} fontWeight={600}>
+            {SPECIAL_LABEL[s]}
           </text>
-        )}
+        ))}
       </g>
       <path d="M0 -26 C8 -16 9 6 6 22 Q0 25 -6 22 C-9 6 -8 -16 0 -26 Z" fill="#f7fafb" />
       {/* the mast, where the tricolour, red over green and anchor light sit */}
-      {vessel !== 'small' && <circle cy="-6" r="2.6" fill={tri || vessel === 'redgreen' ? '#ffd76a' : '#9fb7c6'} />}
+      {!has('torch') && <circle cy="-6" r="2.6" fill={has('tricolour') || has('redgreen') ? '#ffd76a' : '#9fb7c6'} />}
       {observer !== undefined && (
         <g transform={`rotate(${observer})`}>
           <circle cy={-132} r="7" fill="#b0157a" stroke="#fff" strokeWidth="2" />
@@ -194,3 +213,5 @@ export function ArcDiagram({ vessel, observer }: { vessel: LightVessel; observer
     </svg>
   )
 }
+
+const SWITCH_ORDER: LightSwitch[] = ['tricolour', 'redgreen', 'allround', 'torch']

@@ -28,7 +28,7 @@ const STATE_WORD: Record<PinState, string> = { idle: 'empty', filled: 'filled in
 
 /** What a screen reader hears for the whole picture; the numbered list beside it is the way in. */
 export const diagramName = (q: Label) => {
-  const what = { boat: 'a sailboat', sail: 'the sails of a sailboat', rig: 'the rig of a sailboat', deck: 'a sailboat’s deck seen from above', rigfront: 'a sailboat’s rig seen from ahead', symbols: 'chart symbols', points: 'boats on different points of sail', dock: 'a boat lying alongside a dock with its lines and fenders', wind: 'a boat beam-on to the wind, with its heading and its course over ground', sailplan: SAIL_DIAGRAMS.sailplan.title, furler: SAIL_DIAGRAMS.furler.title, sheetlead: SAIL_DIAGRAMS.sheetlead.title, reef: SAIL_DIAGRAMS.reef.title, sailparts: SAIL_DIAGRAMS.sailparts.title }[q.diagram]
+  const what = { boat: 'a sailboat', sail: 'the sails of a sailboat', rig: 'the rig of a sailboat', symbols: 'chart symbols', points: 'boats on different points of sail', directions: 'a boat seen from above with positions around it', dock: 'a boat lying alongside a dock with its lines and fenders', wind: 'a boat beam-on to the wind, with its heading and its course over ground', deck: 'a sailboat’s deck seen from above', rigfront: 'a sailboat’s rig seen from ahead', sailplan: SAIL_DIAGRAMS.sailplan.title, furler: SAIL_DIAGRAMS.furler.title, sheetlead: SAIL_DIAGRAMS.sheetlead.title, reef: SAIL_DIAGRAMS.reef.title, sailparts: SAIL_DIAGRAMS.sailparts.title }[q.diagram]
   return `Diagram of ${what} with ${q.pins.length} numbered pins. Name each one in the list below.`
 }
 
@@ -116,6 +116,22 @@ export function LabelDiagram({ q, states, active, onPick }: Props) {
           <Pin key={p.id} n={i + 1} x={p.x ?? 0} y={p.y ?? 0} dir={p.dir ?? -1} state={state(i)} delay={i * 60} onPick={() => onPick?.(i)} />
         ))}
       </DockLines>
+    )
+  }
+
+  if (q.diagram === 'directions') {
+    return (
+      <svg viewBox="-200 -230 400 460" className="label-directions" role="img" aria-label={diagramName(q)}>
+        <rect x="-200" y="-230" width="400" height="460" rx="14" fill="#cfe6f3" opacity=".75" />
+        <path d="M0 -150 V-110 M0 110 V150 M60 0 H120 M-60 0 H-120" stroke="#0f3a5c" strokeWidth="1.5" strokeDasharray="4 5" opacity=".5" />
+        <TopBoat x={0} y={0} heading={0} scale={3} showSails={false} />
+        <text x="-186" y="-206" className="ldir-bow">
+          Bow ↑ (seen from above)
+        </text>
+        {q.pins.map((p, i) => (
+          <Pin key={p.id} n={i + 1} x={p.x ?? 0} y={p.y ?? 0} dir={p.dir ?? -1} state={state(i)} delay={i * 60} onPick={() => onPick?.(i)} />
+        ))}
+      </svg>
     )
   }
 

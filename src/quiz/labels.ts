@@ -14,6 +14,7 @@ import { sceneGeometry } from '../visuals/windGeometry'
 import { DIRS, SAIL_ALIASES, SAIL_TERMS } from '../content/terms'
 import { NUMBERED_KIT } from '../visuals/SafetyKit'
 import { PLATE_PARTS } from '../visuals/CapacityPlate'
+import { LIGHT_LABEL_PINS } from '../visuals/labelPins'
 
 /**
  * Generators for label-the-diagram questions, in the handout's exam format (Section A Q1 boat parts, A4 points of
@@ -380,4 +381,26 @@ const PLATE_POOL: Entry[] = [
 export function labelPlate(): Label {
   const pins: LabelPin[] = PLATE_PARTS.map(p => ({ id: p.id, accept: [p.name, ...p.aka], def: p.def, x: p.x, y: p.y, dir: p.dir }))
   return build('plate', 'label:plate', 'Name each numbered part of this boat’s label, and the number moulded into the transom below it.', pins, PLATE_POOL, 'The capacity plate gives the builder’s recommended safe limits: the maximum number of persons, the recommended gross load capacity (people, engine, fuel and gear together) and the recommended safe limit of engine power. Under them, the compliance notice declares the boat met Canada’s construction standards when built. The hull serial number is separate, on the transom. The ones you missed are listed above.', between(3, 4))
+}
+
+/** The four navigation lights of a power-driven vessel, by arc (Section III Part B deck, slide 32). */
+export const LIGHT_LABEL_NAMES: Record<(typeof LIGHT_LABEL_PINS)[number]['id'], { accept: string[]; def: string }> = {
+  port: { accept: ['Port sidelight', 'port side light', 'port light', 'port sidelight (red)', 'red sidelight', 'red side light', 'port navigation light'], def: 'Red, 112.5°, from dead ahead to 22.5° abaft the port beam.' },
+  starboard: { accept: ['Starboard sidelight', 'starboard side light', 'starboard light', 'starboard sidelight (green)', 'green sidelight', 'green side light', 'starboard navigation light'], def: 'Green, 112.5°, from dead ahead to 22.5° abaft the starboard beam.' },
+  stern: { accept: ['Sternlight', 'stern light', 'white sternlight', 'white stern light', 'stern lamp'], def: 'White, 135°, shining aft.' },
+  masthead: { accept: ['Masthead light', 'mast head light', 'masthead', 'steaming light', 'white masthead light', 'masthead (steaming) light'], def: 'White, 225°, shining forward: power-driven vessels only.' },
+}
+
+const LIGHTS_POOL: Entry[] = [
+  ['Anchor light', 'White, all round (360°), shown at anchor.'],
+  ['Tricolour', 'Red, green and white sectors in one masthead lantern; sailing vessels under 20 m, under sail only.'],
+  ['All-round red over green', 'Optional sailing lights at the masthead, with the sidelights and sternlight.'],
+  ['Spreader light', 'A deck floodlight on the spreaders. Not a navigation light.'],
+  ['Flashlight', 'What a small boat under oars or sail may show instead of fixed lights.'],
+]
+
+/** Name the four arcs of a power-driven vessel’s lights, seen from above. */
+export function labelLights(): Label {
+  const pins: LabelPin[] = LIGHT_LABEL_PINS.map(p => ({ id: p.id, accept: LIGHT_LABEL_NAMES[p.id].accept, def: LIGHT_LABEL_NAMES[p.id].def, x: p.x, y: p.y, dir: p.dir }))
+  return build('lights', 'label:lights', 'This power-driven vessel is seen from above. Name the light that shines over each numbered arc.', pins, LIGHTS_POOL, 'Port sidelight (red, 112.5°), starboard sidelight (green, 112.5°), sternlight (white, 135°) and masthead light (white, 225°, forward). Sidelights and sternlight make the full circle; the masthead light covers the same arc as both sidelights together.', 3)
 }

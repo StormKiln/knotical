@@ -76,3 +76,13 @@ export const DIRECTIONS_BOUNDS: Bounds = { x0: -200, y0: -230, x1: 200, y1: 230 
 export const DECK_BOUNDS: Bounds = { x0: 0, y0: 0, x1: 840, y1: 360 }
 /** The bow-on rig view's viewBox (see RigFront). */
 export const RIG_FRONT_BOUNDS: Bounds = { x0: 0, y0: 0, x1: 520, y1: 640 }
+
+/** The four lights of a power-driven vessel for the label question: tips sit inside each arc, heads hang clear. viewBox -200 -200 400 400. */
+export const LIGHT_LABEL_PINS: { id: 'port' | 'starboard' | 'stern' | 'masthead'; x: number; y: number; dir: 1 | -1 }[] = [
+  { id: 'masthead', x: 0, y: -140, dir: -1 },
+  { id: 'starboard', x: 66, y: -40, dir: -1 },
+  { id: 'port', x: -66, y: -40, dir: -1 },
+  { id: 'stern', x: 0, y: 72, dir: 1 },
+]
+
+export const LIGHTS_LABEL_BOUNDS: Bounds = { x0: -200, y0: -200, x1: 200, y1: 200 }

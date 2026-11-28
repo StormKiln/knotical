@@ -7,6 +7,8 @@ import { FlareTypesFigure } from '../visuals/SafetyKit'
 import { ColdWaterPositions, HypothermiaBody } from '../components/widgets/Hypothermia'
 import { FireClassSorter, FireTriangleExplorer, GasExplorer, RefuelSequence } from '../components/widgets/Fire'
 import { Flag } from '../visuals/ChartSymbol'
+import { RadarReflector } from '../visuals/RadarReflector'
+import { DiverFlags } from '../components/widgets/DiverFlags'
 import { fill, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
 
 /* ============ 4. Cold water, hypothermia & CO ============ */
@@ -274,6 +276,7 @@ export const hazards: Section = {
           <p>
             <strong>Radar reflector:</strong> make your boat visible to avoid collisions. Fibreglass sailboats barely show up on a ship’s radar; a reflector makes you a bigger target, especially in fog, rain or at night. Mount it as high as possible and the right way up: your Section II slides say at least <strong>4 m</strong> above the deck, and your Section III slides at least 4 m off the water; either way, higher is better. Mount it in the <strong>catch-rain</strong> position (an open corner facing up, as if to catch rain, not balanced on a point). An <strong>octahedral</strong> reflector works much better than the tubular type, and on a small boat your Section II slides recommend a sectional panel type that folds flat when not in use.
           </p>
+          <RadarReflector />
           <p>
             <strong>Its limits:</strong> use one, but don’t depend on it blindly. A wet sail in front of it can block it. Rough seas, heavy weather or a badly tuned radar set give a poor echo or none, small reflectors give a weak return, and heeling reduces it.
           </p>
@@ -300,6 +303,7 @@ export const hazards: Section = {
           <Callout tone="exam" title="Seeing a diver flag">
             <p>Slow down and keep well clear.</p>
           </Callout>
+          <DiverFlags />
         </>
       ),
     },

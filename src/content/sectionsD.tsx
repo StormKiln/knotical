@@ -171,7 +171,7 @@ const leeTypedQ = (): Question => {
   const wind = quizWind()
   const letter = SIDE_LETTER[sideFor(downwind(wind))]
   return {
-    ...fill(`The arrow shows the wind. If the boat lost its engine, it would drift onto shore ${letter}. What kind of shore is shore ${letter} to this boat?`, ['lee shore', 'leeward shore', 'lee', 'a lee shore'], `Shore ${letter} is downwind: the wind blows from the boat towards it, so it’s a lee shore, the dangerous one.`, 'Type the kind of shore'),
+    ...fill(`The arrow shows the wind. If the boat lost its engine, it would drift onto shore ${letter}. What kind of shore is shore ${letter} to this boat?`, ['lee shore', 'leeward shore', 'a lee shore', 'a leeward shore'], `Shore ${letter} is downwind: the wind blows from the boat towards it, so it’s a lee shore, the dangerous one. (Not just “lee”: being “in the lee” of a shore means the opposite, sheltered behind it.)`, 'Type the kind of shore'),
     visual: { type: 'leeshore', wind },
   }
 }
@@ -232,7 +232,11 @@ export const seamanship: Section = {
           <p>A <strong>lee shore</strong> is the shore downwind of you, the one the wind is blowing towards. It’s dangerous because if anything goes wrong (engine fails, sail tears, anchor drags) the wind and waves push you onto it, and clawing off upwind is hard. Waves also steepen and break as they reach it.</p>
           <p>The names flip with the wind, so don’t learn them as places: the same beach is a lee shore in the morning and a weather shore when the wind turns. Ask “if I stopped now, where would I drift?” That shore is your lee shore.</p>
           <LeeShore />
-          <p>Give a lee shore plenty of room, and in a building wind head for open water or the shelter of a windward shore.</p>
+          <p>A lee shore need not be land. Another boat, a dock or a big steel buoy downwind is just as dangerous, and so is drifting into a shipping channel in the path of a ship. Near land, breaking waves add their push to your leeway.</p>
+          <Callout tone="note" title="Lee shore or in the lee?">
+            <p>They sound alike but mean opposite things. A <strong>lee shore</strong> is downwind of you: danger. Being <strong>in the lee of the shore</strong> means the land is upwind of you (a <strong>weather shore</strong>), sheltering you from big waves. The wind there may be lighter, but it can bend round or over the land and arrive from a different direction.</p>
+          </Callout>
+          <p>Give a lee shore plenty of room, and in a building wind head for open water or the shelter of a weather shore.</p>
         </>
       ),
     },
@@ -294,8 +298,8 @@ export const seamanship: Section = {
         ...Array.from({ length: 2 }, () => leeShoreQ),
         leeTypedQ,
         mc('Your engine fails half a mile off a lee shore in a building wind. Why is that worse than losing it half a mile off a weather shore?', 'Wind and waves push you towards the lee shore', ['A lee shore always has deeper water close in', 'The wind is lighter and gustier near a lee shore', 'You are not allowed to anchor near a lee shore'], `${LEE_SHORE.why} Off a weather shore you drift away from the land, into open water.`),
-        mc('What is a lee shore?', 'The shore downwind of your boat', ['The shore upwind of your boat', 'A shore sheltered from the wind', 'The nearest shore on your port side'], 'A lee shore is the shore to leeward of you: the wind blows from you towards it.'),
-        fill('The shore downwind of you, the one the wind is blowing towards, is called a _____.', ['lee shore', 'leeward shore', 'lee'], 'A lee shore: if anything fails, wind and waves push you onto it.'),
+        mc('What is a lee shore?', 'The shore downwind of your boat', ['The shore upwind of your boat', 'Sheltered water just downwind of an island', 'The nearest shore on your port side'], 'A lee shore is the shore to leeward of you: the wind blows from you towards it. It needn’t be land: a boat, dock or large buoy downwind counts too. Sheltered water downwind of an island is the opposite: in the lee of the shore (Section I Part D).'),
+        fill('The shore downwind of you, the one the wind is blowing towards, is called a _____.', ['lee shore', 'leeward shore', 'a lee shore'], 'A lee shore: if anything fails, wind and waves push you onto it. Bare “lee” isn’t enough: “in the lee of the shore” means sheltered behind it, the opposite (Section I Part D).'),
         mc('Why is a lee shore dangerous?', 'You can be blown onto it and wrecked', ['Its water is always too shallow to anchor in', 'It gives no shelter from an offshore wind', 'The wind there is gusty and keeps shifting'], 'If the engine, sails or anchor fail, wind and waves push you onto it, and clawing off upwind is hard.'),
       ]),
       ...inLesson('emergencies', [

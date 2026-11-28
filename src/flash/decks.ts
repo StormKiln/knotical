@@ -119,7 +119,7 @@ const SOURCES: Record<string, () => Card[]> = {
         term: l.name,
         meaning: l.def,
         more: l.note,
-        picture: { type: 'visual', spec: { type: 'docklines', highlight: l.id } },
+        picture: { type: 'visual', spec: { type: 'docklines', highlight: l.id, layout: l.layout } },
         ask: 'Which dock line is highlighted?',
         termLabel: 'Dock line',
       }),

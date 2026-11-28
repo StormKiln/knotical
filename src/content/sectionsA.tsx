@@ -264,13 +264,20 @@ export const parts: Section = {
 
 const ORDER = ['Close-hauled', 'Close reach', 'Beam reach', 'Broad reach', 'Running'] as const
 
-/** Where each SAIL_TERMS entry is taught; everything else is in 'circle'. */
+/** Where each SAIL_TERMS entry is taught; everything else is in 'circle'. Wind terms follow Section I Part D. */
 const SAIL_LESSON: Record<string, string> = {
   Port: 'directions',
   Starboard: 'directions',
   Tacking: 'manoeuvres',
   Gybing: 'manoeuvres',
-  Leeway: 'manoeuvres',
+  Windward: 'wind',
+  Leeward: 'wind',
+  Leeway: 'wind',
+  Heading: 'wind',
+  'Course over ground': 'wind',
+  'Lee of shore': 'wind',
+  'Heading up': 'wind',
+  'Bearing away': 'wind',
   Wash: 'manoeuvres',
   Wake: 'manoeuvres',
   Underway: 'manoeuvres',
@@ -334,24 +341,45 @@ export const sailing: Section = {
       ),
     },
     {
+      id: 'wind',
+      title: 'Wind and the boat',
+      body: (
+        <>
+          <p>Every sailing word starts from the wind, so first get its name right. Wind is always named for the direction it blows <strong>from</strong>: a wind blowing from the north, towards the south, is a <strong>north wind</strong> (a northerly).</p>
+          <p>
+            <strong>Windward</strong> (also <strong>upwind</strong> or <strong>to weather</strong>) is towards the wind; <strong>leeward</strong> (said “lew-ard”; also <strong>downwind</strong> or the <strong>lee</strong>) is away from it. On board, the windward side is the one nearest the wind and the leeward side the one away from it. Sailors use them as reference points: “an island to windward”, “take the leeward winch”.
+          </p>
+          <p>
+            The wind pushes sideways on the sails and the hull, so over time a boat slides to leeward as well as forward. That sideways slip is <strong>leeway</strong>. Your <strong>heading</strong> is where the bow points (the course you mean to steer); your <strong>course over ground</strong> is the track you actually make, a little downwind of it. The slower you move through the water, the more leeway you make.
+          </p>
+          <Callout tone="warn" title="Lee shore: know where you’d drift">
+            <p>A <strong>lee shore</strong> is whatever is downwind of you: the shore, but also another boat, a dock, a large buoy or a shipping lane. Leeway (and, near land, breaking waves) carries you onto it. Being <strong>in the lee of the shore</strong> is the opposite: the land is upwind of you (a <strong>weather shore</strong>) and shelters you from big waves. More in Seamanship, “The lee shore”.</p>
+          </Callout>
+          <p>
+            Turning the bow towards the wind is <strong>heading up</strong>; turning it away is <strong>bearing away</strong> (also <strong>bearing off</strong>). Head up as far as you can while the sails still drive the boat and you are <strong>close-hauled</strong>. Any further and you stop: in irons.
+          </p>
+          <Legend items={SAIL_TERMS.filter(t => SAIL_LESSON[t[0]] === 'wind').map(([a, b]) => [a, b])} />
+        </>
+      ),
+    },
+    {
       id: 'circle',
       title: 'The sailing circle',
       body: (
         <>
-          <p>A boat can’t sail straight into the wind. The area roughly 40–45° either side of the wind is the <strong>no-go zone</strong>; stop there and you’re <strong>in irons</strong>. From close-hauled all the way round to a run, each slice of the circle has a name, and you trim the sails further out the further you turn away from the wind.</p>
+          <p>A boat can’t sail straight into the wind. The area about 45° either side of the wind, roughly a quarter of the circle (about 90° in all), is the <strong>no-go zone</strong>; stop there and you’re <strong>in irons</strong>. Sailing as close to the edge of it as you can, about 40–45° off the wind on a typical cruising boat, is <strong>close-hauled</strong>. From close-hauled all the way round to a run, each slice of the circle has a name, and you trim the sails further out the further you turn away from the wind.</p>
           <PointsOfSailDial />
           <p>
             Which <strong>tack</strong> you’re on depends on which side the wind comes over. Wind over the starboard side: <strong>starboard tack</strong>, with the boom out to port. Wind over the port side: <strong>port tack</strong>, boom out to starboard. On a run, the tack is named for the side opposite the boom.
           </p>
           <Legend
             items={[
-              ['Windward', 'Towards the wind: the side the wind comes over, or the boat that is further upwind.'],
-              ['Leeward', 'Away from the wind (say “loo-ard”). The boom and sails swing out to leeward, and of two boats the one further downwind is the leeward boat.'],
+              ['Windward and leeward boats', 'Of two boats, the one further upwind is the windward boat and the one further downwind the leeward boat. The boom and sails swing out to leeward.'],
               ['Running', 'Sailing with the wind from behind.'],
               ['Reaching', 'Sailing with the wind roughly across the boat: a close, beam or broad reach, between close-hauled and a run.'],
               ['On a tack', 'Sailing with the wind on one side or the other. Every boat under sail is on port or starboard tack.'],
               ['Heading up', 'Turning towards the wind. Harden (pull in) the sheets as you go.'],
-              ['Bearing away', 'Turning away from the wind. Ease (let out) the sheets.'],
+              ['Bearing away (bearing off)', 'Turning away from the wind. Ease (let out) the sheets.'],
               ['Beating', 'Getting upwind by zigzagging close-hauled from tack to tack.'],
               ['Sailing by the lee', 'Running with the wind on the same side as the boom. One wave or wobble and the boom can gybe across unplanned.'],
             ]}

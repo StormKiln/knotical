@@ -13,11 +13,13 @@
 
 export type TelltaleState = 'both' | 'windward' | 'leeward' | 'irons'
 
-/** Below this true wind angle the boat is in irons: the whole sail luffs. */
-export const NO_GO = 40
+import { NO_GO } from './sailing'
+
+/** Below this true wind angle the boat is in irons: the whole sail luffs (one table, in sailing.ts). */
+export { NO_GO }
 const TOL = 4
 
-/** The sheet angle that suits a true wind angle (degrees off the bow, 40–150). */
+/** The sheet angle that suits a true wind angle (degrees off the bow, NO_GO–150). */
 export function idealSheet(twa: number) {
   return Math.max(8, Math.min(78, (twa - 24) * 0.55))
 }

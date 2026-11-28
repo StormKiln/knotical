@@ -17,23 +17,52 @@ export function tackOf(heading: number): Tack {
   return r < 180 ? 'starboard' : 'port'
 }
 
-export function pointOfSail(heading: number) {
+/**
+ * Half-width of the no-go zone, degrees either side of the wind. The Section I Part E deck (slide 14) gives the
+ * no-sail zone as about a quarter of the sailing circle, roughly 90° in all, so about 45° each side.
+ */
+export const NO_GO = 45
+
+export type PointName = 'In irons (no-go zone)' | 'Close-hauled' | 'Close reach' | 'Beam reach' | 'Broad reach' | 'Running'
+
+/**
+ * The one table of point-of-sail bands, by true wind angle off the bow. `pointOfSail()`, the dial's sectors and its
+ * readout all read it. `to` is exclusive except for the beam reach, which keeps 100° (as the deck's 80–100° does).
+ * `range` is the deck's approximate band (Section I Part E, slides 14, 16, 18–21), for display.
+ */
+export const BANDS: readonly { name: PointName; short: string; from: number; to: number; range: string }[] = [
+  { name: 'In irons (no-go zone)', short: 'No-go zone', from: 0, to: NO_GO, range: 'within about 45° of the wind' },
+  { name: 'Close-hauled', short: 'Close-hauled', from: NO_GO, to: 50, range: 'as close as it will sail, about 40–45° on a typical cruiser' },
+  { name: 'Close reach', short: 'Close reach', from: 50, to: 80, range: 'roughly 50–80° off the wind' },
+  { name: 'Beam reach', short: 'Beam reach', from: 80, to: 100, range: 'roughly 80–100° off the wind' },
+  { name: 'Broad reach', short: 'Broad reach', from: 100, to: 160, range: 'roughly 100–160° off the wind' },
+  { name: 'Running', short: 'Run', from: 160, to: 180, range: 'roughly 160–180°, wind over the stern' },
+]
+
+export function bandOf(heading: number) {
   const a = twa(heading)
-  if (a < 40) return 'In irons (no-go zone)'
-  if (a < 56) return 'Close-hauled'
-  if (a < 80) return 'Close reach'
-  if (a <= 100) return 'Beam reach'
-  if (a < 160) return 'Broad reach'
-  return 'Running'
+  return BANDS.find(b => (b.name === 'Beam reach' ? a <= b.to : a < b.to)) ?? BANDS[BANDS.length - 1]
+}
+
+export function pointOfSail(heading: number): PointName {
+  return bandOf(heading).name
 }
 
 export const POINTS = ['Close-hauled', 'Close reach', 'Beam reach', 'Broad reach', 'Running'] as const
 
+/** Typical wind angle and how far it may wander for generated pictures, kept well inside each band. */
+const TYPICAL: Record<(typeof POINTS)[number], [base: number, spread: number]> = {
+  'Close-hauled': [47, 1],
+  'Close reach': [65, 6],
+  'Beam reach': [90, 4],
+  'Broad reach': [132, 12],
+  Running: [172, 0],
+}
+
 /** Representative headings for each point of sail on each tack (for quiz generation). */
 export function headingFor(point: (typeof POINTS)[number], tack: 'port' | 'starboard') {
-  const base = { 'Close-hauled': 46, 'Close reach': 66, 'Beam reach': 90, 'Broad reach': 132, Running: 172 }[point]
-  const jitter = point === 'Running' ? 0 : Math.round((Math.random() - 0.5) * 8)
-  const a = base + jitter
+  const [base, spread] = TYPICAL[point]
+  const a = base + Math.round((Math.random() * 2 - 1) * spread)
   // starboard tack: wind on starboard side → heading to the west of the wind (e.g. 315 for close-hauled)
   return tack === 'starboard' ? norm(-a) : norm(a)
 }
@@ -42,7 +71,7 @@ export function headingFor(point: (typeof POINTS)[number], tack: 'port' | 'starb
 export function trim(heading: number) {
   const a = twa(heading)
   const side = tackOf(heading) === 'starboard' ? -1 : 1 // boom to leeward
-  if (a < 40) return { angle: 0, side, luffing: true }
+  if (a < NO_GO) return { angle: 0, side, luffing: true }
   const angle = Math.max(8, Math.min(82, (a - 30) * 0.58))
   return { angle, side, luffing: false }
 }

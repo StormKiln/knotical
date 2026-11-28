@@ -304,11 +304,21 @@ export const WIND_WORDS: [string, string][] = [
 export const WEATHER_HAZARDS: [string, string][] = [
         ['Thunderstorms', 'Towering cumulonimbus with an anvil top, distant thunder, lightning, static on AM radio. Warning time: from under an hour to a few hours. Hazards: violent gusty winds, squalls, lightning, heavy rain or hail, poor visibility, waterspouts.'],
         ['Squall lines and gust fronts', 'A dark roll cloud and a line of whitecaps racing towards you. Warning time: minutes.'],
-        ['Fog', 'Warm moist air over cold water, or cold air over warmer water. Can form quickly.'],
+        ['Fog', 'Air cooled to its dew point: radiation fog on calm, clear nights, advection fog when warm moist air crosses cold water. Can form quickly; see the fog lesson.'],
         ['Sea and lake breezes', 'Afternoon onshore winds that build on sunny days and die at evening.'],
         ['Funnelling and gusts', 'Wind accelerating between hills, islands and buildings.'],
 ]
 
+
+/** sectionsC lesson “fog” (Section V deck slides 17–19, #215) */
+export const FOG_TERMS: [string, string][] = [
+        ['Saturated air', 'Air holding as much water vapour as it can at its temperature. Warm air can hold more than cold air.'],
+        ['Dew point', 'The temperature at which air becomes saturated: cool it to its dew point and the invisible vapour condenses into visible droplets.'],
+        ['Fog', 'Countless tiny water droplets, condensed from the air, floating at the surface: a cloud at ground or water level.'],
+        ['Radiation fog', 'Forms over land on clear, calm nights (late summer and fall): the ground radiates its heat away and chills the air just above it below its dew point. Wind prevents it; it burns off as the sun climbs, more slowly over cold water.'],
+        ['Advection fog', 'Warm, moist air moving over a colder surface, usually cold water, is cooled below its dew point. Any season, day or night; it comes with wind and can persist for a long time.'],
+        ['Steam fog', 'Very cold air over much warmer water: the water evaporates into the cold air and saturates it, and wisps rise like steam. Also called sea smoke.'],
+]
 
 /** sectionsD lesson “commands” */
 export const COMMAND_WORDS: [string, string][] = [

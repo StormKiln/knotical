@@ -31,3 +31,6 @@ export const ReefExplorer = deferred(() => import('./SailExplorer').then(m => ({
 export const FurlExplainer = deferred(() => import('./FurlReef').then(m => ({ default: m.FurlExplainer })), 760, 'the roller-furling explainer')
 export const JiffyReef = deferred(() => import('./FurlReef').then(m => ({ default: m.JiffyReef })), 820, 'the jiffy reef step-through')
 export const HeadsailWind = deferred(() => import('./FurlReef').then(m => ({ default: m.HeadsailWind })), 760, 'the headsail and wind explainer')
+
+/* fog formation (#215) */
+export const FogFormation = deferred(() => import('./Fog'), 820, 'the fog formation explainer')

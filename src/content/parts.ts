@@ -41,7 +41,7 @@ export const PARTS: Part[] = [
   { id: 'vang', name: 'Boom vang', def: 'A tackle or strut from the boom down to the base of the mast that holds the boom down.', x: 372, y: 368, group: 'rig' },
   { id: 'toppinglift', name: 'Topping lift', def: 'A line from the masthead to the end of the boom that holds the boom up when the sail is down.', x: 281, y: 190, group: 'rig' },
   { id: 'halyard', name: 'Halyards', def: 'Lines used to hoist (raise) sails.', x: 449, y: 130, group: 'rig' },
-  { id: 'sheet', name: 'Sheets', def: 'Lines used to trim the sails in and out. This is the mainsheet.', x: 216, y: 390, group: 'rig' },
+  { id: 'sheet', name: 'Sheets', def: 'Lines used to trim the sails in and out. The mainsheet trims the mainsail; the jib sheets trim the jib.', x: 216, y: 390, group: 'rig' },
   { id: 'shackle', name: 'Shackle', def: 'A U-shaped metal link closed with a pin, used to connect sails, lines and fittings.', x: 688, y: 403, group: 'rig' },
   { id: 'main', name: 'Mainsail', def: 'The sail set behind the mast, along the boom.', x: 340, y: 262, group: 'sail' },
   { id: 'jib', name: 'Jib', def: 'A headsail set on the forestay in front of the mast. A larger one that overlaps the mast is a genoa.', x: 560, y: 320, group: 'sail' },

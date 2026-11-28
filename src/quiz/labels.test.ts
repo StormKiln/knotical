@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { SECTIONS } from '../content'
-import { directionPinsFit, labelBoat, labelDeck, labelDirections, labelDock, labelPoints, labelRig, labelRigFront, labelSail, labelSymbols, labelWind } from './labels'
+import { directionPinsFit, labelBoat, labelDeck, labelDirections, labelDock, labelKit, labelPlate, labelPoints, labelRig, labelRigFront, labelSail, labelSymbols, labelWind } from './labels'
 import { SCENE } from '../visuals/windGeometry'
 import { EXAM_LABEL_MARKS, buildExam, buildLessonCheck, isLabelItem, resolve, pickExamLabel } from './helpers'
 import { LABEL_PASS, answerText, earnedMarks, gradeLabel, isPerfect, labelPassed, marksOf } from './grade'
@@ -15,7 +15,7 @@ beforeEach(() => {
   seedRandom()
 })
 
-const gens = { boat: labelBoat, sail: labelSail, rig: labelRig, symbols: labelSymbols, points: labelPoints, dock: labelDock, directions: labelDirections, wind: labelWind, deck: labelDeck, rigfront: labelRigFront }
+const gens = { boat: labelBoat, sail: labelSail, rig: labelRig, symbols: labelSymbols, points: labelPoints, dock: labelDock, directions: labelDirections, wind: labelWind, deck: labelDeck, rigfront: labelRigFront, kit: labelKit, plate: labelPlate }
 
 describe('label generators', () => {
   for (const [name, gen] of Object.entries(gens)) {
@@ -23,7 +23,7 @@ describe('label generators', () => {
       for (let i = 0; i < 150; i++) {
         const q = gen()
         expect(problems(q), name).toEqual([])
-        expect(q.pins.length).toBeGreaterThanOrEqual(name === 'points' || name === 'directions' ? 6 : name === 'dock' || name === 'wind' ? 5 : 8)
+        expect(q.pins.length).toBeGreaterThanOrEqual(name === 'points' || name === 'directions' || name === 'plate' ? 6 : name === 'dock' || name === 'wind' ? 5 : 8)
         expect(q.pins.length).toBeLessThanOrEqual(12)
         const extras = q.bank.length - q.pins.length
         expect(extras).toBeGreaterThanOrEqual(3)
@@ -187,7 +187,7 @@ describe('gradeLabel', () => {
 describe('label questions in the course', () => {
   const labelItems = SECTIONS.flatMap(s => s.bank.items.filter(isLabelItem).map(item => ({ s, item })))
   it('every diagram is in a bank, tagged with a lesson that exists', () => {
-    expect(labelItems.map(x => (resolve(x.item) as Label).diagram).sort()).toEqual(['boat', 'deck', 'directions', 'dock', 'furler', 'points', 'reef', 'rig', 'rigfront', 'sail', 'sailparts', 'sailplan', 'sheetlead', 'symbols', 'wind'])
+    expect(labelItems.map(x => (resolve(x.item) as Label).diagram).sort()).toEqual(['boat', 'deck', 'directions', 'dock', 'furler', 'kit', 'plate', 'points', 'reef', 'rig', 'rigfront', 'sail', 'sailparts', 'sailplan', 'sheetlead', 'symbols', 'wind'])
     for (const { s, item } of labelItems) {
       const q = resolve(item)
       expect(s.lessons.some(l => l.id === q.lesson), `${s.id}/${q.lesson}`).toBe(true)
@@ -212,7 +212,7 @@ describe('label questions in the course', () => {
     const seen = new Set<string>()
     // the picker decides which diagram an exam gets; full exams are too slow to build 300 of on CI
     for (let i = 0; i < 2000; i++) seen.add(pickExamLabel(banks)?.diagram ?? '')
-    expect(seen).toEqual(new Set(['boat', 'sail', 'rig', 'symbols', 'points', 'dock', 'directions', 'wind', 'deck', 'rigfront', 'sailplan', 'furler', 'sheetlead', 'reef', 'sailparts']))
+    expect(seen).toEqual(new Set(['boat', 'sail', 'rig', 'symbols', 'points', 'dock', 'directions', 'wind', 'deck', 'rigfront', 'sailplan', 'furler', 'sheetlead', 'reef', 'sailparts', 'kit', 'plate']))
   })
 })
 
@@ -221,5 +221,61 @@ describe('dock label', () => {
     const q = labelDock()
     const typed = (...w: string[]) => q.pins.map(p => (p.id.startsWith('breast') ? w[0] : p.id.endsWith('spring') ? w[1] : w[2]) ?? '')
     for (const w of [['breast line', 'spring line', 'fender'], ['Brest', 'Spring', 'Fenders'], ['brest line', 'spring lines', 'fender']]) expect(gradeLabel(q, typed(...w)).credit).toBe(1)
+  })
+})
+
+describe('required kit and capacity plate labels (#155)', () => {
+  it('kit: always the deck’s ten pictures, numbered afresh each time', () => {
+    const orders = new Set<string>()
+    for (let i = 0; i < 40; i++) {
+      const q = labelKit()
+      expect(q.key).toBe('label:kit')
+      expect(q.pins.map(p => p.id).sort()).toEqual(['anchor', 'bailer', 'extinguisher', 'flares', 'flashlight', 'heaving', 'navlights', 'pfd', 'reboard', 'sound'])
+      orders.add(q.pins.map(p => p.id).join())
+    }
+    expect(orders.size).toBeGreaterThan(1)
+  })
+
+  it('kit: accepts the issue’s aliases for each picture', () => {
+    const q = labelKit()
+    const say: Record<string, string[]> = {
+      heaving: ['heaving line', 'throw line', 'lifebuoy', 'life ring'],
+      reboard: ['reboarding device', 'boarding ladder', 're-boarding device'],
+      anchor: ['manual propelling device', 'paddle', 'oar', 'anchor'],
+      bailer: ['bailer', 'bucket', 'manual bilge pump'],
+      sound: ['sound-signalling device', 'horn', 'whistle', 'sound signaling device'],
+      pfd: ['PFD', 'lifejacket', 'life jacket'],
+      navlights: ['navigation lights', 'nav lights'],
+      flares: ['flares', 'flare'],
+      flashlight: ['watertight flashlight', 'flashlight'],
+      extinguisher: ['fire extinguisher', '5BC extinguisher'],
+    }
+    for (let k = 0; k < 4; k++) {
+      const typed = q.pins.map(p => say[p.id][k % say[p.id].length])
+      expect(gradeLabel(q, typed).credit, typed.join(' | ')).toBe(1)
+    }
+    // a word from one picture never scores on another
+    const swapped = q.pins.map((_, i) => q.pins[(i + 1) % q.pins.length].accept[0])
+    expect(gradeLabel(q, swapped).credit).toBe(0)
+  })
+
+  it('plate: six fixed pins, inside the drawing and clear of each other', () => {
+    const bounds = { x0: 0, y0: 0, x1: 640, y1: 560 }
+    const q = labelPlate()
+    expect(q.key).toBe('label:plate')
+    expect(q.pins.map(p => p.id).sort()).toEqual(['hin', 'load', 'notice', 'persons', 'plate', 'power'])
+    const placed = q.pins.map(p => ({ x: p.x!, y: p.y!, dir: p.dir! }))
+    placed.forEach((a, j) => {
+      expect(fits(a, a.dir, bounds), JSON.stringify(a)).toBe(true)
+      for (const b of placed.slice(j + 1)) expect(clash(a, b), `${JSON.stringify(a)} vs ${JSON.stringify(b)}`).toBe(false)
+    })
+  })
+
+  it('plate: the four regulation terms and the deck’s older wording are accepted', () => {
+    const q = labelPlate()
+    const say: Record<string, string> = { plate: 'capacity plate', persons: 'maximum number of persons', load: 'recommended gross load capacity', power: 'recommended safe limit of engine power', notice: 'conformity label', hin: 'HIN' }
+    expect(gradeLabel(q, q.pins.map(p => say[p.id])).credit).toBe(1)
+    const short: Record<string, string> = { plate: 'capacity label', persons: 'number of persons', load: 'gross load', power: 'maximum engine power', notice: 'compliance notice', hin: 'hull identification number' }
+    expect(gradeLabel(q, q.pins.map(p => short[p.id])).credit).toBe(1)
   })
 })

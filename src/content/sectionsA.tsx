@@ -7,6 +7,9 @@ import { RigExplorer } from '../components/widgets/RigExplorer'
 import { ManoeuvreSteps, TackGybe } from '../components/widgets/TackGybe'
 import { Link } from 'react-router-dom'
 import { EquipmentChecklist } from '../components/widgets/Safety'
+import { SafetyKit } from '../visuals/SafetyKit'
+import { PfdFigure } from '../visuals/PfdTypes'
+import { labelKit } from '../quiz/labels'
 import { KitBuilder } from '../components/widgets/KitBuilder'
 import { PfdCheck } from '../components/widgets/PfdCheck'
 import { PortStarboardDrill, PositionsDrill, TillerDemo } from '../components/widgets/Positions'
@@ -859,6 +862,7 @@ export const gear: Section = {
       body: (
         <>
           <p>The Small Vessel Regulations set minimum safety equipment by boat type and length. You’re expected to list it from memory for the boat you sail. Basic Cruising boats are 6–10 m, so most students need the 6–9 m list; a boat over 9 m needs the 9–12 m list.</p>
+          <SafetyKit />
           <EquipmentChecklist />
           <KitBuilder />
           <p>Several items on the 6–9 m list come with conditions. <strong>Navigation lights</strong> are only required if you operate between sunset and sunrise or in reduced visibility. A <strong>radar reflector</strong> is for boats under 20 m or built mostly of non-metallic materials, which covers almost every Basic Cruising boat; it can be left off if the boat is too small to fit or use one, or operates away from radar navigation, or sails only in limited traffic, by day and in good conditions, where a reflector isn’t essential to its safety. A <strong>bailer or manual bilge pump</strong> isn’t needed on a boat that can’t hold enough water to capsize, or whose watertight compartments are sealed and not readily accessible.</p>
@@ -905,6 +909,7 @@ export const gear: Section = {
       body: (
         <>
           <p>A PFD only works if it fits and floats. Look it over every time you put it on, and test it in the water regularly, as the manufacturer recommends. Transport Canada doesn’t consider a ripped or badly worn device approved.</p>
+          <PfdFigure />
           <Legend items={PFD_CARE} />
           <PfdCheck />
           <Callout tone="note" title="Testing buoyancy">
@@ -955,6 +960,7 @@ export const gear: Section = {
   bank: {
     items: [
       ...inLesson('tc', [
+        labelKit,
         list('Name the 3 personal life-saving items a 6–9 m sailboat must carry.', [KIT_PFD, KIT_LINE, KIT_REBOARD], 'A properly sized PFD or lifejacket for each person; a 15 m buoyant heaving line or a lifebuoy on a 15 m line; and a reboarding device if the freeboard is over 0.5 m.', { noun: 'item', key: 'deck2:kit-personal' }),
         list('Name the 2 boat-safety items a 6–9 m sailboat must carry.', [KIT_PADDLE, KIT_BAILER], 'A manual propelling device or an anchor with at least 15 m of rode, and a bailer or manual bilge pump.', { noun: 'item', key: 'deck2:kit-vessel' }),
         list('Name the 2 visual-signal items a 6–9 m sailboat must carry.', [KIT_LIGHT, KIT_FLARES], 'A watertight flashlight and 6 flares (Type A, B, C or D, no more than 2 smoke), unless the boat is exempt from flares.', { noun: 'item', key: 'deck2:kit-visual' }),

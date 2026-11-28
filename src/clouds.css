@@ -243,6 +243,9 @@
   .ca-band {
     font-size: 22px;
   }
+  .ca-life-time {
+    font-size: 30px;
+  }
   .ca-card {
     grid-template-columns: minmax(0, 1fr);
   }

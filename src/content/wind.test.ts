@@ -4,7 +4,7 @@ import { LEE_SHORE } from './seamanship'
 import { seamanship } from './sectionsD'
 import { sailing } from './sectionsA'
 import { glossary, resolve } from '../quiz/helpers'
-import { gradeText } from '../quiz/grade'
+import { gradeList, gradeNumeric, gradeText } from '../quiz/grade'
 import type { Question } from '../quiz/types'
 
 /** Typed glossary answer list for a term, as the sailing bank builds it. */
@@ -56,5 +56,57 @@ describe('wind terms (Section I Part D)', () => {
 
   it('the sailing section has a Part D wind lesson', () => {
     expect(sailing.lessons.some(l => l.id === 'wind')).toBe(true)
+  })
+})
+
+const findQ = (bank: { items: unknown[] }, re: RegExp) => {
+  const q = allQuestions(bank, 40).find(x => re.test(x.prompt))
+  expect(q, String(re)).toBeTruthy()
+  return q!
+}
+const typed = (q: Question, answer: string) => {
+  if (q.kind === 'fill') return q.numeric ? gradeNumeric(q.numeric, answer) : gradeText(q.accept ?? [], answer)
+  throw new Error(`${q.prompt} is not typed`)
+}
+
+describe('deck quiz questions are answerable in the app, typed', () => {
+  it('Part D: heading up, lee shore danger, wind named from, leeway', () => {
+    expect(typed(findQ(sailing.bank, /^Define “heading up”/), 'heading up')).toBe(true)
+    expect(typed(findQ(seamanship.bank, /main danger of a lee shore/), 'shipwreck')).toBe(true)
+    expect(typed(findQ(seamanship.bank, /main danger of a lee shore/), 'being blown ashore')).toBe(true)
+    expect(typed(findQ(sailing.bank, /direction the wind blows _____/), 'from')).toBe(true)
+    expect(typed(findQ(sailing.bank, /blowing from the north is called/), 'north')).toBe(true)
+    expect(typed(findQ(sailing.bank, /^Name the condition: the wind pushes sideways/), 'leeway')).toBe(true)
+  })
+
+  it('Part E: close-hauled angle, in irons, the five points of sail', () => {
+    const ch = findQ(sailing.bank, /degrees off the wind .* close-hauled/)
+    for (const a of ['40', '45', '50']) expect(typed(ch, a)).toBe(true)
+    expect(typed(ch, '30')).toBe(false)
+    expect(typed(findQ(sailing.bank, /no-sail zone \(in irons\)/), '90')).toBe(true)
+    expect(typed(findQ(sailing.bank, /head to wind in the no-sail zone/), 'in irons')).toBe(true)
+    const five = findQ(sailing.bank, /^Name the five points of sail/)
+    expect(five.kind).toBe('list')
+    if (five.kind === 'list') expect(gradeList(five, ['run', 'broad reach', 'close hauled', 'beam reach', 'close reach']).credit).toBe(1)
+  })
+
+  it('names the wind in the picture for where it blows from', () => {
+    for (let i = 0; i < 40; i++) {
+      const q = findQ(sailing.bank, /What do sailors call this wind/)
+      if (q.visual?.type !== 'windfrom' || q.kind !== 'fill') throw new Error('bad picture')
+      const n = q.visual.from
+      const word = { 0: 'northerly', 45: 'north-easterly', 90: 'east wind', 135: 'SE', 180: 'south', 225: 'southwesterly', 270: 'westerly', 315: 'north west' }[n]!
+      expect(gradeText(q.accept ?? [], word), `${n} ${word}`).toBe(true)
+      expect(gradeText(q.accept ?? [], n === 0 ? 'south' : 'north'), `${n} wrong way`).toBe(false)
+    }
+  })
+
+  it('the turn picture matches its answer', () => {
+    for (let i = 0; i < 40; i++) {
+      const q = findQ(sailing.bank, /heading up or bearing away\?$/)
+      if (q.visual?.type !== 'turn') throw new Error('bad picture')
+      expect(typed(q, q.visual.up ? 'head up' : 'bearing off')).toBe(true)
+      expect(typed(q, q.visual.up ? 'bearing away' : 'heading up')).toBe(false)
+    }
   })
 })

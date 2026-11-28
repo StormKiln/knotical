@@ -38,6 +38,7 @@ export const SAIL_TERMS: [string, string][] = [
   ['Luffing', 'A sail flapping along its front edge because it isn’t trimmed in enough, or the boat is too close to the wind.'],
   ['Heading up', 'Turning the bow towards the direction the wind is coming from.'],
   ['Bearing away', 'Turning the bow away from the direction the wind is coming from.'],
+  ['Points of sail', 'The five named directions a boat can sail relative to the wind, the same on each tack: close-hauled, close reach, beam reach, broad reach and run.'],
   ['Reaching', 'Sailing with the wind roughly across the boat, between close-hauled and a run: a close, beam or broad reach.'],
   ['On a tack', 'Sailing with the wind on one side or the other; every sailing boat is on either port or starboard tack.'],
 ]
@@ -50,6 +51,7 @@ export const SAIL_ALIASES: Record<string, string[]> = {
   'Bearing away': ['bear away', 'bearing off', 'bear off'],
   'Lee of shore': ['in the lee of shore', 'in the lee of the shore', 'lee of the shore', 'in the lee of the land', 'in the lee'],
   'Wing on wing': ['wing and wing', 'goosewinged', 'goose winged', 'goosewinging', 'wing-on-wing'],
+  'Points of sail': ['the points of sail', 'five points of sail', 'point of sail'],
   'Course over ground': ['COG', 'ground track', 'track over the ground'],
 }
 

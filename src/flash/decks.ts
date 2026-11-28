@@ -1,6 +1,6 @@
 import { SECTION_META } from '../content/meta'
 import { PARTS, MORE_TERMS } from '../content/parts'
-import { SAIL_PART_LESSON, SAIL_PART_TERMS } from '../content/sails'
+import { SAIL_PART_LESSON, SAIL_PART_TERMS, SAIL_SELECTION_TERMS } from '../content/sails'
 import { BUOYS, CARDINAL, LATERAL, SPECIAL } from '../content/buoys'
 import * as T from '../content/terms'
 import { EMERGENCIES, followUp } from '../content/seamanship'
@@ -76,7 +76,7 @@ const SOURCES: Record<string, () => Card[]> = {
   lights: () => [...pairs('lights', T.LIGHT_TERMS, { lesson: 'arcs', termLabel: 'Light' }), ...pairs('lights', T.READING_LIGHTS, { lesson: 'reading', termLabel: 'You see', meaningLabel: 'It means' })],
   rules: () => [...pairs('rules', T.RULE_TERMS, { termLabel: 'Rule' }), ...pairs('rules', T.GIVE_WAY, { lesson: 'giveway', termLabel: 'Situation', meaningLabel: 'Who does what' })],
   regs: () => [...pairs('regs', T.VESSEL_TERMS), ...pairs('regs', T.REG_TERMS, { lesson: 'registration' }), ...pairs('regs', T.ACTS, { termLabel: 'Act or regulation' }), ...pairs('regs', T.SPEED_TERMS, { lesson: 'speed', termLabel: 'Restriction' })],
-  weather: () => [...pairs('weather', T.WIND_WORDS, { lesson: 'wind', termLabel: 'Forecast words' }), ...pairs('weather', T.WEATHER_HAZARDS, { lesson: 'local', termLabel: 'Local hazard' })],
+  weather: () => [...pairs('weather', T.WIND_WORDS, { lesson: 'wind', termLabel: 'Forecast words' }), ...pairs('weather', SAIL_SELECTION_TERMS, { lesson: 'wind', termLabel: 'True wind', meaningLabel: 'Sails' }), ...pairs('weather', T.WEATHER_HAZARDS, { lesson: 'local', termLabel: 'Local hazard' })],
   crew: () => [
     ...T.COMMANDS.filter(([, response]) => response).map(
       ([command, response, alert]): Card => ({ id: cardId('crew', command), sec: 'crew', lesson: 'commands', term: command, meaning: `Response: ${response}`, more: `Alert: ${alert}`, termLabel: 'Command', meaningLabel: 'Response and alert' }),

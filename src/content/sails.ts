@@ -154,3 +154,52 @@ export const SAIL_PART_ALIASES: Record<string, string[]> = {
   Boltrope: ['bolt rope', 'luff rope'],
   'Jib sheet': ['jib sheets', 'headsail sheet'],
 }
+
+/* ---------- Section V slide 24: sail selection by true wind speed (#216) ---------- */
+
+export type MainSet = 'full' | 'reefed' | 'none'
+/** One way to rig the boat: a headsail (or none) and the main full, reefed or down. */
+export interface SailPlanChoice {
+  headsail: 'genoa' | 'jib' | 'none'
+  main: MainSet
+}
+export interface SailSelectionRow {
+  /** true wind speed in knots, whole numbers, both ends included */
+  from: number
+  to: number
+  /** the course table's choices for this band, in its order */
+  plans: SailPlanChoice[]
+}
+
+/**
+ * The Section V course table (slide 24): which sails for which true wind speed, for a 6–10 m sloop. It is the exam
+ * source and the one table the headsail explainer, the wind scale and the bank all read. Above 34 knots (a gale)
+ * the table stops: that is storm-sail and stay-in-harbour weather, far beyond Basic Cruising (under 15 knots).
+ */
+export const SAIL_SELECTION: SailSelectionRow[] = [
+  { from: 0, to: 12, plans: [{ headsail: 'genoa', main: 'full' }] },
+  { from: 13, to: 18, plans: [{ headsail: 'jib', main: 'full' }, { headsail: 'genoa', main: 'reefed' }] },
+  { from: 19, to: 26, plans: [{ headsail: 'jib', main: 'reefed' }] },
+  { from: 27, to: 34, plans: [{ headsail: 'jib', main: 'none' }, { headsail: 'none', main: 'reefed' }] },
+]
+
+/** A plan in words: "jib and reefed main", "reefed main alone". */
+export function planWords(p: SailPlanChoice): string {
+  const main = p.main === 'full' ? 'full main' : 'reefed main'
+  if (p.headsail === 'none') return `${main} alone`
+  if (p.main === 'none') return `${p.headsail} alone`
+  return `${p.headsail} and ${main}`
+}
+
+/** A row's sails in words, with a capital: "Jib and full main, or genoa and reefed main". */
+export function rowWords(r: SailSelectionRow): string {
+  const oneSail = r.plans.length > 1 && r.plans.every(p => p.headsail === 'none' || p.main === 'none')
+  const s = oneSail ? r.plans.map(p => (p.headsail === 'none' ? `${p.main} main` : p.headsail)).join(' or ') : r.plans.map(planWords).join(', or ')
+  return s[0].toUpperCase() + s.slice(1)
+}
+
+/** A row's wind band in words: "13–18 knots". */
+export const rowRange = (r: SailSelectionRow) => `${r.from}–${r.to} knots`
+
+/** The table as term/meaning pairs, for the flashcards and the lesson legend. */
+export const SAIL_SELECTION_TERMS: [string, string][] = SAIL_SELECTION.map(r => [rowRange(r), `${rowWords(r)}.${r.to === 34 ? ' One sail only.' : ''}`])

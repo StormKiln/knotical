@@ -3,8 +3,8 @@ import { useReducedMotion } from 'framer-motion'
 import { SailDiagram } from '../../visuals/SailDiagrams'
 import { EXCESSIVE_HEEL } from '../../visuals/heel'
 import { heelTone } from '../../visuals/HeelScene'
-import { JIFFY_STEPS, furledArea, furlWords, headsailFor, reefArea, reefHeel, windBand } from '../../visuals/sailArea'
-import { HANKED_VS_FURLING } from '../../content/sails'
+import { JIFFY_STEPS, TABLE_MAX, furledArea, furlWords, planHeadsail, reefArea, reefHeel, sailSelection, windBand } from '../../visuals/sailArea'
+import { HANKED_VS_FURLING, headsail, planWords } from '../../content/sails'
 import { Meter } from './HeelHelm'
 
 /** Roll a furling headsail in and out with the furling line (slides 12–13). */
@@ -98,28 +98,60 @@ export function JiffyReef() {
   )
 }
 
-/** Choose the headsail for the wind: the genoa's extra area for light air, smaller sails as it blows harder (slides 7–10). */
+/**
+ * Choose the sails for the wind (#216): the Section V course table (slide 24) picks the plan, the numbered headsails
+ * (Section I slides 7–10) name the sail. Where the table gives two choices, both can be drawn.
+ */
 export function HeadsailWind() {
   const reduce = useReducedMotion() ?? false
   const [kn, setKn] = useState(8)
-  const h = headsailFor(kn)
+  // which of the table's choices is drawn, remembered per row (the first, unless you pick the other)
+  const [alt, setAlt] = useState({ row: -1, i: 0 })
+  const sel = sailSelection(kn)
+  const plans = sel?.row.plans ?? []
+  const plan = plans[sel && alt.row === sel.row.from ? Math.min(alt.i, plans.length - 1) : 0]
+  const id = plan ? planHeadsail(plan, kn) : 's4'
+  const h = id ? headsail(id) : null
+  const main = plan?.main ?? 'none'
+  const words = plan ? planWords(plan) : 'storm jib'
+  const title = words[0].toUpperCase() + words.slice(1)
   return (
     <div className="widget hsw-x">
-      <SailDiagram id="sailplan" sails={[h.id]} animate={!reduce} label={`A fractional rig carrying the ${h.name} in ${kn} knots of wind`} />
+      <SailDiagram id="sailplan" sails={id ? [id] : []} main={main} animate={!reduce} label={`A fractional rig in ${kn} knots of true wind, carrying ${h ? `the ${h.name}` : 'no headsail'} and ${main === 'full' ? 'a full main' : main === 'reefed' ? 'a reefed main' : 'no mainsail (stowed on the boom)'}`} />
       <label className="range">
         <span>
-          Wind speed <strong>{kn} knots</strong>
+          True wind speed <strong>{kn} knots</strong>
         </span>
-        <input type="range" min={0} max={45} value={kn} onChange={e => setKn(+e.target.value)} aria-label="Wind speed in knots" aria-valuetext={`${kn} knots: ${h.name}`} />
+        <input type="range" min={0} max={45} value={kn} onChange={e => setKn(+e.target.value)} aria-label="True wind speed in knots" aria-valuetext={`${kn} knots: ${sel ? sel.row.plans.map(planWords).join(' or ') : 'beyond the course table'}`} />
       </label>
+      {plans.length > 1 && (
+        <div className="segmented hsw-alt" role="group" aria-label="The course table gives two choices">
+          {plans.map((p, i) => (
+            <button key={planWords(p)} type="button" className={plan === p ? 'on' : ''} aria-pressed={plan === p} onClick={() => setAlt({ row: sel!.row.from, i })}>
+              {planWords(p)[0].toUpperCase() + planWords(p).slice(1)}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="fx-readout" aria-live="polite">
         <p>
-          <strong>{h.name}</strong>
-          {h.pct ? `, ${h.pct} of the foretriangle` : ''}. {h.wind}
+          <strong>{title}</strong>
+          {h ? (
+            <>
+              {': '}
+              <strong>{h.name}</strong>
+              {h.pct ? `, ${h.pct} of the foretriangle` : ''}. {h.wind}
+            </>
+          ) : (
+            '.'
+          )}
         </p>
+        <p>{sel ? sel.sentence : `Beyond the course table: over ${TABLE_MAX} knots is a gale. If you are caught out, a storm jib; better, stay in harbour.`}</p>
         <p className="hsw-band">{windBand(kn)}</p>
       </div>
-      <p className="widget-note">A guide only: when to change down depends on the boat, the sea and the crew. On a roller-furling boat you would partly furl the genoa instead of changing sails.</p>
+      <p className="widget-note">
+        A guide only: when to change down depends on the boat, the sea and the crew. The Section I slides name the numbered headsails but give no wind speeds; the change-down points here are the Section V course table’s, which switches from the genoa to the jib at 13 knots. On a roller-furling boat you would partly furl the genoa instead of changing sails. Basic Cruising itself is for winds under 15 knots.
+      </p>
     </div>
   )
 }

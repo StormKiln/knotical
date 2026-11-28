@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from 'framer-motion'
 import { Segmented } from '../ui'
@@ -95,7 +96,7 @@ export function HeelHelm() {
         {gust && <p>In a gust, ease the main to spill wind until it passes.</p>}
         {kn >= 15 && <p className="hh-scope">{kn} knots is beyond the Basic Cruising scope of under 15 knots.</p>}
       </div>
-      <p className="widget-note">An illustrative model of a 6–10 m sloop, not performance figures for a real boat. Note how a reefed boat is often faster than one carrying too much sail.</p>
+      <p className="widget-note">An illustrative model of a 6–10 m sloop, not performance figures for a real boat. Note how a reefed boat is often faster than one carrying too much sail. For which sails to set by wind speed, see the Section V course table in <Link to={{ pathname: '/s/weather', search: '?lesson=wind' }}>Wind categories and warnings</Link>.</p>
     </div>
   )
 }

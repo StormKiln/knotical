@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { BoatProfile } from '../../visuals/BoatProfile'
 import { PARTS, type Part } from '../../content/parts'
 import { TopBoat, WindArrow } from '../../visuals/TopBoat'
-import { norm, pointOfSail, tackOf, twa } from '../../visuals/sailing'
+import { BANDS, NO_GO, bandOf, norm, pointOfSail, tackOf, twa } from '../../visuals/sailing'
 import { Segmented } from '../ui'
 
 const GROUPS: { value: Part['group'] | 'all'; label: string }[] = [
@@ -58,6 +58,19 @@ export function AnatomyExplorer() {
   )
 }
 
+/** Dial sectors, mirrored either side of the wind, straight from the band table in sailing.ts. */
+const DIAL_SECTORS = BANDS.flatMap((b, i) => {
+  if (b.from === 0) return [{ from: -NO_GO, to: NO_GO, fill: '#d2232a', op: 0.13 }]
+  const op = b.name === 'Close-hauled' ? 0.3 : i % 2 ? 0.2 : 0.12
+  return [
+    { from: b.from, to: b.to, fill: '#0f3a5c', op },
+    { from: -b.to, to: -b.from, fill: '#0f3a5c', op },
+  ]
+})
+
+/** Where each band's name sits on the dial: its middle, nudged off the thin close-hauled band and the stern. */
+const DIAL_LABELS = BANDS.filter(b => b.from > 0).map(b => [b.short, b.name === 'Running' ? 180 : b.name === 'Close-hauled' ? b.to - 1 : (b.from + b.to) / 2] as const)
+
 /** Drag the boat around the wind to explore points of sail and tacks. */
 export function PointsOfSailDial() {
   const [heading, setHeading] = useState(110)
@@ -69,21 +82,10 @@ export function PointsOfSailDial() {
     const dy = e.clientY - (r.top + r.height / 2)
     setHeading(Math.round(norm((Math.atan2(dx, -dy) * 180) / Math.PI)))
   }
-  const name = pointOfSail(heading)
+  const band = bandOf(heading)
+  const name = band.name
   const tack = tackOf(heading)
   const angle = Math.round(twa(heading))
-  const sectors = [
-    { from: -40, to: 40, label: 'No-go', fill: '#d2232a', op: 0.13 },
-    { from: 40, to: 56, label: 'Close-hauled', fill: '#0f3a5c', op: 0.18 },
-    { from: 56, to: 80, label: 'Close reach', fill: '#0f3a5c', op: 0.12 },
-    { from: 80, to: 100, label: 'Beam reach', fill: '#0f3a5c', op: 0.2 },
-    { from: 100, to: 160, label: 'Broad reach', fill: '#0f3a5c', op: 0.12 },
-    { from: 160, to: 200, label: 'Run', fill: '#0f3a5c', op: 0.2 },
-    { from: 200, to: 260, label: '', fill: '#0f3a5c', op: 0.12 },
-    { from: 260, to: 280, label: '', fill: '#0f3a5c', op: 0.2 },
-    { from: 280, to: 304, label: '', fill: '#0f3a5c', op: 0.12 },
-    { from: 304, to: 320, label: '', fill: '#0f3a5c', op: 0.18 },
-  ]
   const arc = (a: number, b: number, r: number) => {
     const p = (d: number) => [Math.sin((d * Math.PI) / 180) * r, -Math.cos((d * Math.PI) / 180) * r]
     const [x1, y1] = p(a)
@@ -97,17 +99,11 @@ export function PointsOfSailDial() {
         if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') setHeading(h => norm(h - 5))
       }}>
         <circle r="160" fill="#e6f1f8" />
-        {sectors.map((s, i) => (
+        {DIAL_SECTORS.map((s, i) => (
           <path key={i} d={arc(s.from, s.to, 150)} fill={s.fill} opacity={s.op} />
         ))}
         <circle r="150" fill="none" stroke="#7fb3d5" />
-        {[
-          ['Close-hauled', 48],
-          ['Close reach', 68],
-          ['Beam reach', 90],
-          ['Broad reach', 130],
-          ['Run', 180],
-        ].map(([l, a]) => (
+        {DIAL_LABELS.map(([l, a]) => (
           <g key={l as string}>
             {[a as number, -(a as number)].map(d => (
               <text key={d} x={Math.sin((d * Math.PI) / 180) * 128} y={-Math.cos((d * Math.PI) / 180) * 128 + 4} textAnchor="middle" className="dial-label">
@@ -128,6 +124,7 @@ export function PointsOfSailDial() {
       </svg>
       <div className="dial-readout" aria-live="polite">
         <p className="dial-pos">{name}</p>
+        <p className="dial-range">{band.range}</p>
         <p>
           {tack === 'none' ? 'Head to wind or dead downwind' : <>On <strong className={tack}>{tack} tack</strong></>}, with the wind {angle}° off the bow
         </p>

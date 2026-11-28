@@ -13,6 +13,7 @@ import { BUOYS, CARDINAL, LATERAL, SPECIAL } from './buoys'
 import type { BuoyKind, ChannelRoute, ChartSym } from '../visuals/spec'
 import { SYMBOL_INFO } from '../visuals/ChartSymbol'
 import { LIGHT } from '../visuals/Buoy'
+import { REEF_DEFINITION, REEF_TIGHTNESS } from './sails'
 import { EMERGENCIES, HEEL_COSTS, HEEL_COSTS_PROSE, LEE_SHORE, REEF_SIGNS, REEF_STEPS, WEATHER_HELM, firstActionDistractors, followUp, lower } from './seamanship'
 import { COMPASS_WORD, SIDE_LETTER, compass, downwind, norm, sideFor } from '../visuals/leeShore'
 import { heelState, type SailPlanId } from '../visuals/heel'
@@ -172,7 +173,7 @@ const leeTypedQ = (): Question => {
   const wind = quizWind()
   const letter = SIDE_LETTER[sideFor(downwind(wind))]
   return {
-    ...fill(`The arrow shows the wind. If the boat lost its engine, it would drift onto shore ${letter}. What kind of shore is shore ${letter} to this boat?`, ['lee shore', 'leeward shore', 'lee', 'a lee shore'], `Shore ${letter} is downwind: the wind blows from the boat towards it, so it’s a lee shore, the dangerous one.`, 'Type the kind of shore'),
+    ...fill(`The arrow shows the wind. If the boat lost its engine, it would drift onto shore ${letter}. What kind of shore is shore ${letter} to this boat?`, ['lee shore', 'leeward shore', 'a lee shore', 'a leeward shore'], `Shore ${letter} is downwind: the wind blows from the boat towards it, so it’s a lee shore, the dangerous one. (Not just “lee”: being “in the lee” of a shore means the opposite, sheltered behind it.)`, 'Type the kind of shore'),
     visual: { type: 'leeshore', wind },
   }
 }
@@ -201,6 +202,9 @@ export const seamanship: Section = {
       title: 'Reducing sail',
       body: (
         <>
+          <p>
+            <strong>Reefing</strong>: {REEF_DEFINITION.charAt(0).toLowerCase() + REEF_DEFINITION.slice(1)} Less sail, less force, less heel, and usually a more comfortable and often faster boat.
+          </p>
           <p>Reef when you first think about it. Two signs say it’s time: <strong>{REEF_SIGNS[0].toLowerCase()}</strong> and <strong>{REEF_SIGNS[1].toLowerCase()}</strong>.</p>
           <Legend
             items={[
@@ -212,6 +216,10 @@ export const seamanship: Section = {
           <HeelHelm />
           <p>A typical sequence as the wind builds (the exact order depends on the boat and rig):</p>
           <Steps items={REEF_STEPS.map(r => r.long)} />
+          <p>Each reef in the mainsail is a jiffy (slab) reef: lower the main a little, pull the first-reef cringle at the luff down to the gooseneck, haul the first-reef cringle at the leech down to the boom, then gather the loose sail with the row of reef points. The second reef uses the next row of cringles and reef points up the sail.</p>
+          <Callout tone="exam" title="Loose points, tight corners">
+            <p>{REEF_TIGHTNESS.points} {REEF_TIGHTNESS.lines} {REEF_TIGHTNESS.why}</p>
+          </Callout>
           <Callout tone="note" title="Check with your instructor">
             <p>On a masthead rig with a big genoa, the headsail usually comes in first. On some boats you reef the main first. Learn the order for the boat you’re sailing.</p>
           </Callout>
@@ -226,7 +234,11 @@ export const seamanship: Section = {
           <p>A <strong>lee shore</strong> is the shore downwind of you, the one the wind is blowing towards. It’s dangerous because if anything goes wrong (engine fails, sail tears, anchor drags) the wind and waves push you onto it, and clawing off upwind is hard. Waves also steepen and break as they reach it.</p>
           <p>The names flip with the wind, so don’t learn them as places: the same beach is a lee shore in the morning and a weather shore when the wind turns. Ask “if I stopped now, where would I drift?” That shore is your lee shore.</p>
           <LeeShore />
-          <p>Give a lee shore plenty of room, and in a building wind head for open water or the shelter of a windward shore.</p>
+          <p>A lee shore need not be land. Another boat, a dock or a big steel buoy downwind is just as dangerous, and so is drifting into a shipping channel in the path of a ship. Near land, breaking waves add their push to your leeway.</p>
+          <Callout tone="note" title="Lee shore or in the lee?">
+            <p>They sound alike but mean opposite things. A <strong>lee shore</strong> is downwind of you: danger. Being <strong>in the lee of the shore</strong> means the land is upwind of you (a <strong>weather shore</strong>), sheltering you from big waves. The wind there may be lighter, but it can bend round or over the land and arrive from a different direction.</p>
+          </Callout>
+          <p>Give a lee shore plenty of room, and in a building wind head for open water or the shelter of a weather shore.</p>
         </>
       ),
     },
@@ -268,6 +280,10 @@ export const seamanship: Section = {
         { kind: 'match', prompt: 'Match each emergency to the first action.', pairs: [['A shroud breaks', 'Tack'], ['The forestay breaks', 'Turn downwind'], ['The anchor drags', 'Increase scope'], ['The propeller is fouled', 'Stop the engine']], explain: 'Tacking puts a broken shroud on the unloaded leeward side; turning downwind loads the backstay instead of a broken forestay; more scope helps a dragging anchor bite; and a fouled prop needs the engine stopped before anything else.' },
       ]),
       ...inLesson('reef', [
+        mc('Choose the right words: “Reefing means to _____ the size of the mainsail and headsails so that, as the wind increases, the wind’s force on the sails is _____, which in turn reduces heeling.”', 'reduce … reduced', ['increase … increased', 'reduce … increased', 'increase … reduced'], REEF_DEFINITION),
+        fill('Reefing means to _____ the size of the mainsail and headsails as the wind increases. Type the missing word.', ['reduce', 'decrease', 'lessen', 'shrink', 'cut', 'cut down'], `Reduce. ${REEF_DEFINITION}`, 'Type one word'),
+        fill('Reefing reduces sail area so that, as the wind increases, the wind’s force on the sails is _____, which in turn reduces heeling. Type the missing word.', ['reduced', 'decreased', 'lessened', 'lower', 'less', 'smaller'], `Reduced. ${REEF_DEFINITION}`, 'Type one word'),
+        tf('Reef points should be tied as tight as you can get them.', false, `False. ${REEF_TIGHTNESS.points} ${REEF_TIGHTNESS.lines}`),
         multiFrom('When the wind is increasing, what tells you to reduce sail? (Select all that apply.)', [...REEF_SIGNS], ['The sails are luffing in light air', 'Lee helm when sailing close-hauled', 'The boat is going slowly on a run', 'The telltales are streaming evenly'], 'The handout’s answer: the two signs are excessive heel and strong weather helm.'),
         { kind: 'order', prompt: 'The wind keeps building. Put a typical sail-reduction sequence in order.', items: ['Depower: flatten the sails and ease the main in gusts', 'Reduce the headsail (partly furl it or change down)', 'Put the first reef in the mainsail', 'Second reef, and reduce the headsail further', 'Storm jib and deepest reef, or drop the main'], explain: 'Standard item 27 asks for the sequence of sail reduction as the wind increases. This is the typical order; on some boats the main is reefed before the headsail, so learn the order for the boat you sail.' },
         mc('The wind is building and you’ve already flattened the sails. On a masthead rig with a big roller-furling genoa, what usually comes next?', 'Partly furl the genoa', ['Put in the second reef', 'Hoist the storm jib', 'Drop the mainsail'], 'On a masthead rig the big genoa is most of the sail area, so it usually comes in first, then you reef the main. Some boats reef the main first; check with your instructor.'),
@@ -284,8 +300,8 @@ export const seamanship: Section = {
         ...Array.from({ length: 2 }, () => leeShoreQ),
         leeTypedQ,
         mc('Your engine fails half a mile off a lee shore in a building wind. Why is that worse than losing it half a mile off a weather shore?', 'Wind and waves push you towards the lee shore', ['A lee shore always has deeper water close in', 'The wind is lighter and gustier near a lee shore', 'You are not allowed to anchor near a lee shore'], `${LEE_SHORE.why} Off a weather shore you drift away from the land, into open water.`),
-        mc('What is a lee shore?', 'The shore downwind of your boat', ['The shore upwind of your boat', 'A shore sheltered from the wind', 'The nearest shore on your port side'], 'A lee shore is the shore to leeward of you: the wind blows from you towards it.'),
-        fill('The shore downwind of you, the one the wind is blowing towards, is called a _____.', ['lee shore', 'leeward shore', 'lee'], 'A lee shore: if anything fails, wind and waves push you onto it.'),
+        mc('What is a lee shore?', 'The shore downwind of your boat', ['The shore upwind of your boat', 'Sheltered water just downwind of an island', 'The nearest shore on your port side'], 'A lee shore is the shore to leeward of you: the wind blows from you towards it. It needn’t be land: a boat, dock or large buoy downwind counts too. Sheltered water downwind of an island is the opposite: in the lee of the shore (Section I Part D).'),
+        fill('The shore downwind of you, the one the wind is blowing towards, is called a _____.', ['lee shore', 'leeward shore', 'a lee shore'], 'A lee shore: if anything fails, wind and waves push you onto it. Bare “lee” isn’t enough: “in the lee of the shore” means sheltered behind it, the opposite (Section I Part D).'),
         mc('Why is a lee shore dangerous?', 'You can be blown onto it and wrecked', ['Its water is always too shallow to anchor in', 'It gives no shelter from an offshore wind', 'The wind there is gusty and keeps shifting'], 'If the engine, sails or anchor fail, wind and waves push you onto it, and clawing off upwind is hard.'),
       ]),
       ...inLesson('emergencies', [

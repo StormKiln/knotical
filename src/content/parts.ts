@@ -131,3 +131,43 @@ export const PART_TERM_ALIASES: Record<string, string[]> = {
   'Shroud telltales': ['telltales', 'tell tales', 'tell-tales'],
   Telltales: ['tell tales', 'tell-tales'],
 }
+
+/** A part as drawn on another view: same name and definition as on the side view or in MORE_TERMS, its own spot. */
+function placed(id: string, x: number, y: number, group: Part['group'], name?: string): Part {
+  const onSide = PARTS.find(p => p.id === id)
+  if (onSide) return { ...onSide, x, y }
+  const term = MORE_TERMS.find(t => t[0] === name)
+  if (!term) throw new Error(`no part or term for ${id}`)
+  return { id, name: term[0], def: term[1], x, y, group }
+}
+
+/** Hotspots on the top-view deck plan (DeckPlan, viewBox 0 0 840 360), bow to the right like the side view. */
+export const DECK_PARTS: Part[] = [
+  placed('foredeck', 654, 180, 'deck'),
+  placed('pulpit', 736, 180, 'deck'),
+  placed('mast', 500, 180, 'rig'),
+  placed('shrouds', 499, 128, 'rig'),
+  placed('cabin', 440, 150, 'deck'),
+  placed('hatch', 357, 196, 'deck', 'Hatch'),
+  placed('cockpit', 252, 180, 'deck'),
+  placed('lazarette', 220, 129, 'deck', 'Lazarette'),
+  placed('tiller', 162, 180, 'deck'),
+  placed('transom', 86, 236, 'hull'),
+  placed('pushpit', 100, 124, 'deck'),
+  placed('toerail', 430, 86, 'deck'),
+  placed('stanchion', 314, 272, 'deck'),
+  placed('lifelines', 470, 259, 'deck'),
+]
+
+/** Hotspots on the bow-on rig view (RigFront, viewBox 0 0 520 640). */
+export const RIG_FRONT_PARTS: Part[] = [
+  placed('mast', 260, 120, 'rig'),
+  placed('tang', 260, 217, 'rig'),
+  placed('spreader', 312, 202, 'rig'),
+  placed('uppershrouds', 357, 262, 'rig', 'Upper shrouds'),
+  placed('lowershrouds', 216, 330, 'rig', 'Lower shrouds'),
+  placed('shroudtelltales', 158, 336, 'rig'),
+  placed('turnbuckle', 371, 452, 'rig'),
+  placed('chainplate', 150, 472, 'rig'),
+  placed('hull', 300, 530, 'hull'),
+]

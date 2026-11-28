@@ -1,3 +1,6 @@
+import type { SailPlanId } from './heel'
+import type { EmergencyId } from '../content/seamanship'
+
 export type BuoyKind =
   | 'port'
   | 'starboard'
@@ -75,6 +78,9 @@ export type VisualSpec =
   | { type: 'tidegraph'; mark?: string }
   | { type: 'currentgraph' }
   | { type: 'channel'; channel: ChannelSpec }
+  | { type: 'heel'; kn: number; sail: SailPlanId }
+  | { type: 'leeshore'; wind: number }
+  | { type: 'emergency'; id: EmergencyId }
 
 /** A small harbour-entrance chart for the preferred-channel question: drawn returning from sea (bottom to top). */
 export interface ChannelSpec {

@@ -1,0 +1,164 @@
+/* Sailing by the lee and the accidental gybe (#110). */
+
+.btl-stage {
+  position: relative;
+  max-width: 460px;
+  margin: 8px auto 0;
+}
+.btl-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+.btl-water {
+  fill: #cfe6f3;
+  transition: fill 0.3s;
+}
+.btl-water.dead {
+  fill: #f6ecc8;
+}
+.btl-water.bylee,
+.btl-water.gybe {
+  fill: #f7d6d6;
+}
+.btl-streak {
+  stroke: #ffffff;
+  stroke-width: 2;
+  stroke-dasharray: 10 22;
+  opacity: 0.8;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btl-streak {
+    animation: btl-flow 1.2s linear infinite;
+  }
+}
+@keyframes btl-flow {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+.btl-tiller {
+  stroke: #8a5a2b;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+.btl-bang {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  translate: -50% 0;
+  margin: 0;
+  font-family: var(--ui);
+  font-weight: 700;
+  font-size: 22px;
+  color: #ffffff;
+  background: #a8161c;
+  border-radius: 10px;
+  padding: 6px 14px;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(168, 22, 28, 0.35);
+}
+.btl-gauge {
+  max-width: 460px;
+  margin: 12px auto 0;
+  font-family: var(--ui);
+}
+.btl-bar {
+  position: relative;
+  display: flex;
+  height: 14px;
+  border-radius: 7px;
+  overflow: visible;
+}
+.btl-z.safe {
+  background: #1f8a4c;
+  border-radius: 7px 0 0 7px;
+}
+.btl-z.dead {
+  background: #f2c230;
+}
+.btl-z.bylee {
+  background: #d2232a;
+  border-radius: 0 7px 7px 0;
+}
+.btl-needle {
+  position: absolute;
+  top: -5px;
+  width: 6px;
+  height: 24px;
+  margin-left: -3px;
+  border-radius: 3px;
+  background: #1c2733;
+  box-shadow: 0 0 0 2px #fff;
+}
+.btl-scale {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-2);
+  margin-top: 4px;
+}
+.btl-scale span:nth-child(2) {
+  text-align: center;
+}
+.btl-scale span:last-child {
+  text-align: right;
+}
+.btl-status {
+  font-family: var(--ui);
+  font-size: 16px;
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  background: #eef7f1;
+  min-height: 3.4em;
+}
+.btl-status p {
+  margin: 0 0 4px;
+}
+.btl-status.safe {
+  border-color: #1f8a4c;
+}
+.btl-status.dead {
+  border-color: #c99a00;
+  background: #fdf8e6;
+}
+.btl-status.bylee,
+.btl-status.gybe {
+  border-color: #d2232a;
+  background: #fdf0f0;
+  color: #7d1015;
+  font-weight: 600;
+}
+.btl-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.btl-controls .btn-ghost {
+  padding: 8px 14px;
+}
+.btl-still {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.btl-frame {
+  margin: 0;
+}
+.btl-frame figcaption {
+  font-family: var(--ui);
+  font-size: 15px;
+  margin-top: 6px;
+}
+@media (max-width: 640px) {
+  .btl-still {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

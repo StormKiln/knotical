@@ -1,18 +1,23 @@
 import type { Section } from './types'
 import { meta } from './meta'
-import { DIRS, PFD_CARE, SAIL_ALIASES, SAIL_TERMS } from './terms'
+import { BY_THE_LEE, DIRS, PFD_CARE, SAIL_ALIASES, SAIL_TERMS } from './terms'
 import { Callout, Figure, Legend, Recall, Steps } from '../components/ui'
-import { AnatomyExplorer, PointsOfSailDial, TackGybeDemo } from '../components/widgets/Sailing'
+import { AnatomyExplorer, PointsOfSailDial } from '../components/widgets/Sailing'
+import { ManoeuvreSteps, TackGybe } from '../components/widgets/TackGybe'
+import { Link } from 'react-router-dom'
 import { EquipmentChecklist } from '../components/widgets/Safety'
 import { FurlerExplorer, SailPlanExplorer, SheetLeadExplorer } from '../components/widgets/Explainers'
+import { WindExplorer } from '../components/widgets/WindExplorer'
+import { ByTheLee } from '../components/widgets/ByTheLee'
 import { PARTS, MORE_TERMS, PART_TERM_ALIASES } from './parts'
 import { HANKED_VS_FURLING, HEADSAILS, MAINSAIL_FITTINGS, REEF_DEFINITION, REEF_TIGHTNESS, RIGS, SAIL_CATEGORIES, SAIL_CATEGORY_ANSWERS, SAIL_PART_ALIASES, SAIL_PART_GROUPS, SAIL_PART_LESSON, SAIL_PART_TERMS, SHEET_LEAD } from './sails'
 import { fill, glossary, list, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
-import { labelBoat, labelFurler, labelPoints, labelRig, labelSail, labelSailPlan, labelSheetLead } from '../quiz/labels'
+import { labelBoat, labelFurler, labelPoints, labelRig, labelSail, labelSailPlan, labelSheetLead, labelWind } from '../quiz/labels'
 import { pick, sample, coin } from '../lib/random'
 import type { BankItem, Question } from '../quiz/types'
 import { POINTS, headingFor, norm, pointOfSail, tackOf, twa } from '../visuals/sailing'
 import { TopBoat } from '../visuals/TopBoat'
+import { HeadUpBearAwayFigure, LeewayFigure, PointsStrip, SailingCircleFigure, WindSidesFigure } from '../visuals/WindFigures'
 import type { RowBoat } from '../visuals/spec'
 
 /**
@@ -393,15 +398,26 @@ export const sailing: Section = {
           <p>
             <strong>Windward</strong> (also <strong>upwind</strong> or <strong>to weather</strong>) is towards the wind; <strong>leeward</strong> (said “lew-ard”; also <strong>downwind</strong> or the <strong>lee</strong>) is away from it. On board, the windward side is the one nearest the wind and the leeward side the one away from it. Sailors use them as reference points: “an island to windward”, “take the leeward winch”.
           </p>
+          <Figure caption="The wind is named for where it comes from. The side of the boat nearest it is the windward side; the far side is the leeward side.">
+            <WindSidesFigure />
+          </Figure>
           <p>
             The wind pushes sideways on the sails and the hull, so over time a boat slides to leeward as well as forward. That sideways slip is <strong>leeway</strong>. Your <strong>heading</strong> is where the bow points (the course you mean to steer); your <strong>course over ground</strong> is the track you actually make, a little downwind of it. The slower you move through the water, the more leeway you make.
           </p>
+          <Figure caption="Leeway: the boat points along its heading but slides along its course over ground, a little downwind.">
+            <LeewayFigure />
+          </Figure>
           <Callout tone="warn" title="Lee shore: know where you’d drift">
             <p>A <strong>lee shore</strong> is whatever is downwind of you: the shore, but also another boat, a dock, a large buoy or a shipping lane. Leeway (and, near land, breaking waves) carries you onto it. Being <strong>in the lee of the shore</strong> is the opposite: the land is upwind of you (a <strong>weather shore</strong>) and shelters you from big waves. More in Seamanship, “The lee shore”.</p>
           </Callout>
           <p>
             Turning the bow towards the wind is <strong>heading up</strong>; turning it away is <strong>bearing away</strong> (also <strong>bearing off</strong>). Head up as far as you can while the sails still drive the boat and you are <strong>close-hauled</strong>. Any further and you stop: in irons.
           </p>
+          <Figure caption="Heading up turns the bow towards the wind; bearing away (bearing off) turns it away.">
+            <HeadUpBearAwayFigure />
+          </Figure>
+          <p>Now try it. Turn the wind and watch its name, the windward and leeward sides and the tack change; then head up and bear away, and switch on leeway to see the boat slide off its heading.</p>
+          <WindExplorer />
           <Legend items={SAIL_TERMS.filter(t => SAIL_LESSON[t[0]] === 'wind').map(([a, b]) => [a, b])} />
         </>
       ),
@@ -411,11 +427,28 @@ export const sailing: Section = {
       title: 'The sailing circle',
       body: (
         <>
-          <p>A boat can’t sail straight into the wind. The area about 45° either side of the wind, roughly a quarter of the circle (about 90° in all), is the <strong>no-go zone</strong>; stop there and you’re <strong>in irons</strong>. Sailing as close to the edge of it as you can, about 40–45° off the wind on a typical cruising boat, is <strong>close-hauled</strong>. From close-hauled all the way round to a run, each slice of the circle has a name, and you trim the sails further out the further you turn away from the wind.</p>
+          <p>The <strong>sailing circle</strong> is an imaginary circle drawn round the boat, with the wind blowing from the top. It shows where a boat can and can’t sail, and gives each direction a name.</p>
+          <p>A boat can’t sail straight into the wind. The area about 45° either side of the wind, roughly a quarter of the circle (about 90° in all), is the <strong>no-go zone</strong>. Keep heading up into it and the sails stop driving the boat: you’re <strong>in irons</strong>, head to wind. Sailing as close to the edge of it as you can, about 40–45° off the wind on a typical cruising boat, with the sails pulled in near the centreline, is <strong>close-hauled</strong>.</p>
+          <p>
+            There are <strong>five points of sail on each tack</strong>: close-hauled, close reach, beam reach, broad reach and run, the same on both sides of the circle. Boats on the right of it have the wind over their port side and are on <strong>port tack</strong>; boats on the left are on <strong>starboard tack</strong>.
+          </p>
+          <Figure caption="The sailing circle: five points of sail on each tack, mirrored either side of the wind, and one boat in irons in the no-go zone. Notice how far out the sails are on each point.">
+            <SailingCircleFigure />
+          </Figure>
+          <ul>
+            <li><strong>Close-hauled</strong>: as close to the wind as you can sail, about 40–45° off it.</li>
+            <li><strong>Close reach</strong>: borne away a little, wind still ahead of the beam, roughly 50–80°.</li>
+            <li><strong>Beam reach</strong>: wind on the beam, roughly 80–100°.</li>
+            <li><strong>Broad reach</strong>: wind aft of the beam, roughly 100–160°. From here on you are sailing downwind.</li>
+            <li><strong>Run</strong>: wind over the stern, roughly 160–180°, on either tack.</li>
+          </ul>
+          <p>Bear away from close-hauled and you ease the sails out point by point until, past the run, the boom gybes across and you are on the other tack. Head back up and you trim them in again until they are close to the centreline and you are close-hauled.</p>
+          <PointsStrip />
           <PointsOfSailDial />
           <p>
-            Which <strong>tack</strong> you’re on depends on which side the wind comes over. Wind over the starboard side: <strong>starboard tack</strong>, with the boom out to port. Wind over the port side: <strong>port tack</strong>, boom out to starboard. On a run, the tack is named for the side opposite the boom.
+            Which <strong>tack</strong> you’re on depends on which side the wind comes over. Wind over the starboard side: <strong>starboard tack</strong>, with the boom out to port. Wind over the port side: <strong>port tack</strong>, boom out to starboard. On a run, when the wind is dead astern, the tack is named for the side <em>opposite</em> the boom: boom out to starboard, port tack. Often the jib is set out on the other side from the main to catch more wind; that’s sailing <strong>wing on wing</strong>.
           </p>
+          <p>The helm names the point of sail and the tack out loud so the crew know how to trim; more in Crew, the commands lesson.</p>
           <Legend
             items={[
               ['Windward and leeward boats', 'Of two boats, the one further upwind is the windward boat and the one further downwind the leeward boat. The boom and sails swing out to leeward.'],
@@ -426,6 +459,7 @@ export const sailing: Section = {
               ['Bearing away (bearing off)', 'Turning away from the wind. Ease (let out) the sheets.'],
               ['Beating', 'Getting upwind by zigzagging close-hauled from tack to tack.'],
               ['Sailing by the lee', 'Running with the wind on the same side as the boom. One wave or wobble and the boom can gybe across unplanned.'],
+              ['Wing on wing', 'On a run, the jib set out on the opposite side from the main.'],
             ]}
           />
         </>
@@ -437,12 +471,56 @@ export const sailing: Section = {
       body: (
         <>
           <p>Both manoeuvres change you from one tack to the other. The difference is which end of the boat passes through the wind.</p>
-          <TackGybeDemo />
-          <Callout tone="warn" title="Gybes bite">
-            <p>In a gybe the wind gets behind the main and throws the boom across the cockpit. Control it: centre the mainsheet before the stern crosses the wind, then ease it out on the new side. An accidental gybe while sailing by the lee is how people get hit.</p>
+          <p>
+            <strong>Tacking</strong> turns the <strong>bow</strong> through the wind so the wind ends up on the other side. You normally tack from close-hauled to close-hauled: from port tack close-hauled to starboard tack close-hauled, say. <strong>Gybing</strong> starts on a broad reach or a run: you bear away gently until the <strong>stern</strong> passes through the wind. The boom and the jib both cross to the other side, and the bow turns through roughly 60–90°.
+          </p>
+          <p>Step through each manoeuvre below. Watch the tiller, the boom, the jib sheets on the winches, and who says what.</p>
+          <TackGybe />
+          <h3 className="lesson-sub">The tack, step by step</h3>
+          <ManoeuvreSteps mode="tack" />
+          <h3 className="lesson-sub">The gybe, step by step</h3>
+          <ManoeuvreSteps mode="gybe" />
+          <Callout tone="warn" title="Centre the boom before you turn">
+            <p>On a broad reach the boom is far out. Before the gybe, the main trimmer hauls it to the centreline at the “Prepare to gybe” call, before the boat changes course at all. When the stern crosses the wind the boom then only flicks a short way across, and the trimmer lets it out on the new side. An unplanned gybe with the boom all the way out is how people get hit.</p>
+          </Callout>
+          <Callout tone="note" title="Winching">
+            <ul>
+              <li>Wraps go on <strong>clockwise</strong>. Put at least one on the new winch before the tack or gybe starts.</li>
+              <li>To release a loaded sheet, pull it <strong>straight up</strong> off the top of the drum so the wraps come off together. Keep fingers clear of the drum.</li>
+              <li>To harden the new sheet, pull the slack in hand over hand while the sail is light, add one or two more wraps as the load comes on, then use the winch handle for the last bit.</li>
+              <li>Have someone show you on the boat before you try it: a loaded sheet can snatch.</li>
+            </ul>
+          </Callout>
+          <Callout tone="exam" title="Your course materials">
+            <p>
+              The Section I slides give these commands to the <strong>helm</strong>; on a boat where the skipper isn’t steering, the skipper may give them instead (see{' '}
+              <Link to={{ pathname: '/s/crew', search: '?lesson=commands' }}>Commands and responses</Link>). They also have the boom centred at the <strong>prepare</strong> call, before any course change. Some books and instructors centre it during the turn, just before the stern crosses the wind. For the exam, give the slides’ answer: centre the boom first.
+            </p>
           </Callout>
           <p>More vocabulary for the exam:</p>
-          <Legend items={SAIL_TERMS.filter(t => ['Leeway', 'Wash', 'Wake', 'Underway', 'No way', 'Luffing'].includes(t[0])).map(([a, b]) => [a, b])} />
+          <Legend items={SAIL_TERMS.filter(t => ['Wash', 'Wake', 'Underway', 'No way', 'Luffing'].includes(t[0])).map(([a, b]) => [a, b])} />
+        </>
+      ),
+    },
+    {
+      id: 'bythelee',
+      title: 'Sailing by the lee and the accidental gybe',
+      body: (
+        <>
+          <p>
+            Sailing downwind, the wind comes from behind you, but on the side <strong>opposite</strong> the boom. Let it creep across the stern onto the <strong>same side</strong> as the boom and you are <strong>sailing by the lee</strong>. It usually happens through inattention, or because waves keep pushing the stern round. In a seaway with bigger waves it happens easily if the helm isn’t watching the course.
+          </p>
+          <p>
+            The danger: at any moment the wind can get behind the mainsail and whip the boom across to the other side. That is an <strong>accidental</strong> or <strong>uncontrolled gybe</strong>, and it can damage the boat or injure someone in the boom’s path. New sailors and racers are most often caught out, but experienced sailors can be too if they stop paying attention.
+          </p>
+          <ByTheLee />
+          <Callout tone="warn" title="The fix: tiller towards the boom">
+            <p>If you find yourself by the lee, quickly move the tiller in the direction of the boom. The bow turns away from the boom side, the stern swings back under the wind, and the wind returns to the side opposite the boom before the main can gybe.</p>
+          </Callout>
+          <Legend items={BY_THE_LEE} />
+          <Callout tone="exam" title="On the exam">
+            <p>“What are the dangers of sailing by the lee?” An accidental (uncontrolled) gybe: the boom comes across without warning and can injure crew or damage the boat. “True or false: to get control before an uncontrolled gybe, move the tiller in the direction of the boom.” True.</p>
+          </Callout>
         </>
       ),
     },
@@ -452,6 +530,7 @@ export const sailing: Section = {
       ...inLesson('directions', [
         ...glossary(DIRS, { noun: 'direction' }),
       ]),
+      ...inLesson('wind', [labelWind, fill('Name the term: the leeward motion of a boat caused by the wind.', ['leeway'], 'Leeway: the sideways drift to leeward caused by the wind. (Handout sample exam, Section A, question 2b.)')]),
       ...inLesson('circle', [labelPoints]),
       ...inLesson('circle', [
         ...Array.from({ length: 3 }, () => leewardQ),
@@ -490,13 +569,27 @@ export const sailing: Section = {
         fill('Name the term: altering course towards the wind.', ['heading up', 'head up', 'luffing up', 'luff up'], 'Heading up: turning towards the wind. Turning away from it is bearing away.'),
         tf('A boat with its boom out to starboard is on port tack.', true, 'The boom goes to leeward, so the wind is coming over the port side: port tack.'),
       ]),
+      ...inLesson('bythelee', [
+        multiFrom(
+          'Which are dangers of sailing by the lee? (Select all that apply.)',
+          ['An accidental (uncontrolled) gybe', 'The boom swinging across without warning', 'Injury to a crew member hit by the boom', 'Damage to the boat or rig'],
+          ['Being caught in irons', 'Too much weather helm', 'Losing steerage from leeway'],
+          'Section I Part F: by the lee, the wind can get behind the mainsail at any moment and throw it across, an accidental or uncontrolled gybe that can damage the boat or injure crew. Irons happens head to wind, not downwind.',
+        ),
+        fill('Sailing by the lee risks an ___ gybe.', ['accidental', 'uncontrolled', 'unplanned', 'accidental gybe', 'uncontrolled gybe'], 'An accidental (uncontrolled) gybe: the wind gets behind the main and whips the boom across, which can damage the boat or injure crew.', 'Type the word'),
+        tf('To get control before an uncontrolled gybe happens, the helm must quickly move the tiller in the direction of the boom.', true, 'True (Section I Part F quiz). Tiller towards the boom turns the bow away from the boom side, bringing the wind back to the side opposite the boom.'),
+        mc('You’re running and notice you’re sailing by the lee. Which way do you move the tiller?', 'Quickly towards the boom', ['Quickly away from the boom', 'Centre it and hold the course', 'Let go of it and duck'], 'Move the tiller towards the boom, quickly. That swings the stern back under the wind so the wind is on the side opposite the boom again.'),
+        fill('Name the term: running with the wind on the same side as the boom.', ['sailing by the lee', 'by the lee', 'running by the lee'], 'Sailing by the lee: the wind has crossed the stern onto the boom side, and an accidental gybe can follow at any moment.'),
+        mc('Sailing downwind, which side should the wind stay on?', 'The side opposite the boom', ['The same side as the boom', 'Dead astern, exactly on the centreline', 'It doesn’t matter on a run'], 'Keep the wind on the side opposite the boom. As it creeps round towards the stern, watch your course: once it crosses to the boom side you’re by the lee.'),
+        tf('In bigger waves an accidental gybe can happen easily if the helm isn’t watching the course.', true, 'Waves push the stern around. If the helm isn’t paying attention, the wind crosses to the boom side and the boom comes over.'),
+      ]),
       ...tagGlossary(
         SAIL_TERMS,
         glossary(SAIL_TERMS, {
           noun: 'term',
           aliases: SAIL_ALIASES,
           groups: [
-            ['Running', 'Sailing by the lee'],
+            ['Running', 'Sailing by the lee', 'Wing on wing'],
             ['Beating', 'Close-hauled', 'Tacking', 'On a tack'],
             ['Port tack', 'Starboard tack', 'On a tack'],
             ['Heading up', 'Luffing'],
@@ -510,8 +603,33 @@ export const sailing: Section = {
       ),
       ...inLesson('manoeuvres', [
         fill('Name the term: the bow passes through head to wind while underway.', ['tacking', 'tack', 'coming about', 'come about'], 'Tacking (coming about): the bow passes through the wind. When the stern passes through the wind it’s a gybe.'),
-        fill('Name the term: the leeward motion of a boat caused by the wind.', ['leeway'], 'Leeway: the sideways drift to leeward caused by the wind. (Handout sample exam, Section A, question 2b.)'),
         mc('In a gybe, which part of the boat passes through the wind?', 'The stern', ['The bow', 'The keel', 'The mast'], 'Gybing turns the stern through the wind, so the boom swings across. Tacking turns the bow through the wind.'),
+        fill('Fill in the blank: tacking is a manoeuvre that turns the ___ of the boat through the wind, so the wind ends up on the other side.', ['bow'], 'The bow (Section I Part F quiz). Tacking turns the bow through the wind; gybing turns the stern through it.', 'Type the part'),
+        fill('Fill in the blank: gybing turns the ___ of the boat through the wind.', ['stern'], 'The stern. You bear away from a broad reach or run until the stern passes through the wind and the boom and jib cross to the other side.', 'Type the part'),
+        mc('A tack is normally sailed from…', 'Close-hauled on one tack to close-hauled on the other', ['A run on one tack to a run on the other', 'A beam reach to a broad reach on the same tack', 'Close-hauled to a run on the same tack'], 'Tacking is generally done close-hauled to close-hauled, e.g. port tack close-hauled to starboard tack close-hauled (Section I Part F).'),
+        mc('A gybe starts from…', 'A broad reach or a run', ['Close-hauled', 'A close reach', 'Head to wind, in irons'], 'A gybe is bearing away from a broad reach or a run until the stern passes through the wind onto the other tack.'),
+        num('For a tack, about how many degrees off does the helm pick a target (on the windward beam)?', 95, '°', 'About 90–100°, on the windward beam: picked at the “Prepare to tack” call so the helm knows where to stop the turn.', 5),
+        num('In a gybe, about how many degrees does the bow turn?', 75, '°', 'About 60–90°: the helm picks a target that far off on the leeward beam at the “Prepare to gybe” call.', 15),
+        mc('At “Helm’s a-lee”, which way does the helm push the tiller?', 'To leeward', ['To windward', 'Towards the target', 'It stays centred'], 'Tiller to leeward turns the bow up into and through the wind. As the bow nears the target the tiller is centred, pushed briefly the other way to stop the turn, then centred.'),
+        mc('At “Gybe-ho”, which way does the helm push the tiller?', 'To windward, away from the boom', ['To leeward, towards the boom', 'Hard over to leeward', 'It stays centred'], 'In a gybe the helm gently pushes the tiller to windward (away from the boom) to bear away, pauses as the stern crosses the wind, then centres and counter-steers onto the target.'),
+        mc('When the helm calls “Prepare to gybe”, what does the main trimmer do?', 'Centres the boom, then answers “Ready”', ['Lets the boom out as far as it goes', 'Casts off the mainsheet', 'Answers “Ready” and waits for the boom to come across on its own'], 'Your course slides: on a broad reach the boom is far out, so the main trimmer centres it before the boat changes course at all, then says “Ready”.'),
+        tf('Your course slides say the boom must be centred before the boat makes any course change in a gybe.', true, 'True (Section I Part F, slide 12). Some books centre it during the turn, just before the stern crosses; for the exam, centre it first, at the “prepare” call.'),
+        tf('In a gybe both the boom and the foresail change sides.', true, 'True: the stern crosses the wind, so the main and the jib both come across to the new leeward side.'),
+        mc('Getting ready to tack, which way do the wraps go on the winch?', 'Clockwise', ['Anticlockwise', 'Either way, as long as there are three', 'No wraps until the jib has crossed'], 'At least one clockwise wrap goes on the new (windward) winch before the helm puts the tiller over.'),
+        mc('In a tack, how does the crew release the old jib sheet from its winch?', 'Pulls it straight up off the winch', ['Unwinds it one turn at a time', 'Lets go and lets the winch spin', 'Pulls it sideways towards the cockpit'], 'Once the jib starts to come across, pull the sheet straight up off the top of the drum so all the wraps come off together. The crew on the other side hardens the new sheet and adds one or two more wraps.'),
+        mc('After a gybe onto a broad reach, about how far out is the mainsail trimmed?', 'About 90° to the wind', ['Pulled in tight on the centreline', 'About 45° to the wind', 'All the way out, against the shrouds'], 'At “Trim for broad reach” the main trimmer sets the main at roughly 90° to the wind; the jib is eased to about 90° too, or until it luffs in the main’s wind shadow.'),
+        {
+          kind: 'order',
+          prompt: 'Put the steps of a tack in order.',
+          items: ['Helm picks a target about 90–100° off on the windward beam', 'Crew wraps the new sheet on the windward winch and says “Ready”', 'Helm calls “Helm’s a-lee” and pushes the tiller to leeward', 'Jib crosses; the old sheet comes straight up off its winch', 'New sheet hardened, with one or two more wraps', 'Tiller centred, briefly pushed the other way, centred again', '“Trim for close-hauled”: trim until the telltales fly'],
+          explain: 'Prepare (target, wrap, “Ready”), “Helm’s a-lee” with the tiller to leeward, release the old sheet once the jib comes across, harden the new one, stop the turn on the target, then “Trim for close-hauled” (Section I Part F, slides 7–9).',
+        },
+        {
+          kind: 'order',
+          prompt: 'Put the steps of a gybe in order.',
+          items: ['Helm picks a target about 60–90° off on the leeward beam', 'Main trimmer centres the boom; crew say “Ready”', 'Helm calls “Gybe-ho” and pushes the tiller to windward', 'Brief pause as the stern crosses the wind', 'Jib crosses and the new sheet is hardened', 'Main trimmer lets the boom out', '“Trim for broad reach”: main about 90° to the wind'],
+          explain: 'Prepare (target, boom centred, “Ready”), “Gybe-ho” with the tiller to windward, pause as the stern crosses, jib and main across and eased on the new side, then “Trim for broad reach” (Section I Part F, slides 12–16).',
+        },
       ]),
     ],
   },

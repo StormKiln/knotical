@@ -74,6 +74,7 @@ export function EquipmentChecklist() {
         ))}
       </div>
       <p className="widget-note">*Flares are not required on a river, canal or lake where you can never be more than 1 nautical mile from shore, or on a boat with no sleeping quarters that is in (or preparing for) an official competition. On boats over 6 m, the number of flares can be reduced by up to half (keeping smoke flares to no more than half of the permitted number) if the boat carries a means of two-way radio communication, a 406 MHz EPIRB, or a 406 MHz personal locator beacon worn by the operator (Small Vessel Regulations, s. 213).</p>
+      <p className="widget-note">A bailer or manual pump isn’t needed on a boat that can’t hold enough water to capsize, or whose watertight compartments are sealed and not readily accessible. The radar reflector applies to boats under 20 m or built mostly of non-metallic materials.</p>
     </div>
   )
 }

@@ -36,6 +36,14 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        // the course text is the bulk of the app; two chunks keep each under the 500 kB warning as it grows
+        codeSplitting: { groups: [{ name: 'course-late', test: /[\\/]src[\\/]content[\\/]sections[DE]\.tsx$/ }] },
+      },
+    },
+  },
   test: {
     include: ['src/**/*.test.{ts,tsx}'],
   },

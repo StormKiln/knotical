@@ -4367,6 +4367,8 @@ strong.starboard {
   .chartmap .map-target,
   .chartmap .boat-bob {
     animation: none;
+  }
+}
 
 /* ---------- label the diagram ---------- */
 .label-q {

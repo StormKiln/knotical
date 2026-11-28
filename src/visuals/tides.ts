@@ -55,3 +55,40 @@ export function currentAt(min: number) {
   }
   return 0
 }
+
+/** Both days printed in the handout's Point Perfection tide table (July 2021, PST, heights in feet). */
+export const TIDE_TABLE: Record<14 | 29, { t: string; h: number; type: 'Low' | 'High'; when: string }[]> = {
+  14: [
+    { t: '0249', h: 9.2, type: 'Low', when: 'early-morning low' },
+    { t: '0712', h: 11.5, type: 'High', when: 'morning high' },
+    { t: '1409', h: 4.9, type: 'Low', when: 'afternoon low' },
+    { t: '2127', h: 15.1, type: 'High', when: 'evening high' },
+  ],
+  29: [
+    { t: '0350', h: 8.2, type: 'Low', when: 'early-morning low' },
+    { t: '0851', h: 11.2, type: 'High', when: 'morning high' },
+    { t: '1452', h: 6.2, type: 'Low', when: 'afternoon low' },
+    { t: '2147', h: 14.8, type: 'High', when: 'evening high' },
+  ],
+}
+
+/** Both days printed in the handout's Strong Water Pass current table (July 2021, PST; + flood 090°T, − ebb 270°T). */
+export const CURRENT_TABLE: Record<5 | 20, { turns: string[]; max: { t: string; rate: number }[] }> = {
+  5: {
+    turns: ['0350', '0917', '1545', '2131'],
+    max: [
+      { t: '0623', rate: 7.1 },
+      { t: '1217', rate: -6.3 },
+      { t: '1859', rate: 3.6 },
+      { t: '2355', rate: -5.7 },
+    ],
+  },
+  20: {
+    turns: ['0347', '0905', '1552', '2147'],
+    max: [
+      { t: '0619', rate: 8.0 },
+      { t: '1242', rate: -7.0 },
+      { t: '1911', rate: 4.3 },
+    ],
+  },
+}

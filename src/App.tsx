@@ -10,6 +10,7 @@ import { PwaPrompts } from './components/PwaPrompts'
 const SectionPage = lazy(() => import('./pages-section'))
 const QuizPage = lazy(() => import('./pages-quiz').then(m => ({ default: m.QuizPage })))
 const ReviewPage = lazy(() => import('./pages-review'))
+const CrewPage = lazy(() => import('./pages-crew'))
 const ExamPage = lazy(() => import('./pages-quiz').then(m => ({ default: m.ExamPage })))
 
 /** Every route change starts at the top. In-page lesson jumps don't change the route, so they are unaffected. */
@@ -70,6 +71,7 @@ function RoutedPages() {
           <Route path="/s/:id/quiz" element={<QuizPage />} />
           <Route path="/review" element={<ReviewPage />} />
           <Route path="/exam" element={<ExamPage />} />
+          <Route path="/crew" element={<CrewPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>

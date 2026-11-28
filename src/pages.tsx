@@ -57,6 +57,9 @@ export function Home() {
             <li>Closed-book written exam; you need {PASS}% to pass.</li>
             <li>Passing lets you apply for a Pleasure Craft Operator Card without another exam.</li>
           </ul>
+          <p className="fine">
+            Studying with friends? <Link to="/crew">Share your chart with the crew</Link>.
+          </p>
           <p className="fine">Each section on the chart is a buoy. Tap one to choose its lessons or its quiz. Passed sections light up.</p>
         </div>
         <p className="fine disclaimer">

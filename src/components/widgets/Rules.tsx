@@ -200,7 +200,7 @@ export function SoundSignals() {
       <ul className="signal-list">
         {SIGNALS.map(s => (
           <li key={s.name}>
-            <button className={`signal${playing === s.name ? ' playing' : ''}`} onClick={() => play(s)} aria-label={`Play ${s.name}`}>
+            <button className={`signal${playing === s.name ? ' playing' : ''}`} onClick={() => play(s)}>
               <span className="blasts" aria-hidden>
                 {s.bell ? <span className="bell">🔔</span> : s.pattern.map((b, i) => <span key={i} className={`blast ${b}`} />)}
               </span>
@@ -208,6 +208,7 @@ export function SoundSignals() {
                 <strong>{s.name}</strong>
                 <span>{s.when}</span>
               </span>
+              <span className="sr-only">, play sound</span>
             </button>
           </li>
         ))}

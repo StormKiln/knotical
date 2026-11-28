@@ -10,6 +10,8 @@
   --navy: #0f3a5c;
   --magenta: #b0157a;
   --port: #1f8a4c;
+  /* port green darkened for text on tinted backgrounds (4.5:1) */
+  --port-text: #176c3b;
   --stbd: #d2232a;
   --yellow: #f2c230;
   --line: #c9d6df;
@@ -654,7 +656,7 @@ strong.starboard {
   background: #f2f8f1;
 }
 .callout-local .callout-title {
-  color: var(--port);
+  color: var(--port-text);
 }
 .legend {
   margin: 18px 0 22px;
@@ -749,7 +751,7 @@ strong.starboard {
 .recall-num {
   font-family: var(--ui);
   font-weight: 600;
-  color: var(--contour);
+  color: var(--ink-2);
 }
 .recall-hidden {
   font-family: var(--ui);

@@ -84,7 +84,7 @@ export function ColdWaterTimeline() {
   const reduce = useReducedMotion()
   const phases = [
     { t: '1 minute', title: 'Cold water shock', body: 'A sudden gasp, then rapid breathing, a racing heart and high blood pressure. It passes in about a minute. Get your breathing under control; a PFD keeps your head up while you do.', w: 12, color: '#d2232a' },
-    { t: '10 minutes', title: 'Cold incapacitation', body: 'Fingers, arms and legs stop working. Use these minutes for meaningful movement: get out, or onto something that floats.', w: 30, color: '#e8731a' },
+    { t: '10 minutes', title: 'Cold incapacitation', body: 'Fingers, arms and legs stop working. Use these minutes for meaningful movement: get out, or onto something that floats.', w: 30, color: '#b34f0a' },
     { t: '1 hour', title: 'Hypothermia', body: 'Core temperature drops. Even in ice water it can take about an hour before you lose consciousness, so stay still, keep your clothes on, and adopt HELP or huddle.', w: 58, color: '#0f3a5c' },
   ]
   return (

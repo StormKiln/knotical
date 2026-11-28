@@ -13,11 +13,13 @@ export function BuoyGallery({ kinds }: { kinds: BuoyKind[] }) {
   return (
     <div className="widget buoys">
       <div className="buoy-row" role="tablist">
-        {kinds.map((k, i) => (
-          <button key={k} role="tab" aria-selected={sel === k} className={`buoy-pick${sel === k ? ' on' : ''}`} onClick={() => setSel(k)} aria-label={BUOYS[k].name}>
-            <Buoy kind={k} num={k === 'port' ? 3 : k === 'starboard' ? 4 : undefined} size={84} lit={sel === k} />
+        {kinds.map(k => (
+          <button key={k} role="tab" aria-selected={sel === k} className={`buoy-pick${sel === k ? ' on' : ''}`} onClick={() => setSel(k)}>
+            <span aria-hidden>
+              <Buoy kind={k} num={k === 'port' ? 3 : k === 'starboard' ? 4 : undefined} size={84} lit={sel === k} />
+            </span>
             <span>{BUOYS[k].name.replace(/ buoy$/, '')}</span>
-            <span className="sr-only">{i}</span>
+            <span className="sr-only"> buoy</span>
           </button>
         ))}
       </div>

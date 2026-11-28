@@ -490,6 +490,60 @@ describe('Section V sources: Weatheradio is gone, the deck’s older sources sti
   })
 })
 
+describe('Section V fog and reduced visibility (#215)', () => {
+  const byKey = (sec: string, key: string) => {
+    const q = fixed(sec).find(i => i.key === key)
+    if (!q) throw new Error(`no ${key} in ${sec}`)
+    return q
+  }
+
+  it('Q2: five actions in reduced visibility, from the deck’s list or the handout’s', () => {
+    const q = byKey('rules', 'deck5:q2-visibility')
+    expect(q.lesson).toBe('sound')
+    if (q.kind !== 'list') throw new Error('not a list')
+    expect(q.pick).toBe(5)
+    expect(gradeList(q, ['reduce speed', 'update navigation', 'post a lookout', 'turn on navigation lights', 'make sound signals']).credit).toBe(1)
+    expect(gradeList(q, ['hoist radar reflector', 'place crew in PFDs', 'turn on radar and post a radar watch', 'listen for sound signals and engine noise', 'anchor well clear of the channel']).credit).toBe(1)
+    expect(gradeList(q, ['plot your position', 'depth sounder', 'avoid traffic and charted hazards', 'anchor if feasible', 'slow down']).credit).toBe(1)
+    // a repeat scores once; something off the list scores nothing
+    expect(gradeList(q, ['slow down', 'reduce speed', 'speed up', 'lookout', 'radar']).got).toBe(3)
+  })
+
+  it('handout exam Section C Q9: six actions', () => {
+    const q = byKey('rules', 'handout:c9-visibility')
+    if (q.kind !== 'list') throw new Error('not a list')
+    expect(q.pick).toBe(6)
+    expect(gradeList(q, ['determine and plot your position', 'turn on navigation lights', 'turn on depth sounder', 'slow down', 'post a lookout', 'make sound signals']).credit).toBe(1)
+    expect(gradeList(q, ['hoist radar reflector', 'avoid traffic and charted hazards', 'anchor if feasible', 'PFDs on', 'radar watch', 'listen']).credit).toBe(1)
+  })
+
+  it('Q4: advection fog in the deck’s words, in the fog lesson', () => {
+    const q = byKey('weather', 'deck5:q4-advection') as Fill
+    expect(q.lesson).toBe('fog')
+    for (const t of ['Warm, moist air moving over a colder surface', 'warm moist air over cold water', 'Warm moist air blown over cold water and cooled below its dew point', 'warm air moving over cold water', 'moist air over cooler land']) expect(gradeFill(q, t), t).toBe(true)
+    for (const t of ['cold air over warm water', 'clear calm night', 'radiation']) expect(gradeFill(q, t), t).toBe(false)
+    expect(gradeFill(byKey('weather', 'deck5:q4-surface') as Fill, 'colder')).toBe(true)
+    const mc = byKey('weather', 'deck5:q4-mc')
+    expect(mc.kind === 'mcq' && mc.options[mc.answer]).toBe('Warm, moist air moving over a colder surface')
+  })
+
+  it('teaches the deck’s radiation-fog and dew-point facts, all in the fog lesson', () => {
+    expect(byKey('weather', 'deck5:radiation-wind')).toMatchObject({ kind: 'tf', answer: false, lesson: 'fog' })
+    expect(byKey('weather', 'deck5:advection-any')).toMatchObject({ kind: 'tf', answer: true, lesson: 'fog' })
+    expect(byKey('weather', 'deck5:warm-air')).toMatchObject({ kind: 'tf', answer: true, lesson: 'fog' })
+    expect(gradeFill(byKey('weather', 'deck5:dew-point-fill') as Fill, 'dewpoint')).toBe(true)
+    expect(gradeFill(byKey('weather', 'deck5:radiation-name') as Fill, 'radiation fog')).toBe(true)
+    expect(find('weather', 'Fog only forms in the early morning').lesson).toBe('fog')
+  })
+
+  it('keeps typed lists a minority of the rules and weather banks', () => {
+    for (const id of ['rules', 'weather']) {
+      const qs = sectionById(id)!.bank.items.map(i => (typeof i === 'function' ? i() : i))
+      expect(qs.filter(q => q.kind === 'list').length / qs.length, id).toBeLessThanOrEqual(0.2)
+    }
+  })
+})
+
 describe('Section V wind ranges and sail selection (#216)', () => {
   const byKey = (key: string) => {
     const q = fixed('weather').find(i => i.key === key)

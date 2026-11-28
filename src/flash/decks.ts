@@ -82,8 +82,9 @@ const SOURCES: Record<string, () => Card[]> = {
     ...pairs('weather', SAIL_SELECTION_TERMS, { lesson: 'wind', termLabel: 'True wind', meaningLabel: 'Sails' }),
     // each cloud card shows its close-up from the cloud atlas (#212)
     ...CLOUDS.map((c): Card => ({ id: cardId('weather', c.name), sec: 'weather', lesson: 'clouds', term: c.name, meaning: c.def, picture: { type: 'visual', spec: { type: 'cloud', cloud: c.id } }, ask: 'Which cloud is this?', termLabel: 'Cloud' })),
-    // the hazard table's rows: how you identify it on the back, then its warning time and what to do
-    ...T.WEATHER_HAZARDS.map((h): Card => ({ id: cardId('weather', h.hazard), sec: 'weather', lesson: 'local', term: h.hazard, meaning: h.signs, more: `Warning time: ${h.warning}. ${h.action}`, termLabel: 'Local hazard', meaningLabel: 'Identified by' })),
+    // the hazard table's rows (its fog row points to the fog lesson, whose Fog card has the same history id): how you identify it on the back, then its warning time and what to do
+    ...T.WEATHER_HAZARDS.filter(h => h.hazard !== 'Fog').map((h): Card => ({ id: cardId('weather', h.hazard), sec: 'weather', lesson: 'local', term: h.hazard, meaning: h.signs, more: `Warning time: ${h.warning}. ${h.action}`, termLabel: 'Local hazard', meaningLabel: 'Identified by' })),
+    ...pairs('weather', T.FOG_TERMS, { lesson: 'fog', termLabel: 'Fog term' }),
   ],
   crew: () => [
     ...T.COMMANDS.filter(([, response]) => response).map(

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SECTION_META } from '../content/meta'
-import { COLD_SURVIVAL, COMMANDS, DIVE_FLAGS, LOCAL_HAZARDS, REFUEL_STEPS, SAFE_RULES } from '../content/terms'
+import { COLD_SURVIVAL, COMMANDS, DIVE_FLAGS, FOG_TERMS, LOCAL_HAZARDS, REFUEL_STEPS, SAFE_RULES } from '../content/terms'
 import { EMERGENCIES, followUp } from '../content/seamanship'
 import { allCards, deckFor, deckSize, defaultSize, drawCards, sectionDeck, sizeOptions } from './decks'
 import { cardId, isCardId } from '../quiz/itemId'
@@ -77,5 +77,12 @@ describe('Section III safety cards (#177)', () => {
     has('hazards', LOCAL_HAZARDS, 'local')
     has('hazards', DIVE_FLAGS, 'compass')
     expect(REFUEL_STEPS).toHaveLength(13)
+  })
+})
+
+describe('Section V fog cards (#215)', () => {
+  it('carry the fog terms in the fog lesson, and the hazard table’s fog row only once', () => {
+    for (const [term] of FOG_TERMS) expect(sectionDeck('weather').find(c => c.term === term)?.lesson, term).toBe('fog')
+    expect(sectionDeck('weather').filter(c => c.term === 'Fog')).toHaveLength(1)
   })
 })

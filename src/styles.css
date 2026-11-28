@@ -6140,3 +6140,38 @@ strong.starboard {
   }
 }
 /* ---------- end speed near shore ---------- */
+/* ---------- special buoys: diving flag and ODAS instruments (#239) ---------- */
+.buoy-flag {
+  transform-box: view-box;
+  transform-origin: 51px 39px;
+  animation: buoy-flag-flutter 2.6s ease-in-out infinite;
+}
+.buoy-anemo {
+  transform-box: view-box;
+  animation: buoy-anemo-spin 1.4s linear infinite;
+}
+@keyframes buoy-flag-flutter {
+  0%,
+  100% {
+    transform: skewY(0deg) scaleX(1);
+  }
+  50% {
+    transform: skewY(-4deg) scaleX(0.94);
+  }
+}
+@keyframes buoy-anemo-spin {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(-1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .buoy-flag,
+  .buoy-anemo {
+    animation: none;
+  }
+}
+/* ---------- end special buoys ---------- */

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { parseProgress } from './progress'
 
-const blank = { best: {}, attempts: {}, visited: {} }
+const blank = { best: {}, attempts: {}, visited: {}, checks: {} }
 
 describe('parseProgress', () => {
   it('returns empty progress for missing or unparseable data', () => {
@@ -13,17 +13,17 @@ describe('parseProgress', () => {
     for (const raw of ['null', '"abc"', '42', '[1,2,3]', 'true']) expect(parseProgress(raw), raw).toEqual(blank)
   })
   it('fills in fields missing from older saves', () => {
-    expect(parseProgress('{"best":{"parts":80}}')).toEqual({ best: { parts: 80 }, attempts: {}, visited: {} })
+    expect(parseProgress('{"best":{"parts":80}}')).toEqual({ best: { parts: 80 }, attempts: {}, visited: {}, checks: {} })
   })
   it('drops values of the wrong type instead of crashing later', () => {
     const p = parseProgress(JSON.stringify({ best: { a: 'x', b: 90, c: null, d: 250, e: -5 }, attempts: { a: 2.5, b: 3, c: -1 }, visited: { a: 'yes', b: true }, last: 7, examBest: 'high' }))
-    expect(p).toEqual({ best: { b: 90, d: 100, e: 0 }, attempts: { b: 3 }, visited: { b: true } })
+    expect(p).toEqual({ best: { b: 90, d: 100, e: 0 }, attempts: { b: 3 }, visited: { b: true }, checks: {} })
   })
   it('replaces a wrongly-typed container', () => {
     expect(parseProgress('{"best":"oops","attempts":[1],"visited":5}')).toEqual(blank)
   })
   it('keeps a valid round trip, including last and examBest', () => {
-    const p = { best: { a: 70 }, attempts: { a: 1 }, visited: { a: true }, last: 'a', examBest: 55 }
+    const p = { best: { a: 70 }, attempts: { a: 1 }, visited: { a: true }, checks: { 'a/x': 67 }, last: 'a', examBest: 55 }
     expect(parseProgress(JSON.stringify(p))).toEqual(p)
   })
 })

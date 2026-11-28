@@ -283,6 +283,49 @@ export function buildQuiz(banks: Bank[], n: number): Question[] {
   return out
 }
 
+const taggedCache = new WeakMap<Bank, Map<string, BankItem[]>>()
+
+/** The bank's items tagged for `lessonId` (a generator is called once to read its tag, which never varies). */
+function itemsForLesson(bank: Bank, lessonId: string): BankItem[] {
+  let byLesson = taggedCache.get(bank)
+  if (!byLesson) {
+    byLesson = new Map()
+    for (const item of bank.items) {
+      const lesson = (typeof item === 'function' ? item() : item).lesson
+      if (lesson) byLesson.set(lesson, [...(byLesson.get(lesson) ?? []), item])
+    }
+    taggedCache.set(bank, byLesson)
+  }
+  return byLesson.get(lessonId) ?? []
+}
+
+/**
+ * The end-of-lesson "check yourself": up to `n` questions from the items tagged for that lesson, favouring a
+ * mix of question styles. Hotspots are left out (they need the full-size diagram). Not a scored quiz.
+ */
+export function buildLessonCheck(bank: Bank, lessonId: string, n = 3): Question[] {
+  const pool = shuffle(itemsForLesson(bank, lessonId))
+  const seen = new Set<string>()
+  const kinds = new Set<string>()
+  const out: Question[] = []
+  const skipped: Question[] = []
+  for (const item of pool) {
+    if (out.length >= n) break
+    const q = resolve(item)
+    const k = questionKey(q)
+    if (q.kind === 'hotspot' || seen.has(k)) continue
+    seen.add(k)
+    if (kinds.has(q.kind)) skipped.push({ ...q, source: bank, origin: item })
+    else {
+      kinds.add(q.kind)
+      out.push({ ...q, source: bank, origin: item })
+    }
+  }
+  // not enough different styles: top up with the repeats
+  for (const q of skipped) if (out.length < n) out.push(q)
+  return shuffle(out)
+}
+
 /** Draw evenly across banks (for the mock exam): every bank gives within one question of every other. */
 export function buildExam(banks: Bank[], n: number): Question[] {
   return shuffle(drawBalanced(banks, n))

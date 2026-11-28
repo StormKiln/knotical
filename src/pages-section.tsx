@@ -3,7 +3,8 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useReducedMotion } from 'framer-motion'
 import { SECTIONS, sectionById, sectionIndex } from './content'
 import { Buoy } from './visuals/Buoy'
-import { PASS, markVisited, useProgress } from './lib/progress'
+import { PASS, checkKey, markVisited, useProgress } from './lib/progress'
+import { LessonCheck } from './components/LessonCheck'
 import { NotFound } from './pages'
 
 export default function SectionPage() {
@@ -28,6 +29,7 @@ export default function SectionPage() {
   const prev = SECTIONS[idx - 1]
   const next = SECTIONS[idx + 1]
   const best = p.best[s.id]
+  const checked = s.lessons.filter(l => p.checks[checkKey(s.id, l.id)] !== undefined).length
   return (
     <article className="section-page">
       <header className="section-head">
@@ -49,14 +51,26 @@ export default function SectionPage() {
       <div className="section-body">
         <nav className="toc" aria-label="Lessons in this section">
           <p className="toc-title">Lessons</p>
+          <p className="toc-progress">
+            {checked} of {s.lessons.length} checked
+          </p>
           <ol>
-            {s.lessons.map(l => (
-              <li key={l.id}>
-                <Link to={{ pathname: `/s/${s.id}`, search: `?lesson=${l.id}` }} replace>
-                  {l.title}
-                </Link>
-              </li>
-            ))}
+            {s.lessons.map(l => {
+              const c = p.checks[checkKey(s.id, l.id)]
+              return (
+                <li key={l.id}>
+                  <Link to={{ pathname: `/s/${s.id}`, search: `?lesson=${l.id}` }} replace>
+                    {l.title}
+                    {c !== undefined && (
+                      <span className="toc-done">
+                        <span aria-hidden>✓</span>
+                        <span className="sr-only"> Checked, best {c}%</span>
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              )
+            })}
           </ol>
           <Link className="toc-quiz" to={`/s/${s.id}/quiz`}>
             Quiz yourself
@@ -67,6 +81,7 @@ export default function SectionPage() {
             <section key={l.id} id={`lesson-${l.id}`} className="lesson">
               <h2>{l.title}</h2>
               {l.body}
+              <LessonCheck section={s} lesson={l} />
             </section>
           ))}
           <div className="section-end">

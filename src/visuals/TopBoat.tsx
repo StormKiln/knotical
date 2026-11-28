@@ -11,14 +11,18 @@ interface Props {
   /** override boom: degrees off centre and side */
   sailOverride?: { angle: number; side: number; luffing?: boolean }
   showSails?: boolean
+  /** on a run: set the jib on the opposite side from the main (wing on wing) */
+  wingOnWing?: boolean
 }
 
 const HULL = 'M0 -32 C11 -20 13 6 9 28 Q0 31 -9 28 C-13 6 -11 -20 0 -32 Z'
 
 /** A sailboat (or motorboat) seen from above, bow pointing along `heading`. */
-export function TopBoat({ x = 0, y = 0, heading, scale = 1, type = 'sail', hull = '#ffffff', label, sailOverride, showSails = true }: Props) {
+export function TopBoat({ x = 0, y = 0, heading, scale = 1, type = 'sail', hull = '#ffffff', label, sailOverride, showSails = true, wingOnWing = false }: Props) {
   const t = sailOverride ?? trim(heading)
   const boomRot = t.side * t.angle // positive = rotate clockwise (towards starboard) as seen from above, boom pointing aft
+  const jibSide = wingOnWing ? -t.side : t.side
+  const jibRot = wingOnWing ? jibSide * t.angle * 0.95 : boomRot * 0.75
   return (
     <g transform={`translate(${x} ${y}) rotate(${heading}) scale(${scale})`}>
       <path d={HULL} fill={hull} stroke="#1c2733" strokeWidth={1.6 / scale} />
@@ -35,9 +39,9 @@ export function TopBoat({ x = 0, y = 0, heading, scale = 1, type = 'sail', hull 
               <path d={`M0 0 Q${t.luffing ? 4 : t.side * 16} 13 0 32 Z`} fill="#ffffff" stroke="#1c2733" strokeWidth="1" strokeLinejoin="round" className={t.luffing ? 'luffing' : undefined} />
               <line x1="0" y1="0" x2="0" y2="33" stroke="#1c2733" strokeWidth="2.4" strokeLinecap="round" />
             </g>
-            {/* jib: tack at bow, clew swings to the same side */}
-            <g transform={`translate(0 -30) rotate(${-boomRot * 0.75})`}>
-              <path d={`M0 0 Q${t.luffing ? 3 : t.side * 12} 10 0 22 Z`} fill="#ffffff" stroke="#1c2733" strokeWidth="1" strokeLinejoin="round" className={t.luffing ? 'luffing' : undefined} />
+            {/* jib: tack at bow, clew swings to the same side (or the opposite one, wing on wing) */}
+            <g transform={`translate(0 -30) rotate(${-jibRot})`}>
+              <path d={`M0 0 Q${t.luffing ? 3 : jibSide * 12} 10 0 22 Z`} fill="#ffffff" stroke="#1c2733" strokeWidth="1" strokeLinejoin="round" className={t.luffing ? 'luffing' : undefined} />
             </g>
             <circle cx="0" cy="-6" r="2" fill="#1c2733" />
           </g>

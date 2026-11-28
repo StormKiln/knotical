@@ -5578,3 +5578,188 @@ strong.starboard {
   stroke-linecap: round;
 }
 /* ---- end positions drill ---- */
+
+/* ===== sec1 wind: wind and points-of-sail figures (#106, #114) ===== */
+.figure .wind-fig {
+  width: 100%;
+  max-width: 520px;
+  display: block;
+}
+.wind-fig .wf-label text,
+.wind-fig text.wf-label {
+  font-family: var(--ui);
+  font-weight: 700;
+  font-size: 17px;
+  fill: var(--navy);
+  paint-order: stroke;
+  stroke: #cfe6f3;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.wind-fig .wf-note,
+.wind-fig .wf-note text,
+.wind-fig .wf-north text {
+  font-family: var(--ui);
+  font-weight: 600;
+  font-size: 15px;
+  fill: var(--ink-2);
+}
+.wind-fig .wf-note.nogo {
+  fill: var(--stbd);
+}
+.wind-fig .wf-label .wf-small {
+  font-size: 14px;
+}
+.figure .circle-fig {
+  max-width: 560px;
+  margin: 0 auto;
+}
+.circle-fig .circle-labels text {
+  font-size: 18px;
+  stroke: #ffffff;
+}
+.circle-fig .tack-cap {
+  font-size: 18px;
+  stroke: #ffffff;
+}
+.points-strip {
+  list-style: none;
+  margin: 20px 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: 10px;
+  counter-reset: none;
+}
+.points-strip li {
+  text-align: center;
+}
+.points-strip svg {
+  width: 100%;
+  max-width: 130px;
+  display: block;
+  margin: 0 auto 4px;
+}
+.points-strip .ps-name {
+  font-family: var(--ui);
+  font-weight: 700;
+  color: var(--navy);
+  margin: 0;
+}
+.points-strip .ps-sail {
+  font-family: var(--ui);
+  font-size: 14px;
+  color: var(--ink-2);
+  margin: 0;
+  line-height: 1.25;
+}
+/* ===== end sec1 wind figures ===== */
+
+/* ===== sec1 wind: dial tack halves and wing on wing (#106) ===== */
+.dial-label.tack-half {
+  font-size: 15px;
+}
+.dial-label.port-half {
+  fill: var(--stbd);
+}
+.dial-label.stbd-half {
+  fill: var(--port-text);
+}
+.dial-wing {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-family: var(--ui);
+  font-weight: 600;
+  margin: 6px 0 10px;
+  cursor: pointer;
+}
+.dial-wing input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--navy);
+}
+/* ===== end sec1 wind dial ===== */
+
+/* ===== sec1 wind: rotate-the-wind explorer (#115) ===== */
+.wx-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+}
+.wx-svg {
+  width: 100%;
+  max-width: 380px;
+  touch-action: none;
+  cursor: grab;
+  border-radius: 50%;
+  display: block;
+  margin: 0 auto;
+}
+.wx-svg:active {
+  cursor: grabbing;
+}
+.wx-svg:focus-visible {
+  outline: 3px solid var(--magenta);
+  outline-offset: 3px;
+}
+.wx-pt {
+  font-family: var(--ui);
+  font-size: 15px;
+  font-weight: 600;
+  fill: var(--ink-2);
+}
+.wx-pt.n {
+  fill: var(--navy);
+  font-weight: 700;
+}
+.wx-wind {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.6rem;
+  color: var(--navy);
+  line-height: 1.15;
+  margin-bottom: 8px;
+}
+.wx-wind span {
+  display: block;
+  font-family: var(--ui);
+  font-style: normal;
+  font-size: 1rem;
+  color: var(--ink-2);
+}
+.wx-sides {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  font-family: var(--ui);
+}
+.wx-sides i {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  vertical-align: -2px;
+  margin-right: 4px;
+}
+.wx-said {
+  font-family: var(--ui);
+  font-weight: 600;
+  color: var(--navy);
+  border-left: 3px solid var(--magenta);
+  padding-left: 10px;
+}
+.wx-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 10px 0 4px;
+}
+@media (max-width: 700px) {
+  .wx-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* ===== end sec1 wind explorer ===== */

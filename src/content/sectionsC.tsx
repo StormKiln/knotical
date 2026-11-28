@@ -8,28 +8,18 @@ import { WindScale, windCategory } from '../components/widgets/Safety'
 import { CapacityPlateFigure } from '../visuals/CapacityPlate'
 import { labelPlate } from '../quiz/labels'
 import { fill, glossary, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
-import { between, coin, pick, sample } from '../lib/random'
+import { coin, pick, sample } from '../lib/random'
 import type { Question } from '../quiz/types'
-import type { LightVessel } from '../visuals/spec'
+import { LIGHT_CASES, lightWrongs } from '../visuals/lightCases'
 import { rowCase, type RowKind } from '../visuals/rightOfWay'
 import { BALLOON, explainBoat, giveWayList, randomFleet, standOnOverAll } from '../visuals/fleet'
 import type { FleetScenario } from '../visuals/spec'
 
 /* ============ 7. Navigation lights ============ */
 
-const LIGHT_CASES: { vessel: LightVessel; aspect: () => number; ans: string; why: string }[] = [
-  { vessel: 'sail', aspect: () => 0, ans: 'A sailboat under sail, heading straight at you', why: 'Red and green together with no white masthead light above: a sailing vessel seen bow-on.' },
-  { vessel: 'power', aspect: () => 0, ans: 'A power-driven vessel heading straight at you', why: 'Red and green with a white masthead light above: a power-driven vessel (which includes a sailboat motoring) bow-on.' },
-  { vessel: 'sail', aspect: () => between(60, 100), ans: 'A sailboat under sail, crossing from your left to your right', why: 'Only green: you’re looking at its starboard side, so it’s moving from left to right. No masthead light, so it’s under sail.' },
-  { vessel: 'sail', aspect: () => between(260, 300), ans: 'A sailboat under sail, crossing from your right to your left', why: 'Only red: you’re looking at its port side, so it’s moving from right to left. No masthead light, so it’s under sail.' },
-  { vessel: 'power', aspect: () => between(60, 100), ans: 'A power-driven vessel, crossing from your left to your right', why: 'Green plus a white masthead light: a power-driven vessel showing you its starboard side.' },
-  { vessel: 'power', aspect: () => between(260, 300), ans: 'A power-driven vessel, crossing from your right to your left', why: 'Red plus a white masthead light: a power-driven vessel showing you its port side.' },
-  { vessel: 'anchor', aspect: () => between(0, 359), ans: 'A vessel at anchor, or a vessel seen from astern', why: 'A single white light could be an anchor light or a sternlight. Watch it: a sternlight moves away.' },
-]
-
 const lightQ = (): Question => {
   const c = pick(LIGHT_CASES)
-  const wrong = sample(LIGHT_CASES.filter(x => x.ans !== c.ans), 3).map(x => x.ans)
+  const wrong = sample(lightWrongs(c), 3).map(x => x.ans)
   return mc('You see these lights at night. What are you looking at?', c.ans, wrong, c.why, { type: 'lights', vessel: c.vessel, aspect: c.aspect() })
 }
 
@@ -104,6 +94,9 @@ export const lights: Section = {
       ...inLesson('reading', [
         ...Array.from({ length: 8 }, () => lightQ),
         mc('You’re motoring at night. Off your starboard bow you see a red sidelight with a white light above it, and the bearing isn’t changing. What should you do?', 'Keep clear: you’re the give-way vessel', ['Hold course and speed: you’re stand-on', 'Turn to port across its bow', 'Speed up to pass ahead'], 'Red with a white masthead light is a power-driven vessel showing you its port side, and it’s on your starboard side on a steady bearing: risk of collision. Two power-driven vessels crossing: the one with the other on its starboard side gives way. Turn to starboard and pass astern of it.'),
+        mc('At night you see red and green lights together at the very top of a mast, with no lights below them. What is it?', 'A sailboat under sail with a tricolour, heading towards you', ['A power-driven vessel heading towards you', 'A sailboat motoring, seen from astern', 'A vessel at anchor'], 'Coloured light at the masthead with nothing on the hull is a tricolour: a sailing vessel under 20 m, under sail. Seeing both red and green means it’s pointing at you.', { type: 'lights', vessel: 'tricolour', aspect: 0 }),
+        mc('High on a mast you see an all-round red light above an all-round green light, and low down a single red sidelight. What is it?', 'A sailboat under sail showing its port side', ['A power-driven vessel showing its starboard side', 'A sailboat motoring, heading straight at you', 'A vessel at anchor in a channel'], 'Red over green at the masthead are the optional all-round lights of a sailing vessel (Rule 25(c)), shown with its sidelights and sternlight. The low red sidelight means you see its port side.', { type: 'lights', vessel: 'redgreen', aspect: 280 }),
+        mc('A sailboat with a tricolour starts its engine and puts it in gear. What should its lights become?', 'Hull sidelights and sternlight plus the white masthead light; tricolour off', ['Tricolour plus the white masthead light', 'Tricolour plus the hull sidelights', 'The tricolour alone, unchanged'], 'Engine in gear makes it a power-driven vessel. The tricolour is for sailing only and never goes with a masthead light, so switch to the hull sidelights and sternlight and add the masthead light.'),
         mc('At night you see a single green light, with no white light above it, moving across your bow. What is it?', 'A sailboat under sail showing you its starboard side', ['A power-driven vessel heading straight at you', 'A vessel at anchor', 'A sailboat seen from astern'], 'Green only means you see its starboard side; with no masthead light above it, it’s under sail.'),
       ]),
     ],

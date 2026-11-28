@@ -23,7 +23,8 @@ export type BuoyKind =
   | 'control'
   | 'information'
 
-export type LightVessel = 'sail' | 'power' | 'anchor' | 'small'
+/** sail: hull sidelights + sternlight; tricolour: the same arcs in one masthead lantern; redgreen: hull lights plus all-round red over green at the masthead */
+export type LightVessel = 'sail' | 'tricolour' | 'redgreen' | 'power' | 'anchor' | 'small'
 
 export type ChartSym =
   | 'sounding'

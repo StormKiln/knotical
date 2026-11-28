@@ -3,7 +3,7 @@ import { meta } from './meta'
 import { ANCHORS, COB_RECOVERY, COIL_SECURING, COIL_STYLES, CURRENT_TERMS, POWER_HANDLING, TIDE_TERMS, VHF_BASICS, VHF_CALLS, VHF_WORDS } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { CurrentExplorer, TideExplorer } from '../components/widgets/Navigation'
-import { UnderPower } from '../components/widgets/Explainers'
+import { AnchorSequence, UnderPower } from '../components/widgets/Explainers'
 import { COBTriangle, DockLinesExplorer, EngineChecklist, KnotTimer, KNOTS, MaydayBuilder, ScopeCalculator } from '../components/widgets/Seamanship'
 import { DOCK_LINES } from '../visuals/DockLines'
 import { fill, inLesson, mc, multi, multiFrom, num, tf } from '../quiz/helpers'
@@ -293,6 +293,8 @@ export const anchoring: Section = {
       title: 'Setting and raising the anchor',
       body: (
         <>
+          <p>Step through it, then see what to do if the anchor drags.</p>
+          <AnchorSequence />
           <Steps
             items={['Pick your spot and approach slowly into the wind (or current).', 'Stop the boat. Lower the anchor to the bottom; don’t throw it.', 'Drift or reverse slowly back, paying out rode, until you have the scope you want.', 'Snub it (cleat it off) and let the boat pull it in.', 'Set it under power: back down gently, then to half throttle astern. It shouldn’t drag.', 'Take bearings or note transits on shore to check you aren’t dragging.']}
           />
@@ -327,6 +329,11 @@ export const anchoring: Section = {
       ...inLesson('scope', [
         mc('Why use some chain next to the anchor?', 'It keeps the pull low on the anchor and resists chafe on the bottom', ['It floats the rode up clear of rocks and weed on the bottom', 'It stretches to absorb the shock as the boat surges', 'It’s lighter to haul up than the same length of rope'], 'Chain’s weight keeps the pull on the anchor nearly horizontal, and it won’t chafe through on rocks or the anchor itself.'),
         mc('Why is nylon used for the rest of the rode?', 'It stretches to absorb shock loads', ['It sinks fast and lies flat on the bottom', 'It never chafes, even on rock or coral', 'It doesn’t stretch, so the boat swings less'], 'Nylon’s stretch cushions the snatch loads as the boat surges, which helps the anchor stay set.'),
+      ]),
+      ...inLesson('setting', [
+        { kind: 'order', prompt: 'Put the steps for anchoring in order.', items: ['Approach slowly into the wind', 'Stop the boat', 'Lower the anchor to the bottom', 'Fall back, paying out rode to the scope you want', 'Snub the rode and let the boat pull the anchor in', 'Back down to half throttle astern to set it', 'Take bearings to check you aren’t dragging'], explain: 'Into the wind, stop, lower (never throw), fall back to scope, snub so it bites, set it under power at half throttle astern, then take bearings or note a transit and recheck them.' },
+        fill('To avoid grounding at anchor, what two things do you consult before anchoring? The chart and the _____.', ['tide tables', 'tide table', 'tides', 'tide tables and chart', 'tide charts', 'tide and current tables', 'tables'], 'The handout’s answer: consult the chart and the tide tables, so you know there is enough water at low tide and enough rode out for high tide.', 'Type what you consult'),
+        fill('Your anchor is dragging. What is the first action?', ['increase scope', 'increase the scope', 'let out more rode', 'more scope', 'pay out more rode', 'let out more scope', 'more rode', 'let out more chain', 'let out more line', 'increase rode'], 'The handout’s first action for a dragging anchor: increase scope. If it still drags, re-set or re-anchor using the engine.', 'Type the action'),
       ]),
       ...inLesson('setting', [
         mc('How do you test the anchor under power?', 'Back down gradually to half throttle astern; it shouldn’t drag', ['Motor ahead at half throttle over the anchor to dig it in', 'Back down hard at full throttle the moment it touches', 'Pull the rode by hand until you feel the anchor bite'], 'Afloat item 12: set the anchor so it doesn’t drag when tested under engine power at half-throttle astern.'),

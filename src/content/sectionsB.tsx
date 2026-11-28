@@ -2,6 +2,8 @@ import type { Section } from './types'
 import { meta } from './meta'
 import { Callout, Legend, Recall, Steps, Figure } from '../components/ui'
 import { ColdWaterTimeline } from '../components/widgets/Safety'
+import { ColdWaterPositions, HypothermiaBody } from '../components/widgets/Hypothermia'
+import { FireClassSorter, FireTriangleExplorer, GasExplorer, RefuelSequence } from '../components/widgets/Fire'
 import { Flag } from '../visuals/ChartSymbol'
 import { fill, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
 
@@ -36,6 +38,7 @@ export const cold: Section = {
       body: (
         <>
           <p>Hypothermia is the body’s core temperature dropping below normal. It can creep up on a long cold, wet sail as well as after a swim.</p>
+          <HypothermiaBody />
           <Legend
             items={[
               ['Mild', 'Shivering, numb hands and feet, clumsiness, pale cold skin.'],
@@ -58,6 +61,7 @@ export const cold: Section = {
           <p>
             <strong>In cold water with a PFD:</strong> stay as still as you can, keep your clothes on (they trap water that warms up), and adopt the <strong>HELP</strong> position (Heat Escape Lessening Posture: knees drawn up to your chest, legs together, arms crossed tightly over your chest). With others, <strong>huddle</strong> together, chests touching, to share heat and be easier to spot.
           </p>
+          <ColdWaterPositions />
         </>
       ),
     },
@@ -115,6 +119,11 @@ export const cold: Section = {
         fill('Name one action that increases your survival time in cold water when you’re wearing a PFD.', ['stay still', 'stay as still as possible', 'keep still', 'dont move', 'keep your clothes on', 'keep clothing on', 'keep your clothing on', 'help', 'help position', 'adopt the help position', 'assume the help position', 'heat escape lessening posture', 'huddle', 'huddle together'], 'Handout answer: stay as still as possible, keep clothing on, assume the HELP position. With others, huddle.', 'One action'),
         fill('Name one sign of mild hypothermia (the handout gives two).', ['shivering', 'shiver', 'numbness', 'numb hands', 'numb feet', 'numb hands and feet', 'numbness of hands and feet', 'numbness of the hands and feet', 'clumsiness', 'clumsy'], 'Handout answer: shivering, and numbness of the hands and feet.', 'One sign'),
         mc('Several of you are in the water wearing PFDs. What is the best way to increase survival time?', 'Huddle together, chests touching', ['Spread out to search for help', 'Swim for shore separately', 'Take turns treading water'], 'Huddling shares body heat, protects the chest, helps morale, and a group is easier for rescuers to spot than single heads.'),
+        { ...fill('The area marked X on the figure is one of the main heat-loss areas in the handout answer. Name it.', ['groin', 'the groin', 'groin area', 'crotch'], 'The groin. The handout answer: the main heat-loss areas are the groin, and the armpits and sides of the chest. In HELP you press your legs together to protect it.', 'Name the area'), visual: { type: 'body', marks: [{ label: 'X', region: 'groin' }] } },
+        mc('Which lettered area on the figure is one of the main heat-loss areas in the handout answer?', 'Area B', ['Area A', 'Area C', 'Area D'], 'B: the armpits and sides of the chest. With the groin, they are the main heat-loss areas in the handout answer. The arms (A), legs (C) and feet (D) cool early, but they are not the answer, and you never warm them.', { type: 'body', marks: [{ label: 'A', region: 'arms' }, { label: 'B', region: 'armpits' }, { label: 'C', region: 'legs' }] }),
+        tf('A crew member has mild hypothermia. Putting a heat pack where the figure shows, on the forearm, is the right way to rewarm them.', false, 'Never warm the arms and legs: it opens their blood vessels and sends cold blood back to the core. Put heat packs on the core: chest, armpits and groin.', { type: 'body', pack: 'arms' }),
+        { ...fill('You’re alone in cold water wearing a PFD. Name the position shown.', ['help', 'help position', 'the help position', 'heat escape lessening posture', 'heat escape lessening position'], 'HELP, the Heat Escape Lessening Posture: knees drawn up to the chest, legs together, arms crossed tightly over the chest. It protects the groin, armpits and sides of the chest.', 'Name it'), visual: { type: 'posture', posture: 'help' } },
+        mc('Three of you are in cold water in PFDs, as shown. Why does this increase survival time?', 'You share body heat and protect each other’s chests', ['It keeps your arms working so you can swim to shore', 'It lets each of you take turns treading water to keep warm', 'It spreads you out so rescuers search a wider area'], 'The huddle: chests touching and arms around each other. You share heat, protect the heat-loss areas, keep spirits up, and a group is easier to spot than single heads.', { type: 'posture', posture: 'huddle' }),
       ]),
       ...inLesson('co', [
         fill('Name the colourless, odourless gas from engines, generators and heaters whose symptoms look like seasickness.', ['carbon monoxide', 'co'], 'Carbon monoxide (CO). Only a CO alarm detects it.', 'Name the gas'),
@@ -140,6 +149,7 @@ export const hazards: Section = {
       body: (
         <>
           <p>Fire needs fuel, heat and oxygen. On a boat there’s plenty of all three, and nowhere to walk away to.</p>
+          <FireTriangleExplorer />
           <Legend
             items={[
               ['Gasoline vapour', 'Heavier than air: it sinks into the bilge and waits for a spark.'],
@@ -150,9 +160,14 @@ export const hazards: Section = {
               ['Methane', 'Given off by the head (toilet) and holding tank. Often overlooked.'],
             ]}
           />
+          <GasExplorer />
           <p>
             <strong>Prevention:</strong> sniff and ventilate the bilge before starting a gas engine; fit a propane solenoid and sniffer and turn the gas off at the tank after use; maintain wiring and fuel lines; never leave the stove unattended; keep extinguishers charged and reachable.
           </p>
+          <p>
+            <strong>Fire classes:</strong> extinguishers are rated for the kind of fire. Class A is ordinary combustibles (wood, paper, cloth), class B is flammable liquids and gases, class C is electrical. The 5BC that Transport Canada requires covers B and C.
+          </p>
+          <FireClassSorter />
           <p>
             <strong>If fire breaks out:</strong>
           </p>
@@ -173,6 +188,7 @@ export const hazards: Section = {
       title: 'Safe refuelling and batteries',
       body: (
         <>
+          <RefuelSequence />
           <Steps
             items={[
               'Tie up securely. Get passengers off the boat.',
@@ -228,7 +244,12 @@ export const hazards: Section = {
         mc('Where should you aim a fire extinguisher?', 'At the base of the flames, sweeping side to side', ['At the top of the flames, where they are tallest', 'Into the thickest smoke, to cut off the oxygen', 'Straight down at the centre, holding it still'], 'The fuel is burning at the base. Spraying the flames or smoke wastes the extinguisher.'),
         fill('Name the FIRST action you should take if the boat catches fire.', ['sound an alarm and ensure crew safety', 'sound the alarm and ensure crew safety', 'sound an alarm', 'sound the alarm', 'raise the alarm', 'ensure crew safety', 'make sure the crew is safe', 'alert the crew', 'warn the crew'], 'Handout answer: sound an alarm and ensure crew safety. Then shut off fuel and power, turn the fire downwind and fight it at the base.', 'First action'),
         mc('A fire breaks out in the forepeak. How should you point the boat?', 'Stern to the wind, so the smoke blows forward, away from the cockpit', ['Bow to the wind, so the smoke blows aft over the stern', 'Beam to the wind, so the smoke blows off to one side', 'Bow to the wind, so the boat stops and the fire gets less air'], 'Put the fire downwind of the crew. With the fire forward and the crew aft, turn the stern to the wind so smoke and flames blow forward, away from you.'),
-        fill('Fire needs heat, oxygen and _____.', ['fuel'], 'The fire triangle: heat, oxygen and fuel. Remove any one and the fire goes out.'),
+        { ...fill('Fire needs heat, oxygen and _____.', ['fuel'], 'The fire triangle: heat, oxygen and fuel. Remove any one and the fire goes out.'), visual: { type: 'firetriangle', blank: 'fuel' } },
+        { ...fill('You shut the propane off at the tank and the stove fire dies. Which side of the fire triangle did you take away?', ['fuel', 'the fuel', 'fuel supply', 'gas', 'propane'], 'The fuel. Water takes away heat and an extinguisher or a lid smothers it (takes away oxygen); shutting off the supply starves it of fuel.', 'One side'), visual: { type: 'firetriangle' } },
+        mc('What class of fire is shown: smoking wiring behind the switch panel?', 'Class C: electrical', ['Class A: ordinary combustibles', 'Class B: flammable liquids and gases', 'Class D: burning metals'], 'Live electrical equipment is class C. Cut the power if you can, never use water, and use your BC extinguisher.', { type: 'burning', item: 'wiring' }),
+        { ...fill('Cockpit cushions and a sail bag are burning, as shown. Which class of fire is this? (Answer with the letter.)', ['a', 'class a'], 'Class A: ordinary combustibles such as cloth, wood and paper. Class B is flammable liquids and gases, class C is electrical.', 'Letter'), visual: { type: 'burning', item: 'cushions' } },
+        mc('A gas is collecting where the cutaway shows. Which is it most likely to be?', 'Hydrogen from the batteries', ['Propane from the stove supply', 'Gasoline vapour from the fuel tank', 'Carbon monoxide from the exhaust'], 'Hydrogen from charging batteries is lighter than air, so it rises and gathers high. Propane and gasoline vapour are heavier than air and sink into the bilge.', { type: 'gases', gas: 'hydrogen' }),
+        mc('Gas from a leak has pooled in the bilge, as the cutaway shows. Which is it most likely to be?', 'Propane from the stove supply', ['Hydrogen from the batteries', 'Methane from the holding tank', 'Carbon monoxide from the exhaust'], 'Propane is heavier than air: a leak flows down and pools in the bilge. Fit a solenoid and a sniffer, and turn it off at the tank after use.', { type: 'gases', gas: 'propane' }),
       ]),
       ...inLesson('refuel', [
         mc('Charging batteries gives off which explosive gas?', 'Hydrogen', ['Methane', 'Propane', 'Carbon monoxide'], 'Charging, especially overcharging, releases hydrogen. It’s explosive, so keep battery compartments ventilated and sparks away.'),
@@ -244,7 +265,8 @@ export const hazards: Section = {
         },
         multiFrom('Which are part of safe refuelling? (Select all that apply.)', ['Fill portable tanks on the dock', 'No smoking', 'Close hatches while fuelling', 'Ventilate before starting'], ['Leave the engine idling to save time', 'Fill the tank to the brim', 'Leave hatches open so vapour can escape'], 'Portable tanks are filled ashore, no smoking or flames, hatches closed while fuelling, and ventilate before starting. Leave room in the tank for fuel to expand.'),
         num('How long should you ventilate (run the blower) after refuelling before starting a gas engine?', 4, 'minutes', 'At least 4 minutes, then sniff the bilge. If you smell gasoline, don’t start.', 0),
-        mc('Why keep the fuel nozzle touching the fill pipe while filling?', 'To prevent a static spark', ['To fill faster', 'To stop water getting in', 'To measure how much fuel went in'], 'Metal-to-metal contact grounds the nozzle so static electricity can’t build up and spark in the fuel vapour.'),
+        mc('Why keep the fuel nozzle touching the fill pipe while filling, as shown?', 'To prevent a static spark', ['To fill faster', 'To stop water getting in', 'To measure how much fuel went in'], 'Metal-to-metal contact grounds the nozzle so static electricity can’t build up and spark in the fuel vapour.', { type: 'refuel', step: 4 }),
+        mc('The boat is closed up for refuelling, as shown. Why are the hatches and ports shut?', 'So fuel vapour can’t get below', ['So the fuel stays cool in the tank', 'So the blower can pull air from the dock', 'So static can’t build up in the cabin'], 'Gasoline vapour is heavier than air and would flow below and settle in the bilge. Open everything up again and ventilate after fuelling.', { type: 'refuel', step: 2 }),
       ]),
       ...inLesson('compass', [
         multiFrom('Which should be kept away from the compass? (Select all that apply.)', ['Mobile phones', 'Steel tools and knives', 'Speakers', 'Drink cans'], ['A paper chart', 'A wooden pencil', 'A plastic water bottle'], 'Anything magnetic, metallic (steel) or electrical deflects the compass. Paper, wood and plastic are fine.'),

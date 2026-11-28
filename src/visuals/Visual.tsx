@@ -13,6 +13,8 @@ import { heelState, plan } from './heel'
 import { LeeShoreChart } from './LeeShoreChart'
 import { QUIZ_BOAT, compass, COMPASS_WORD } from './leeShore'
 import { EmergencyScene } from './EmergencyScene'
+import { BodyView, PostureScene } from './Body'
+import { BurningItem, FireTriangle, GasCutaway, RefuelScene } from './Fire'
 
 export function PosView({ heading, size = 240 }: { heading: number; size?: number }) {
   return (
@@ -57,5 +59,17 @@ export function Visual({ spec }: { spec: VisualSpec }) {
       return <LeeShoreChart wind={spec.wind} boat={QUIZ_BOAT} showKinds={false} letters label={`Chart of a bay with shores A (north), B (east), C (south) and D (west), a boat in the middle, and the wind blowing from the ${COMPASS_WORD[compass(spec.wind)]}`} />
     case 'emergency':
       return <EmergencyScene id={spec.id} size={280} />
+    case 'body':
+      return <BodyView marks={spec.marks} pack={spec.pack} />
+    case 'posture':
+      return <PostureScene posture={spec.posture} animate={false} wisps={0} />
+    case 'firetriangle':
+      return <FireTriangle blank={spec.blank} />
+    case 'burning':
+      return <BurningItem item={spec.item} />
+    case 'gases':
+      return <GasCutaway gas={spec.gas} label="Cutaway of a sailboat showing where a gas is collecting" />
+    case 'refuel':
+      return <RefuelScene step={spec.step} />
   }
 }

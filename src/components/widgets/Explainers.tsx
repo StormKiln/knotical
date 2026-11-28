@@ -24,6 +24,7 @@ export const TelltaleTrim = deferred(() => import('./TelltaleTrim'), 480, 'the t
 export const SailPlanExplorer = deferred(() => import('./SailExplorer').then(m => ({ default: m.SailPlanExplorer })), 640, 'the headsail sizes diagram')
 export const FurlerExplorer = deferred(() => import('./SailExplorer').then(m => ({ default: m.FurlerExplorer })), 640, 'the roller furler diagram')
 export const SheetLeadExplorer = deferred(() => import('./SailExplorer').then(m => ({ default: m.SheetLeadExplorer })), 480, 'the jib sheet lead diagram')
+export const SailPartsExplorer = deferred(() => import('./SailExplorer').then(m => ({ default: m.SailPartsExplorer })), 700, 'the parts of sails diagram')
 export const ReefExplorer = deferred(() => import('./SailExplorer').then(m => ({ default: m.ReefExplorer })), 600, 'the jiffy reef diagram')
 
 /* sail-area explainers (#124) */

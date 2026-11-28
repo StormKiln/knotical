@@ -311,6 +311,12 @@ const SAIL_LABEL: Record<SailDiagramId, { prompt: string; explain: string; min: 
     min: 6,
     max: 6,
   },
+  sailparts: {
+    prompt: 'Name each numbered part of the sails. The circle magnifies the head of the mainsail.',
+    explain: 'Corners: head (top), tack (lower front), clew (lower back). Edges: luff (front, on its slides), leech (back, with the battens), foot (bottom). Cringles: the head cringle for the halyard, the Cunningham cringle above the tack, and a pair of reef cringles at luff and leech with the reef points between them. The mainsheet trims the main; the spinnaker flies ahead for downwind sailing. The ones you missed are listed above.',
+    min: 8,
+    max: 11,
+  },
   reef: {
     prompt: 'Name each numbered part of the mainsail with its first jiffy (slab) reef tied in.',
     explain: 'The first reef’s luff and leech cringles (grommets) are pulled tight down to the boom, the luff one hooked at the gooseneck and the leech one hauled down by the reefing line; the reef points are tied loosely round the gathered sail. The second reef’s cringles and points wait higher up. The ones you missed are listed above.',
@@ -336,3 +342,4 @@ export const labelSailPlan = () => labelSailDiagram('sailplan')
 export const labelFurler = () => labelSailDiagram('furler')
 export const labelSheetLead = () => labelSailDiagram('sheetlead')
 export const labelReef = () => labelSailDiagram('reef')
+export const labelSailParts = () => labelSailDiagram('sailparts')

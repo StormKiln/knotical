@@ -7,7 +7,7 @@ import type { Bounds } from './labelPins'
  * lessons and the label-the-diagram generators. Coordinates are in each diagram's own viewBox units.
  */
 
-export type SailDiagramId = 'sailplan' | 'furler' | 'sheetlead' | 'reef'
+export type SailDiagramId = 'sailplan' | 'furler' | 'sheetlead' | 'reef' | 'sailparts'
 
 export interface DiagramPart {
   id: string
@@ -160,6 +160,33 @@ export function reefRows(luff: number, leech: number) {
   return { luff1: row1 + depth * luff, leech1: row1 + depth * leech, luff2: row2 + depth * luff, leech2: row2 + depth * leech }
 }
 
+/* ---------- parts of sails: mainsail with its fittings, and a spinnaker set ---------- */
+
+export const MAIN = {
+  mastX: 300,
+  head: { x: 300, y: 44 },
+  tack: { x: 300, y: 462 },
+  clew: { x: 96, y: 462 },
+  /** control point of the leech's roach */
+  roach: { x: 150, y: 210 },
+  reefY: 384,
+  deckY: 528,
+}
+
+/** A point on the mainsail's leech at height y (the quadratic from head to clew, solved for y). */
+export function leechAt(y: number): Pt {
+  const { head, clew, roach } = MAIN
+  // y(t) = (1-t)^2 h + 2(1-t)t r + t^2 c
+  const a = head.y - 2 * roach.y + clew.y
+  const b = 2 * (roach.y - head.y)
+  const c = head.y - y
+  const t = Math.abs(a) < 1e-9 ? -c / b : (-b + Math.sqrt(b * b - 4 * a * c)) / (2 * a)
+  return { x: (1 - t) ** 2 * head.x + 2 * (1 - t) * t * roach.x + t * t * clew.x, y }
+}
+
+/** The inset that magnifies the head of the sail. */
+export const HEAD_INSET = { x: 140, y: 96, r: 64 }
+
 /* ---------- the registry ---------- */
 
 export interface SailDiagramInfo {
@@ -198,6 +225,27 @@ export const SAIL_DIAGRAMS: Record<SailDiagramId, SailDiagramInfo> = {
       { id: 'track', name: 'Track', def: 'The rail the fairlead car slides along, to move the sheet’s lead forward or aft.', x: 430, y: SHEET.deckY - 3, aka: ['fairlead track', 'jib track', 'genoa track', 'car track'] },
       { id: 'winch', name: 'Winch', def: 'The drum that gives you the power to haul the sheet in and hold it.', x: SHEET.winch.x, y: SHEET.winch.y - 6, aka: ['sheet winch', 'jib winch', 'primary winch'] },
       { id: 'cleat', name: 'Cleat', def: 'Holds the sheet once it is trimmed.', x: SHEET.cleat.x, y: SHEET.cleat.y - 4, aka: ['horn cleat'] },
+    ],
+  },
+  sailparts: {
+    title: 'the parts of the sails: a mainsail with its fittings, and a spinnaker',
+    viewBox: [20, 10, 660, 560],
+    parts: [
+      { id: 'head', name: 'Head', def: 'The top corner of the sail. The halyard attaches here.', x: MAIN.head.x - 6, y: MAIN.head.y + 6, aka: ['head of the sail'] },
+      { id: 'headcringle', name: 'Head cringle', def: 'The reinforced ring at the head (shown magnified) that the main halyard shackles to.', x: HEAD_INSET.x + 18, y: HEAD_INSET.y + 4, aka: ['head ring', 'halyard cringle'] },
+      { id: 'slides', name: 'Slides', def: 'Fittings along the luff that run up and down a track on the mast.', x: MAIN.mastX + 6, y: 180, aka: ['slide', 'sail slides', 'luff slides', 'mast slides'] },
+      { id: 'luff', name: 'Luff', def: 'The front edge of the sail, here running up the mast.', x: MAIN.mastX - 4, y: 280, aka: ['luff of the sail'] },
+      { id: 'leech', name: 'Leech', def: 'The back edge of the sail.', ...leechAt(300), aka: ['leach', 'leech of the sail'] },
+      { id: 'battens', name: 'Battens', def: 'Partial battens: short stiffeners in pockets along the leech that help it hold its shape.', ...{ x: leechAt(150).x + 24, y: 150 }, aka: ['partial battens', 'batten', 'partial batten'] },
+      { id: 'foot', name: 'Foot', def: 'The bottom edge of the sail, along the boom.', x: 200, y: MAIN.tack.y, aka: ['foot of the sail'] },
+      { id: 'tack', name: 'Tack', def: 'The lower front corner, fixed to the boom at the gooseneck.', x: MAIN.tack.x - 4, y: MAIN.tack.y + 4, aka: ['tack corner', 'tack of the sail'] },
+      { id: 'clew', name: 'Clew', def: 'The lower back corner; the outhaul pulls it out along the boom.', x: MAIN.clew.x + 6, y: MAIN.clew.y, aka: ['clew of the sail'] },
+      { id: 'cunningham', name: 'Cunningham cringle', def: 'A cringle in the luff just above the tack; the cunningham line pulls it down to tighten the luff.', x: MAIN.mastX + 8, y: 428, aka: ['cunningham', 'cunningham eye', 'cunningham grommet'] },
+      { id: 'luffreef', name: 'Luff reef cringle', def: 'The first reef’s cringle at the luff, pulled down to the gooseneck when you reef.', x: MAIN.mastX + 8, y: MAIN.reefY, aka: ['first reef luff cringle', '1st reef luff cringle', 'luff cringle', 'tack reef cringle'] },
+      { id: 'leechreef', name: 'Leech reef cringle', def: 'The first reef’s cringle at the leech, hauled down to the boom when you reef.', ...leechAt(MAIN.reefY), aka: ['first reef leech cringle', '1st reef leech cringle', 'leech cringle', 'clew reef cringle'] },
+      { id: 'reefpoints', name: 'Reef points', def: 'The row of short ties between the reef cringles, used to gather the loose sail after reefing.', x: 214, y: MAIN.reefY + 6, aka: ['reef point', 'reefing points', 'reef ties'] },
+      { id: 'mainsheet', name: 'Mainsheet', def: 'The line, usually through a block and tackle, that trims the mainsail in and out.', x: 128, y: 500, aka: ['main sheet', 'sheet'] },
+      { id: 'spinnaker', name: 'Spinnaker', def: 'The big, light, balloon-shaped downwind sail, flown in front of the boat (also called the kite).', x: 520, y: 250, aka: ['kite', 'spinnaker sail', 'spinaker', 'downwind sail', 'chute'] },
     ],
   },
   reef: {

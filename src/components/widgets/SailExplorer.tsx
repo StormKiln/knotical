@@ -70,4 +70,5 @@ export function SailExplorer({ id }: { id: SailDiagramId }) {
 export const SailPlanExplorer = () => <SailExplorer id="sailplan" />
 export const FurlerExplorer = () => <SailExplorer id="furler" />
 export const SheetLeadExplorer = () => <SailExplorer id="sheetlead" />
+export const SailPartsExplorer = () => <SailExplorer id="sailparts" />
 export const ReefExplorer = () => <SailExplorer id="reef" />

@@ -1,6 +1,6 @@
 import type { Section } from './types'
 import { meta } from './meta'
-import { BY_THE_LEE, DIRS, PFD_CARE, SAIL_ALIASES, SAIL_TERMS } from './terms'
+import { BY_THE_LEE, DIRS, PFD_CARE, RECOMMENDED_GEAR, SAIL_ALIASES, SAIL_TERMS } from './terms'
 import { Callout, Figure, Legend, Recall, Steps } from '../components/ui'
 import { AnatomyExplorer, PointsOfSailDial } from '../components/widgets/Sailing'
 import { RigExplorer } from '../components/widgets/RigExplorer'
@@ -853,6 +853,25 @@ export const gear: Section = {
       ),
     },
     {
+      id: 'recommended',
+      title: 'Sail Canada recommended equipment',
+      body: (
+        <>
+          <p>The Transport Canada list is the legal minimum. Sail Canada recommends more for a cruising boat. Keep the two lists apart in your head: the items below are <strong>recommended</strong>, not required. Two of them overlap: a radar reflector and a compass are required (with exceptions), and the recommendation goes further, to a well-mounted reflector and a compass with a current deviation card.</p>
+          <Legend items={RECOMMENDED_GEAR} />
+          <Callout tone="note" title="Where to read more">
+            <p>
+              Harness fit and stowage: <Link to={{ pathname: '/s/distress', search: '?lesson=harness' }}>harnesses and lifelines</Link>. Radar reflector mounting and the deviation card: <Link to={{ pathname: '/s/hazards', search: '?lesson=compass' }}>compass and radar reflector</Link>. The publications: <Link to={{ pathname: '/s/regs', search: '?lesson=acts' }}>acts, regulations and publications</Link>. The ROC(M) and weather channels: <Link to={{ pathname: '/s/radio', search: '?lesson=basics' }}>VHF basics</Link>. Softwood plugs: <Link to={{ pathname: '/s/gear', search: '?lesson=stowage' }}>stowage</Link>.
+            </p>
+          </Callout>
+          <p>
+            <strong>Emergency steering</strong> is worth a practice run at the dock. On many boats the emergency tiller is awkward to fit, and you don’t want to discover that when the steering has failed in a blow.
+          </p>
+          <Recall title="Sail Canada recommended equipment: test yourself" items={RECOMMENDED_GEAR.map(([term]) => term)} />
+        </>
+      ),
+    },
+    {
       id: 'pfd',
       title: 'PFDs and heaving lines: care, testing and use',
       body: (
@@ -924,6 +943,14 @@ export const gear: Section = {
         tf('A 9–12 m sailboat may carry either a heaving line or a lifebuoy, like a 6–9 m boat.', false, 'Over 9 m you need both: a 15 m buoyant heaving line and a lifebuoy attached to a 15 m buoyant line. Under 9 m, either one is enough.'),
         multiFrom('Which are on the Transport Canada list for a 6–9 m sailboat? (Select all that apply.)', ['A properly sized PFD or lifejacket for each person', 'A watertight flashlight', 'A bailer or manual bilge pump', 'A sound-signalling device'], ['A life raft', 'A VHF radio', 'An EPIRB', 'A 30 m anchor rode'], 'The 6–9 m list: PFDs, heaving line or lifebuoy, reboarding device (freeboard over 0.5 m), paddle or anchor with 15 m rode, bailer or manual pump, watertight flashlight, 6 flares, sound-signalling device, navigation lights, compass, radar reflector, and 5BC extinguisher(s). A VHF, EPIRB and life raft aren’t required.'),
         { kind: 'match', prompt: 'Match each item to its 6–9 m requirement.', pairs: [['Heaving line', 'Buoyant, 15 m (or a lifebuoy on a 15 m line)'], ['Flares', '6 (no more than 2 smoke)'], ['Fire extinguisher', '5BC'], ['Anchor', '15 m of rode (or a paddle instead)']], explain: '6–9 m sailboat: a 15 m buoyant heaving line or a lifebuoy on a 15 m line; 6 flares, no more than 2 of them smoke; a 5BC extinguisher if it has a motor; an anchor with 15 m of rode or a manual propelling device.' },
+      ]),
+      ...inLesson('recommended', [
+        mc('Which of these is on Sail Canada’s recommended list, but not on the Transport Canada required list?', 'A first-aid kit', ['A watertight flashlight', 'A sound-signalling device', 'A bailer or manual bilge pump'], 'A first-aid kit is recommended (check it regularly and stock it for your conditions). The flashlight, sound signal and bailer are all Transport Canada requirements.'),
+        tf('Sail Canada recommends carrying a spare bulb and batteries for your headlamp or personal light.', true, 'A personal light is handy and can flash SOS, but only if it works: carry spares.'),
+        fill('Name the non-electronic way to measure the depth of water.', ['lead line', 'leadline', 'a lead line', 'sounding line', 'lead and line', 'lead'], 'A lead line: a weighted, marked line dropped to the bottom. Sail Canada recommends a depth sounder or a lead line.', 'Name it'),
+        mc('What does Sail Canada recommend about the emergency steering?', 'Know where it is and try fitting it before you need it', ['Leave it sealed in its bag until a real emergency', 'Only fit it with the engine running', 'Replace it with a spare tiller rope'], 'Many setups are awkward. Find it, try it at the dock, and improve it if it’s hard to use.'),
+        tf('Sail Canada’s recommended equipment includes at least one qualified crew member.', true, 'A second person who can sail the boat and help in an emergency is on the recommended list.'),
+        mc('Why carry spare parts and a good multi-tool?', 'To fix a critical failure underway, with tools that save space', ['Because Transport Canada requires a tool kit aboard', 'So you can skip the pre-sail checks', 'To replace the required safety equipment'], 'Keep spares of critical parts; a good multi-tool does many jobs in little space. They’re recommended, not required.'),
       ]),
       ...inLesson('pfd', [
         mc('What is the recommended way to test a PFD’s buoyancy?', 'Wear it in chest-deep water, knees bent, and check it floats your chin clear', ['Hang a 10 kg weight from it in a pool and see if it stays afloat', 'Squeeze the foam to check no air escapes, then hang it to dry', 'Throw it into the water and check that it floats high and level'], 'Test it on you: fastened, in chest-deep water, knees bent, floating on your back. It should hold your chin clear so you can breathe easily. Inflatables also need the manufacturer’s checks.'),

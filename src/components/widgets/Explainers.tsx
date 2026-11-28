@@ -35,3 +35,5 @@ export const HeadsailWind = deferred(() => import('./FurlReef').then(m => ({ def
 /* cloud atlas and cumulus life cycle (#212) */
 export const CloudExplorer = deferred(() => import('./CloudAtlas').then(m => ({ default: m.CloudExplorer })), 900, 'the cloud atlas')
 export const CumulusLifeCycle = deferred(() => import('./CloudAtlas').then(m => ({ default: m.CumulusLifeCycle })), 640, 'the cumulus life cycle')
+/* thunderstorm / squall-line approach (#214) */
+export const SquallApproach = deferred(() => import('./Squall'), 900, 'the thunderstorm approach explainer')

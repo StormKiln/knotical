@@ -7,6 +7,7 @@ import { LightsExplorer, NightIdDrill, RowTrainer, SetYourLights, SoundSignals }
 import { SteadyBearing } from '../components/widgets/Bearing'
 import { BalloonPuzzle } from '../components/widgets/Fleet'
 import { WindScale, windCategory } from '../components/widgets/Safety'
+import { SquallApproach } from '../components/widgets/Explainers'
 import { CapacityPlateFigure } from '../visuals/CapacityPlate'
 import { SpeedZone } from '../visuals/SpeedZone'
 import { SHORE_KMH, SHORE_M, SHORE_RULE_WATERS, WATERS, shoreLegal, shoreVerdict } from '../visuals/speedRule'
@@ -905,6 +906,9 @@ export const weather: Section = {
           <Callout tone="local" title="Around Ottawa (to confirm with your instructor)">
             <p>On Lac Deschênes, storms usually arrive from the west or north-west across the river. Expect gusts and sudden shifts close to wooded or built-up shores.</p>
           </Callout>
+          <h3>Watch one come in</h3>
+          <p>Step through a thunderstorm approaching across open water, from the first towers in the west to the gust front and the rain. Decide at each stage what to do, and see what the gust front does to a boat that kept its sails up.</p>
+          <SquallApproach />
           <Recall title="Signs of deteriorating weather" items={['High cirrus clouds thickening and lowering', 'A halo around the sun or moon', 'Backing wind (shifting anticlockwise)', 'A falling barometer', 'Cumulus clouds building upwards']} />
         </>
       ),
@@ -1006,6 +1010,14 @@ export const weather: Section = {
         { ...mc('A thunderstorm is approaching. What is the first thing to do with the sails?', 'Get all sail down quickly', ['Reef the main and keep sailing', 'Shake out any reef to reach shelter faster', 'Ease the sheets and wait for the first gust'], 'Course slide 15: at the approach of a thunderstorm, get all sails down quickly and motor. The gust front arrives too fast and too hard to sail through.'), key: 'deck5:ts-sails' },
         { ...mc('In the lake areas of central Canada, thunderstorms are most often…', 'An afternoon event', ['An early-morning event', 'A midnight event', 'A winter event'], 'Course slide 15: they usually occur in the afternoon, after the day’s heating, and less often on the Atlantic and Pacific coasts.'), key: 'deck5:ts-afternoon' },
         tf('Fog only forms in the early morning.', false, 'Fog can form any time warm, moist air passes over colder water (or cold air over warmer water), and it can roll in quickly.'),
+      ]),
+      // the thunderstorm approach explainer (#214): picture questions from its stages, and the order of the signs
+      ...inLesson('local', [
+        { ...mc('You’re sailing and see this to the west, with a dark line of ruffled water under the cloud racing towards you, and the breeze has just died. What is about to happen?', 'A gust front: a sudden blast of strong wind', ['A long spell of calm, settled weather', 'Thick fog rolling in for the afternoon', 'A slow, steady build of the sea breeze'], 'The calm before the storm, then the dark line of water: the cold outflow from the thunderstorm (the gust front) is minutes away, with violent gusts and a big wind shift, then rain.', { type: 'squall', step: 2 }), key: 'squall:next' },
+        { ...mc('An anvil is spreading towards you and your AM radio crackles with static. What should you do now?', 'Get the sails down, motor on, PFDs on, hatches shut', ['Keep sailing: it’s still sunny where you are', 'Reef the main and carry on to windward', 'Head under full sail for the nearest lee shore'], 'Course slide 15: at the approach of a thunderstorm, get all sail down quickly. Do it now, while it’s still calm enough to work on deck.', { type: 'squall', step: 1 }), key: 'squall:do' },
+        { ...mc('These towers are building fast in the west. Roughly how long have you got before the thunderstorm arrives?', 'About 15 to 30 minutes', ['About 6 to 24 hours', 'A few seconds', 'Two or three hours'], 'Course slide 13: an approaching thunderstorm gives about 15 to 30 minutes of warning. Use it to get the sails down and head for shelter.', { type: 'squall', step: 0 }), key: 'squall:time-towers' },
+        { ...mc('The wind has died and a line of dark water and whitecaps is racing across the lake towards you. How much warning is left?', 'Minutes', ['About 15 to 30 minutes', 'About an hour', 'Half a day'], 'The dark line is the gust front itself, arriving: minutes at most. If a sail is still up, get it down now.', { type: 'squall', step: 2 }), key: 'squall:time-line' },
+        { kind: 'order', prompt: 'Put the signs of an approaching thunderstorm in the order you’d usually see them.', items: ['Towering cloud building in the west', 'Anvil spreading overhead and static on the radio', 'The wind dies: the calm before the storm', 'A dark line of water racing towards you', 'Violent gusts, then heavy rain'], explain: 'Course slides 8–15: cumulus grows into towers (congestus), then a cumulonimbus with an anvil; static on the radio; a wind shift and a calm; a fast-approaching line of dark water; then the gust front, rain and lightning. Get the sails down at the first signs.', key: 'squall:order' },
       ]),
     ],
   },

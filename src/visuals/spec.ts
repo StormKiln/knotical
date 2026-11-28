@@ -102,6 +102,8 @@ export type VisualSpec =
   | { type: 'speedzone'; dist: number; kmh: number }
   /** a close-up of one cloud from the cloud atlas (#212) */
   | { type: 'cloud'; cloud: CloudId }
+  /** one stage of the thunderstorm / squall-line approach (index into SQUALL_STAGES), under full sail (#214) */
+  | { type: 'squall'; step: number }
 
 /** A small harbour-entrance chart for the preferred-channel question: drawn returning from sea (bottom to top). */
 export interface ChannelSpec {

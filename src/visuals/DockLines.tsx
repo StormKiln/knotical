@@ -76,7 +76,7 @@ export function DockLines({ highlight, onPick }: { highlight?: string; onPick?: 
       ))}
       {DOCK_LINES.map(l => (
         <g key={l.id} className={`dockline${highlight === l.id ? ' on' : ''}`} onClick={() => onPick?.(l.id)} role="button" tabIndex={onPick ? 0 : -1} aria-label={l.name} onKeyDown={e => e.key === 'Enter' && onPick?.(l.id)}>
-          <path d={l.d} fill="none" stroke="transparent" strokeWidth="16" />
+          <path d={l.d} fill="none" stroke="transparent" strokeWidth="32" />
           <path d={l.d} fill="none" stroke={l.color} strokeWidth={highlight === l.id ? 5 : 3} strokeLinecap="round" />
         </g>
       ))}

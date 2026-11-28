@@ -15,7 +15,7 @@ const INK = '#1c2733'
 /** Side view of a small cruising sloop with tappable hotspots. */
 export function BoatProfile({ active, onPick, anonymous, reveal, show }: Props) {
   return (
-    <svg viewBox="80 20 680 590" className="boat-profile" role="group" aria-label="Diagram of a sailboat">
+    <svg viewBox="80 20 680 590" className="boat-profile" role="group" aria-label={anonymous ? 'Diagram of a sailboat. Use the list above to choose your answer.' : 'Diagram of a sailboat'}>
       <defs>
         <linearGradient id="sea" x1="0" x2="0" y1="0" y2="1">
           <stop offset="0" stopColor="#cfe6f3" />
@@ -120,9 +120,8 @@ export function BoatProfile({ active, onPick, anonymous, reveal, show }: Props) 
             key={p.id}
             className={`hotspot${isActive ? ' active' : ''}${isCorrect ? ' correct' : ''}${isWrong ? ' wrong' : ''}`}
             transform={`translate(${p.x} ${p.y})`}
-            role="button"
-            tabIndex={onPick ? 0 : -1}
-            aria-label={anonymous ? 'Part of the boat' : p.name}
+            // quiz mode: the names are hidden, so 16 identical stops would be useless; the list is the keyboard route
+            {...(anonymous ? { 'aria-hidden': true } : { role: 'button', tabIndex: onPick ? 0 : -1, 'aria-label': p.name })}
             onClick={() => onPick?.(p.id)}
             onKeyDown={e => {
               if (e.key === 'Enter' || e.key === ' ') {
@@ -131,7 +130,7 @@ export function BoatProfile({ active, onPick, anonymous, reveal, show }: Props) 
               }
             }}
           >
-            <circle r="26" className="hs-hit" />
+            <circle r="36" className="hs-hit" />
             <circle r="8" className="hs-dot" />
             {(isActive || isCorrect) && !anonymous && <circle r="13" className="hs-ring" />}
             {isCorrect && anonymous && <circle r="13" className="hs-ring" />}

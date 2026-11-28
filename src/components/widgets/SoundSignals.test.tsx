@@ -41,21 +41,21 @@ describe('SoundSignals', () => {
   it('shares one AudioContext across plays and mounts, and silences the previous signal before the next', async () => {
     const user = userEvent.setup()
     const first = render(<SoundSignals />)
-    await user.click(screen.getByRole('button', { name: 'Play One short' }))
+    await user.click(screen.getByRole('button', { name: /^One short\b/ }))
     const firstOscs = [...made.oscs]
     expect(firstOscs.length).toBeGreaterThan(0)
-    await user.click(screen.getByRole('button', { name: 'Play Two prolonged' }))
+    await user.click(screen.getByRole('button', { name: /^Two prolonged\b/ }))
     for (const o of firstOscs) expect(o.stop).toHaveBeenCalled() // the first signal was stopped, not layered over
     first.unmount()
     render(<SoundSignals />)
-    await user.click(screen.getByRole('button', { name: 'Play One prolonged' }))
+    await user.click(screen.getByRole('button', { name: /^One prolonged In fog/ }))
     expect(made.contexts).toBe(1)
   })
 
   it('stops everything when the widget unmounts', async () => {
     const user = userEvent.setup()
     const { unmount } = render(<SoundSignals />)
-    await user.click(screen.getByRole('button', { name: 'Play Two prolonged' }))
+    await user.click(screen.getByRole('button', { name: /^Two prolonged\b/ }))
     const oscs = [...made.oscs]
     const before = made.disconnected
     unmount()

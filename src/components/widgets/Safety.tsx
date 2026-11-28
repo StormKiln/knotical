@@ -168,7 +168,7 @@ export function WindScale() {
         <span>
           Wind speed <strong>{kn} knots</strong> ({Math.round(kn * 1.852)} km/h)
         </span>
-        <input type="range" min={0} max={70} value={kn} onChange={e => setKn(+e.target.value)} aria-label="Wind speed in knots" />
+        <input type="range" min={0} max={70} value={kn} onChange={e => setKn(+e.target.value)} aria-label="Wind speed in knots" aria-valuetext={`${kn} knots, ${cat.name}`} />
       </label>
       <div className={`ws-readout ${cat.tone}`}>
         <p className="ws-cat">{cat.name}</p>

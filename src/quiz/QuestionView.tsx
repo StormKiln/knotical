@@ -3,6 +3,7 @@ import { Reorder } from 'framer-motion'
 import type { Fill, Match, Multi, Order, Question } from './types'
 import { gradeFill, gradeMatch, gradeMulti, gradeOrder, gradeTf } from './grade'
 import { shuffle, shuffleMoved } from '../lib/random'
+import { useRovingRadios } from '../lib/roving'
 import { Visual } from '../visuals/Visual'
 import { BoatProfile } from '../visuals/BoatProfile'
 import { PARTS } from '../content/parts'
@@ -52,8 +53,9 @@ export function QuestionView({ q, locked, reveal, onAnswer, focusPrompt }: Props
 function Choices({ options, correct, locked, reveal, onPick }: { options: string[]; correct: number[]; locked: boolean; reveal: boolean; onPick: (i: number) => void }) {
   const [picked, setPicked] = useState<number | null>(null)
   const numeric = options.some(o => /\bBoat [AB]\b/.test(o))
+  const roving = useRovingRadios(-1, false)
   return (
-    <div className="choices" role="radiogroup">
+    <div className="choices" role="radiogroup" aria-label="Answer options" {...roving.group}>
       {options.map((o, i) => {
         let cls = 'opt'
         if (locked) {
@@ -68,6 +70,7 @@ function Choices({ options, correct, locked, reveal, onPick }: { options: string
             role="radio"
             aria-checked={picked === i}
             disabled={locked}
+            {...roving.item(i)}
             onClick={() => {
               setPicked(i)
               onPick(i)
@@ -130,12 +133,13 @@ function MultiView({ q, locked, reveal, onAnswer }: { q: Multi } & Omit<Props, '
   )
 }
 
-const PAIR_COLORS = ['#0f3a5c', '#b0157a', '#1f8a4c', '#e8731a', '#6a4bc4', '#d2232a']
+const PAIR_COLORS = ['#0f3a5c', '#b0157a', '#176c3b', '#b34f0a', '#6a4bc4', '#d2232a']
 
 function MatchView({ q, locked, reveal, onAnswer }: { q: Match } & Omit<Props, 'q'>) {
   const rights = useMemo(() => shuffleMoved(q.pairs.map(p => p[1])), [q])
   const [left, setLeft] = useState<number | null>(null)
   const [pairs, setPairs] = useState<Record<number, number>>({}) // leftIdx -> rightIdx
+  const [note, setNote] = useState('')
   const pairOfRight = (r: number) => Object.entries(pairs).find(([, v]) => v === r)?.[0]
   const tapRight = (r: number) => {
     if (locked) return
@@ -145,7 +149,8 @@ function MatchView({ q, locked, reveal, onAnswer }: { q: Match } & Omit<Props, '
         const n = { ...pairs }
         delete n[+existing]
         setPairs(n)
-      }
+        setNote(`${q.pairs[+existing][0]} and ${rights[r]} are no longer matched.`)
+      } else setNote('Choose an item on the left first.')
       return
     }
     const n = { ...pairs }
@@ -153,6 +158,7 @@ function MatchView({ q, locked, reveal, onAnswer }: { q: Match } & Omit<Props, '
     n[left] = r
     setPairs(n)
     setLeft(null)
+    setNote(`${q.pairs[left][0]} matched with ${rights[r]}.`)
   }
   const complete = Object.keys(pairs).length === q.pairs.length
   const submit = () => {
@@ -167,9 +173,18 @@ function MatchView({ q, locked, reveal, onAnswer }: { q: Match } & Omit<Props, '
             const paired = pairs[i] !== undefined
             const ok = locked && reveal ? rights[pairs[i]] === q.pairs[i][1] : null
             return (
-              <button key={i} className={`match-item${left === i ? ' sel' : ''}${paired ? ' paired' : ''}${ok === true ? ' correct' : ok === false ? ' wrong' : ''}`} style={paired ? { borderColor: PAIR_COLORS[i % PAIR_COLORS.length] } : undefined} onClick={() => !locked && setLeft(left === i ? null : i)} disabled={locked} aria-pressed={left === i}>
-                {paired && <span className="pair-dot" style={{ background: PAIR_COLORS[i % PAIR_COLORS.length] }} />}
+              <button key={i} className={`match-item${left === i ? ' sel' : ''}${paired ? ' paired' : ''}${ok === true ? ' correct' : ok === false ? ' wrong' : ''}`} style={paired ? { borderColor: PAIR_COLORS[i % PAIR_COLORS.length] } : undefined} onClick={() => {
+                if (locked) return
+                setLeft(left === i ? null : i)
+                setNote(left === i ? '' : `${l} selected. Now choose its match on the right.`)
+              }} disabled={locked} aria-pressed={left === i}>
+                {paired && (
+                  <span className="pair-dot" style={{ background: PAIR_COLORS[i % PAIR_COLORS.length] }} aria-hidden>
+                    {i + 1}
+                  </span>
+                )}
                 {l}
+                {paired && <span className="sr-only">, matched with {rights[pairs[i]]}</span>}
                 {ok === false && <span className="match-fix">→ {q.pairs[i][1]}</span>}
               </button>
             )
@@ -180,13 +195,21 @@ function MatchView({ q, locked, reveal, onAnswer }: { q: Match } & Omit<Props, '
             const li = pairOfRight(j)
             return (
               <button key={j} className={`match-item right${li !== undefined ? ' paired' : ''}`} style={li !== undefined ? { borderColor: PAIR_COLORS[+li % PAIR_COLORS.length] } : undefined} onClick={() => tapRight(j)} disabled={locked}>
-                {li !== undefined && <span className="pair-dot" style={{ background: PAIR_COLORS[+li % PAIR_COLORS.length] }} />}
+                {li !== undefined && (
+                  <span className="pair-dot" style={{ background: PAIR_COLORS[+li % PAIR_COLORS.length] }} aria-hidden>
+                    {+li + 1}
+                  </span>
+                )}
                 {r}
+                {li !== undefined && <span className="sr-only">, matched with {q.pairs[+li][0]}</span>}
               </button>
             )
           })}
         </div>
       </div>
+      <p className="sr-only" role="status" aria-live="polite">
+        {note}
+      </p>
       {!locked && (
         <button className="btn submit" onClick={submit} disabled={!complete}>
           Check answer
@@ -297,10 +320,9 @@ function HotspotView({ target, locked, reveal, onAnswer }: { target: string } & 
   const sorted = useMemo(() => [...PARTS].sort((a, b) => a.name.localeCompare(b.name)), [])
   return (
     <div className="q-boat">
-      <BoatProfile anonymous onPick={pick} active={!reveal ? picked : null} reveal={locked && reveal ? { correct: target, picked } : undefined} />
       {!locked && (
         <div className="hotspot-list">
-          <label htmlFor="hotspot-choice">Or choose from a list</label>
+          <label htmlFor="hotspot-choice">Prefer the keyboard or a screen reader? Choose from the list.</label>
           <select id="hotspot-choice" value={choice} onChange={e => setChoice(e.target.value)}>
             <option value="">Choose a part…</option>
             {sorted.map(p => (
@@ -314,6 +336,7 @@ function HotspotView({ target, locked, reveal, onAnswer }: { target: string } & 
           </button>
         </div>
       )}
+      <BoatProfile anonymous onPick={pick} active={!reveal ? picked : null} reveal={locked && reveal ? { correct: target, picked } : undefined} />
     </div>
   )
 }

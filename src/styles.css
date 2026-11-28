@@ -577,8 +577,46 @@ strong.starboard {
   font-weight: 600;
   color: var(--magenta) !important;
 }
+.toc-progress {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.toc-done {
+  margin-left: 6px;
+  font-weight: 600;
+  color: var(--port-text);
+}
 .lesson {
   margin-bottom: 64px;
+}
+.lesson-check {
+  margin-top: 32px;
+  padding: 18px 20px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--contour);
+  border-radius: var(--r-md);
+  font-family: var(--ui);
+}
+.lesson-check p {
+  max-width: 68ch;
+}
+.lesson-check-title {
+  margin: 0 0 6px;
+  font-size: 20px;
+  color: var(--navy);
+  outline-offset: 4px;
+}
+.lesson-check .q-prompt {
+  font-family: var(--serif);
+}
+.lesson-check .btn.next {
+  margin-top: 14px;
+}
+.lesson-check-score {
+  font-weight: 600;
 }
 .lesson h2 {
   font-size: 2rem;

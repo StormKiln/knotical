@@ -63,6 +63,26 @@ export const PARTS: Part[] = [
   { id: 'outhaul', name: 'Outhaul', def: 'The line that pulls the clew of the mainsail out along the boom to tension the foot.', x: 214, y: 356, group: 'sail' },
 ]
 
+/** Radius of each dot's tap area in the diagram (SVG units). */
+export const HIT_RADIUS = 36
+
+/**
+ * The part whose dot is nearest to (x, y), if any is within `HIT_RADIUS`. Tap areas overlap where dots
+ * sit close together, so a tap resolves to the nearest dot rather than to whichever area is on top.
+ */
+export function nearestPart<T extends { x: number; y: number }>(parts: readonly T[], x: number, y: number): T | null {
+  let best: T | null = null
+  let bd = HIT_RADIUS
+  for (const p of parts) {
+    const d = Math.hypot(p.x - x, p.y - y)
+    if (d <= bd) {
+      best = p
+      bd = d
+    }
+  }
+  return best
+}
+
 export const MORE_TERMS: [string, string][] = [
   ['Beam', 'The widest part of the boat, or its width.'],
   ['Self-bailing cockpit', 'A cockpit with its floor above the waterline and drains, so water empties overboard on its own.'],

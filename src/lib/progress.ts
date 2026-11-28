@@ -4,12 +4,14 @@ export interface Progress {
   best: Record<string, number>
   attempts: Record<string, number>
   visited: Record<string, boolean>
+  /** best "check yourself" result per lesson (key `<section>/<lesson>`, percent); kept apart from the section quiz scores */
+  checks: Record<string, number>
   last?: string
   examBest?: number
 }
 
 const KEY = 'knotical:v1'
-const empty = (): Progress => ({ best: {}, attempts: {}, visited: {} })
+const empty = (): Progress => ({ best: {}, attempts: {}, visited: {}, checks: {} })
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const clampPct = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(100, Math.max(0, v)) : undefined)
@@ -38,6 +40,7 @@ export function parseProgress(raw: string | null): Progress {
     best: mapValues(data.best, clampPct),
     attempts: mapValues(data.attempts, x => (typeof x === 'number' && Number.isInteger(x) && x >= 0 ? x : undefined)),
     visited: mapValues(data.visited, x => (x === true ? true : undefined)),
+    checks: mapValues(data.checks, clampPct),
   }
   if (typeof data.last === 'string') p.last = data.last
   const exam = clampPct(data.examBest)
@@ -75,6 +78,9 @@ function save(next: Progress) {
   listeners.forEach(l => l())
 }
 
+/** The current progress, outside React. */
+export const getProgress = () => state
+
 export function useProgress() {
   return useSyncExternalStore(
     l => {
@@ -99,12 +105,20 @@ export function recordScore(id: string, pct: number) {
   })
 }
 
+/** Record a lesson checkpoint. Deliberately leaves `best`, `attempts` and `last` (the section quiz record) alone. */
+export const checkKey = (sectionId: string, lessonId: string) => `${sectionId}/${lessonId}`
+
+export function recordCheck(sectionId: string, lessonId: string, pct: number) {
+  const k = checkKey(sectionId, lessonId)
+  save({ ...state, checks: { ...state.checks, [k]: Math.max(state.checks[k] ?? 0, pct) } })
+}
+
 export function recordExam(pct: number) {
   save({ ...state, examBest: Math.max(state.examBest ?? 0, pct) })
 }
 
 export function resetProgress() {
-  save({ best: {}, attempts: {}, visited: {} })
+  save({ best: {}, attempts: {}, visited: {}, checks: {} })
 }
 
 export const PASS = 70

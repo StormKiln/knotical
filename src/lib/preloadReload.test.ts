@@ -23,10 +23,29 @@ describe('reloadOnce', () => {
     expect(reload).toHaveBeenCalledTimes(2)
   })
 
-  it('never reloads when storage is unavailable (cannot guard against loops)', () => {
+  it('with storage blocked (null), falls back to a URL marker: one reload, then none', () => {
+    const reload = vi.fn()
+    expect(reloadOnce(reload, null, 1000, '')).toBe(true)
+    expect(reload).toHaveBeenCalledWith(1000)
+    // the reloaded page carries ?_r=1000 and the chunk is still missing
+    expect(reloadOnce(reload, null, 5000, '?_r=1000')).toBe(false)
+    expect(reload).toHaveBeenCalledTimes(1)
+    // a later deploy, after the window, may reload again
+    expect(reloadOnce(reload, null, 1000 + 120_000, '?_r=1000')).toBe(true)
+  })
+
+  it('falls back to the URL marker when storage throws', () => {
     const reload = vi.fn()
     const broken = { getItem: () => { throw new Error('blocked') }, setItem: () => {} }
-    expect(reloadOnce(reload, broken)).toBe(false)
-    expect(reload).not.toHaveBeenCalled()
+    expect(reloadOnce(reload, broken, 1000, '')).toBe(true)
+    expect(reloadOnce(reload, broken, 2000, '?_r=1000')).toBe(false)
+    expect(reload).toHaveBeenCalledTimes(1)
+  })
+
+  it('falls back when writes silently do not persist', () => {
+    const reload = vi.fn()
+    const amnesiac = { getItem: () => null, setItem: () => {} }
+    expect(reloadOnce(reload, amnesiac, 1000, '')).toBe(true)
+    expect(reloadOnce(reload, amnesiac, 2000, '?_r=1000')).toBe(false)
   })
 })

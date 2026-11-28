@@ -37,8 +37,8 @@ export function fill(prompt: string, accept: string[], explain?: string, placeho
  * (first = the display name); the number of blanks is `answers.length`. `noun` names what each blank holds.
  *   list('Name the three kinds of standing rigging.', [['forestay'], ['backstay'], ['shrouds', 'shroud']], 'why…', { noun: 'stay or wire' })
  */
-export function list(prompt: string, answers: string[][], explain?: string, opts: { noun?: string; key?: string; visual?: VisualSpec } = {}): ListQ {
-  return { kind: 'list', prompt, answers, explain, noun: opts.noun, key: opts.key, visual: opts.visual }
+export function list(prompt: string, answers: string[][], explain?: string, opts: { noun?: string; key?: string; visual?: VisualSpec; pick?: number } = {}): ListQ {
+  return { kind: 'list', prompt, answers, explain, noun: opts.noun, key: opts.key, visual: opts.visual, pick: opts.pick }
 }
 
 export function num(prompt: string, value: number, unit: string, explain?: string, tol = 0.05): Fill {
@@ -263,7 +263,7 @@ export function questionKey(q: Question): string {
       body = q.pins.map(p => p.id).sort().join(',')
       break
     case 'list':
-      body = q.answers.map(a => normalize(a[0])).sort().join('|')
+      body = q.answers.map(a => normalize(a[0])).sort().join('|') + (q.pick ? `#${q.pick}` : '')
       break
     case 'fill':
       body = JSON.stringify([q.accept, q.numeric])

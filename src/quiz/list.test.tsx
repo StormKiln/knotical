@@ -42,6 +42,13 @@ describe('gradeList', () => {
     expect(g.right).toEqual([true, false, false])
     expect(g.missed).toEqual([1, 2])
   })
+  it('grades “name any N” against N blanks', () => {
+    const anyTwo = list('p', [['a'], ['b'], ['c']], 'x', { pick: 2 })
+    expect(gradeList(anyTwo, ['c', 'a']).credit).toBe(1)
+    expect(gradeList(anyTwo, ['c', 'c']).credit).toBe(0.5)
+    expect(gradeList(anyTwo, ['c', '']).total).toBe(2)
+    expect(answerText(anyTwo)).toBe('Any 2 of:\na\nb\nc')
+  })
   it('matches around an alias that fits two answers', () => {
     const ab = { answers: [['a', 'both'], ['b', 'both']] }
     expect(gradeList(ab, ['both', 'a']).got).toBe(2)

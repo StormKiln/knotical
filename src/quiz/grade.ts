@@ -100,7 +100,10 @@ export interface ListGrade {
  * Grade a typed list in any order. Each blank is matched to a different answer (a maximum matching, so an alias that
  * fits two answers never costs the student a point); a repeat of something already named scores nothing.
  */
-export function gradeList(q: Pick<ListQ, 'answers'>, typed: readonly string[]): ListGrade {
+/** How many blanks a list question has: `pick` of them for "name any N", otherwise one per answer. */
+export const listBlanks = (q: Pick<ListQ, 'answers' | 'pick'>) => Math.min(q.pick ?? q.answers.length, q.answers.length)
+
+export function gradeList(q: Pick<ListQ, 'answers' | 'pick'>, typed: readonly string[]): ListGrade {
   const fits = typed.map(t => q.answers.map(a => gradeText(a, t)))
   const owner = q.answers.map(() => -1) // answer index -> typed index
   const place = (t: number, seen: Set<number>): boolean => {
@@ -117,7 +120,7 @@ export function gradeList(q: Pick<ListQ, 'answers'>, typed: readonly string[]): 
   typed.forEach((_, t) => place(t, new Set()))
   const matched = typed.map((_, t) => owner.indexOf(t))
   const got = matched.filter(m => m !== -1).length
-  const total = q.answers.length
+  const total = listBlanks(q)
   return { right: matched.map(m => m !== -1), matched, missed: owner.flatMap((o, a) => (o === -1 ? [a] : [])), got, total, credit: total ? got / total : 0 }
 }
 
@@ -156,7 +159,9 @@ export function answerText(q: Question): string {
       return PARTS.find(p => p.id === q.target)?.name ?? q.target
     case 'label':
       return q.pins.map((p, i) => `${i + 1}. ${p.accept[0]}`).join('\n')
-    case 'list':
-      return q.answers.map(a => (a.length > 1 ? `${a[0]} (or ${a.slice(1).join(', ')})` : a[0])).join('\n')
+    case 'list': {
+      const all = q.answers.map(a => (a.length > 1 ? `${a[0]} (or ${a.slice(1).join(', ')})` : a[0])).join('\n')
+      return listBlanks(q) < q.answers.length ? `Any ${listBlanks(q)} of:\n${all}` : all
+    }
   }
 }

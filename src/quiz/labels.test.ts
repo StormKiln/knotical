@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { SECTIONS } from '../content'
-import { directionPinsFit, labelBoat, labelDeck, labelDirections, labelDock, labelKit, labelPlate, labelPoints, labelRig, labelRigFront, labelSail, labelSymbols, labelWind } from './labels'
+import { directionPinsFit, labelBoat, labelDeck, labelDirections, labelDock, labelKit, labelLights, labelPlate, labelPoints, labelRig, labelRigFront, labelSail, labelSymbols, labelWind } from './labels'
 import { SCENE } from '../visuals/windGeometry'
 import { EXAM_LABEL_MARKS, buildExam, buildLessonCheck, isLabelItem, resolve, pickExamLabel } from './helpers'
 import { LABEL_PASS, answerText, earnedMarks, gradeLabel, isPerfect, labelPassed, marksOf } from './grade'
 import { questionIdIn } from './itemId'
 import { problems } from '../test/validate'
-import { BOAT_BOUNDS, DECK_BOUNDS, RIG_FRONT_BOUNDS, choosePins, clash, fits, headOf } from '../visuals/labelPins'
+import { BOAT_BOUNDS, DECK_BOUNDS, LIGHTS_LABEL_BOUNDS, RIG_FRONT_BOUNDS, choosePins, clash, fits, headOf } from '../visuals/labelPins'
 import { DECK_PARTS, PARTS, RIG_FRONT_PARTS } from '../content/parts'
 import { seedRandom } from '../test/seed'
 import type { Label } from './types'
@@ -15,7 +15,7 @@ beforeEach(() => {
   seedRandom()
 })
 
-const gens = { boat: labelBoat, sail: labelSail, rig: labelRig, symbols: labelSymbols, points: labelPoints, dock: labelDock, directions: labelDirections, wind: labelWind, deck: labelDeck, rigfront: labelRigFront, kit: labelKit, plate: labelPlate }
+const gens = { boat: labelBoat, sail: labelSail, rig: labelRig, symbols: labelSymbols, points: labelPoints, dock: labelDock, directions: labelDirections, wind: labelWind, deck: labelDeck, rigfront: labelRigFront, kit: labelKit, plate: labelPlate, lights: labelLights }
 
 describe('label generators', () => {
   for (const [name, gen] of Object.entries(gens)) {
@@ -23,7 +23,7 @@ describe('label generators', () => {
       for (let i = 0; i < 150; i++) {
         const q = gen()
         expect(problems(q), name).toEqual([])
-        expect(q.pins.length).toBeGreaterThanOrEqual(name === 'points' || name === 'directions' || name === 'plate' ? 6 : name === 'dock' || name === 'wind' ? 5 : 8)
+        expect(q.pins.length).toBeGreaterThanOrEqual(name === 'lights' ? 4 : name === 'points' || name === 'directions' || name === 'plate' ? 6 : name === 'dock' || name === 'wind' ? 5 : 8)
         expect(q.pins.length).toBeLessThanOrEqual(12)
         const extras = q.bank.length - q.pins.length
         expect(extras).toBeGreaterThanOrEqual(3)
@@ -187,7 +187,7 @@ describe('gradeLabel', () => {
 describe('label questions in the course', () => {
   const labelItems = SECTIONS.flatMap(s => s.bank.items.filter(isLabelItem).map(item => ({ s, item })))
   it('every diagram is in a bank, tagged with a lesson that exists', () => {
-    expect(labelItems.map(x => (resolve(x.item) as Label).diagram).sort()).toEqual(['boat', 'deck', 'directions', 'dock', 'furler', 'kit', 'plate', 'points', 'reef', 'rig', 'rigfront', 'sail', 'sailparts', 'sailplan', 'sheetlead', 'symbols', 'wind'])
+    expect(labelItems.map(x => (resolve(x.item) as Label).diagram).sort()).toEqual(['boat', 'deck', 'directions', 'dock', 'furler', 'kit', 'lights', 'plate', 'points', 'reef', 'rig', 'rigfront', 'sail', 'sailparts', 'sailplan', 'sheetlead', 'symbols', 'wind'])
     for (const { s, item } of labelItems) {
       const q = resolve(item)
       expect(s.lessons.some(l => l.id === q.lesson), `${s.id}/${q.lesson}`).toBe(true)
@@ -212,7 +212,7 @@ describe('label questions in the course', () => {
     const seen = new Set<string>()
     // the picker decides which diagram an exam gets; full exams are too slow to build 300 of on CI
     for (let i = 0; i < 2000; i++) seen.add(pickExamLabel(banks)?.diagram ?? '')
-    expect(seen).toEqual(new Set(['boat', 'sail', 'rig', 'symbols', 'points', 'dock', 'directions', 'wind', 'deck', 'rigfront', 'sailplan', 'furler', 'sheetlead', 'reef', 'sailparts', 'kit', 'plate']))
+    expect(seen).toEqual(new Set(['boat', 'sail', 'rig', 'symbols', 'points', 'dock', 'directions', 'wind', 'deck', 'rigfront', 'sailplan', 'furler', 'sheetlead', 'reef', 'sailparts', 'kit', 'plate', 'lights']))
   })
 })
 
@@ -277,5 +277,34 @@ describe('required kit and capacity plate labels (#155)', () => {
     expect(gradeLabel(q, q.pins.map(p => say[p.id])).credit).toBe(1)
     const short: Record<string, string> = { plate: 'capacity label', persons: 'number of persons', load: 'gross load', power: 'maximum engine power', notice: 'compliance notice', hin: 'hull identification number' }
     expect(gradeLabel(q, q.pins.map(p => short[p.id])).credit).toBe(1)
+  })
+})
+
+describe('navigation lights label (#171)', () => {
+  it('four fixed pins, one per arc, inside the drawing and clear of each other', () => {
+    const q = labelLights()
+    expect(q.key).toBe('label:lights')
+    expect(q.diagram).toBe('lights')
+    expect(q.pins.map(p => p.id).sort()).toEqual(['masthead', 'port', 'starboard', 'stern'])
+    const placed = q.pins.map(p => ({ x: p.x!, y: p.y!, dir: p.dir! }))
+    placed.forEach((a, j) => {
+      expect(fits(a, a.dir, LIGHTS_LABEL_BOUNDS), JSON.stringify(a)).toBe(true)
+      for (const b of placed.slice(j + 1)) expect(clash(a, b)).toBe(false)
+    })
+  })
+  it('each pin tip sits inside the arc it names', () => {
+    const bearing = (x: number, y: number) => ((Math.atan2(x, -y) * 180) / Math.PI + 360) % 360
+    const arc: Record<string, (b: number, r: number) => boolean> = {
+      starboard: (b, r) => b > 0 && b < 112.5 && r < 122,
+      port: (b, r) => b > 247.5 && r < 122,
+      stern: (b, r) => b > 112.5 && b < 247.5 && r < 122,
+      masthead: (b, r) => (b <= 112.5 || b >= 247.5) && r > 122 && r < 158,
+    }
+    for (const p of labelLights().pins) expect(arc[p.id](bearing(p.x!, p.y!), Math.hypot(p.x!, p.y!)), p.id).toBe(true)
+  })
+  it('accepts the usual names', () => {
+    const q = labelLights()
+    const say: Record<string, string> = { port: 'red sidelight', starboard: 'green side light', stern: 'stern light', masthead: 'steaming light' }
+    expect(gradeLabel(q, q.pins.map(p => say[p.id])).credit).toBe(1)
   })
 })

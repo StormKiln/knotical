@@ -1,4 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import type { ReactNode } from 'react'
 import type { LightVessel } from './spec'
 import { norm } from './sailing'
 
@@ -191,6 +192,26 @@ export function ArcDiagram({ vessel, observer }: { vessel: LightVessel; observer
           <line y1={-124} y2={-34} stroke="#b0157a" strokeDasharray="3 4" strokeWidth="1.5" />
         </g>
       )}
+    </svg>
+  )
+}
+
+/** A power-driven vessel's four arcs from above, unlabelled, with room for numbered pins (the children). */
+export function LightsLabelFigure({ label, children }: { label: string; children?: ReactNode }) {
+  const R = 122
+  return (
+    <svg viewBox="-200 -200 400 400" className="arc-diagram lights-label" role="img" aria-label={label}>
+      <circle r="160" fill="#0b1c2c" />
+      <path d={wedge(247.5, 112.5, 158)} fill={WHITE} opacity=".2" />
+      <path d={wedge(0, 112.5, R)} fill={GREEN} opacity=".5" />
+      <path d={wedge(247.5, 360, R)} fill={RED} opacity=".5" />
+      <path d={wedge(112.5, 247.5, R)} fill={WHITE} opacity=".38" />
+      <path d="M0 -30 C9 -18 10 7 7 25 Q0 29 -7 25 C-10 7 -9 -18 0 -30 Z" fill="#f7fafb" />
+      <circle cx="-8" cy="-6" r="2.4" fill={RED} />
+      <circle cx="8" cy="-6" r="2.4" fill={GREEN} />
+      <circle cy="26" r="2.4" fill={WHITE} stroke="#9fb7c6" strokeWidth=".8" />
+      <circle cy="-12" r="2.4" fill="#9fb7c6" />
+      {children}
     </svg>
   )
 }

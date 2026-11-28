@@ -51,7 +51,8 @@ function problems(q: Question): string[] {
       if (!PARTS.some(p => p.id === q.target)) out.push('unknown-hotspot-target')
       break
     case 'label': {
-      if (q.pins.length < 5) out.push('too-few-pins')
+      // the lights diagram has exactly four arcs to name (#171)
+      if (q.pins.length < (q.diagram === 'lights' ? 4 : 5)) out.push('too-few-pins')
       if (q.pins.some(p => !p.accept.length || p.accept.some(a => !normalize(a)))) out.push('pin-without-answer')
       if (dup(q.pins.map(p => p.accept[0]))) out.push('duplicate-pin-answers')
       const names = q.pins.map(p => p.accept[0])

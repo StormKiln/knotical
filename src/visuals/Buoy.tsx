@@ -55,17 +55,16 @@ export function Buoy({ kind, num, size = 120, lit = true, className }: Props) {
       {/* water */}
       <ellipse cx="50" cy="141" rx="46" ry="9" fill="#7fb3d5" opacity=".6" className="buoy-water" />
       <path d="M14 141 Q24 136 34 141 T54 141 T74 141 T88 141" fill="none" stroke="#fff" strokeWidth="1.5" opacity=".85" />
-      {lit && light && (
-        <circle cx="50" cy={lightY(kind)} r="9" fill={light.color} className={`buoy-light anim-${light.anim}`} style={{ filter: `drop-shadow(0 0 6px ${light.color})` }} />
+      {/* can and nun shapes are the unlit buoys; lit lateral buoys are pillars or spars, so no light here */}
+      {lit && light && !UNLIT_SHAPES.includes(kind) && (
+        <circle cx="50" cy="36" r="9" fill={light.color} className={`buoy-light anim-${light.anim}`} style={{ filter: `drop-shadow(0 0 6px ${light.color})` }} />
       )}
     </svg>
   )
 }
 
-function lightY(kind: BuoyKind) {
-  if (kind === 'port' || kind === 'starboard' || kind === 'port-bif' || kind === 'starboard-bif') return 44
-  return 36
-}
+const UNLIT_SHAPES: BuoyKind[] = ['port', 'starboard', 'port-bif', 'starboard-bif']
+
 
 function body(kind: BuoyKind, num?: number) {
   switch (kind) {
@@ -94,6 +93,23 @@ function body(kind: BuoyKind, num?: number) {
               {num}
             </text>
           )}
+        </g>
+      )
+    case 'port-day':
+      return (
+        <g>
+          <rect x="47" y="70" width="6" height="72" fill="#8a6a43" stroke={C.ink} strokeWidth="1" />
+          <rect x="24" y="22" width="52" height="52" fill={C.white} stroke={C.green} strokeWidth="7" />
+          <rect x="24" y="22" width="52" height="52" fill="none" stroke={C.ink} strokeWidth="1" />
+          <rect x="39" y="37" width="22" height="22" fill={C.black} />
+        </g>
+      )
+    case 'starboard-day':
+      return (
+        <g>
+          <rect x="47" y="70" width="6" height="72" fill="#8a6a43" stroke={C.ink} strokeWidth="1" />
+          <path d="M18 74 L50 16 L82 74 Z" fill={C.white} stroke={C.red} strokeWidth="7" strokeLinejoin="round" />
+          <path d="M37 64 L50 40 L63 64 Z" fill={C.red} />
         </g>
       )
     case 'fairway':

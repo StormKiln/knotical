@@ -4,7 +4,7 @@ import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { CurrentExplorer, TideExplorer } from '../components/widgets/Navigation'
 import { COBTriangle, DockLinesExplorer, EngineChecklist, KnotTimer, KNOTS, MaydayBuilder, ScopeCalculator } from '../components/widgets/Seamanship'
 import { DOCK_LINES } from '../visuals/DockLines'
-import { fill, inLesson, mc, multiFrom, num, tf } from '../quiz/helpers'
+import { fill, inLesson, mc, multi, multiFrom, num, tf } from '../quiz/helpers'
 import { between, pick, sample } from '../lib/random'
 import type { Question } from '../quiz/types'
 import { CURRENT_TABLE, fmt, TIDE_TABLE, toMin } from '../visuals/tides'
@@ -45,6 +45,21 @@ const slackQ = (): Question => {
     `${intro} Using the course rule (start up to 30 minutes before slack and no later than 15 minutes after), what is the ${early ? 'earliest' : 'latest'} time (DST) to start through?`,
     hhmm(ans),
     `${given ? `${t} PST + 1 h = ${fmt(slack)} DST. ` : ''}${early ? 'Earliest' : 'Latest'}: ${fmt(slack)} ${early ? '− 30 min' : '+ 15 min'} = ${fmt(ans)} DST.`,
+    'HHMM',
+  )
+}
+
+/** Daylight slack waters (#27): the student has to pick the turns that fall in daylight and convert them. */
+const daylightSlackQ = (): Question => {
+  const day = pick([5, 20] as const)
+  const turns = CURRENT_TABLE[day].turns
+  const which = pick(['morning', 'afternoon'] as const)
+  const t = which === 'morning' ? turns[1] : turns[2]
+  const dst = toMin(t) + 60
+  return fill(
+    `Using the Strong Water Pass table, what time (DST) is the ${which === 'morning' ? 'first' : 'second'} slack water in daylight on ${day} July 2021?`,
+    hhmm(dst),
+    `The ${day} July turns are ${turns.join(', ')} PST, so ${turns.map(x => fmt(toMin(x) + 60)).join(', ')} DST. The first and last are in the dark, leaving ${fmt(toMin(turns[1]) + 60)} and ${fmt(toMin(turns[2]) + 60)} DST in daylight.`,
     'HHMM',
   )
 }
@@ -178,7 +193,6 @@ export const tides: Section = {
       ...inLesson('tides', [
         ...Array.from({ length: 3 }, () => depthQ),
         ...Array.from({ length: 2 }, () => dstQ),
-        ...Array.from({ length: 2 }, () => slackQ),
         ...Array.from({ length: 2 }, () => tideTableQ),
         tideDepthQ,
         riseQ,
@@ -186,6 +200,11 @@ export const tides: Section = {
       ...inLesson('currents', [
         currentRateQ,
         ...Array.from({ length: 2 }, () => phaseQ),
+        ...Array.from({ length: 2 }, () => slackQ),
+        daylightSlackQ,
+        num('Using the Strong Water Pass table, what is the rate of the maximum current on 20 July 2021? (knots)', 8.0, 'kn', 'The handout’s answer: +8.0 knots, a flood, at 0619 PST (0719 DST).', 0.05),
+        mc('On 20 July 2021, what is the strongest current at Strong Water Pass?', 'Flood, 8.0 knots, setting 090° true', ['Ebb, 7.0 knots, setting 270° true', 'Flood, 4.3 knots, setting 090° true', 'Ebb, 8.0 knots, setting 270° true'], 'The biggest figure in the 20 July column is +8.0 at 0619 PST (0719 DST). “+” is flood, setting 090° true.'),
+        multi('Which of the 20 July 2021 slack waters at Strong Water Pass fall in daylight? (Times in DST.)', ['1005', '1652'], ['0447', '2247'], 'The turns are 0347, 0905, 1552 and 2147 PST: 0447, 1005, 1652 and 2247 DST. Only 1005 and 1652 are in daylight, the handout’s answer.'),
       ]),
       ...inLesson('tides', [
         fill('Using the Point Perfection table, what time (DST) is the lowest tide on 14 July 2021?', ['1509'], 'The low is at 1409 PST; add an hour for DST: 1509.', 'HHMM'),
@@ -202,10 +221,10 @@ export const tides: Section = {
       ...inLesson('currents', [
         fill('The Arran Rapids current table (in standard time) shows maximum flood at 0332 on 1 February. What time is that on your watch that day? (24-hour)', ['0332', '332'], 'Daylight saving time isn’t in effect in February, so the standard time in the table is the clock time: 0332.', 'HHMM'),
         mc('In a current table, what does a “+” rate mean?', 'Flood current', ['Ebb current', 'Slack water', 'A rising barometer'], '“+” is flood and “−” is ebb. At Strong Water Pass the flood sets 090° true and the ebb 270° true.'),
-        mc('What is slack water?', 'When the current turns and there’s no horizontal movement', ['The highest tide of the month', 'Water too shallow to sail', 'Calm weather'], 'Slack water (“turn”, or “renverse” in the French column) is when the current stops before reversing.'),
+        mc('What is slack water?', 'When the current turns and there’s no horizontal movement', ['The highest high tide of the month, near full moon', 'The pause at high water before the level starts to fall', 'Water too shallow for any current to run through'], 'Slack water (“turn”, or “renverse” in the French column) is when the current stops before reversing.'),
       ]),
       ...inLesson('tides', [
-        mc('Who publishes Canadian tide and current tables?', 'Fisheries and Oceans Canada', ['Environment Canada', 'Transport Canada', 'Sail Canada'], 'Fisheries and Oceans Canada (through the Canadian Hydrographic Service) publishes them.'),
+        mc('Who publishes Canadian tide and current tables?', 'Fisheries and Oceans Canada', ['Environment and Climate Change Canada', 'Transport Canada', 'Natural Resources Canada'], 'Fisheries and Oceans Canada (through the Canadian Hydrographic Service) publishes them.'),
         mc('Tide tables are usually printed in…', 'Standard time; add one hour in summer', ['Daylight time; subtract one hour in winter', 'UTC only', 'Whatever time zone you are in'], 'The handout’s tables are in Pacific Standard Time (UTC−8); in summer, add one hour for daylight saving time.'),
         mc('Tide heights in the table are measured from…', 'Chart datum', ['Mean sea level', 'The top of the dock', 'The previous high tide'], 'Tide heights are heights above chart datum, the same level charted depths are measured down from, so you can simply add them.'),
       ]),
@@ -223,7 +242,7 @@ export const tides: Section = {
 
 const ANCHORS: [string, string][] = [
   ['Fluke (Danforth)', 'Light, with great holding in sand and mud. Can struggle to dig into weed or rock and may not reset when the wind shifts.'],
-  ['Plough (CQR, Delta)', 'Good general-purpose anchor in most bottoms, resets well.'],
+  ['Plough (CQR, Delta)', 'Plough-shaped blade on a hinged or fixed shank. Good general-purpose holding in sand, mud and weed, and it buries deeper as the load builds.'],
   ['Claw (Bruce)', 'Sets quickly in many bottoms including some rock and resets well; less holding for its weight in soft mud.'],
   ['Mushroom', 'For permanent moorings in soft mud, where it gradually buries itself.'],
   ['Grapnel', 'Small folding anchor for dinghies and rocky bottoms.'],
@@ -276,6 +295,9 @@ export const anchoring: Section = {
           <p>
             <strong>Scope</strong> is the ratio of rode length to the height from the seabed to your bow (water depth at high tide plus bow height). The more scope, the flatter the pull and the better the hold.
           </p>
+          <p>
+            <strong>Check the day’s tidal range first.</strong> The biggest difference between high and low water tells you two things: whether you’ll still be afloat at low tide, and whether the rode you let out will still give enough scope at high tide.
+          </p>
           <ScopeCalculator />
           <Callout tone="note" title="Rules of thumb">
             <p>Lunch stop 5:1, overnight 7:1, rough weather 10:1. Always use the depth at high tide. Some instructors teach slightly different ratios; use theirs on the exam.</p>
@@ -291,6 +313,9 @@ export const anchoring: Section = {
           <Steps
             items={['Pick your spot and approach slowly into the wind (or current).', 'Stop the boat. Lower the anchor to the bottom; don’t throw it.', 'Drift or reverse slowly back, paying out rode, until you have the scope you want.', 'Snub it (cleat it off) and let the boat pull it in.', 'Set it under power: back down gently, then to half throttle astern. It shouldn’t drag.', 'Take bearings or note transits on shore to check you aren’t dragging.']}
           />
+          <p>
+            <strong>If it drags:</strong> the first action is to <strong>increase scope</strong> (let out more rode). If it still drags, re-set it or re-anchor, using the engine, and consider a second anchor.
+          </p>
           <p>
             <strong>Raising:</strong> make the boat ready to go (engine running, sails ready, crew briefed). Motor slowly up towards the anchor while the foredeck crew takes in rode, pointing to show where it lies. When the rode is straight up and down, break the anchor out, bring it aboard, clean it and secure it, and get underway.
           </p>
@@ -309,22 +334,23 @@ export const anchoring: Section = {
       ]),
       ...inLesson('scope', [
         { kind: 'match', prompt: 'Match the situation to the usual scope.', pairs: [['Lunch stop', '5:1'], ['Overnight', '7:1'], ['Rough weather', '10:1']], explain: 'The more time and wind, the more scope: about 5:1 for a lunch stop, 7:1 overnight and 10:1 in rough weather.' },
-        mc('Scope is measured from which height?', 'Water depth at high tide plus bow height above water', ['Water depth at low tide only', 'Mast height', 'Length of the boat'], 'Scope is rode length divided by the height from the seabed to the bow fitting, using the deepest water you’ll see (high tide).'),
+        mc('Scope is measured from which height?', 'Water depth at high tide plus bow height above water', ['Water depth at low tide plus bow height above water', 'Water depth at high tide only, ignoring the bow', 'Water depth at mid-tide plus the boat’s draft'], 'Scope is rode length divided by the height from the seabed to the bow fitting, using the deepest water you’ll see (high tide).'),
       ]),
       ...inLesson('where', [
         multiFrom('Features of a secure anchorage (Select all that apply.)', ['Shelter from wind and waves', 'Good holding ground', 'Room to swing', 'Enough depth at low tide'], ['A submarine cable nearby', 'In the middle of a shipping channel', 'A lee shore close astern'], 'Shelter (including from forecast shifts), good holding, room to swing, enough depth at low tide, and no cables or channels.'),
-        mc('Which anchor holds very well in sand and mud but may not reset when the wind shifts?', 'Fluke (Danforth)', ['Mushroom', 'Grapnel', 'Claw (Bruce)'], 'The fluke (Danforth) is light with great holding in sand and mud, but can pull out and fail to reset if the boat swings round.'),
+        mc('Which anchor holds very well in sand and mud but may not reset when the wind shifts?', 'Fluke (Danforth)', ['Plough (CQR, Delta)', 'Claw (Bruce)', 'Grapnel'], 'The fluke (Danforth) is light with great holding in sand and mud, but can pull out and fail to reset if the boat swings round.'),
         mc('Which anchor is used for permanent moorings in soft mud?', 'Mushroom', ['Fluke (Danforth)', 'Grapnel', 'Plough (CQR)'], 'A mushroom anchor slowly buries itself in soft mud, which suits a permanent mooring, not a cruising boat’s working anchor.'),
       ]),
       ...inLesson('scope', [
-        mc('Why use some chain next to the anchor?', 'It keeps the pull low on the anchor and resists chafe on the bottom', ['It floats', 'It’s lighter than rope', 'It stops the boat swinging'], 'Chain’s weight keeps the pull on the anchor nearly horizontal, and it won’t chafe through on rocks or the anchor itself.'),
-        mc('Why is nylon used for the rest of the rode?', 'It stretches to absorb shock loads', ['It sinks fast', 'It never chafes', 'It doesn’t need tying'], 'Nylon’s stretch cushions the snatch loads as the boat surges, which helps the anchor stay set.'),
+        mc('Why use some chain next to the anchor?', 'It keeps the pull low on the anchor and resists chafe on the bottom', ['It floats the rode up clear of rocks and weed on the bottom', 'It stretches to absorb the shock as the boat surges', 'It’s lighter to haul up than the same length of rope'], 'Chain’s weight keeps the pull on the anchor nearly horizontal, and it won’t chafe through on rocks or the anchor itself.'),
+        mc('Why is nylon used for the rest of the rode?', 'It stretches to absorb shock loads', ['It sinks fast and lies flat on the bottom', 'It never chafes, even on rock or coral', 'It doesn’t stretch, so the boat swings less'], 'Nylon’s stretch cushions the snatch loads as the boat surges, which helps the anchor stay set.'),
       ]),
       ...inLesson('setting', [
-        mc('How do you test the anchor under power?', 'Back down gradually to half throttle astern; it shouldn’t drag', ['Full throttle forward', 'Rock the boat side to side', 'Pull the rode by hand'], 'Afloat item 12: set the anchor so it doesn’t drag when tested under engine power at half-throttle astern.'),
+        mc('How do you test the anchor under power?', 'Back down gradually to half throttle astern; it shouldn’t drag', ['Motor ahead at half throttle over the anchor to dig it in', 'Back down hard at full throttle the moment it touches', 'Pull the rode by hand until you feel the anchor bite'], 'Afloat item 12: set the anchor so it doesn’t drag when tested under engine power at half-throttle astern.'),
         tf('You should throw the anchor as far as you can off the bow.', false, 'Lower it to the bottom under control, then pay out rode as the boat drifts back.'),
       ]),
       ...inLesson('scope', [
+        num('What scope do you usually use for an overnight stay? (Give the first number of the ratio, e.g. 5 for 5:1.)', 7, ':1', 'Lunch stop 5:1, overnight 7:1, rough weather 10:1. Use your instructor’s figures if they differ.', 0),
         tf('When calculating scope, use the depth at high tide.', true, 'Use the deepest water you’ll be in. If you use the low-tide depth, your scope shrinks as the tide rises.'),
       ]),
       ...inLesson('setting', [
@@ -334,22 +360,40 @@ export const anchoring: Section = {
       ...inLesson('scope', [
         mc('How do you stop the anchor shackle pin from working loose?', 'Mouse it: wire the pin so it can’t turn', ['Grease it well', 'Paint it red', 'Leave it finger-tight so it’s easy to undo'], 'Mousing the shackle (seizing the pin with wire or a cable tie) stops it unscrewing as the rode twists.'),
         tf('The bitter end of the anchor rode should be tied to the boat.', true, 'Secure the bitter end so you can’t lose the whole anchor and rode over the side.'),
-        mc('Why should you know the day’s largest tidal range before anchoring?', 'So you know you’ll stay in deep enough water and have enough rode out', ['So you can predict the wind', 'To know when the marina closes', 'Because scope is measured at low tide'], 'The handout: the largest high–low difference tells you whether you’ll have enough water at low tide and enough rode at high tide.'),
+        mc('Why should you know the day’s largest tidal range before anchoring?', 'So you’ll stay afloat at low tide and have enough rode at high tide', ['So you can predict how the wind will shift during the night', 'So you know when the current will turn in your anchorage tonight', 'Because scope is always measured from the lowest low tide of the day'], 'The handout: the largest high–low difference tells you whether you’ll have enough water at low tide and enough rode at high tide.'),
       ]),
       ...inLesson('setting', [
-        mc('Your anchor is dragging. What is the first action?', 'Increase scope (let out more rode)', ['Pull in rode to tighten it', 'Turn off the engine and go below', 'Raise the sails'], 'The handout’s first action is to increase scope. If it still drags, re-set or re-anchor, using the engine as needed.'),
+        mc('Your anchor is dragging. What is the first action?', 'Increase scope (let out more rode)', ['Pull in some rode to tighten the pull', 'Raise the anchor and motor away at once', 'Drop a second anchor off the bow at once'], 'The handout’s first action is to increase scope. If it still drags, re-set or re-anchor, using the engine as needed.'),
       ]),
       ...inLesson('where', [
+        fill('Name one feature of a secure anchorage.', ['shelter', 'shelter from wind', 'shelter from the wind', 'shelter from wind and waves', 'shelter from waves', 'protection from wind', 'protection from the wind and waves', 'good holding', 'good holding ground', 'holding ground', 'sand or mud bottom', 'sand', 'mud', 'room to swing', 'swinging room', 'enough room to swing', 'enough depth', 'enough depth at low tide', 'adequate depth', 'depth', 'no cables', 'no cables or pipelines', 'away from channels', 'out of the channel', 'a way out', 'an escape route', 'a clear way out', 'not too deep'], 'Shelter from wind and waves (including any forecast shift), good holding ground, enough depth at low tide but not too deep, room to swing, no cables, pipelines or channels, and a clear way out.', 'Type one feature'),
         mc('Which bottom usually gives the best holding?', 'Sand or mud', ['Smooth rock', 'Thick weed', 'Loose shingle on rock'], 'Most anchors dig in best in sand or mud. Weed and rock make it hard for them to set.'),
       ]),
       ...inLesson('setting', [
-        mc('Which is a good way to check you aren’t dragging once anchored?', 'Take bearings or note transits on shore and recheck them', ['Watch the boat next to you swing', 'Check the wind instrument', 'Listen to the chain'], 'Fixed bearings or a pair of objects lined up on shore (a transit) will show if the boat is moving.'),
+        mc('Which is a good way to check you aren’t dragging once anchored?', 'Take bearings or note transits on shore and recheck them', ['Watch whether the bow keeps pointing into the wind', 'Check that the wind instrument reading stays steady', 'Watch how the boat next to you swings with the wind'], 'Fixed bearings or a pair of objects lined up on shore (a transit) will show if the boat is moving.'),
       ]),
     ],
   },
 }
 
 /* ============ 17. Knots, lines & docking ============ */
+
+/** Accepted spellings for typing each knot's name. */
+const KNOT_NAMES: Record<string, string[]> = {
+  'figure-eight': ['figure eight', 'figure 8', 'figure eight knot', 'figure 8 knot', 'figure of eight', 'figure of eight knot', 'figure-of-eight'],
+  reef: ['reef knot', 'reef', 'square knot'],
+  'sheet-bend': ['double sheet bend', 'sheet bend', 'double sheetbend', 'sheetbend'],
+  bowline: ['bowline', 'bowline knot'],
+  clove: ['clove hitch', 'clove'],
+  rt2hh: ['round turn and two half hitches', 'round turn and 2 half hitches', 'round turn & two half hitches', 'round turn & 2 half hitches', 'round turn two half hitches', 'round turn with two half hitches', 'round turn and two half-hitches'],
+  cleat: ['belay to a cleat', 'cleat hitch', 'belay', 'belaying', 'cleating', 'belay a line to a cleat', 'cleat'],
+  rolling: ['rolling hitch'],
+}
+
+const knotNameQ = (): Question => {
+  const k = pick(KNOTS)
+  return fill(`Name the knot, bend or hitch: ${k.use}`, KNOT_NAMES[k.id] ?? [k.name], `${k.name}: ${k.use.charAt(0).toLowerCase() + k.use.slice(1)}`, 'Type the knot')
+}
 
 export const knots: Section = {
   ...meta('knots'),
@@ -379,7 +423,14 @@ export const knots: Section = {
             items={[
               ['Perfect coil', 'Loops laid the same way round, each the same size.'],
               ['Figure-eight coil', 'Loops laid in a figure eight, which keeps twists from building up in the line.'],
-              ['Securing a coil', 'The standard asks for three ways: temporary, sea-coil and pull-through. They range from a quick hold to a coil wrapped and finished so it can’t shake loose at sea; your instructor will demonstrate each one.'],
+            ]}
+          />
+          <p>The standard asks for three ways to secure a coil. Schools vary in the details, so your instructor’s version is the one to learn:</p>
+          <Legend
+            items={[
+              ['Temporary', 'A couple of quick turns of the tail round the coil, tucked so it holds while you work. Fast to undo.'],
+              ['Sea-coil', 'The tail wrapped several times round the top of the coil, then a loop pushed through the coil and back over its top, so it can’t shake loose at sea.'],
+              ['Pull-through', 'For a line already made fast to a cleat: reach through the coil, pull a loop of the cleated part back through, twist it and hang it over the cleat.'],
             ]}
           />
           <p>Stow lines coiled and out of the way, and bring fenders aboard once you leave the dock. Dangling fenders look sloppy and fall off.</p>
@@ -397,7 +448,7 @@ export const knots: Section = {
           <p>Use enough lines to stop the boat moving forward, back and away from the dock, and put fenders out at the widest part of the hull. Tap a line to see what it does.</p>
           <DockLinesExplorer />
           <p>
-            <strong>Leaving the boat for the night:</strong> stop the engine (neutral, idle, kill switch), close the fuel vent, disconnect the fuel line on an outboard and tilt it up, switch off electrics, coil and stow lines, furl or cover sails, close hatches, and double-check the dock lines and fenders.
+            <strong>Leaving the boat for the night</strong> (afloat item 22): stop the engine (neutral, idle, kill switch), close the fuel vent, disconnect the fuel line on an outboard and tilt it up, switch off electrics, coil and stow lines, furl or cover sails, close hatches, and double-check the dock lines and fenders.
           </p>
         </>
       ),
@@ -406,6 +457,7 @@ export const knots: Section = {
   bank: {
     items: [
       ...inLesson('knots', [
+        ...Array.from({ length: 2 }, () => knotNameQ),
         ...KNOTS.map(k => (): Question => {
           const others = sample(KNOTS.filter(x => x.id !== k.id), 3)
           const why = `${k.name}: ${k.use.charAt(0).toLowerCase() + k.use.slice(1)}`
@@ -419,17 +471,24 @@ export const knots: Section = {
         { kind: 'match', prompt: 'Match each knot to its use.', pairs: [['Figure eight', 'Stopper knot'], ['Bowline', 'Temporary loop'], ['Double sheet bend', 'Join lines of different size'], ['Reef knot', 'Tie in a reef']], explain: 'From the handout’s Knots to Know page: figure eight stops a line running out, bowline makes a loop that won’t slip, sheet bend joins different diameters, reef knot ties two ends of the same line when reefing.' },
       ]),
       ...inLesson('lines', [
-        mc('Which way do you wrap a line around a winch?', 'Clockwise', ['Anticlockwise', 'Either way', 'It depends on the tack'], 'Almost all winches turn clockwise, so the line goes on clockwise, from the bottom up.'),
-        mc('How do you clear an override on a winch?', 'Take the load off with another line, then unwrap', ['Pull harder on the tail', 'Hit it with the winch handle', 'Cut the line'], 'An override traps a turn under load. Take the strain with another line (a rolling hitch led to another winch), then free the turns.'),
-        multiFrom('Safe winch technique includes… (Select all that apply.)', ['Keeping fingers away from the drum', 'Keeping tension on the tail', 'Removing the handle when finished'], ['Wrapping the tail around your hand for grip', 'Leaving the handle in at all times', 'Loading the winch with the handle already spinning'], 'Winch loads can injure: hands flat and clear of the drum, tension on the tail to prevent overrides, and fit and remove the handle deliberately.'),
+        fill('Which way round do you wrap a line on a winch?', ['clockwise', 'clockwise from the bottom up', 'clock wise'], 'Almost all winches turn clockwise, so the line goes on clockwise, from the bottom up.'),
+        mc('How do you clear an override on a winch?', 'Take the load off with another line, then unwrap', ['Pull harder on the tail until the turn jumps free', 'Wind the handle backwards to unwind the turn', 'Ease the sheet fully so the winch spins free'], 'An override traps a turn under load. Take the strain with another line (a rolling hitch led to another winch), then free the turns.'),
+        multiFrom('Safe winch technique includes… (Select all that apply.)', ['Keeping fingers away from the drum', 'Keeping tension on the tail', 'Removing the handle when finished'], ['Wrapping the tail around your hand for grip', 'Leaving the handle in at all times', 'Putting on all the turns before loading the line'], 'Winch loads can injure: hands flat and clear of the drum, tension on the tail to prevent overrides, and fit and remove the handle deliberately.'),
       ]),
       ...inLesson('docking', [
-        mc('Which hitch does the handout say to use for tying fenders on, or a dock line to a ring?', 'Round turn and two half hitches', ['Reef knot', 'Figure eight', 'Sheet bend'], 'The handout’s dock diagram says to tie fenders with a round turn and two half hitches, and its knots page uses the same hitch for a dock line to a ring or rail.'),
+        fill('Which hitch does the handout say to use for tying fenders on, or a dock line to a ring?', KNOT_NAMES.rt2hh, 'The handout’s dock diagram says to tie fenders with a round turn and two half hitches, and its knots page uses the same hitch for a dock line to a ring or rail.'),
       ]),
       ...inLesson('knots', [
         num('Each knot must be tied within how many seconds in the afloat test?', 30, 'seconds', 'Afloat item 23: tie each knot, bend and hitch within 30 seconds.', 0),
       ]),
+      ...inLesson('lines', [
+        fill('Which way of coiling a line keeps twists from building up in it?', ['figure eight', 'figure 8', 'figure eight coil', 'figure 8 coil', 'figure-eight coil', 'figure of eight'], 'A figure-eight coil lays the loops in a figure eight, so twists cancel out instead of building up.', 'Type the coil'),
+        fill('Name one of the three ways the standard lists to secure a coil.', ['temporary', 'sea coil', 'sea-coil', 'seacoil', 'pull through', 'pull-through', 'pullthrough'], 'The standard’s three: temporary, sea-coil and pull-through.', 'Type one method'),
+        { kind: 'match', prompt: 'Match each way of coiling or securing a line to its description.', pairs: [['Perfect coil', 'Loops laid the same way round, each the same size'], ['Figure-eight coil', 'Loops laid in a figure eight so twists don’t build up'], ['Sea-coil', 'Tail wrapped round the coil, then a loop pushed through and over the top'], ['Pull-through', 'A loop of the cleated line pulled through the coil and hung on the cleat']], explain: 'Afloat item 5: coil two ways (perfect and figure eight) and secure three ways (temporary, sea-coil, pull-through). Your instructor demonstrates the school’s version of each.' },
+      ]),
       ...inLesson('docking', [
+        { kind: 'order', prompt: 'Leaving the boat for the night: put the outboard steps in order.', items: ['Shift into neutral', 'Let it idle for a moment', 'Stop it with the kill switch', 'Close the fuel tank vent', 'Disconnect the fuel line', 'Tilt the outboard up'], explain: 'Afloat item 22. Stop the engine from neutral and idle with the kill switch, then close the vent, disconnect the fuel line and tilt the motor up. Then electrics off, lines coiled, sails furled or covered, hatches closed, and dock lines and fenders checked.' },
+        multiFrom('Securing the boat for the night: which belong on the list? (Select all that apply.)', ['Switch off the electrics', 'Furl or cover the sails', 'Close the hatches', 'Check the dock lines and fenders', 'Close the fuel tank vent'], ['Leave the kill cord on the engine', 'Open the seacocks to drain the bilge', 'Take the fenders aboard', 'Leave the fuel line connected'], 'Afloat item 22: engine stopped and the fuel vent closed and line disconnected, electrics off, lines coiled, sails furled or covered, hatches closed, dock lines and fenders checked. Fenders stay out at the dock.'),
         tf('In the handout’s dock diagram, the spring line runs from near the shrouds aft to the dock and stops the boat moving forward.', true, 'A line led aft from forward on the boat stops it surging ahead. The stern and bow lines hold the ends in; together they stop the boat moving forward, back and away.'),
         tf('The secondary bow line goes with the boat when you leave.', false, 'The secondary bow line stays on the dock, ready for your return. The primary bow, spring, stern and travelling stern lines come with you.'),
       ]),
@@ -492,28 +551,28 @@ export const radio: Section = {
   bank: {
     items: [
       ...inLesson('basics', [
-        mc('Which VHF channel is for distress, safety and calling?', 'Channel 16', ['Channel 9', 'Channel 68', 'Channel 72'], 'Channel 16 is the international distress, safety and calling channel. Monitor it whenever you’re underway.'),
-        mc('Which call is for grave and imminent danger?', 'Mayday', ['Pan-Pan', 'Sécurité', 'Roger'], 'Mayday is for grave and imminent danger to a vessel or person, when immediate help is needed.'),
+        fill('Which VHF channel is for distress, safety and calling?', ['16', 'channel 16', 'ch 16', 'ch16', 'sixteen'], 'Channel 16 is the international distress, safety and calling channel. Monitor it whenever you’re underway.'),
+        fill('Which call is for grave and imminent danger?', ['mayday', 'mayday mayday mayday'], 'Mayday is for grave and imminent danger to a vessel or person, when immediate help is needed.'),
         mc('Which call is for an urgent situation without immediate danger to life?', 'Pan-Pan', ['Mayday', 'Sécurité', 'Over'], 'Pan-Pan is the urgency signal: serious, but not grave and imminent danger.'),
-        mc('Which call is for safety information such as a navigation hazard?', 'Sécurité', ['Mayday', 'Pan-Pan', 'Seelonce'], 'Sécurité (say-cure-ee-tay) warns others about hazards to navigation or weather.'),
+        fill('Which call is for safety information such as a navigation hazard?', ['Sécurité', 'securite', 'securitay', 'say cure ee tay', 'securite securite securite'], 'Sécurité (say-cure-ee-tay) warns others about hazards to navigation or weather.'),
         { kind: 'match', prompt: 'Match each call to its meaning.', pairs: [['Mayday', 'Grave and imminent danger'], ['Pan-Pan', 'Urgency'], ['Sécurité', 'Safety message']], explain: 'Distress, urgency and safety, in that order of priority.' },
       ]),
       ...inLesson('mayday', [
         { kind: 'order', prompt: 'Put the start of a Mayday call in order.', items: ['MAYDAY, MAYDAY, MAYDAY', 'This is (boat name ×3)', 'MAYDAY (boat name)', 'Position', 'Nature of the distress'], explain: 'Then add the assistance you need, the number of people aboard, a description of the boat and any other useful information, and end with “Over”.' },
       ]),
       ...inLesson('basics', [
-        mc('What certificate do you need to operate a marine VHF in Canada?', 'ROC(M)', ['PCOC', 'Basic Cruising', 'A driver’s licence'], 'The Restricted Operator Certificate (Maritime), ROC(M), from ISED Canada. The PCOC is for operating the boat, not the radio.'),
-        mc('How do you get the marine weather forecast on a VHF?', 'Tune to a weather (WX) channel for the continuous broadcast', ['Call the Coast Guard on 16 and ask', 'Press the DSC button', 'You can’t; use a phone'], 'The Canadian Coast Guard’s Continuous Marine Broadcast runs on the WX channels where available, with forecasts, warnings and conditions.'),
-        mc('What does the red DSC button do on a radio programmed with an MMSI?', 'Sends a digital distress alert (with your position, if connected to GPS)', ['Turns on the weather channel', 'Switches to high power', 'Calls the marina'], 'A DSC distress alert identifies your boat by its MMSI and, with a GPS connection, sends your position too.'),
+        fill('What certificate do you need to operate a marine VHF in Canada? (Name or abbreviation)', ['ROC(M)', 'ROC M', 'ROCM', 'ROC', 'restricted operator certificate', 'restricted operator certificate maritime', 'restricted operators certificate', 'restricted operator certificate (maritime)', 'restricted operator’s certificate maritime'], 'The Restricted Operator Certificate (Maritime), ROC(M), from ISED Canada. The PCOC is for operating the boat, not the radio.'),
+        mc('How do you get the marine weather forecast on a VHF?', 'Tune to a weather (WX) channel for the continuous broadcast', ['Call the Coast Guard on channel 16 and ask for the forecast', 'Press and hold the DSC button to request the forecast', 'Listen on channel 70, where the forecast repeats'], 'The Canadian Coast Guard’s Continuous Marine Broadcast runs on the WX channels where available, with forecasts, warnings and conditions.'),
+        mc('What does the red DSC button do on a radio programmed with an MMSI?', 'Sends a digital distress alert, with position if GPS is connected', ['Switches to channel 16 at high power for a voice Mayday', 'Sends a weather request to the nearest Coast Guard station', 'Calls the last vessel you spoke to on a working channel'], 'A DSC distress alert identifies your boat by its MMSI and, with a GPS connection, sends your position too.'),
         tf('Channel 16 should be monitored whenever you are underway.', true, 'Listening on 16 means you’ll hear distress calls you may be obliged to answer, plus safety broadcasts.'),
       ]),
       ...inLesson('mayday', [
-        multiFrom('What goes in a Mayday call? (Select all that apply.)', ['Your boat’s name', 'Your position', 'The nature of the distress', 'Number of people aboard'], ['Your home address', 'Your licence expiry date', 'The weather forecast'], 'Name, position, what’s wrong, the help you need, people aboard, a description of the boat, then “Over”.'),
-        mc('In a Mayday call, how many times do you say “Mayday” at the start?', 'Three', ['Once', 'Twice', 'Five'], '“MAYDAY, MAYDAY, MAYDAY”, then “This is” and the boat name three times, then “MAYDAY” and the name once more.'),
-        mc('After sending a Mayday, what should you do?', 'Release the button and listen for a reply, then repeat if needed', ['Turn the radio off to save power', 'Switch to channel 72', 'Keep transmitting without stopping'], 'You can’t hear anyone while the button is pressed. Listen, and repeat the call if there’s no answer.'),
+        multiFrom('What goes in a Mayday call? (Select all that apply.)', ['Your boat’s name', 'Your position', 'The nature of the distress', 'Number of people aboard'], ['Your home address and phone number', 'Your ROC(M) certificate number', 'The marine forecast for your area'], 'Name, position, what’s wrong, the help you need, people aboard, a description of the boat, then “Over”.'),
+        num('In a Mayday call, how many times do you say “Mayday” at the start?', 3, 'times', '“MAYDAY, MAYDAY, MAYDAY”, then “This is” and the boat name three times, then “MAYDAY” and the name once more.'),
+        mc('After sending a Mayday, what should you do?', 'Release the button and listen for a reply, then repeat if needed', ['Keep holding the button so rescuers can home in on you', 'Switch to channel 72 and wait for the Coast Guard to call', 'Turn the radio off to save the battery for later calls'], 'You can’t hear anyone while the button is pressed. Listen, and repeat the call if there’s no answer.'),
       ]),
       ...inLesson('basics', [
-        mc('Which channel do you turn to for the continuous marine weather broadcast?', 'A WX weather channel', ['Channel 16', 'Channel 70', 'Any channel; the forecast plays on all of them'], 'Weather plays on the WX channels. 16 is for distress and calling; 70 is reserved for DSC data and never used for voice.'),
+        mc('Which channel do you turn to for the continuous marine weather broadcast?', 'A WX channel', ['Channel 16', 'Channel 70', 'Channel 9'], 'Weather plays on the WX channels. 16 is for distress and calling; 70 is reserved for DSC data and never used for voice.'),
         () => {
           const cases: [string, string, string][] = [
             ['Your boat is on fire and the crew can’t put it out.', 'Mayday', 'Fire you can’t control is grave and imminent danger: Mayday.'],
@@ -528,20 +587,20 @@ export const radio: Section = {
         },
       ]),
       ...inLesson('mayday', [
-        mc('Which channel does DSC use for digital alerts?', 'Channel 70', ['Channel 16', 'Channel 9', 'WX1'], 'DSC uses channel 70 for digital alerts only. Follow the alert with a voice call on 16.'),
+        fill('Which VHF channel does DSC use for digital alerts?', ['70', 'channel 70', 'ch 70', 'ch70', 'seventy'], 'DSC uses channel 70 for digital alerts only. Follow the alert with a voice call on 16.'),
       ]),
       ...inLesson('basics', [
-        mc('What number identifies your boat in a DSC alert?', 'Its MMSI (Maritime Mobile Service Identity)', ['The hull serial number', 'The pleasure craft licence number', 'Your ROC(M) number'], 'A DSC radio must be programmed with the boat’s nine-digit MMSI before it can send an alert that identifies you.'),
+        mc('What number identifies your boat in a DSC alert?', 'Its MMSI number', ['Its pleasure craft licence number', 'Its hull identification number', 'Your ROC(M) certificate number'], 'A DSC radio must be programmed with the boat’s nine-digit MMSI (Maritime Mobile Service Identity) before it can send an alert that identifies you.'),
       ]),
       ...inLesson('mayday', [
-        mc('How do you start a Pan-Pan call?', '“PAN-PAN” three times, then “All stations” three times', ['“MAYDAY” three times', '“SÉCURITÉ” once', '“Hello Coast Guard”'], 'PAN-PAN ×3, ALL STATIONS ×3, THIS IS (boat name ×3), then position, problem and help needed.'),
+        mc('How do you start a Pan-Pan call?', '“PAN-PAN” three times, then “All stations” three times', ['“MAYDAY” three times, then “All stations” three times', '“PAN-PAN” once, then the boat’s name three times', '“SÉCURITÉ” three times, then “All ships” three times'], 'PAN-PAN ×3, ALL STATIONS ×3, THIS IS (boat name ×3), then position, problem and help needed.'),
       ]),
       ...inLesson('basics', [
         mc('In the handout’s sample exam, which of these is listed as a source of weather information?', 'VHF radio', ['A depth sounder', 'The tide table', 'The ship’s log'], 'The handout lists VHF radio, commercial radio stations, airport weather offices, and weather websites including Environment Canada’s.'),
         tf('Sécurité is the call for a person in grave and imminent danger.', false, 'That’s Mayday. Sécurité is for safety information such as hazards and weather warnings.'),
       ]),
       ...inLesson('mayday', [
-        mc('Who keeps watch on channel 16 and answers distress calls in Canadian waters?', 'Canadian Coast Guard MCTS stations', ['Environment Canada', 'Transport Canada inspectors', 'The nearest marina'], 'Canadian Coast Guard Marine Communications and Traffic Services (MCTS) stations monitor 16 and DSC 70 and coordinate with the rescue centres.'),
+        mc('Who keeps watch on channel 16 and answers distress calls in Canadian waters?', 'Canadian Coast Guard MCTS stations', ['Environment Canada weather offices', 'Transport Canada marine inspectors', 'The nearest marina’s harbour master'], 'Canadian Coast Guard Marine Communications and Traffic Services (MCTS) stations monitor 16 and DSC 70 and coordinate with the rescue centres.'),
       ]),
     ],
   },
@@ -595,17 +654,19 @@ export const power: Section = {
     items: [
       ...inLesson('engine', [
         { kind: 'order', prompt: 'Put the pre-start checks in order.', items: ['Check the fuel tank is at least ⅓ full', 'Open the tank vent', 'Connect the fuel line', 'Squeeze the bulb until firm', 'Attach the kill cord'], explain: 'The school’s pre-start checklist: fuel at least ⅓, vent open, fuel line clicked in, 2–3 squeezes of the bulb until firm, red kill cord on the kill switch.' },
-        mc('The engine won’t start. What is the cause about 99% of the time, according to the handout?', 'It’s flooded', ['The propeller is fouled', 'The battery is flat', 'The oil is low'], 'The handout’s engine tips: 99% of the time it won’t start because it’s flooded, with too much fuel in the engine to ignite.'),
+        fill('The engine won’t start. According to the handout, what is the cause about 99% of the time?', ['flooded', 'flooding', 'it is flooded', 'its flooded', 'it’s flooded', 'the engine is flooded', 'engine is flooded', 'flooded engine', 'too much fuel', 'flooded with fuel'], 'The handout’s engine tips: 99% of the time it won’t start because it’s flooded, with too much fuel in the engine to ignite.'),
         multiFrom('Which can flood an outboard? (Select all that apply.)', ['Pulling the cord more than about three times with the choke out', 'Pressure building in the tank on a hot day', 'Pulling the cord too many times'], ['Leaving the kill cord attached', 'Running at idle', 'Closing the fuel tank vent at the end of the day'], 'The handout lists three causes: more than three pulls with the choke open, pressure in the tank on hot days forcing fuel through, and too many pulls.'),
         { kind: 'order', prompt: 'Put the steps for clearing a flooded engine in order.', items: ['Make sure the tank vent is open', 'Disconnect the fuel line', 'Close the choke', 'Throttle to maximum', 'Pull the cord a few times', 'If it starts, throttle down immediately', 'Reconnect the fuel line'], explain: 'With the fuel line off, choke closed and throttle wide open, a few pulls clear the extra fuel. Throttle down at once if it fires so it doesn’t over-rev, then plug the line back in.' },
-        mc('When starting an outboard for the first time, what gear should it be in?', 'Neutral', ['Forward', 'Reverse', 'It doesn’t matter'], 'Always start in neutral so the boat doesn’t lurch off the dock when the engine catches.'),
-        mc('After the engine starts and you’re still tied to the dock, what should you check?', 'That forward and reverse both work', ['The VHF', 'The depth sounder', 'The anchor light'], 'Once it’s running: push the choke in, throttle to minimum, then try forward and reverse while still tied up.'),
-        multiFrom('Before pulling the cord, which should be true? (Select all that apply.)', ['Kill cord attached', 'Tank vent open', 'Fuel bulb firm', 'Engine in neutral'], ['Choke pushed in for a cold start', 'Throttle at maximum', 'Crew standing on the transom'], 'Kill cord on, vent open, bulb firm, neutral. For a first (cold) start the choke is pulled out, not pushed in, and the throttle is at “start”.'),
+        fill('When starting an outboard, what gear should it be in?', ['neutral', 'in neutral'], 'Always start in neutral so the boat doesn’t lurch off the dock when the engine catches.'),
+        mc('After the engine starts and you’re still tied to the dock, what should you check?', 'That forward and reverse both work', ['That the tank vent is now closed', 'That the kill cord is unclipped', 'That the choke is still pulled out'], 'Once it’s running: push the choke in, throttle to minimum, then try forward and reverse while still tied up.'),
+        multiFrom('Before pulling the cord, which should be true? (Select all that apply.)', ['Kill cord attached', 'Tank vent open', 'Fuel bulb firm', 'Engine in neutral'], ['Choke pushed in for a cold start', 'Throttle at maximum', 'Fuel line disconnected'], 'Kill cord on, vent open, bulb firm, neutral. For a first (cold) start the choke is pulled out, not pushed in, and the throttle is at “start”.'),
       ]),
       ...inLesson('manoeuvres', [
-        mc('What is prop walk?', 'The stern being pulled sideways when in reverse', ['The propeller falling off', 'Walking the boat along the dock', 'Steering with the engine tilted up'], 'In reverse the propeller kicks the stern to one side (to port with a typical right-handed prop). Learn your boat’s and use it.'),
-        mc('Why approach a dock into the wind or current?', 'It slows the boat and gives better control', ['It saves fuel', 'It’s required by law', 'So the sails fill'], 'Heading into whichever is stronger lets you keep steerage at a slow speed over the ground.'),
-        mc('How should crew get from the boat to the dock?', 'Step off when the boat is close and stopped', ['Jump while still moving', 'Swim', 'Climb the mast'], 'Bring the boat alongside and stopped, then crew step (never jump) ashore with their lines.'),
+        fill('In reverse, the propeller pulls the stern sideways. What is this called?', ['prop walk', 'propwalk', 'propeller walk', 'paddle wheel effect', 'paddlewheel effect', 'paddle-wheel effect', 'prop kick', 'transverse thrust'], 'Prop walk: in reverse the stern kicks to one side (to port with a typical right-handed prop). Learn which way your boat goes and use it.', 'Type the name'),
+        { kind: 'order', prompt: 'Put the steps for leaving the dock under power in order.', items: ['Brief the crew', 'Start and check the engine', 'Look around for traffic and hazards', 'Take off the lines in the order the skipper calls', 'Push off or spring off', 'Bring lines and fenders aboard once clear'], explain: 'Afloat item 8: brief, start and check the engine, look around, lines off in the skipper’s order (usually the ones holding you against the wind last), push or spring off, then get lines and fenders aboard.' },
+        mc('What is prop walk?', 'The stern being pulled sideways when in reverse', ['The bow swinging towards the wind at low speed', 'The boat squatting by the stern at full throttle', 'Vibration from a bent or fouled propeller blade'], 'In reverse the propeller kicks the stern to one side (to port with a typical right-handed prop). Learn your boat’s and use it.'),
+        mc('Why approach a dock into the wind or current?', 'It slows the boat and gives better control', ['It lets you come in faster and still steer', 'It cancels out the prop walk in reverse', 'It pushes the boat sideways onto the dock'], 'Heading into whichever is stronger lets you keep steerage at a slow speed over the ground.'),
+        mc('How should crew get from the boat to the dock?', 'Step off when the boat is close and stopped', ['Jump across while the boat is still moving in', 'Swing ashore holding a shroud as you pass', 'Climb off over the bow pulpit as it nears'], 'Bring the boat alongside and stopped, then crew step (never jump) ashore with their lines.'),
         tf('A boat has no brakes; you stop with reverse.', true, 'You stop by going astern. The afloat test has you stop half a boat length from a buoy using reverse.'),
       ]),
       ...inLesson('engine', [
@@ -613,12 +674,12 @@ export const power: Section = {
         { kind: 'order', prompt: 'Put the first-start steps in order (after the pre-start checks).', items: ['Throttle to the start position', 'Pull the choke all the way out', 'Make sure the engine is in neutral', 'Slowly pull the cord out an arm’s length and check it for fraying', 'Start with a short, quick pull', 'Throttle to minimum'], explain: 'From the handout’s engine tips: throttle to start, choke out, neutral, inspect the cord with a slow pull and let it recoil, then a short quick pull and throttle back.' },
         mc('The engine has just started for the first time. What do you do with the choke?', 'Push it in', ['Leave it out until you get home', 'Pull it out further', 'Disconnect it'], 'Once the engine is running: push in the choke, throttle down to minimum, then test forward and reverse at the dock.'),
         mc('Restarting a warm engine, where do you set the throttle?', 'At the “restart” position', ['At maximum', 'At “start” with the choke out', 'In reverse'], 'For a second or later start: throttle at restart, kill switch attached, vent open, bulb firm, pull to start, then throttle to minimum.'),
-        multiFrom('The engine won’t start. What should you check? (Select all that apply.)', ['Is the kill switch connected?', 'Is the fuel line connected and not kinked?', 'Is the fuel line squashed under the lazarette lid?', 'Is the bulb firm?', 'Is there fuel in the tank?'], ['Is the VHF on channel 16?', 'Is the mainsail hoisted?', 'Is the anchor light on?'], 'The handout’s troubleshooting list: kill switch, fuel line connected, bulb firm, line not kinked or squashed by the lazarette cover, fuel in the tank, and whether it’s flooded.'),
+        multiFrom('The engine won’t start. What should you check? (Select all that apply.)', ['Is the kill switch connected?', 'Is the fuel line connected and not kinked?', 'Is the fuel line squashed under the lazarette lid?', 'Is the bulb firm?', 'Is there fuel in the tank?'], ['Is the VHF on channel 16?', 'Is the bilge pump switched on?', 'Are the navigation lights off?'], 'The handout’s troubleshooting list: kill switch, fuel line connected, bulb firm, line not kinked or squashed by the lazarette cover, fuel in the tank, and whether it’s flooded.'),
       ]),
       ...inLesson('manoeuvres', [
         num('In the afloat test, you stop with the bow how far from a buoy, using reverse? (in boat lengths)', 0.5, 'boat lengths', 'Afloat item 9: stop with the bow one half boat length from a buoy using reverse, keeping a straight course, to learn your stopping distance.', 0.01),
         num('Coming alongside a dock in the afloat test, the boat must stop parallel and no more than how many feet off?', 2, 'ft', 'Afloat item 10: alongside and parallel, port and starboard side to, no more than two feet off, without using lines and without the stern passing a given mark.', 0),
-        mc('Why must the boat keep moving slowly rather than stop dead when manoeuvring near the dock?', 'The rudder only steers when water flows past it', ['The engine overheats at idle', 'It’s the law', 'So the crew can jump off'], 'No water flow, no steering. Slow is good; stopped means you’re at the mercy of wind and current.'),
+        mc('Why must the boat keep moving slowly rather than stop dead when manoeuvring near the dock?', 'The rudder only steers when water flows past it', ['The engine overheats if it idles too long', 'Prop walk is strongest when you’re stopped', 'It keeps the fenders against the dock'], 'No water flow, no steering. Slow is good; stopped means you’re at the mercy of wind and current.'),
         mc('At roughly what angle do you approach a dock when coming alongside?', 'A shallow angle, about 20–30°', ['Straight in at 90°', 'Parallel from the start, at speed', 'Stern first at 45°'], 'A shallow approach lets you turn parallel and use reverse to stop alongside without hitting the dock bow first.'),
         tf('Fend off with your feet between the hull and the dock if you’re coming in too fast.', false, 'Never put hands or feet between the boat and the dock. Use fenders, reverse, and go round again if needed.'),
       ]),
@@ -650,6 +711,36 @@ export const undersail: Section = {
       ),
     },
     {
+      id: 'prelims',
+      title: 'Preliminaries: PFD, heaving line and bending on sails',
+      body: (
+        <>
+          <p>The afloat test starts before you leave the dock. These are the preliminaries from the standard’s Section VIII.</p>
+          <p>
+            <strong>Putting on a PFD in the water</strong> (item 1a, practised on land): you may end up in the water without one on, so know how to put it on there.
+          </p>
+          <Steps items={['Hold the PFD in front of you, open, with the inside facing you.', 'Put your arms through the armholes, one at a time.', 'Fasten every zip and buckle, then tighten the straps.', 'Keep still in the HELP position (or huddle with others) to save heat.']} />
+          <p>
+            <strong>Using a heaving line</strong> (item 1b):
+          </p>
+          <Steps items={['Coil or flake the line so it runs free; many people split it into two coils, one to throw and one to pay out.', 'Keep hold of the bitter end, or stand on it, so you don’t throw the whole line away.', 'Shout to get the person’s attention.', 'Throw past them and upwind (or up-current), so the line drifts down onto them.', 'Once they have it, pull them in steadily, hand over hand.']} />
+          <p>
+            <strong>Checking the boat</strong> (item 2): check the gear against Transport Canada’s requirements and the <strong>Sail Canada Cruising Boat Checklist</strong>, a fuller pre-departure list of the boat’s gear and systems. Ask your instructor for the copy your school uses.
+          </p>
+          <p>
+            <strong>Bending on sails</strong> (item 4): choose the right sail for the conditions, attach it, check it, and stow or furl what you don’t use.
+          </p>
+          <Legend
+            items={[
+              ['Jib (hanked on)', 'Shackle the tack to the stem fitting, clip the hanks onto the forestay from the bottom up, shackle the halyard to the head, then lead the sheets through the fairleads and tie them to the clew (bowlines).'],
+              ['Mainsail', 'Feed the foot into the boom and attach the tack and the clew (outhaul), slide the luff slides into the mast track, fit the battens, and attach the halyard to the head.'],
+              ['Check and stow', 'Look for tears and missing hanks or slides; flake and tie the sail on the boom, or furl a roller-furling headsail with a few turns of the sheet round it.'],
+            ]}
+          />
+        </>
+      ),
+    },
+    {
       id: 'cob',
       title: 'Crew overboard',
       body: (
@@ -672,39 +763,47 @@ export const undersail: Section = {
     items: [
       ...inLesson('cob', [
         { kind: 'order', prompt: 'Put the triangle-method commands in order.', items: ['“Crew overboard!”', '“Are you OK?”', '“Adjust sheets for a beam reach”', '“Ready about… Helm’s a-lee”', '“Bearing away, ease sheets for a broad reach”', '“Adjusting course to a close reach”'], explain: 'The handout’s triangle: alarm, check on them, sail off on a beam reach, tack, bear away on a broad reach to get downwind of them, then come up to a close reach to make the pick-up.' },
-        mc('In the triangle method, what point of sail do you use to approach the person in the water?', 'Close reach', ['Run', 'Broad reach', 'Close-hauled'], 'The handout: the person is approached on a close reach, and the sails are luffed to slow and stop the boat.'),
-        mc('Why approach a crew overboard on a close reach?', 'You can ease the sails to slow down and stop under control', ['It’s the fastest point of sail', 'The boom is out of the way', 'It keeps the engine cool'], 'On a close reach you can let the sails luff to spill wind and stop, then trim in to get going again.'),
+        fill('In the triangle method, on what point of sail do you approach the person in the water?', ['close reach', 'close reaching', 'a close reach', 'close-reach'], 'The handout: the person is approached on a close reach, and the sails are luffed to slow and stop the boat.'),
+        mc('Why approach a crew overboard on a close reach?', 'You can ease the sails to slow down and stop under control', ['It’s the fastest point of sail, so you get there first', 'The boom is out of the way on the windward side', 'The person stays on your windward side the whole time'], 'On a close reach you can let the sails luff to spill wind and stop, then trim in to get going again.'),
       ]),
       ...inLesson('sails', [
-        mc('Which sail do you hoist first?', 'The mainsail', ['The jib', 'The spinnaker', 'Either'], 'Afloat item 14: head to wind, hoist the mainsail first, then the headsail.'),
-        mc('Which way should the boat point when you hoist sails?', 'Head to wind', ['Downwind', 'Beam on to the wind', 'Towards the dock'], 'Head to wind the sails can go up without filling and the battens won’t catch on the shrouds.'),
+        fill('Which sail do you hoist first?', ['mainsail', 'the mainsail', 'main', 'the main', 'main sail'], 'Afloat item 14: head to wind, hoist the mainsail first, then the headsail.'),
+        fill('Which way should the boat point when you hoist sails?', ['head to wind', 'head-to-wind', 'into the wind', 'head into the wind', 'bow into the wind', 'pointing into the wind', 'upwind', 'head up to wind', 'nose into the wind'], 'Head to wind the sails can go up without filling and the battens won’t catch on the shrouds.'),
       ]),
       ...inLesson('cob', [
-        multiFrom('Minimum actions in a crew-overboard situation (Select all that apply.)', ['Sound the alarm', 'Deploy a marker and buoyant objects', 'Appoint a lookout', 'Return to the person'], ['Lower the anchor', 'Call the marina', 'Go below to find a camera'], 'Afloat item 18: sound the alarm, deploy a marker and buoyant objects, appoint and keep a lookout, return by the triangle method, and get them back aboard.'),
-        mc('Before using the engine for a crew-overboard recovery, what must you check?', 'That no lines are in the water to foul the propeller', ['That the anchor light is on', 'That the fuel tank is full', 'That the sails are fully up'], 'Afloat item 19 stresses on-board control of all lines: a sheet round the prop leaves you with no engine at the worst moment.'),
-        multiFrom('Methods of getting a person back aboard (Select all that apply.)', ['Boarding ladder', 'Rescue sling hoisted with a halyard', 'Parbuckling with a sail'], ['Towing them to shore', 'Pulling them up by the PFD shoulder straps alone, single-handed'], 'The standard asks for at least two: a swim or boarding ladder, a rescue sling hauled with a halyard and winch, or parbuckling in a lowered sail.'),
+        multiFrom('Minimum actions in a crew-overboard situation (Select all that apply.)', ['Sound the alarm', 'Deploy a marker and buoyant objects', 'Appoint a lookout', 'Return to the person'], ['Lower the anchor immediately', 'Drop all sails at once', 'Turn downwind to build speed'], 'Afloat item 18: sound the alarm, deploy a marker and buoyant objects, appoint and keep a lookout, return by the triangle method, and get them back aboard.'),
+        mc('Before using the engine for a crew-overboard recovery, what must you check?', 'That no lines are in the water to foul the propeller', ['That the anchor is ready to let go at the bow', 'That the fuel tank vent is closed for the run', 'That both sails are fully hoisted and drawing'], 'Afloat item 19 stresses on-board control of all lines: a sheet round the prop leaves you with no engine at the worst moment.'),
+        multiFrom('Methods of getting a person back aboard (Select all that apply.)', ['Boarding ladder', 'Rescue sling hoisted with a halyard', 'Parbuckling with a sail'], ['Towing them to shore alongside the boat', 'Hauling them up by the PFD shoulder straps alone'], 'The standard asks for at least two: a swim or boarding ladder, a rescue sling hauled with a halyard and winch, or parbuckling in a lowered sail.'),
       ]),
       ...inLesson('sails', [
-        mc('What does heaving to do?', 'Parks the boat almost stopped with the jib backed and tiller to leeward', ['Raises the anchor', 'Tacks the boat quickly', 'Takes the sails down'], 'Tack without releasing the jib sheet, then put the tiller to leeward and lash it. The backed jib and main balance and the boat drifts slowly.'),
-        mc('How much luff tension is right when hoisting?', 'Just enough to remove the wrinkles along the luff', ['As tight as the winch allows', 'None at all', 'Enough to bend the mast'], 'Tension the halyard (and cunningham) until the horizontal wrinkles along the luff just disappear.'),
+        mc('What does heaving to do?', 'Stops the boat, jib backed and tiller lashed to leeward', ['Turns the boat through the wind with the jib sheet freed', 'Drops both sails and holds the boat head to wind', 'Lets the boat run off downwind with the sails eased'], 'Tack without releasing the jib sheet, then put the tiller to leeward and lash it. The backed jib and main balance and the boat drifts slowly.'),
+        mc('How much luff tension is right when hoisting?', 'Just enough to remove the wrinkles along the luff', ['As tight as the winch allows, to flatten the sail', 'Slack, so the sail is as full as possible', 'Enough to make vertical creases along the luff'], 'Tension the halyard (and cunningham) until the horizontal wrinkles along the luff just disappear.'),
       ]),
       ...inLesson('cob', [
+        fill('Someone falls overboard. What is the first thing you shout?', ['crew overboard', 'man overboard', 'person overboard', 'man overboard!', 'crew overboard!', 'overboard', 'mob', 'cob', 'man over board', 'crew over board'], 'Afloat item 18 starts with sounding the alarm: “Crew overboard!” Then marker and buoyancy, a lookout, and the return.', 'Type the alarm'),
         tf('The lookout in a crew-overboard situation should help trim the sails too.', false, 'The lookout does one job only: keep pointing at the person.'),
       ]),
       ...inLesson('sails', [
-        mc('After hoisting, what do you do with the halyard tails?', 'Flake or coil them so they run free', ['Throw them overboard to trail', 'Tie them round the mast in a knot', 'Leave them in a pile in the cockpit'], 'Afloat item 14 includes flaking halyards, so they can run out cleanly when you need to drop a sail in a hurry.'),
-        mc('How do you find the right sheet trim?', 'Ease until the sail just starts to luff, then pull it back in a little', ['Pull it in as tight as possible', 'Let it out until it flogs', 'Set it once and never touch it'], 'Ease to the luff, then trim in slightly. Telltales streaming aft evenly on both sides show smooth airflow.'),
+        mc('After hoisting, what do you do with the halyard tails?', 'Flake or coil them so they run free', ['Wrap them round the winch and cleat them', 'Tie them round the mast in a knot', 'Leave them in a pile in the cockpit'], 'Afloat item 14 includes flaking halyards, so they can run out cleanly when you need to drop a sail in a hurry.'),
+        mc('How do you find the right sheet trim?', 'Ease until the sail just starts to luff, then trim in a little', ['Pull it in until the sail stops moving, then cleat it', 'Let it out until the sail flogs, then trim to stop it', 'Trim in until the boat heels, then hold it there'], 'Ease to the luff, then trim in slightly. Telltales streaming aft evenly on both sides show smooth airflow.'),
         { kind: 'match', prompt: 'Match each change of course to the sail adjustment.', pairs: [['Heading up', 'Harden sheets'], ['Bearing away', 'Ease sheets'], ['Sails luffing', 'Trim in a little'], ['Leeward telltale stalling', 'Ease a little']], explain: 'Turning towards the wind needs the sails in; turning away needs them out. A luffing sail wants trimming in; a stalled leeward telltale means the sail is in too far, so ease it.' },
-        mc('Where can you lower or furl the sails, according to the standard?', 'Under power, at anchor or on a mooring', ['Only at the dock', 'Only while sailing downwind', 'Only in a marina berth'], 'Afloat item 20: lower or furl sails while under power, at anchor or on a mooring, usually head to wind.'),
+        mc('Where can you lower or furl the sails, according to the standard?', 'Under power, at anchor or on a mooring', ['Only alongside the dock, once lines are on', 'Only while running downwind under sail', 'Only once you’re inside the marina basin'], 'Afloat item 20: lower or furl sails while under power, at anchor or on a mooring, usually head to wind.'),
       ]),
       ...inLesson('cob', [
         { kind: 'order', prompt: 'Put the crew-overboard recovery under power in order.', items: ['Bring the boat into irons', 'Start the engine', 'Lower or furl the sails', 'Make sure every line is aboard', 'Approach slowly, in neutral before reaching the person'], explain: 'Afloat item 19: stop the boat head to wind, start the engine, get the sails under control, check no lines can foul the prop, then manoeuvre gently to the person.' },
-        mc('With a two-person crew, one falls overboard. What must the person left aboard do?', 'Keep sight of them, throw buoyancy, stop the boat, call for help and return', ['Sail home to get help', 'Jump in after them', 'Go below and radio before doing anything else'], 'The person aboard must not lose sight of the victim: throw buoyancy, stop the boat (heave to or tack), send a Mayday or DSC alert, and return.'),
+        mc('With a two-person crew, one falls overboard. What must the person left aboard do?', 'Keep sight, throw buoyancy, stop the boat, call for help, return', ['Sail home quickly to get help, then come back for them', 'Jump in after them with a PFD and hold on to them', 'Go below to radio a Mayday before doing anything else'], 'The person aboard must not lose sight of the victim: throw buoyancy, stop the boat (heave to or tack), send a Mayday or DSC alert, and return.'),
         tf('The standard assumes the crew overboard is wearing a PFD and able to help themselves.', true, 'Afloat item 18 says to consider the crew overboard wearing a PFD and able to assist themselves. Both drills must be done without losing sight of the victim or marker.'),
-        mc('In the triangle method, why bear away onto a broad reach after tacking?', 'To get downwind of the person, so you can come up to them on a close reach', ['Because it’s the fastest way home', 'To drop the sails', 'To get upwind of the person'], 'The broad reach takes you below (downwind of) the person, which sets up the final close-reach approach where you can stop.'),
+        mc('In the triangle method, why bear away onto a broad reach after tacking?', 'To get downwind of them, so you can come up on a close reach', ['To build speed so you can tack back quickly towards them', 'To get upwind of them, so you can drift down onto them', 'To get far enough away to drop the sails safely'], 'The broad reach takes you below (downwind of) the person, which sets up the final close-reach approach where you can stop.'),
+      ]),
+      ...inLesson('prelims', [
+        mc('Where do you aim a heaving line?', 'Past the person and upwind or up-current of them', ['Straight at the person’s head and shoulders', 'Short of the person, so they swim to it', 'Downwind of the person, so it blows away from the boat'], 'Throw past them and upwind (or up-current), so the line drifts down onto them. Short throws make a cold swimmer chase the line.'),
+        tf('Keep hold of (or stand on) the bitter end of a heaving line before you throw it.', true, 'Otherwise the whole line can go over the side with the throw.'),
+        { kind: 'order', prompt: 'Putting on a PFD in the water: put the steps in order.', items: ['Hold it open in front of you, inside facing you', 'Put your arms through the armholes', 'Fasten every zip and buckle and tighten the straps', 'Keep still in the HELP position'], explain: 'Afloat item 1a. Get it open and facing you, arms in, fasten and tighten everything, then hold still in HELP to save heat.' },
+        { kind: 'order', prompt: 'Bending on a hanked jib: put the steps in order.', items: ['Shackle the tack to the stem fitting', 'Clip the hanks onto the forestay, bottom up', 'Shackle the halyard to the head', 'Lead the sheets through the fairleads and tie them to the clew'], explain: 'Afloat item 4: attach the tack first so the sail can’t blow away, hank on from the bottom up, attach the halyard to the head, then lead the sheets aft through the fairleads and tie them to the clew.' },
+        fill('Besides Transport Canada’s requirements, which organization’s Cruising Boat Checklist does the standard ask you to check the boat against?', ['Sail Canada', 'Sail Canada checklist', 'Sail Canada cruising boat checklist', 'Voile Canada'], 'Afloat item 2: check the vessel’s gear against Transport Canada’s requirements and the Sail Canada Cruising Boat Checklist.', 'Type the organization'),
       ]),
       ...inLesson('sails', [
-        multiFrom('Which sail-plan skills does the standard ask you to demonstrate on the water? (Select all that apply.)', ['Reefing and shaking out the reef in the mainsail', 'Reefing or changing the headsail', 'Easing or hardening sheets for the point of sail'], ['Hoisting a spinnaker single-handed', 'Climbing the mast to fix a halyard', 'Sailing with no rudder'], 'Afloat item 17: reef and shake out the main, reef or change the headsail, and ease or harden sheets for the point of sail and conditions.'),
+        multiFrom('Which sail-plan skills does the standard ask you to demonstrate on the water? (Select all that apply.)', ['Reefing and shaking out the reef in the mainsail', 'Reefing or changing the headsail', 'Easing or hardening sheets for the point of sail'], ['Hoisting a spinnaker single-handed', 'Changing a halyard at the masthead', 'Heaving to under a storm jib alone'], 'Afloat item 17: reef and shake out the main, reef or change the headsail, and ease or harden sheets for the point of sail and conditions.'),
       ]),
     ],
   },

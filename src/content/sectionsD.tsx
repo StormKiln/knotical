@@ -3,10 +3,10 @@ import { meta } from './meta'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { BuoyGallery, CardinalExplorer, SymbolGallery } from '../components/widgets/Navigation'
 import { fill, inLesson, mc, multiFrom, num, tf } from '../quiz/helpers'
-import { pick, sample } from '../lib/random'
+import { pick, sample, shuffle } from '../lib/random'
 import type { Question } from '../quiz/types'
 import { BUOYS, CARDINAL, LATERAL, SPECIAL } from './buoys'
-import type { BuoyKind, ChartSym } from '../visuals/spec'
+import type { BuoyKind, ChannelRoute, ChartSym } from '../visuals/spec'
 import { SYMBOL_INFO } from '../visuals/ChartSymbol'
 import { LIGHT } from '../visuals/Buoy'
 
@@ -27,6 +27,9 @@ export const crew: Section = {
           />
           <p>
             The crew’s job is simpler: <strong>obey the skipper</strong> and <strong>assist the skipper</strong>. If you see something the skipper hasn’t, say so clearly, but there’s one decision-maker on a boat.
+          </p>
+          <p>
+            <strong>Where this course takes you:</strong> the handout’s Sailing for Life chart says Basic Cruising prepares you to act as skipper or crew of a <strong>6–10 m boat in familiar waters, by day, in winds under 15 knots</strong>. Start Keelboat Sailing is crew only (6–12 m, under 20 knots); Intermediate Cruising goes to 9–12 m boats in coastal and inland waters under 25 knots; Advanced Cruising to 10–15 m boats within 100 miles of shore, by day and night.
           </p>
           <Callout tone="note" title="Duty to help">
             <p>Under the Canada Shipping Act, 2001, you must help anyone in danger at sea as far as you can without seriously endangering your own boat and crew. If you’re involved in or see a collision, stop, help, and exchange details.</p>
@@ -92,9 +95,9 @@ export const crew: Section = {
   bank: {
     items: [
       ...inLesson('duties', [
-        mc('What is the main responsibility of the skipper?', 'Safety of the crew and the boat', ['Getting to the destination on time', 'Steering at all times', 'Keeping the boat clean'], 'The handout’s sample exam answer: the skipper’s main responsibility is the safety of the crew and the boat. Everything else flows from it.'),
-        multiFrom('Which are the skipper’s responsibilities? (Select all that apply.)', ['Briefing the crew on safety gear before getting underway', 'Assigning duties', 'Instructing crew in safe use of equipment', 'Helping a vessel in distress', 'Showing respect for other boaters and their property'], ['Doing every job personally', 'Keeping the safety gear location secret', 'Racing every boat nearby'], 'The standard lists safety of crew and boat, the safety briefing before getting underway, assigning duties, instruction in safe use of equipment, obligations to an accident or vessel in distress, and respect for other boaters and their property.'),
-        multiFrom('What are the crew’s responsibilities? (Select all that apply.)', ['Obey the skipper', 'Assist the skipper'], ['Overrule the skipper', 'Choose the destination', 'Ignore orders they disagree with'], 'The standard gives the crew exactly two responsibilities: obey the skipper and assist the skipper.'),
+        mc('What is the main responsibility of the skipper?', 'Safety of the crew and the boat', ['Getting the boat to its destination on time', 'Steering and navigating the boat', 'Keeping the boat and gear in good repair'], 'The handout’s sample exam answer: the skipper’s main responsibility is the safety of the crew and the boat. Everything else flows from it.'),
+        multiFrom('Which are the skipper’s responsibilities? (Select all that apply.)', ['Briefing the crew on safety gear before getting underway', 'Assigning duties', 'Instructing crew in safe use of equipment', 'Helping a vessel in distress', 'Showing respect for other boaters and their property'], ['Doing every crew job personally', 'Checking each crew member’s boating licence', 'Filing the float plan with the Coast Guard'], 'The standard lists safety of crew and boat, the safety briefing before getting underway, assigning duties, instruction in safe use of equipment, obligations to an accident or vessel in distress, and respect for other boaters and their property.'),
+        multiFrom('What are the crew’s responsibilities? (Select all that apply.)', ['Obey the skipper', 'Assist the skipper'], ['Choose the destination', 'Decide when to reef', 'Plan the route and the passage', 'Brief the other crew on safety gear'], 'The standard gives the crew exactly two responsibilities: obey the skipper and assist the skipper.'),
       ]),
       ...inLesson('commands', [
         { kind: 'order', prompt: 'Put the tacking calls in order.', items: ['“Ready about”', '“Ready”', '“Helm’s a-lee”'], explain: 'The skipper commands “Ready about”, the crew answers “Ready” when prepared, and the helm calls “Helm’s a-lee” as the tiller goes over.' },
@@ -103,6 +106,9 @@ export const crew: Section = {
         mc('What does “harden sheets” mean?', 'Pull the sheets in', ['Let the sheets out', 'Tie off the sheets', 'Coil the sheets'], 'Harden means pull in; ease means let out.'),
         mc('What does “ease sheets” mean?', 'Let the sheets out', ['Pull the sheets in', 'Cleat the sheets', 'Change sheets'], 'Ease means let the sheet out; harden means pull it in.'),
         fill('What does the crew reply to “Ready about” when prepared?', ['ready'], 'The response to both “Ready about” and “Ready to gybe” is simply “Ready”, given only when the crew is actually set.'),
+        fill('What does the helm call (the alert) as the tiller goes over for a tack?', ['Helm’s a-lee', 'helms a lee', 'helms alee', 'helm a lee', 'helm alee', 'helmsa lee'], 'Command “Ready about”, response “Ready”, alert “Helm’s a-lee” as the tiller is pushed to leeward.', 'Type the alert'),
+        fill('What does the helm call (the alert) as the stern crosses the wind in a gybe?', ['Gybe-ho', 'gybe ho', 'jibe ho', 'jibe-ho', 'gybeho', 'jibeho'], 'Command “Ready to gybe”, response “Ready”, alert “Gybe-ho” as the boom comes across.', 'Type the alert'),
+        fill('What command does the skipper give to warn the crew that a tack is coming?', ['Ready about', 'ready about'], '“Ready about” is the command; the crew answer “Ready”, and the helm calls “Helm’s a-lee” as the boat turns.', 'Type the command'),
         fill('What does the crew reply to “Ready to gybe” when prepared?', ['ready'], 'Same as for a tack: the crew answers “Ready” once they are in position, then the helm alerts “Gybe-ho”.'),
       ]),
       ...inLesson('duties', [
@@ -113,16 +119,18 @@ export const crew: Section = {
       ]),
       ...inLesson('commands', [
         { kind: 'match', prompt: 'Match each command to what the helm or crew does.', pairs: [['“Head up”', 'Turn towards the wind'], ['“Bear away”', 'Turn away from the wind'], ['“Ease sheets”', 'Let the sheets out'], ['“Harden sheets”', 'Pull the sheets in']], explain: 'These four commands have no spoken response in the standard’s table; the crew simply does them.' },
-        mc('What is the “Gybe-ho” alert warning everyone about?', 'The stern is crossing the wind and the boom is about to swing across', ['The bow is passing through the wind', 'A crew member has fallen overboard', 'The anchor is about to be dropped'], 'In a gybe the stern passes through the wind and the boom can come across hard, so “Gybe-ho” means heads down, now.'),
+        mc('What is the “Gybe-ho” alert warning everyone about?', 'The stern is crossing the wind and the boom is coming across', ['The bow is crossing the wind and the jib is about to back', 'The boat is heeling too far and the sheets must be eased', 'The skipper wants the crew ready to tack in a moment'], 'In a gybe the stern passes through the wind and the boom can come across hard, so “Gybe-ho” means heads down, now.'),
       ]),
       ...inLesson('briefing', [
         { kind: 'order', prompt: 'Put the skipper’s preparation of the vessel and crew in order (afloat item 3).', items: ['Obtain and interpret the weather forecast', 'Complete a crew briefing', 'Confirm the vessel and crew are fit for the planned activities'], explain: 'Afloat item 3: get and apply a weather forecast, brief the crew, then confirm the boat and everyone aboard are fit for the plan.' },
-        multiFrom('What belongs in a crew briefing before leaving the dock? (Select all that apply.)', ['Where the PFDs and safety gear are and how to use them', 'The crew-overboard drill', 'How to use the VHF radio', 'Who does which job'], ['The skipper’s home address', 'Which crew member pays for fuel', 'How to override the skipper’s decisions'], 'A briefing covers safety gear and how to use it, emergency drills including crew overboard, the radio, and assigned jobs.'),
+        multiFrom('What belongs in a crew briefing before leaving the dock? (Select all that apply.)', ['Where the PFDs and safety gear are and how to use them', 'The crew-overboard drill', 'How to use the VHF radio', 'Who does which job'], ['The boat’s purchase price and insurer', 'The tide tables for the whole month', 'How to tune the rig and adjust the shrouds'], 'A briefing covers safety gear and how to use it, emergency drills including crew overboard, the radio, and assigned jobs.'),
       ]),
       ...inLesson('duties', [
         mc('Which of these shows respect for other boaters?', 'Slowing down to cut your wake near docks and small boats', ['Anchoring as close as possible to another boat', 'Playing loud music in a quiet anchorage', 'Tying up to someone else’s mooring without asking'], 'Respecting others means watching your wake, keeping noise down, giving anchored boats room, and leaving moorings and docks as you found them.'),
         tf('If you are involved in a collision, you should stop, offer help and exchange details.', true, 'Part of the skipper’s obligations on an accident: stop, help as far as you safely can, and give your name and your boat’s details.'),
-        mc('The handout’s Sailing for Life chart says Basic Cruising prepares you to act as skipper or crew of what?', 'A 6–10 m boat, in familiar waters, by day, in winds under 15 knots', ['Any boat, anywhere, in any weather', 'A 10–15 m boat within 100 miles of shore, day and night', 'A dinghy in sheltered water only'], 'Basic Cruising: skipper or crew of a 6–10 m keelboat in familiar waters by day in under 15 knots. Intermediate and Advanced Cruising go further.'),
+        mc('The handout’s Sailing for Life chart says Basic Cruising prepares you to act as skipper or crew of what?', 'A 6–10 m boat, in familiar waters, by day, in winds under 15 knots', ['A 9–12 m boat in coastal and inland waters, in under 25 knots', 'A 10–15 m boat within 100 miles of shore, by day and night', 'A 6–12 m boat as crew only, by day, in winds under 20 knots'], 'Basic Cruising: skipper or crew of a 6–10 m keelboat in familiar waters by day in under 15 knots. The others are Intermediate Cruising, Advanced Cruising and Start Keelboat Sailing.'),
+        fill('Name the skipper’s main responsibility.', ['safety of the crew and the boat', 'safety of crew and boat', 'safety of the crew and boat', 'safety of the boat and crew', 'safety of boat and crew', 'safety of the boat and the crew', 'crew and boat safety', 'boat and crew safety', 'safety of crew and vessel', 'safety of the crew and vessel', 'safety of everyone aboard and the boat', 'crew safety and boat safety', 'safety'], 'The handout’s sample exam answer: the safety of the crew and the boat.', 'Type the responsibility'),
+        fill('The crew has two responsibilities: obey the skipper and _____ the skipper.', ['assist', 'help', 'support', 'assist the skipper', 'help the skipper'], 'The standard: the crew obey the skipper and assist the skipper.'),
         mc('Who makes the final decisions aboard?', 'The skipper', ['Whoever is steering', 'The most experienced crew member', 'A vote of everyone aboard'], 'There’s one decision-maker on a boat. Crew should speak up clearly about anything the skipper may have missed, then obey and assist.'),
       ]),
     ],
@@ -139,10 +147,33 @@ const EMERGENCIES: [string, string, string][] = [
   ['The anchor drags', 'Increase scope', 'If it still drags, re-set or re-anchor, start the engine, and consider a second anchor.'],
   ['The boat catches fire', 'Sound an alarm and ensure crew safety', 'Shut off fuel, fight the fire at its base, call Mayday if it isn’t out quickly.'],
   ['The boat capsizes', 'Confirm the presence and safety of the crew', 'Stay with the boat and signal for help.'],
-  ['The boat springs a leak', 'Bail or pump to find the extent and source', 'Then plug it (soft wooden plugs, rags, closing seacocks) and call for help if you can’t keep up.'],
+  ['The boat springs a leak', 'Bail or pump to find the extent and source', 'Then plug it (rags, closing seacocks, or the soft wooden plugs kept tied to each through-hull) and call for help if you can’t keep up.'],
   ['The steering fails', 'Devise other ways to control the boat', 'Fit the emergency tiller, balance the sails, or heave to. Anchor if you’re drifting into danger.'],
   ['The boat grounds at anchor', 'Consult the chart and tide table', 'Work out whether the tide is rising or falling and how much water you’ll get. Prevention is the same: check both before anchoring.'],
 ]
+
+/** These three first actions all put crew safety first, so a student naming one for another emergency isn't wrong: never offer them as each other's distractors. */
+const CREW_SAFETY = new Set(['Determine whether the crew and boat are in danger', 'Sound an alarm and ensure crew safety', 'Confirm the presence and safety of the crew'])
+
+const firstActionQ = (): Question => {
+  const [what, first, then] = pick(EMERGENCIES)
+  const pool = EMERGENCIES.filter(e => e[1] !== first && !(CREW_SAFETY.has(first) && CREW_SAFETY.has(e[1])))
+  return mc(`What is the FIRST action if ${what.charAt(0).toLowerCase() + what.slice(1)}?`, first, sample(pool, 3).map(e => e[1]), `${what}: first, ${first.charAt(0).toLowerCase() + first.slice(1)}. ${then}`)
+}
+
+/** Typed recall of the handout's "Name the FIRST action" list (Section C Q12), for the answers short enough to type. */
+const FIRST_TYPED: [string, string[], string][] = [
+  ['a shroud breaks', ['tack', 'tacking', 'tack the boat', 'tack immediately', 'tack away'], 'Tack, so the broken shroud is on the leeward (unloaded) side.'],
+  ['the forestay breaks', ['turn downwind', 'bear away', 'bear off', 'head downwind', 'run downwind', 'turn down wind', 'go downwind', 'turn away from the wind'], 'Turn downwind, so the load goes onto the backstay.'],
+  ['the anchor drags', ['increase scope', 'increase the scope', 'more scope', 'let out more scope', 'let out more rode', 'pay out more rode', 'let out more chain', 'let out more line', 'let out rode'], 'Increase scope: let out more rode so the pull is flatter and the anchor can bite.'],
+  ['the propeller is fouled', ['stop the engine', 'stop engine', 'turn off the engine', 'turn the engine off', 'kill the engine', 'shut off the engine', 'shut down the engine', 'engine off', 'switch off the engine'], 'Stop the engine before anything else, then sail if you can.'],
+  ['the boat grounds at anchor', ['consult the chart and tide table', 'consult chart and tide table', 'check the chart and tide table', 'check chart and tide table', 'consult the chart and tide tables', 'check the chart and tide tables', 'chart and tide table', 'chart and tide tables', 'check the tide table and chart', 'consult the tide table and chart'], 'Consult the chart and tide table: is the tide rising or falling, and how much water will you get?'],
+]
+
+const firstTypedQ = (): Question => {
+  const [what, accept, why] = pick(FIRST_TYPED)
+  return fill(`Name the FIRST action if ${what}.`, accept, `The handout’s answer key (Section C Q12): ${why}`, 'Type the first action')
+}
 
 export const seamanship: Section = {
   ...meta('seamanship'),
@@ -208,32 +239,35 @@ export const seamanship: Section = {
   bank: {
     items: [
       ...inLesson('emergencies', [
-        ...Array.from({ length: 5 }, () => (): Question => {
-          const [what, first, then] = pick(EMERGENCIES)
-          return mc(`What is the FIRST action if ${what.charAt(0).toLowerCase() + what.slice(1)}?`, first, sample(EMERGENCIES.filter(e => e[1] !== first), 3).map(e => e[1]), `${what}: first, ${first.charAt(0).toLowerCase() + first.slice(1)}. ${then}`)
-        }),
+        ...Array.from({ length: 4 }, () => firstActionQ),
+        ...Array.from({ length: 2 }, () => firstTypedQ),
         { kind: 'match', prompt: 'Match each emergency to the first action.', pairs: [['A shroud breaks', 'Tack'], ['The forestay breaks', 'Turn downwind'], ['The anchor drags', 'Increase scope'], ['The propeller is fouled', 'Stop the engine']], explain: 'Tacking puts a broken shroud on the unloaded leeward side; turning downwind loads the backstay instead of a broken forestay; more scope helps a dragging anchor bite; and a fouled prop needs the engine stopped before anything else.' },
       ]),
       ...inLesson('reef', [
-        multiFrom('When the wind is increasing, what tells you to reduce sail? (Select all that apply.)', ['Excessive heel', 'Strong weather helm'], ['The sails are luffing in light air', 'The boat is going too slowly downwind', 'The sun is setting'], 'The handout’s answer: the two signs are excessive heel and strong weather helm.'),
-        mc('What is weather helm?', 'The boat’s tendency to turn towards the wind', ['The boat’s tendency to turn away from the wind', 'A helm built for bad weather', 'Steering by watching the clouds'], 'Weather helm is the tendency to turn to windward, so you hold the tiller to windward to keep a straight course. Strong weather helm means too much sail.'),
-        multiFrom('Why is it inefficient to sail heeled too far? (Select all that apply.)', ['The boat makes a lot of leeway', 'You need lots of rudder to hold a straight course'], ['The sails catch more wind', 'The keel works better'], 'Heeled too far, the boat slides sideways (leeway) and the dragging rudder acts as a brake.'),
+        multiFrom('When the wind is increasing, what tells you to reduce sail? (Select all that apply.)', ['Excessive heel', 'Strong weather helm'], ['The sails are luffing in light air', 'Lee helm when sailing close-hauled', 'The boat is going slowly on a run', 'The telltales are streaming evenly'], 'The handout’s answer: the two signs are excessive heel and strong weather helm.'),
+        { kind: 'order', prompt: 'The wind keeps building. Put a typical sail-reduction sequence in order.', items: ['Depower: flatten the sails and ease the main in gusts', 'Reduce the headsail (partly furl it or change down)', 'Put the first reef in the mainsail', 'Second reef, and reduce the headsail further', 'Storm jib and deepest reef, or drop the main'], explain: 'Standard item 27 asks for the sequence of sail reduction as the wind increases. This is the typical order; on some boats the main is reefed before the headsail, so learn the order for the boat you sail.' },
+        mc('The wind is building and you’ve already flattened the sails. On a masthead rig with a big roller-furling genoa, what usually comes next?', 'Partly furl the genoa', ['Put in the second reef', 'Hoist the storm jib', 'Drop the mainsail'], 'On a masthead rig the big genoa is most of the sail area, so it usually comes in first, then you reef the main. Some boats reef the main first; check with your instructor.'),
+        tf('You should wait until the boat is overpowered before you reef.', false, 'Reef when you first think about it. Reefing an overpowered boat in a big wind is much harder than doing it early.'),
+        fill('When the wind is increasing, name one of the two signs that tell you to reduce sail.', ['excessive heel', 'too much heel', 'heeling too much', 'heeling too far', 'heavy heel', 'excess heel', 'strong weather helm', 'weather helm', 'heavy weather helm', 'too much weather helm', 'excessive weather helm'], 'The handout’s answer: excessive heel and strong weather helm.', 'Type one sign'),
+        mc('What is weather helm?', 'The boat’s tendency to turn towards the wind', ['The boat’s tendency to turn away from the wind', 'The boat’s tendency to heel over in gusts', 'Steering a little upwind to allow for leeway'], 'Weather helm is the tendency to turn to windward, so you hold the tiller to windward to keep a straight course. Strong weather helm means too much sail.'),
+        multiFrom('Why is it inefficient to sail heeled too far? (Select all that apply.)', ['The boat makes a lot of leeway', 'You need lots of rudder to hold a straight course'], ['The sails catch more wind', 'The keel grips the water better', 'The boat gains waterline speed'], 'Heeled too far, the boat slides sideways (leeway) and the dragging rudder acts as a brake.'),
       ]),
       ...inLesson('lee', [
-        mc('What is a lee shore?', 'The shore downwind of your boat', ['The shore upwind of your boat', 'Any sheltered beach', 'The shore to port'], 'A lee shore is the shore to leeward of you: the wind blows from you towards it.'),
-        mc('Why is a lee shore dangerous?', 'You can be blown onto it and wrecked', ['There is never any wind there', 'It blocks your VHF signal', 'Buoys there are reversed'], 'If the engine, sails or anchor fail, wind and waves push you onto it, and clawing off upwind is hard.'),
+        mc('What is a lee shore?', 'The shore downwind of your boat', ['The shore upwind of your boat', 'A shore sheltered from the wind', 'The nearest shore on your port side'], 'A lee shore is the shore to leeward of you: the wind blows from you towards it.'),
+        fill('The shore downwind of you, the one the wind is blowing towards, is called a _____.', ['lee shore', 'leeward shore', 'lee'], 'A lee shore: if anything fails, wind and waves push you onto it.'),
+        mc('Why is a lee shore dangerous?', 'You can be blown onto it and wrecked', ['Its water is always too shallow to anchor in', 'It gives no shelter from an offshore wind', 'The wind there is gusty and keeps shifting'], 'If the engine, sails or anchor fail, wind and waves push you onto it, and clawing off upwind is hard.'),
       ]),
       ...inLesson('emergencies', [
-        multiFrom('Ways to free a boat that has run aground (Select all that apply.)', ['Motor or sail off', 'Kedge off', 'Heel the boat', 'Lighten the boat'], ['Motor hard forward, further onto the shoal', 'Drop the sails and wait for a storm', 'Drill a hole to let water out'], 'The handout’s four: motor or sail off (usually back the way you came), kedge off, heel the boat to reduce its draft, and lighten it.'),
+        multiFrom('Ways to free a boat that has run aground (Select all that apply.)', ['Motor or sail off', 'Kedge off', 'Heel the boat', 'Lighten the boat'], ['Motor hard ahead, further onto the shoal', 'Fill the water tanks to add weight', 'Hoist more sail and head further into the shallows'], 'The handout’s four: motor or sail off (usually back the way you came), kedge off, heel the boat to reduce its draft, and lighten it.'),
         fill('Pulling a grounded boat off using an anchor set in deep water is called _____.', ['kedging', 'kedge', 'kedging off'], 'Kedging: carry or row the anchor out to deep water, set it, and haul the boat towards it.'),
         mc('To avoid grounding at anchor, what two things should you check before anchoring?', 'The chart and the tide table', ['The barometer and the radio', 'The compass and the log', 'The engine hours and fuel'], 'The chart gives the depth at chart datum; the tide table tells you how low the water will go while you’re there.'),
         tf('If a shroud breaks, you should tack so the broken side becomes the leeward side.', true, 'Tacking puts the broken shroud on the leeward (unloaded) side. Then rig a halyard as a temporary shroud and reduce sail.'),
         tf('If the forestay breaks, head up into the wind.', false, 'Turn downwind, so the load goes onto the backstay. Then use the jib halyard as a temporary forestay.'),
-        mc('The handout’s sample exam asks about soft wooden plugs. What are they for, and where are they kept?', 'To plug a hole in the hull; stowed secured to (or beside) the through-hulls', ['To stop up the fuel tank vent; kept in the engine box', 'To jam a winch; kept in the cockpit locker', 'To plug the anchor locker; kept on the bow'], 'Soft wooden plugs are hammered into a failed through-hull or hole to stop water coming in, so they’re kept right at the through-hulls where you’ll need them.'),
-        mc('A halyard breaks while you’re sailing. What do you do?', 'Get the sail down and secured, then use a spare halyard if needed', ['Send someone up the mast right away', 'Keep sailing with the sail flogging', 'Cut the sail free'], 'Control the sail first. Rig a spare halyard (such as the spinnaker halyard) rather than sending anyone up the mast underway.'),
-        mc('The steering fails. Which of these is a way to keep control?', 'Fit the emergency tiller, or balance the sails to steer', ['Turn off the engine and wait', 'Pull up the centreboard', 'Raise more sail'], 'The handout’s first action is to devise other control methods: an emergency tiller, sail balance, or heaving to, and anchor if you’re drifting into danger.'),
+        mc('The handout’s sample exam asks about soft wooden plugs. What are they for, and where are they kept?', 'To plug a hole in the hull; kept tied to each through-hull', ['To plug the fuel tank vent; kept in the engine toolbox', 'To jam a riding turn on a winch; kept in the cockpit', 'To seal the anchor locker drain; kept in the bow locker'], 'Soft wooden plugs are hammered into a failed through-hull or hole to stop water coming in, so they’re kept right at the through-hulls where you’ll need them.'),
+        mc('A halyard breaks while you’re sailing. What do you do?', 'Get the sail down and secured, then use a spare halyard', ['Send a crew member up the mast at once to re-reeve it', 'Keep sailing and let the sail flog until you reach the dock', 'Tie the broken ends with a sheet bend and hoist again'], 'Control the sail first. Rig a spare halyard (such as the spinnaker halyard) rather than sending anyone up the mast underway.'),
+        mc('The steering fails. Which of these is a way to keep control?', 'Fit the emergency tiller, or balance the sails to steer', ['Shut down the engine and wait for the wind to drop', 'Raise more sail so the boat holds a straight course', 'Steer by moving the crew’s weight fore and aft'], 'The handout’s first action is to devise other control methods: an emergency tiller, sail balance, or heaving to, and anchor if you’re drifting into danger.'),
         tf('If your boat capsizes, you should stay with the boat.', true, 'After confirming everyone is present and safe, stay with the boat: it floats, and it’s much easier for rescuers to see than a head in the water.'),
-        mc('The boat is taking on water. What is the first thing to do?', 'Bail or pump to find out how bad it is and where it’s coming from', ['Call Mayday immediately without checking', 'Abandon ship', 'Speed up to get home faster'], 'The handout’s first action: bail or pump to determine the extent and source of the leak, then plug it.'),
+        mc('The boat is taking on water. What is the first thing to do?', 'Bail or pump to find out how bad it is and where it’s from', ['Call Mayday at once, before checking where it’s coming from', 'Get everyone into the life raft and abandon the boat', 'Motor at full speed for the nearest harbour and haul out'], 'The handout’s first action: bail or pump to determine the extent and source of the leak, then plug it.'),
       ]),
     ],
   },
@@ -243,9 +277,64 @@ export const seamanship: Section = {
 
 const SYMS: ChartSym[] = ['sounding', 'decimetres', 'drying', 'outofpos', 'bottom', 'dangerline', 'rock', 'awash', 'covers', 'kelp', 'cable', 'flood', 'ebb', 'wreck', 'dangerwreck', 'light']
 
+/** Names that are also true of each other's drawing (a 4₁ is a sounding; the dotted ring round a rock is a danger line): never each other's distractors. */
+const SYM_OVERLAP: [ChartSym, ChartSym][] = [
+  ['sounding', 'decimetres'],
+  ['covers', 'drying'],
+  ['covers', 'outofpos'],
+  ['dangerline', 'awash'],
+  ['dangerline', 'rock'],
+  ['dangerline', 'dangerwreck'],
+]
+const overlaps = (a: ChartSym, b: ChartSym) => SYM_OVERLAP.some(([x, y]) => (x === a && y === b) || (x === b && y === a))
+
 const symQ = (): Question => {
   const s = pick(SYMS)
-  return mc('What does this chart symbol show?', SYMBOL_INFO[s].name, sample(SYMS.filter(x => x !== s), 3).map(x => SYMBOL_INFO[x].name), SYMBOL_INFO[s].meaning, { type: 'symbol', sym: s })
+  return mc('What does this chart symbol show?', SYMBOL_INFO[s].name, sample(SYMS.filter(x => x !== s && !overlaps(s, x)), 3).map(x => SYMBOL_INFO[x].name), SYMBOL_INFO[s].meaning, { type: 'symbol', sym: s })
+}
+
+/** Light characteristics, as printed beside the magenta flare: rhythm, colour, period. */
+type Rhythm = 'F' | 'Fl' | 'Q' | 'Fl(2)' | 'Fl(3)'
+const COLOUR_WORD: Record<string, string> = { R: 'red', G: 'green', W: 'white', Y: 'yellow' }
+const lightAbbr = (r: Rhythm, c: string, p: number) => (r === 'F' || r === 'Q' ? `${r} ${c}` : `${r} ${c} ${p}s`)
+const lightDesc = (r: Rhythm, c: string, p: number) => {
+  const col = COLOUR_WORD[c]
+  if (r === 'F') return `A steady ${col} light that doesn’t flash`
+  if (r === 'Q') return `A ${col} light flashing quickly, about once a second`
+  if (r === 'Fl') return `One ${col} flash every ${p} seconds`
+  return `A group of ${r === 'Fl(2)' ? 2 : 3} ${col} flashes every ${p} seconds`
+}
+
+const lightCharQ = (): Question => {
+  const rhythms: Rhythm[] = ['F', 'Fl', 'Q', 'Fl(2)', 'Fl(3)']
+  const r = pick(rhythms)
+  const c = pick(['R', 'G', 'W', 'Y'])
+  const p = pick([4, 6, 10])
+  const right = lightDesc(r, c, p)
+  // distractors change one thing at a time: the rhythm, the colour or the period
+  const wrong = new Set<string>()
+  for (const r2 of rhythms) if (r2 !== r) wrong.add(lightDesc(r2, c, p))
+  for (const c2 of ['R', 'G', 'W', 'Y']) if (c2 !== c) wrong.add(lightDesc(r, c2, p))
+  if (r !== 'F' && r !== 'Q') for (const p2 of [4, 6, 10]) if (p2 !== p) wrong.add(lightDesc(r, c, p2))
+  wrong.delete(right)
+  const abbr = lightAbbr(r, c, p)
+  const n = r === 'Fl(2)' ? 2 : 3
+  const rhythmWord = r === 'F' ? 'F is fixed (steady)' : r === 'Q' ? 'Q is quick flashing (about 60 a minute)' : r === 'Fl' ? 'Fl is flashing' : `${r} is group flashing, ${n} flashes then a pause (also written GpFl(${n}))`
+  return mc(`A light on the chart is labelled “${abbr}”. What does it show?`, right, sample([...wrong], 3), `Read it as rhythm, colour, period: ${rhythmWord}, ${c} is ${COLOUR_WORD[c]}${r === 'F' || r === 'Q' ? '' : `, and ${p}s is how long one full cycle takes`}.`)
+}
+
+const BOTTOMS: [string, string[]][] = [
+  ['S', ['sand', 'sandy']],
+  ['M', ['mud', 'muddy']],
+  ['R', ['rock', 'rocky', 'rocks']],
+  ['G', ['gravel']],
+  ['Cy', ['clay']],
+  ['Wd', ['weed', 'seaweed', 'weeds']],
+]
+
+const bottomQ = (): Question => {
+  const [abbr, accept] = pick(BOTTOMS)
+  return fill(`On a chart, what kind of bottom does the abbreviation “${abbr}” mean?`, accept, `${abbr} is ${accept[0]}. The bottom letters: S sand, M mud, R rock, G gravel, Cy (or Cl) clay, Wd weed.`, 'Type the bottom')
 }
 
 export const charts: Section = {
@@ -260,11 +349,14 @@ export const charts: Section = {
           <Legend
             items={[
               ['Title block', 'Chart name and number, scale, projection, and the units used for depths, heights and clearances (feet, fathoms or metres). Metric charts also say “Metric” in magenta on the border.'],
-              ['Chart datum', 'The reference level for depths: a low water level that the water seldom falls below. Depths are measured down from it. The handout’s answer key says most Canadian coastal charts use Lower Low Water, Large Tide (LLWLT); its diagram labels datum as Lowest Astronomical Tide (LAT). Newer charts may use either, so check the title block.'],
+              ['Chart datum', 'The reference level for depths: a low water level that the water seldom falls below. Depths are measured down from it. In tidal waters Canadian charts use Lower Low Water, Large Tide (LLWLT); older charts may call it Lowest Normal Tide (LNT). On the Ottawa River and the Great Lakes it’s a low-water level the water stays above most of the time. The handout’s diagram labels datum “LAT” (Lowest Astronomical Tide), an international datum Canada doesn’t use for its charts. For the exam, give the answer key’s wording: a level the water seldom falls below, LLWLT on Canadian coastal charts.'],
               ['Colours', 'Buff/yellow is land. Blue is shallow water. White is deeper water. Green is the drying area between high and low water that covers and uncovers.'],
               ['Aids to navigation', 'Buoys, beacons, lights and other marks that help you find your way. Beacons (including daybeacons) are fixed to the bottom or shore; buoys float and are moored in place.'],
             ]}
           />
+          <p>
+            <strong>Feet, fathoms or metres?</strong> The title block tells you. On an older imperial chart, a sounding that seems to show a fraction is really <strong>fathoms and feet</strong>: 3₄ means 3 fathoms 4 feet, which is 22 ft (1 fathom = 6 ft). As the handout puts it, a chart never shows fractions of a foot. On a metric chart the small figure is decimetres: 4₁ is 4.1 m.
+          </p>
           <Callout tone="local" title="On the Ottawa River">
             <p>Fresh water has no tide, but levels change through the year. Inland charts refer depths to a low-water chart datum, so you’ll usually have more water than charted, especially during spring high water. Low-water years can still catch you out.</p>
           </Callout>
@@ -283,9 +375,28 @@ export const charts: Section = {
               ['Number in brackets', 'Out of position: it refers to a spot nearby.'],
               ['Letters', 'The bottom: S sand, M mud, R rock, G gravel, Cy or Cl clay, Wd weed. Mixed bottoms combine them, like SM.'],
               ['Feathered arrow', 'Flood current (feathers = flood). Plain arrow: ebb. The number is its rate in knots.'],
+              ['Shoal', 'An area of shallow water, a hazard to navigation. Look for blue tint, small soundings and often a dotted danger line round it.'],
+              ['Crib', 'A timber frame filled with stone, used for old docks, booms and breakwaters. Many on the Ottawa River and in Ontario harbours are now broken down and submerged, where they can hole a hull. Charts mark them (often “Crib” or “Ruins”); give them a wide berth.'],
             ]}
           />
           <SymbolGallery syms={SYMS} />
+          <p>
+            <strong>Lights.</strong> A magenta teardrop (flare) marks a lit aid. The abbreviation beside it gives the light’s character: rhythm, then colour, then period.
+          </p>
+          <Legend
+            items={[
+              ['F', 'Fixed: a steady light that doesn’t flash.'],
+              ['Fl', 'Flashing: one flash, then a longer dark period.'],
+              ['Q (and VQ)', 'Quick flashing, about 60 flashes a minute (very quick: about 120).'],
+              ['Fl(3) or GpFl(3)', 'Group flashing: a group of 3 flashes, then a pause.'],
+              ['LFl, Mo(A)', 'A long flash; Morse code “A” (short-long), used on fairway buoys.'],
+              ['R, G, W, Y', 'Colour: red, green, white, yellow. No letter usually means white.'],
+              ['4s', 'Period: one complete cycle of the pattern takes 4 seconds. “Fl G 4s” is one green flash every 4 seconds.'],
+            ]}
+          />
+          <p>
+            <strong>Leading lights</strong> (lights in line, or range lights) are two lights, one behind and above the other. Steer so they stay lined up, one directly above the other, and you’re on the safe course into a channel or harbour.
+          </p>
         </>
       ),
     },
@@ -298,7 +409,10 @@ export const charts: Section = {
             Distance on a chart is measured in <strong>nautical miles</strong>. Use the <strong>latitude scale</strong> on the left and right edges: 1 minute of latitude = 1 nautical mile, 1 degree = 60 nm. Never use the longitude scale along the top and bottom; it shrinks as you go north.
           </p>
           <p>
-            <strong>Finding your position from GNSS latitude and longitude:</strong> on a paper chart, find the latitude on the side scale and the longitude on the top or bottom scale, and draw (or use dividers along) each line until they cross. On an electronic chart or chartplotter your position is shown for you, but cross-check it against what you can see.
+            <strong>Finding your position from GNSS latitude and longitude:</strong> on a paper chart, find the latitude on the side scale and the longitude on the top or bottom scale, and draw (or use dividers along) each line until they cross.
+          </p>
+          <p>
+            <strong>On an electronic chart</strong> (a chartplotter or an app) your GNSS position is drawn for you as a boat symbol, and you can read the latitude and longitude off the screen. Treat it as one source, not the truth: cross-check it against the buoys and landmarks you can see and the depth on the sounder, zoom in before trusting it near hazards (detail can disappear when zoomed out), and keep a paper chart in case the power or the signal fails.
           </p>
           <Callout tone="exam" title="Sample exam">
             <p>Title block: scale, projection, and units for depths, elevations and clearances. Green tint: drying areas. Distance: nautical miles, measured on the latitude scale.</p>
@@ -310,23 +424,36 @@ export const charts: Section = {
   bank: {
     items: [
       ...inLesson('symbols', [
-        ...Array.from({ length: 6 }, () => symQ),
+        ...Array.from({ length: 5 }, () => symQ),
+        mc('What does this chart symbol show?', 'Dangerous underwater rock', ['Rock awash at chart datum', 'Rock that covers and uncovers', 'Dangerous wreck, depth unknown'], 'A plain cross inside the dotted danger line is a dangerous underwater rock of unknown depth (the handout’s symbol 10). Add a dot in each corner of the cross and it’s a rock awash (symbol 7). On some charts the dangerous rock is a plain cross without the circle.', { type: 'symbol', sym: 'rock' }),
+        mc('What does this chart symbol show?', 'Rock awash at chart datum', ['Dangerous underwater rock', 'Rock that covers and uncovers', 'Dangerous wreck, depth unknown'], 'The dots in the four corners of the cross make it a rock awash (the handout’s symbol 7): its top is about level with chart datum. Without the dots it’s a dangerous underwater rock (symbol 10).', { type: 'symbol', sym: 'awash' }),
+        ...Array.from({ length: 2 }, () => lightCharQ),
+        { kind: 'match', prompt: 'Match each light abbreviation to what you see.', pairs: [['F R', 'A steady red light'], ['Fl G 4s', 'One green flash every 4 seconds'], ['Q W', 'Quick white flashes, about one a second'], ['Fl(3) R 10s', 'Three red flashes, then a pause, every 10 seconds']], explain: 'F fixed, Fl flashing, Q quick flashing, Fl(3) (or GpFl(3)) a group of three. The letter is the colour and the figure with “s” is the period of one full cycle.' },
+        fill('Two lights, one behind and above the other, that you keep lined up to stay on a safe course are called _____.', ['leading lights', 'lights in line', 'range lights', 'leading light', 'range', 'a range', 'leads', 'leading line', 'transit lights'], 'The handout calls them leading lights, or lights in line. Keep one directly above the other and you’re on the leading line.', 'Type the name'),
+        num('On an older imperial chart, a sounding is printed 3₄ (a small 4). How deep is that, in feet?', 22, 'ft', 'It’s fathoms and feet, not a fraction: 3 fathoms 4 feet = 3 × 6 + 4 = 22 ft. A chart never shows fractions of a foot.', 0),
+        mc('Which hazard, common on the Ottawa River, is a timber frame filled with stone, often broken down and submerged?', 'A crib', ['A shoal', 'A boom', 'A weir'], 'Cribs were built for old docks, log booms and breakwaters. Many are now submerged ruins that can hole a hull; charts mark them, so give them room.'),
+        fill('An area of shallow water that is a hazard to navigation is called a _____.', ['shoal', 'shoals', 'shallows', 'shoal water', 'shallow'], 'A shoal. Look for small soundings, blue tint and a dotted danger line.', 'Type the word'),
+        bottomQ,
       ]),
       ...inLesson('chart', [
-        mc('What does chart datum mean?', 'The reference level for soundings, one the water seldom falls below', ['Mean sea level', 'The highest tide ever recorded', 'The date the chart was printed'], 'The handout’s answer: chart datum is the plane of reference for soundings, set at a level the water will seldom fall below. Depths are measured down from it and tide heights up from it.'),
-        mc('What does the green tint on a chart show?', 'Drying areas that cover and uncover with the tide', ['Deep water', 'Parks and forest', 'Anchorages'], 'Green is the foreshore between the high and low water lines, which covers and uncovers. Buff is land, blue is shallow water, white is deeper water.'),
+        mc('What does chart datum mean?', 'The reference level for soundings, one the water seldom falls below', ['Mean sea level, the average height of the water surface over a year', 'The highest water level ever recorded at the nearest reference port', 'The water level on the day the hydrographers surveyed the area'], 'The handout’s answer: chart datum is the plane of reference for soundings, set at a level the water will seldom fall below. Depths are measured down from it and tide heights up from it.'),
+        mc('What does the green tint on a chart show?', 'Drying areas that cover and uncover with the tide', ['Deep water, safe for any boat to cross at any tide', 'Parks, reserves and protected land along the shore', 'Designated anchorages and private mooring fields'], 'Green is the foreshore between the high and low water lines, which covers and uncovers. Buff is land, blue is shallow water, white is deeper water.'),
       ]),
       ...inLesson('position', [
         mc('What units are used to measure distance on a nautical chart?', 'Nautical miles', ['Kilometres', 'Statute miles', 'Fathoms'], 'Distance at sea is in nautical miles; fathoms (and feet or metres) are for depth.'),
         mc('Which scale do you use to measure distance on a Mercator chart?', 'The latitude scale at the side', ['The longitude scale at the top', 'The compass rose', 'The depth scale'], 'One minute of latitude is one nautical mile. The longitude scale shrinks as you go north, so never measure distance on it.'),
         num('How many nautical miles are in 1 degree of latitude?', 60, 'nm', '1 minute of latitude = 1 nm, so 1 degree = 60 nm.', 0),
+        fill('Distance on a nautical chart is measured in _____.', ['nautical miles', 'nautical mile', 'nm', 'n miles', 'sea miles'], 'Nautical miles, measured on the latitude scale: 1 minute of latitude = 1 nm.', 'Type the unit'),
+        mc('Your chartplotter shows your position on an electronic chart. What should you still do?', 'Cross-check it against what you can see, the depth and a paper chart', ['Zoom out as far as you can so you see every hazard at once', 'Trust it over the buoys, since buoys can drag off station', 'Turn off the depth sounder so the two don’t disagree'], 'A plotter is one source: check it against marks and landmarks, the sounder and a paper chart. Zoomed out, detail can disappear, and power or GNSS can fail.'),
       ]),
       ...inLesson('chart', [
-        multiFrom('What can you find in a chart’s title block? (Select all that apply.)', ['Scale', 'Projection', 'Units for depths, heights and clearances'], ['Tide times for today', 'The skipper’s name', 'Fuel prices'], 'The handout’s three: scale, projection, and the units of measurement for depths, elevations and clearances.'),
+        fill('On most Canadian coastal charts, chart datum is which level? (Name or abbreviation)', ['LLWLT', 'lower low water large tide', 'lower low water, large tide', 'lowest normal tide', 'LNT', 'lower low water'], 'The answer key: Lower Low Water, Large Tide (LLWLT). Older charts call it Lowest Normal Tide (LNT). The handout’s diagram says LAT, an international datum Canada doesn’t use for charts.', 'Type the datum'),
+        fill('Name one thing you’ll find in a chart’s title block.', ['scale', 'the scale', 'projection', 'the projection', 'units', 'units of measurement', 'units for depths', 'depth units', 'units of depth', 'units for depths, elevations and clearances', 'chart name', 'chart number', 'title', 'name', 'datum', 'chart datum', 'soundings in metres', 'soundings in feet'], 'The handout’s three: scale, projection, and the units for depths, elevations and clearances. The title block also gives the chart’s name, number and datum.', 'Type one item'),
+        multiFrom('What can you find in a chart’s title block? (Select all that apply.)', ['Scale', 'Projection', 'Units for depths, heights and clearances'], ['Today’s tide times', 'Buoy light rhythms', 'Magnetic variation for next year', 'The VHF working channel'], 'The handout’s three: scale, projection, and the units of measurement for depths, elevations and clearances.'),
       ]),
       ...inLesson('symbols', [
         mc('A sounding is shown as 4₁ on a metric chart. How deep is it?', '4.1 m below chart datum', ['41 m', '4 fathoms 1 foot', '4.1 m above chart datum'], 'On metric charts the small subscript figure is decimetres: 4₁ is 4.1 m below chart datum.'),
-        mc('A number on a chart is underlined. What does that mean?', 'It’s a height above chart datum (a drying height)', ['It’s a dangerous depth', 'It’s out of position', 'It’s in feet, not metres'], 'Think of the underline as the waterline: the figure is how far something stands above chart datum, like a rock that covers and uncovers.'),
+        mc('A number on a chart is underlined. What does that mean?', 'It’s a height above chart datum (a drying height)', ['It’s a depth shallower than most boats’ draft', 'It’s out of position, printed beside its spot', 'It’s in feet, even though the chart is metric'], 'Think of the underline as the waterline: the figure is how far something stands above chart datum, like a rock that covers and uncovers.'),
         mc('What do the letters “Cy” mean in the water area of a chart?', 'Clay bottom', ['Cyan-coloured buoy', 'Current, yearly', 'Cable'], 'Cy is clay. Canadian charts may also print it as Cl or cl.'),
         mc('How do you tell a flood current arrow from an ebb arrow?', 'The flood arrow has feathers', ['The ebb arrow is red', 'The flood arrow is dotted', 'They look the same'], 'Feathers mean flood; a plain arrow is the ebb. The figure beside it is the rate in knots.'),
       ]),
@@ -334,13 +461,13 @@ export const charts: Section = {
         tf('Buoys are fixed to the shore; beacons float.', false, 'It’s the other way round: beacons (including daybeacons) are fixed to the bottom or shore; buoys float, moored in place.'),
       ]),
       ...inLesson('symbols', [
-        mc('You shouldn’t anchor near this symbol. What is it?', 'Submarine cable', ['Kelp', 'Ebb current', 'Rock awash'], 'A wavy line is a submarine cable. Your anchor could snag or damage it.', { type: 'symbol', sym: 'cable' }),
+        mc('You shouldn’t anchor near this symbol. What is it?', 'Submarine cable', ['Overhead power cable', 'Ebb stream', 'Kelp bed'], 'A wavy line is a submarine cable. Your anchor could snag or damage it.', { type: 'symbol', sym: 'cable' }),
         { kind: 'match', prompt: 'Match each seabed abbreviation to its meaning.', pairs: [['S', 'Sand'], ['M', 'Mud'], ['R', 'Rock'], ['G', 'Gravel']], explain: 'Bottom letters are mostly obvious abbreviations: S sand, M mud, R rock, G gravel, Cy clay, Wd weed. Mixed bottoms combine them, like SM.' },
-        mc('A figure on the chart is printed in brackets, like (2). What does that tell you?', 'It’s out of position: it refers to a spot right beside it', ['It’s a drying height', 'It’s an estimated depth in fathoms', 'It’s a buoy number'], 'When there isn’t room to print a figure over the point it describes, it goes beside it in brackets.'),
+        mc('A figure on the chart is printed in brackets, like (2). What does that tell you?', 'It’s out of position: it refers to a spot right beside it', ['It’s a drying height: how far the rock stands above datum', 'It’s an estimated depth that hasn’t been surveyed', 'It’s the number of the nearest buoy or daybeacon'], 'When there isn’t room to print a figure over the point it describes, it goes beside it in brackets.'),
         mc('What does a magenta teardrop (flare) symbol mark on a chart?', 'A light', ['A wreck', 'A submarine cable', 'An anchorage'], 'A magenta flare marks a lit aid. The abbreviation beside it gives the colour and rhythm, such as Fl R 4s or Fl(3).'),
       ]),
       ...inLesson('position', [
-        mc('You have a GNSS latitude and longitude. How do you plot it on a paper chart?', 'Find the latitude on the side scale and the longitude on the top or bottom scale, and mark where the two lines cross', ['Measure the latitude along the top scale', 'Use the compass rose to convert it to a bearing', 'Count soundings from the nearest buoy'], 'Latitude is read on the side (vertical) scales, longitude on the top and bottom. Where the two lines meet is your position.'),
+        mc('You have a GNSS latitude and longitude. How do you plot it on a paper chart?', 'Latitude on the side scale, longitude on the top or bottom; mark where they cross', ['Latitude on the top or bottom scale, longitude on the side; mark where they cross', 'Convert both to a bearing and distance from the nearest compass rose', 'Find the nearest sounding with the same figures and mark it there'], 'Latitude is read on the side (vertical) scales, longitude on the top and bottom. Where the two lines meet is your position.'),
       ]),
       ...inLesson('chart', [
         tf('Depths on a chart are measured from chart datum, so in tidal water there is usually more water than charted.', true, 'Chart datum is a low level the tide seldom falls below. Add the height of tide to the charted depth to get the actual depth.'),
@@ -353,22 +480,38 @@ export const charts: Section = {
 
 const buoyQ = (pool: BuoyKind[]) => (): Question => {
   const k = pick(pool)
-  return mc('What is this buoy?', BUOYS[k].name, sample(pool.filter(x => x !== k), 3).map(x => BUOYS[x].name), `${BUOYS[k].desc}${BUOYS[k].pass ? ' ' + BUOYS[k].pass : ''}`, { type: 'buoy', buoy: k, num: k === 'port' ? pick([1, 3, 5, 7, 11]) : k === 'starboard' ? pick([2, 4, 6, 8, 12]) : undefined })
+  return mc(k.endsWith('-day') ? 'What is this aid to navigation?' : 'What is this buoy?', BUOYS[k].name, sample(pool.filter(x => x !== k), 3).map(x => BUOYS[x].name), `${BUOYS[k].desc}${BUOYS[k].pass ? ' ' + BUOYS[k].pass : ''}`, { type: 'buoy', buoy: k, num: k === 'port' ? pick([1, 3, 5, 7, 11]) : k === 'starboard' ? pick([2, 4, 6, 8, 12]) : undefined })
 }
 
 const sideQ = (): Question => {
-  const k = pick(['port', 'starboard'] as const)
+  const k = pick(['port', 'starboard', 'port-day', 'starboard-day'] as const)
   const up = Math.random() < 0.6
-  const keep = (k === 'starboard') === up ? 'starboard' : 'port'
-  return mc(`You are heading ${up ? 'upstream (returning from sea)' : 'downstream (towards the sea)'}. Which side do you leave this buoy on?`, `On your ${keep} side`, [`On your ${keep === 'port' ? 'starboard' : 'port'} side`, 'Either side', 'Pass very close on any side'], up ? 'Upstream: red right returning. Green port-hand buoys on your left, red on your right.' : 'Downstream everything flips: red buoys on your left, green on your right.', { type: 'buoy', buoy: k, num: k === 'port' ? 5 : 6 })
+  const keep = k.startsWith('starboard') === up ? 'starboard' : 'port'
+  const what = k.endsWith('-day') ? 'daybeacon' : 'buoy'
+  return mc(`You are heading ${up ? 'upstream (returning from sea)' : 'downstream (towards the sea)'}. Which side do you leave this ${what} on?`, `On your ${keep} side`, [`On your ${keep === 'port' ? 'starboard' : 'port'} side`, 'On either side'], up ? 'Upstream: red right returning. Green port-hand buoys on your left, red on your right.' : 'Downstream everything flips: red buoys on your left, green on your right.', { type: 'buoy', buoy: k, num: k === 'port' ? 5 : k === 'starboard' ? 6 : undefined })
 }
 
-const LIGHT_POOL: BuoyKind[] = ['N', 'E', 'S', 'W', 'isolated', 'fairway', 'port-bif', 'cautionary']
-
-const lightQ = (): Question => {
-  const k = pick(LIGHT_POOL)
+/** One light question per lesson, so a missed question links to the lesson that teaches that buoy. */
+const lightQ = (pool: BuoyKind[], picture: boolean) => (): Question => {
+  const k = pick(pool)
   const label = (b: BuoyKind) => LIGHT[b]!.label
-  return mc(`Which light would you expect on a lit ${BUOYS[k].name.toLowerCase()}?`, label(k), sample(LIGHT_POOL.filter(x => x !== k), 3).map(label), BUOYS[k].desc, { type: 'buoy', buoy: k })
+  return mc(`Which light would you expect on a lit ${BUOYS[k].name.toLowerCase()}?`, label(k), sample(pool.filter(x => x !== k), 3).map(label), BUOYS[k].desc, picture ? { type: 'buoy', buoy: k } : undefined)
+}
+
+/** The handout's practice-exam question D4: trace the preferred channel, returning from sea, past a bifurcation buoy. */
+const channelQ = (): Question => {
+  const bif = pick(['RGR', 'GRG'] as const)
+  const routes = shuffle<ChannelRoute>(['left', 'right', 'outside'])
+  const preferred: ChannelRoute = bif === 'RGR' ? 'left' : 'right'
+  const letter = (r: ChannelRoute) => `Route ${String.fromCharCode(65 + routes.indexOf(r))}`
+  const other: ChannelRoute = preferred === 'left' ? 'right' : 'left'
+  return mc(
+    'Returning from sea, which route follows the PREFERRED channel?',
+    letter(preferred),
+    [letter(other), letter('outside')],
+    `The bifurcation buoy is ${bif === 'RGR' ? 'red on top (RGR), so treat it as a starboard hand buoy: keep it on your starboard side and pass west of it, up the left-hand channel' : 'green on top (GRG), so treat it as a port hand buoy: keep it on your port side and pass east of it, up the right-hand channel'}. On the way in, keep the fairway buoy (RW) to port and the marks red right returning. ${letter(other)} takes the secondary channel; ${letter('outside')} passes the wrong side of the fairway buoy and the green daybeacon.`,
+    { type: 'channel', channel: { bif, routes } },
+  )
 }
 
 export const buoys: Section = {
@@ -388,10 +531,10 @@ export const buoys: Section = {
           <BuoyGallery kinds={LATERAL} />
           <Legend
             items={[
-              ['Shapes', 'Unlit starboard hand buoys have a pointed (conical) top; unlit port hand buoys have a flat top. Lit buoys of both kinds look alike, so go by colour and light.'],
+              ['Shapes', 'Unlit starboard hand buoys have a pointed (conical) top; unlit port hand buoys have a flat top. Lit lateral buoys are pillar or spar shapes, so go by colour, number and light.'],
               ['Numbers', 'Port buoys are odd, starboard buoys are even, increasing as you go upstream.'],
               ['Bifurcation', 'Where a channel splits, you may pass on either side going upstream. The colour of the top band tells you how to treat it to stay in the main (preferred) channel.'],
-              ['Daybeacons', 'Fixed signs on posts or structures. A port hand daybeacon is square, with a green (or black) square centre on white; a starboard hand daybeacon is triangular, with a red triangle on white; a bifurcation daybeacon is diamond-shaped.'],
+              ['Daybeacons', 'Fixed signs on posts or structures, passed like the matching buoy. A port hand daybeacon is a square: white with a green border and a black square centre. A starboard hand daybeacon is a triangle: white with a red border and a red triangle centre. A bifurcation daybeacon is diamond-shaped; the handout’s answer for the port one is a green square in the middle.'],
             ]}
           />
         </>
@@ -415,7 +558,7 @@ export const buoys: Section = {
       title: 'Special buoys',
       body: (
         <>
-          <p>Special buoys don’t mark a channel. They tell you about an area. Their shape has no meaning, they carry letters rather than numbers, and if lit they all show a yellow light (Fl 4s). The white ones carry an orange symbol between two orange bands.</p>
+          <p>Special buoys don’t mark a channel. They tell you about an area. Their shape has no meaning, they carry letters rather than numbers, and if lit they all show a yellow light (Fl 4s). The white buoys with an orange symbol (information, control, hazard, keep out) carry it between two orange bands.</p>
           <Callout tone="note" title="Names differ">
             <p>The handout puts every buoy on this page under “special buoys”. In the Canadian Aids to Navigation System the white ones with orange symbols (information, control, hazard, keep out) are grouped separately as information and regulatory buoys, often laid privately. The meanings are the same either way.</p>
           </Callout>
@@ -439,28 +582,35 @@ export const buoys: Section = {
         ...Array.from({ length: 3 }, () => sideQ),
       ]),
       ...inLesson('cardinal', [
-        lightQ,
+        lightQ(CARDINAL, true),
       ]),
       ...inLesson('lateral', [
-        mc('In the Canadian lateral system, what does “upstream” mean?', 'From seaward, towards the headwaters of a river, into a harbour, or with the flood tide', ['Against the current at all times', 'Always northbound', 'Away from the nearest marina'], 'The handout’s answer: from seaward, towards the headwaters of a river, into a harbour, with the flood tide, or clockwise around a continent or atoll.'),
+        lightQ(['port', 'starboard', 'port-bif', 'starboard-bif', 'fairway', 'isolated'], false),
+        ...Array.from({ length: 2 }, () => channelQ),
+        mc('What shape and colour is a starboard hand daybeacon?', 'A triangle: white with a red border and a red triangle centre', ['A square: white with a green border and a black square centre', 'A diamond: white with a red border and a green square centre', 'A triangle: white with a green border and a black triangle centre'], 'Starboard hand daybeacons are triangles (red border, red centre), like the pointed top of a red nun. Port hand daybeacons are squares (green border, black centre), like a flat-topped can.'),
+        fill('Complete the memory aid for the lateral system: “Red, right, _____.”', ['returning', 'return'], 'Red, right, returning: going upstream (returning from sea), keep red starboard hand marks on your right.'),
+        fill('Port hand buoys carry _____ numbers (odd or even).', ['odd'], 'Port (green) buoys and daybeacons carry odd numbers; starboard (red) ones even. The numbers increase going upstream.'),
+      ]),
+      ...inLesson('lateral', [
+        mc('In the Canadian lateral system, what does “upstream” mean?', 'From seaward, towards the headwaters of a river, into a harbour, or with the flood tide', ['Towards the sea, away from the headwaters, out of a harbour, or with the ebb', 'Against the current, into the wind, or northbound on any river or lake', 'Away from the sea, against the flood tide, or anticlockwise round a continent'], 'The handout’s answer: from seaward, towards the headwaters of a river, into a harbour, with the flood tide, or clockwise around a continent or atoll.'),
         fill('In North America the colour _____ is associated with port-hand aids.', ['green'], 'Green is port hand in North America (IALA Region B), so keep green buoys on your left going upstream.'),
         fill('In North America the colour _____ is associated with starboard-hand aids.', ['red'], 'Red is starboard hand in North America: “red, right, returning”.'),
-        mc('How do the shapes of unlit starboard and port hand buoys differ?', 'Starboard hand buoys have pointed (conical) tops; port hand buoys have flat tops', ['Starboard are flat; port are pointed', 'Both are round', 'Port buoys are taller'], 'The handout’s answer: starboard hand buoys (nuns) have pointed tops, port hand buoys (cans) have flat tops.'),
+        mc('How do the shapes of unlit starboard and port hand buoys differ?', 'Starboard hand buoys have pointed (conical) tops; port hand buoys have flat tops', ['Starboard hand buoys have flat tops; port hand buoys have pointed (conical) tops', 'Both have flat tops; only the colour and the numbers tell them apart', 'Port hand buoys are tall spars; starboard hand buoys are short, round cans'], 'The handout’s answer: starboard hand buoys (nuns) have pointed tops, port hand buoys (cans) have flat tops.'),
       ]),
       ...inLesson('special', [
-        mc('What colour is a cautionary buoy?', 'Yellow', ['Red and white', 'Black and red', 'Green'], 'Cautionary buoys are yellow, with a yellow light if lit. They mark things like firing ranges, pipelines, race courses and seaplane bases.'),
+        fill('What colour is a cautionary buoy?', ['yellow'], 'Cautionary buoys are yellow, with a yellow light if lit. They mark things like firing ranges, pipelines, race courses and seaplane bases.'),
       ]),
       ...inLesson('cardinal', [
-        mc('What is the topmark on an east cardinal buoy?', 'Two black cones pointing away from each other', ['Two cones pointing up', 'Two cones pointing towards each other', 'Two black balls'], 'East: points apart, like an egg. The cones point to the black bands, which are at the top and bottom.'),
+        mc('What is the topmark on an east cardinal buoy?', 'Two black cones pointing away from each other', ['Two black cones, both pointing upwards', 'Two black cones pointing towards each other', 'Two black spheres, one above the other'], 'East: points apart, like an egg. The cones point to the black bands, which are at the top and bottom.'),
       ]),
       ...inLesson('lateral', [
-        mc('Describe an isolated danger buoy.', 'Black with one red horizontal band and two black sphere topmarks', ['Red and white vertical stripes with a red ball', 'Yellow with an X topmark', 'Green with a red band'], 'Black with a red band and two black balls; if lit, white Fl(2). It sits on a small danger with navigable water all round.'),
+        mc('Describe an isolated danger buoy.', 'Black with one red horizontal band and two black sphere topmarks', ['Red and white vertical stripes with a single red sphere topmark', 'Yellow and black bands with two black cone topmarks', 'Red with one green horizontal band and a red cone topmark'], 'Black with a red band and two black balls; if lit, white Fl(2). It sits on a small danger with navigable water all round.'),
       ]),
       ...inLesson('cardinal', [
-        mc('Where is the safest, deepest water around a cardinal buoy?', 'On the named side of the buoy', ['On the opposite side', 'Right beside it', 'Anywhere within 10 m'], 'A north cardinal has safe water to its north, an east cardinal to its east, and so on.'),
+        fill('Cardinal buoys are placed so that the safest, deepest water is where?', ['on the named side', 'the named side', 'named side', 'on the named side of the buoy', 'the named side of the buoy', 'on the side it is named for', 'the side it is named after', 'the side named', 'on the side named', 'side it is named for', 'in the direction it is named', 'in the named direction'], 'The handout’s answer: to the named side of the buoy. A north cardinal has safe water to its north, an east cardinal to its east, and so on.'),
       ]),
       ...inLesson('lateral', [
-        mc('What does a port bifurcation daybeacon have in the middle of its diamond?', 'A green square', ['A red triangle', 'An orange circle', 'A black cross'], 'The handout’s answer is a green square, the port-hand shape and colour, because you treat it as a port mark for the main channel.'),
+        fill('What colour and shape is in the middle of a port bifurcation daybeacon’s diamond?', ['green square', 'a green square', 'square green', 'green squares'], 'The handout’s answer is a green square, the port-hand shape and colour, because you treat it as a port mark for the main channel.'),
       ]),
       ...inLesson('cardinal', [
         { kind: 'match', prompt: 'Match each cardinal buoy to its topmark.', pairs: [['North', 'Both cones point up'], ['South', 'Both cones point down'], ['East', 'Cones point apart'], ['West', 'Cones point together']], explain: 'The cones point to where the black is: up (north, black on top), down (south, black below), apart (east, black top and bottom), together (west, black band in the middle).' },
@@ -472,10 +622,10 @@ export const buoys: Section = {
         tf('Port hand buoys carry odd numbers.', true, 'Port (green) buoys are odd, starboard (red) buoys even, and the numbers increase going upstream.'),
         tf('A fairway buoy marks a danger with safe water all around it.', false, 'That’s an isolated danger buoy. A fairway buoy (red and white vertical stripes) marks safe water; keep it to port in either direction.'),
         mc('A fairway buoy may be passed on either side, but which side should you keep it on?', 'To port (on your left), whichever direction you’re going', ['To starboard going upstream', 'It doesn’t matter at all', 'To port going upstream, to starboard going downstream'], 'The handout shows it can be passed on either side; the Canadian Aids to Navigation System adds that you should keep it to port, which keeps you on the starboard side of the channel.'),
-        mc('Returning from sea, you reach a starboard bifurcation buoy (red with a green band). How do you treat it to stay in the main channel?', 'Keep it on your starboard side, like a red starboard hand buoy', ['Keep it on your port side', 'Pass it close on either side', 'Turn back; the channel ends here'], 'The top colour tells you how to treat it for the preferred channel. Red on top: treat it as a starboard hand buoy. You can pass the other side to take the secondary channel.'),
+        mc('Returning from sea, you reach a starboard bifurcation buoy (red with a green band). How do you treat it to stay in the main channel?', 'Keep it on your starboard side, like a red starboard hand buoy', ['Keep it on your port side, like a green port hand buoy', 'Pass it on either side; both channels are equally good', 'Pass close on the side with the deeper charted soundings'], 'The top colour tells you how to treat it for the preferred channel. Red on top: treat it as a starboard hand buoy. You can pass the other side to take the secondary channel.'),
       ]),
       ...inLesson('cardinal', [
-        mc('What colour are the lights on cardinal buoys?', 'White', ['Yellow', 'Red', 'Green'], 'Cardinal buoys show white lights. Special (yellow) buoys show yellow lights; lateral buoys show red or green.'),
+        fill('What colour are the lights on cardinal buoys?', ['white'], 'Cardinal buoys show white lights. Special (yellow) buoys show yellow lights; lateral buoys show red or green.'),
       ]),
       ...inLesson('special', [
         mc('What colour light does a special buoy show, if it’s lit?', 'Yellow', ['White', 'Red', 'Blue'], 'The handout’s special buoys page: yellow lights and flash characters, if equipped (typically Fl Y 4s).'),

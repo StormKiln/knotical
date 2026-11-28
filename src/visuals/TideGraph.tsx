@@ -1,5 +1,5 @@
 import type { PointerEvent as RPE } from 'react'
-import { CURRENT, TIDES, currentAt, fmt, tideAt, toMin } from './tides'
+import { CURRENT, CURRENT_SPAN, TIDES, currentAt, fmt, inCurrentTable, tideAt, toMin } from './tides'
 
 const W = 600
 const H = 220
@@ -74,7 +74,9 @@ export function TideGraph({ time, dst, onTime }: Props) {
 
 export function CurrentGraph({ time, dst, onTime }: Props) {
   const y = (r: number) => PAD.t + ((9 - r) / 18) * (H - PAD.t - PAD.b)
-  const pts = Array.from({ length: 289 }, (_, i) => [x(i * 5), y(currentAt(i * 5))])
+  const [from, to] = CURRENT_SPAN
+  const pts = Array.from({ length: Math.floor((to - from) / 5) + 1 }, (_, i) => [x(from + i * 5), y(currentAt(from + i * 5))])
+  pts.push([x(to), y(0)])
   const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ')
   const off = dst ? 60 : 0
   return (
@@ -82,6 +84,21 @@ export function CurrentGraph({ time, dst, onTime }: Props) {
       <Axis dst={dst} />
       <rect x={x(0)} y={PAD.t} width={x(1440) - x(0)} height={y(0) - PAD.t} fill="#1f8a4c" opacity=".07" />
       <rect x={x(0)} y={y(0)} width={x(1440) - x(0)} height={H - PAD.b - y(0)} fill="#d2232a" opacity=".06" />
+      {/* outside the table's turns an ebb is running, but the table gives no rate */}
+      {[
+        [0, from],
+        [to, 1440],
+      ].map(([a, b]) => (
+        <g key={a}>
+          <rect x={x(a)} y={PAD.t} width={x(b) - x(a)} height={H - PAD.t - PAD.b} fill="#c9d6df" opacity=".55" />
+          <text x={(x(a) + x(b)) / 2} y={y(-2)} textAnchor="middle" className="axis-label">
+            ebb
+          </text>
+          <text x={(x(a) + x(b)) / 2} y={y(-2) + 13} textAnchor="middle" className="axis-label">
+            (no rate)
+          </text>
+        </g>
+      ))}
       <text x={PAD.l + 6} y={PAD.t + 14} className="axis-label">
         Flood (+) 090°T
       </text>
@@ -108,7 +125,7 @@ export function CurrentGraph({ time, dst, onTime }: Props) {
       {time !== undefined && (
         <g>
           <line x1={x(time)} x2={x(time)} y1={PAD.t} y2={H - PAD.b} stroke="#b0157a" strokeWidth="2" />
-          <circle cx={x(time)} cy={y(currentAt(time))} r="6" fill="#b0157a" stroke="#fff" strokeWidth="2" />
+          {inCurrentTable(time) && <circle cx={x(time)} cy={y(currentAt(time))} r="6" fill="#b0157a" stroke="#fff" strokeWidth="2" />}
         </g>
       )}
     </svg>

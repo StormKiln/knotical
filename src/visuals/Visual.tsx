@@ -6,6 +6,7 @@ import { ChartSymbol, Flag } from './ChartSymbol'
 import { DockLines } from './DockLines'
 import { TopBoat, WindArrow } from './TopBoat'
 import { CurrentGraph, TideGraph } from './TideGraph'
+import { ChannelChart } from './Channel'
 
 export function PosView({ heading, size = 240 }: { heading: number; size?: number }) {
   return (
@@ -38,5 +39,7 @@ export function Visual({ spec }: { spec: VisualSpec }) {
       return <TideGraph />
     case 'currentgraph':
       return <CurrentGraph />
+    case 'channel':
+      return <ChannelChart spec={spec.channel} />
   }
 }

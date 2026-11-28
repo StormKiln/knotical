@@ -5599,3 +5599,86 @@ strong.starboard {
   accent-color: var(--navy);
 }
 /* ===== end sec1 wind dial ===== */
+
+/* ===== sec1 wind: rotate-the-wind explorer (#115) ===== */
+.wx-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+}
+.wx-svg {
+  width: 100%;
+  max-width: 380px;
+  touch-action: none;
+  cursor: grab;
+  border-radius: 50%;
+  display: block;
+  margin: 0 auto;
+}
+.wx-svg:active {
+  cursor: grabbing;
+}
+.wx-svg:focus-visible {
+  outline: 3px solid var(--magenta);
+  outline-offset: 3px;
+}
+.wx-pt {
+  font-family: var(--ui);
+  font-size: 15px;
+  font-weight: 600;
+  fill: var(--ink-2);
+}
+.wx-pt.n {
+  fill: var(--navy);
+  font-weight: 700;
+}
+.wx-wind {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.6rem;
+  color: var(--navy);
+  line-height: 1.15;
+  margin-bottom: 8px;
+}
+.wx-wind span {
+  display: block;
+  font-family: var(--ui);
+  font-style: normal;
+  font-size: 1rem;
+  color: var(--ink-2);
+}
+.wx-sides {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  font-family: var(--ui);
+}
+.wx-sides i {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  vertical-align: -2px;
+  margin-right: 4px;
+}
+.wx-said {
+  font-family: var(--ui);
+  font-weight: 600;
+  color: var(--navy);
+  border-left: 3px solid var(--magenta);
+  padding-left: 10px;
+}
+.wx-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 10px 0 4px;
+}
+@media (max-width: 700px) {
+  .wx-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* ===== end sec1 wind explorer ===== */

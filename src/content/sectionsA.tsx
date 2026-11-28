@@ -6,6 +6,7 @@ import { AnatomyExplorer, PointsOfSailDial } from '../components/widgets/Sailing
 import { ManoeuvreSteps, TackGybe } from '../components/widgets/TackGybe'
 import { Link } from 'react-router-dom'
 import { EquipmentChecklist } from '../components/widgets/Safety'
+import { WindExplorer } from '../components/widgets/WindExplorer'
 import { ByTheLee } from '../components/widgets/ByTheLee'
 import { PARTS, MORE_TERMS, PART_TERM_ALIASES } from './parts'
 import { FURLER_PARTS, HANKED_VS_FURLING, HEADSAILS, MAINSAIL_FITTINGS, REEF_DEFINITION, REEF_TIGHTNESS, RIGS, SAIL_CATEGORIES, SAIL_CATEGORY_ANSWERS, SAIL_PART_ALIASES, SAIL_PART_GROUPS, SAIL_PART_LESSON, SAIL_PART_TERMS, SHEET_LEAD } from './sails'
@@ -408,6 +409,8 @@ export const sailing: Section = {
           <Figure caption="Heading up turns the bow towards the wind; bearing away (bearing off) turns it away.">
             <HeadUpBearAwayFigure />
           </Figure>
+          <p>Now try it. Turn the wind and watch its name, the windward and leeward sides and the tack change; then head up and bear away, and switch on leeway to see the boat slide off its heading.</p>
+          <WindExplorer />
           <Legend items={SAIL_TERMS.filter(t => SAIL_LESSON[t[0]] === 'wind').map(([a, b]) => [a, b])} />
         </>
       ),

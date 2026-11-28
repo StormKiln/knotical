@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CIRCLE_BOATS, STRIP, leewayAngle, polar, sailAngle, sceneGeometry } from './windGeometry'
+import { CIRCLE_BOATS, CLOSEST, STRIP, leewayAngle, leewayOffset, polar, sailAngle, sceneGeometry, turn, windName, windRelation } from './windGeometry'
 import { pointOfSail, tackOf } from './sailing'
 
 describe('sailing circle figure (Section I Part E)', () => {
@@ -49,5 +49,47 @@ describe('windward / leeway scene (Section I Part D)', () => {
   it('a slower boat makes more leeway', () => {
     expect(leewayAngle(2)).toBeGreaterThan(leewayAngle(4))
     expect(leewayAngle(4)).toBeGreaterThan(leewayAngle(7))
+  })
+})
+
+describe('rotate-the-wind explorer geometry (Section I Part D)', () => {
+  it('names the wind for where it blows from', () => {
+    expect(windName(0).adj).toBe('northerly')
+    expect(windName(315)).toEqual({ short: 'NW', word: 'northwest', adj: 'north-westerly' })
+    expect(windName(180).word).toBe('south')
+  })
+
+  it('finds the windward and leeward sides for any wind', () => {
+    expect(windRelation(90, 0)).toMatchObject({ windward: 'port', leeward: 'starboard', tack: 'port', point: 'Beam reach' })
+    expect(windRelation(90, 180)).toMatchObject({ windward: 'starboard', leeward: 'port', tack: 'starboard' })
+    expect(windRelation(200, 200)).toMatchObject({ windward: null, point: 'In irons (no-go zone)' })
+    expect(windRelation(180, 0).runTack).toBe('port')
+  })
+
+  it('heading up stops at close-hauled, bearing away at a dead run', () => {
+    let h = 90
+    for (let i = 0; i < 10; i++) h = turn(h, 0, 'up')
+    expect(windRelation(h, 0).angle).toBe(CLOSEST)
+    expect(windRelation(h, 0).point).toBe('Close-hauled')
+    for (let i = 0; i < 20; i++) h = turn(h, 0, 'away')
+    expect(windRelation(h, 0).angle).toBe(180)
+    expect(turn(h, 0, 'away')).toBe(h)
+  })
+
+  it('turns towards or away from a wind from any direction, on either tack', () => {
+    for (const w of [0, 70, 200, 315])
+      for (const a of [75, 120])
+        for (const side of [1, -1]) {
+          const h = w + side * a
+          expect(windRelation(turn(h, w, 'up'), w).angle).toBe(a - 15)
+          expect(windRelation(turn(h, w, 'away'), w).angle).toBe(a + 15)
+        }
+  })
+
+  it('sets the course over ground to leeward, more at low speed, none head to wind', () => {
+    expect(leewayOffset(90, 0, 4)).toBeGreaterThan(0) // port tack heading east: slides south (clockwise)
+    expect(leewayOffset(270, 0, 4)).toBeLessThan(0)
+    expect(Math.abs(leewayOffset(90, 0, 2))).toBeGreaterThan(Math.abs(leewayOffset(90, 0, 6)))
+    expect(leewayOffset(10, 0, 4)).toBe(0)
   })
 })

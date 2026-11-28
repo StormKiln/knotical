@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArcDiagram, NightView } from '../../visuals/NavLights'
+import { ArcDiagram, ArcView, NightView } from '../../visuals/NavLights'
+import { LIGHT_CASES, type LightCase } from '../../visuals/lightCases'
+import { checkLights, gradeId, HEADINGS, SITUATIONS, SWITCHES, WHATS, type HeadingAnswer, type LightSituation, type LightSwitch, type LightWhat } from '../../visuals/lightRules'
+import { pick as pickOne } from '../../lib/random'
 import type { LightVessel } from '../../visuals/spec'
 import { RowView } from '../../visuals/RowView'
 import { rowCase, type RowCase } from '../../visuals/rightOfWay'
@@ -88,6 +91,169 @@ export function LightsExplorer() {
       <p className="widget-note" aria-live="polite">
         {canMotor && engine ? ENGINE_NOTE[vessel] : VESSEL_NOTE[vessel]}
       </p>
+    </div>
+  )
+}
+
+/* ---------- Night drills (#170) ---------- */
+
+const nightScene = (prev?: LightCase) => {
+  let c = pickOne(LIGHT_CASES)
+  for (let i = 0; i < 5 && prev && c === prev; i++) c = pickOne(LIGHT_CASES)
+  return { c, aspect: c.aspect() }
+}
+
+/** “What’s that at night?”: name the vessel and which way it’s heading from its lights alone. */
+export function NightIdDrill() {
+  const [scene, setScene] = useState(() => nightScene())
+  const [what, setWhat] = useState<LightWhat | null>(null)
+  const [heading, setHeading] = useState<HeadingAnswer | null>(null)
+  const [shown, setShown] = useState(false)
+  const [score, setScore] = useState({ right: 0, total: 0 })
+  const { c, aspect } = scene
+  const g = gradeId(c, what ?? 'sail', heading ?? 'towards')
+  const check = () => {
+    if (!what || !heading || shown) return
+    setShown(true)
+    setScore(s => ({ right: s.right + (g.what && g.heading ? 1 : 0), total: s.total + 1 }))
+  }
+  const next = () => {
+    setScene(nightScene(c))
+    setWhat(null)
+    setHeading(null)
+    setShown(false)
+  }
+  const mark = (ok: boolean, on: boolean) => (!shown ? '' : ok ? ' correct' : on ? ' wrong' : ' dim')
+  return (
+    <div className="widget night-drill">
+      <div className="row-head">
+        <p className="widget-sub">What’s that at night? Name the vessel and which way it’s going.</p>
+        <span className="score-pill" aria-label={`Score ${score.right} of ${score.total}`}>
+          {score.right}/{score.total}
+        </span>
+      </div>
+      <NightView vessel={c.vessel} aspect={aspect} silhouette={shown} label={shown ? `Answer: ${c.ans}. ${c.why}` : 'Lights seen at night. The vessel itself is hidden.'} />
+      <fieldset className="drill-group">
+        <legend>What is it?</legend>
+        <div className="drill-opts">
+          {WHATS.map(w => (
+            <button key={w.id} type="button" aria-pressed={what === w.id} disabled={shown} className={`opt${what === w.id ? ' chosen' : ''}${mark(gradeId(c, w.id, 'towards').what, what === w.id)}`} onClick={() => setWhat(w.id)}>
+              {w.label}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className="drill-group">
+        <legend>Which way is it heading?</legend>
+        <div className="drill-opts">
+          {HEADINGS.map(h => (
+            <button key={h.id} type="button" aria-pressed={heading === h.id} disabled={shown} className={`opt${heading === h.id ? ' chosen' : ''}${mark(gradeId(c, 'sail', h.id).heading, heading === h.id)}`} onClick={() => setHeading(h.id)}>
+              {h.label}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      {!shown && (
+        <button type="button" className="btn" disabled={!what || !heading} onClick={check}>
+          Check
+        </button>
+      )}
+      <AnimatePresence>
+        {shown && (
+          <motion.div className={`feedback ${g.what && g.heading ? 'ok' : 'no'}`} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0 }} aria-live="polite">
+            <div className="drill-reveal">
+              <ArcDiagram vessel={c.vessel} observer={aspect} />
+              <div>
+                <p>
+                  <strong>{g.what && g.heading ? 'Right.' : 'Not quite.'}</strong> {c.ans}.
+                </p>
+                <p>{c.why}</p>
+                {c.vessel === 'anchor' && <p>A lone white light high up could also be a tricolour seen from astern, so either answer counts.</p>}
+                <button type="button" className="btn" onClick={next}>
+                  Next boat
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+const SITUATION_ORDER: LightSituation[] = ['sailing', 'motoring', 'anchored', 'rowing', 'daysailer']
+
+/** “Set your lights”: switch on the right lights on your own boat for each situation. */
+export function SetYourLights() {
+  const [i, setI] = useState(0)
+  const [on, setOn] = useState<LightSwitch[]>([])
+  const [result, setResult] = useState<ReturnType<typeof checkLights> | null>(null)
+  const [score, setScore] = useState({ right: 0, total: 0 })
+  const situation = SITUATION_ORDER[i % SITUATION_ORDER.length]
+  const rule = SITUATIONS[situation]
+  const toggle = (sw: LightSwitch) => {
+    setOn(o => (o.includes(sw) ? o.filter(x => x !== sw) : [...o, sw]))
+    setResult(null)
+  }
+  const check = () => {
+    const r = checkLights(situation, on)
+    setResult(r)
+    setScore(s => ({ right: s.right + (r.ok ? 1 : 0), total: s.total + 1 }))
+  }
+  const next = () => {
+    setI(n => n + 1)
+    setOn([])
+    setResult(null)
+  }
+  return (
+    <div className="widget set-lights">
+      <div className="row-head">
+        <p className="widget-sub">
+          Set your lights · {(i % SITUATION_ORDER.length) + 1} of {SITUATION_ORDER.length}
+        </p>
+        <span className="score-pill" aria-label={`Score ${score.right} of ${score.total}`}>
+          {score.right}/{score.total}
+        </span>
+      </div>
+      <p className="set-lights-situation">{rule.text}</p>
+      <div className="set-lights-grid">
+        <ArcView on={on} label={on.length ? `Your boat from above with ${on.length} light switch${on.length > 1 ? 'es' : ''} on` : 'Your boat from above, all lights off'} />
+        <div className="switch-panel" role="group" aria-label="Light switches">
+          {SWITCHES.map(sw => (
+            <button key={sw.id} type="button" aria-pressed={on.includes(sw.id)} className={`light-switch${on.includes(sw.id) ? ' on' : ''}`} onClick={() => toggle(sw.id)}>
+              <span className={`light-dot dot-${sw.id}`} aria-hidden="true" />
+              {sw.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      {!result || !result.ok ? (
+        <button type="button" className="btn" onClick={check}>
+          Check my lights
+        </button>
+      ) : null}
+      <AnimatePresence>
+        {result && (
+          <motion.div key={String(result.ok) + result.problems.join()} className={`feedback ${result.ok ? 'ok' : 'no'}`} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0 }} aria-live="polite">
+            {result.ok ? (
+              <>
+                <p>
+                  <strong>Right.</strong> {rule.done}
+                </p>
+                <button type="button" className="btn" onClick={next}>
+                  Next situation
+                </button>
+              </>
+            ) : (
+              <ul className="set-lights-problems">
+                {result.problems.map(p => (
+                  <li key={p}>{p}</li>
+                ))}
+              </ul>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

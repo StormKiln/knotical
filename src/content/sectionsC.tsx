@@ -2,7 +2,7 @@ import type { Section } from './types'
 import { meta } from './meta'
 import { ACTS, GIVE_WAY, LIGHT_TERMS, READING_LIGHTS, RULE_TERMS, VESSEL_TERMS, WEATHER_HAZARDS, WIND_WORDS } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
-import { LightsExplorer, RowTrainer, SoundSignals } from '../components/widgets/Rules'
+import { LightsExplorer, NightIdDrill, RowTrainer, SetYourLights, SoundSignals } from '../components/widgets/Rules'
 import { BalloonPuzzle } from '../components/widgets/Fleet'
 import { WindScale, windCategory } from '../components/widgets/Safety'
 import { CapacityPlateFigure } from '../visuals/CapacityPlate'
@@ -50,6 +50,12 @@ export const lights: Section = {
           <Callout tone="exam" title="Sample exam answers">
             <p>Sailing vessel under sail: port sidelight (red, 112.5°), starboard sidelight (green, 112.5°), sternlight (white, 135°). Under power: the same plus a masthead light (white, 225°).</p>
           </Callout>
+          <h3>Drill: what’s that at night?</h3>
+          <p>Only the lights show. Decide what kind of vessel it is and which way it’s heading, then check: the boat and its arcs appear.</p>
+          <NightIdDrill />
+          <h3>Drill: set your own lights</h3>
+          <p>Switch on the lights your own boat should show in each situation, then check them.</p>
+          <SetYourLights />
         </>
       ),
     },

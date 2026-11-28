@@ -313,6 +313,29 @@ export const regs: Section = {
         <>
           <Legend items={VESSEL_TERMS.map(([a, b]) => [a, b])} />
           <CapacityPlateFigure />
+          <h3>Two labels</h3>
+          <p>Transport Canada’s labelling system exists to keep the small boats sold in Canada safe: a label tells the owner what the boat was built for. Your course slides describe two:</p>
+          <Legend
+            items={[
+              ['Capacity label (plate)', <>On new pleasure craft <strong>up to 6 m</strong> that can take an engine of <strong>7.5 kW (10 hp)</strong> or more. It gives the maximum engine power, the maximum number of people, and the maximum load (people, gear, fuel, supplies and motor), and confirms the boat was built to the Construction Standards for Small Vessels.</>],
+              ['Conformity label', <>On every new or imported pleasure craft fitted with, or able to take, an engine that <strong>doesn’t need a capacity label</strong>: bigger boats like the 6–10 m keelboats you’ll sail on this course. It certifies the boat was built to the Construction Standards for Small Vessels (TP 1332), without the capacity limits.</>],
+              ['Personal watercraft', <>A PWC built on or after <strong>1 January 1997</strong> needs a conformity label, plus the builder’s warning label about <strong>ventilating the engine compartment</strong>, where it can be easily seen.</>],
+            ]}
+          />
+          <Callout tone="exam" title="The five items on a conformity label">
+            <ol>
+              <li>Manufacturer’s name</li>
+              <li>Manufacturer’s identification code (MIC)</li>
+              <li>Model type or number (or both)</li>
+              <li>Label number</li>
+              <li>Statement of compliance</li>
+            </ol>
+            <p>That’s the course answer. Today’s Small Vessel Regulations use one name, the <strong>compliance notice</strong>, for both labels. It shows the model, the builder’s or importer’s name and MIC, a compliance statement and the boat’s design limitations, plus the capacity details on boats of 6 m or less. A label number is no longer required.</p>
+          </Callout>
+          <Callout tone="warn" title="Canadian labels only">
+            <p>A plate or label issued in another country (a US capacity plate, say) is <strong>not valid</strong> on a boat licensed or registered in Canada. Your slides say the label must come from the Canadian government; today the builder or importer fits it to Canadian standards.</p>
+          </Callout>
+          <p>The capacity label rule once stopped at 5 m. On <strong>1 April 1999</strong> it was extended to boats up to <strong>6 m</strong>; plates issued before then are still valid.</p>
           <Callout tone="note" title="Basic Cruising and the PCOC">
             <p>Once you’re awarded the Basic Cruising standard, you can apply for a Pleasure Craft Operator Card without writing another exam.</p>
           </Callout>
@@ -353,7 +376,26 @@ export const regs: Section = {
     items: [
       ...inLesson('definitions', [
         labelPlate,
-        ...glossary(VESSEL_TERMS, { noun: 'term', fillable: false, groups: [['Capacity plate', 'Compliance notice', 'Recommended gross load capacity', 'Recommended safe limit of engine power']] }),
+        ...glossary(VESSEL_TERMS, { noun: 'term', fillable: false, groups: [['Capacity plate', 'Compliance notice', 'Conformity label', 'Recommended gross load capacity', 'Recommended safe limit of engine power']] }),
+        // Section IV Part A slides 13–20 and quiz slide 24 Q1 (#198); deck-vs-SVR differences are #194 items 4–7
+        list(
+          'Name the 5 pieces of information on a conformity label.',
+          [
+            ['Manufacturer’s name', 'manufacturers name', 'manufacturer name', 'name of manufacturer', 'name of the manufacturer', 'manufacturer', 'builder', 'builders name', 'builder name', 'name of builder', 'maker', 'makers name'],
+            ['Manufacturer’s identification code (MIC)', 'MIC', 'manufacturers identification code', 'manufacturer identification code', 'manufacturers id code', 'manufacturer id code', 'manufacturer code', 'identification code', 'manufacturers identification code mic'],
+            ['Model type or number', 'model', 'model number', 'model type', 'model name', 'model type or number', 'model type and number', 'model type or number or both'],
+            ['Label number', 'label no', 'label serial number', 'serial number of the label', 'label id', 'label identification number'],
+            ['Statement of compliance', 'compliance statement', 'statement of conformity', 'certification', 'compliance', 'certificate of compliance', 'declaration of compliance', 'statement of compliance with construction standards'],
+          ],
+          'The course answer (Section IV slide 15): manufacturer’s name, manufacturer’s identification code (MIC), model type or number, label number, and statement of compliance. Today’s Small Vessel Regulations (s. 802) call it a compliance notice and list the model, the builder’s or importer’s name and MIC, a compliance statement and design limitations (plus capacity details on boats 6 m or less).',
+          { noun: 'item', key: 'deck4a:conformity' },
+        ),
+        tf('A capacity plate issued in the United States is valid on a Canadian-licensed boat.', false, 'False. Plates and labels from another country aren’t valid on a boat licensed or registered in Canada (Section IV slides 14 and 18).'),
+        mc('Which new pleasure craft must carry a capacity label?', 'Up to 6 m and able to take a 7.5 kW (10 hp) engine', ['Every sailboat, whatever its length or engine', 'Only boats over 6 m that can take an engine', 'Any boat with a motor, whatever its length'], 'Boats up to 6 m that can be fitted with an engine of 7.5 kW (10 hp) or more (Section IV slide 19). Bigger boats get a conformity label instead.'),
+        tf('A 5.5 m boat’s capacity plate issued in 1998, before the rule changed from 5 m to 6 m, is still valid.', true, 'True. The requirement moved from 5 m to 6 m on 1 April 1999, and plates issued before that date remain valid (Section IV slide 19).'),
+        mc('Personal watercraft built on or after which date must have a conformity label?', '1 January 1997', ['1 April 1999', '1 January 2000', '1 April 2010'], 'From 1 January 1997, along with the builder’s warning label about ventilating the engine compartment (Section IV slide 17). 1 April 1999 is when the capacity label rule went from 5 m to 6 m.'),
+        multiFrom('A capacity label’s maximum load includes… (Select all that apply.)', ['People', 'Equipment', 'Fuel', 'Supplies', 'The motor'], ['The boat’s own hull weight', 'Water the boat is floating in', 'The trailer'], 'Everything aboard: people, equipment, fuel, supplies and the motor (Section IV slide 20). The hull itself and the trailer aren’t load.'),
+        fill('A personal watercraft must also display the builder’s warning label about ventilating which part of the craft?', ['engine compartment', 'the engine compartment', 'engine', 'engine bay', 'engine room', 'motor compartment', 'engine space'], 'The engine compartment: fuel vapour can collect there (Section IV slide 17).', 'Which part'),
         tf('A sailboat motoring with sails up but engine running is a sailing vessel.', false, 'Any vessel using its engine is power-driven, even with sails up.'),
         tf('After earning Basic Cruising you can apply for the PCOC without another exam.', true, 'The Sail Canada standard says candidates awarded Basic Cruising may apply for a Pleasure Craft Operator Card without any additional examination.'),
       ]),

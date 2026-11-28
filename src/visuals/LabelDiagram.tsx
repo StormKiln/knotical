@@ -1,6 +1,8 @@
 import type { CSSProperties } from 'react'
 import type { Label, LabelPin } from '../quiz/types'
 import { BoatProfile } from './BoatProfile'
+import { DeckPlan } from './DeckPlan'
+import { RigFront } from './RigFront'
 import { ChartSymbol } from './ChartSymbol'
 import type { ChartSym } from './spec'
 import { TopBoat, WindArrow } from './TopBoat'
@@ -26,7 +28,7 @@ const STATE_WORD: Record<PinState, string> = { idle: 'empty', filled: 'filled in
 
 /** What a screen reader hears for the whole picture; the numbered list beside it is the way in. */
 export const diagramName = (q: Label) => {
-  const what = { boat: 'a sailboat', sail: 'the sails of a sailboat', rig: 'the rig of a sailboat', symbols: 'chart symbols', points: 'boats on different points of sail', dock: 'a boat lying alongside a dock with its lines and fenders', sailplan: SAIL_DIAGRAMS.sailplan.title, furler: SAIL_DIAGRAMS.furler.title, sheetlead: SAIL_DIAGRAMS.sheetlead.title, reef: SAIL_DIAGRAMS.reef.title, wind: 'a boat beam-on to the wind, with its heading and its course over ground' }[q.diagram]
+  const what = { boat: 'a sailboat', sail: 'the sails of a sailboat', rig: 'the rig of a sailboat', deck: 'a sailboat’s deck seen from above', rigfront: 'a sailboat’s rig seen from ahead', symbols: 'chart symbols', points: 'boats on different points of sail', dock: 'a boat lying alongside a dock with its lines and fenders', wind: 'a boat beam-on to the wind, with its heading and its course over ground', sailplan: SAIL_DIAGRAMS.sailplan.title, furler: SAIL_DIAGRAMS.furler.title, sheetlead: SAIL_DIAGRAMS.sheetlead.title, reef: SAIL_DIAGRAMS.reef.title }[q.diagram]
   return `Diagram of ${what} with ${q.pins.length} numbered pins. Name each one in the list below.`
 }
 
@@ -114,6 +116,17 @@ export function LabelDiagram({ q, states, active, onPick }: Props) {
           <Pin key={p.id} n={i + 1} x={p.x ?? 0} y={p.y ?? 0} dir={p.dir ?? -1} state={state(i)} delay={i * 60} onPick={() => onPick?.(i)} />
         ))}
       </DockLines>
+    )
+  }
+
+  if (q.diagram === 'deck' || q.diagram === 'rigfront') {
+    const View = q.diagram === 'deck' ? DeckPlan : RigFront
+    return (
+      <View show={NONE} label={diagramName(q)}>
+        {q.pins.map((p, i) => (
+          <Pin key={p.id} n={i + 1} x={p.x ?? 0} y={p.y ?? 0} dir={p.dir ?? -1} state={state(i)} delay={i * 55} onPick={() => onPick?.(i)} />
+        ))}
+      </View>
     )
   }
 

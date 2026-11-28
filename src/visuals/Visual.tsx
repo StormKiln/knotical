@@ -8,6 +8,11 @@ import { DockLines } from './DockLines'
 import { TopBoat, WindArrow } from './TopBoat'
 import { CurrentGraph, TideGraph } from './TideGraph'
 import { ChannelChart } from './Channel'
+import { HeelScene } from './HeelScene'
+import { heelState, plan } from './heel'
+import { LeeShoreChart } from './LeeShoreChart'
+import { QUIZ_BOAT, compass, COMPASS_WORD } from './leeShore'
+import { EmergencyScene } from './EmergencyScene'
 
 export function PosView({ heading, size = 240 }: { heading: number; size?: number }) {
   return (
@@ -44,5 +49,13 @@ export function Visual({ spec }: { spec: VisualSpec }) {
       return <CurrentGraph />
     case 'channel':
       return <ChannelChart spec={spec.channel} />
+    case 'heel': {
+      const s = heelState(spec.kn, spec.sail)
+      return <HeelScene kn={spec.kn} sail={spec.sail} heel={s.heel} helm={s.helm} leeway={s.leeway} label={`A boat close-hauled with ${plan(spec.sail).label.toLowerCase()}, seen from astern heeled ${Math.round(s.heel)} degrees, and from above with the tiller held ${Math.round(s.helm)} degrees to windward`} />
+    }
+    case 'leeshore':
+      return <LeeShoreChart wind={spec.wind} boat={QUIZ_BOAT} showKinds={false} letters label={`Chart of a bay with shores A (north), B (east), C (south) and D (west), a boat in the middle, and the wind blowing from the ${COMPASS_WORD[compass(spec.wind)]}`} />
+    case 'emergency':
+      return <EmergencyScene id={spec.id} size={280} />
   }
 }

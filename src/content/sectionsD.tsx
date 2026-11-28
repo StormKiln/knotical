@@ -3,12 +3,18 @@ import { meta } from './meta'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { BuoyGallery, CardinalExplorer, SymbolGallery } from '../components/widgets/Navigation'
 import { fill, inLesson, mc, multiFrom, num, tf } from '../quiz/helpers'
-import { pick, sample, shuffle } from '../lib/random'
+import { between, coin, pick, sample, shuffle } from '../lib/random'
 import type { Question } from '../quiz/types'
 import { BUOYS, CARDINAL, LATERAL, SPECIAL } from './buoys'
 import type { BuoyKind, ChannelRoute, ChartSym } from '../visuals/spec'
 import { SYMBOL_INFO } from '../visuals/ChartSymbol'
 import { LIGHT } from '../visuals/Buoy'
+import { EMERGENCIES, HEEL_COSTS, HEEL_COSTS_PROSE, LEE_SHORE, REEF_SIGNS, REEF_STEPS, WEATHER_HELM, firstActionDistractors, followUp, lower } from './seamanship'
+import { COMPASS_WORD, SIDE_LETTER, compass, downwind, norm, sideFor } from '../visuals/leeShore'
+import { heelState, type SailPlanId } from '../visuals/heel'
+import { HeelHelm } from '../components/widgets/HeelHelm'
+import { LeeShore } from '../components/widgets/LeeShore'
+import { EmergencyDrill } from '../components/widgets/EmergencyDrill'
 
 /* ============ 11. Skipper & crew ============ */
 
@@ -139,40 +145,61 @@ export const crew: Section = {
 
 /* ============ 12. Seamanship ============ */
 
-const EMERGENCIES: [string, string, string][] = [
-  ['The boat runs aground', 'Determine whether the crew and boat are in danger', 'Check for leaks, then try to get off: reverse off the way you came, heel the boat, lighten it, or kedge off.'],
-  ['The propeller is fouled', 'Stop the engine', 'Sail if you can. Only try to clear it when it’s safe to do so, with the engine off; don’t send anyone into cold or rough water.'],
-  ['A shroud breaks', 'Tack', 'Tacking puts the broken side to leeward and takes the load off it. Then rig a halyard as a temporary shroud and reduce sail.'],
-  ['The forestay breaks', 'Turn downwind', 'Bearing away puts the load on the backstay. Use the jib halyard as a temporary forestay.'],
-  ['The anchor drags', 'Increase scope', 'If it still drags, re-set or re-anchor, start the engine, and consider a second anchor.'],
-  ['The boat catches fire', 'Sound an alarm and ensure crew safety', 'Shut off fuel, fight the fire at its base, call Mayday if it isn’t out quickly.'],
-  ['The boat capsizes', 'Confirm the presence and safety of the crew', 'Stay with the boat and signal for help.'],
-  ['The boat springs a leak', 'Bail or pump to find the extent and source', 'Then plug it (rags, closing seacocks, or the soft wooden plugs kept tied to each through-hull) and call for help if you can’t keep up.'],
-  ['The steering fails', 'Devise other ways to control the boat', 'Fit the emergency tiller, balance the sails, or heave to. Anchor if you’re drifting into danger.'],
-  ['The boat grounds at anchor', 'Consult the chart and tide table', 'Work out whether the tide is rising or falling and how much water you’ll get. Prevention is the same: check both before anchoring.'],
-]
-
-/** These three first actions all put crew safety first, so a student naming one for another emergency isn't wrong: never offer them as each other's distractors. */
-const CREW_SAFETY = new Set(['Determine whether the crew and boat are in danger', 'Sound an alarm and ensure crew safety', 'Confirm the presence and safety of the crew'])
-
 const firstActionQ = (): Question => {
-  const [what, first, then] = pick(EMERGENCIES)
-  const pool = EMERGENCIES.filter(e => e[1] !== first && !(CREW_SAFETY.has(first) && CREW_SAFETY.has(e[1])))
-  return mc(`What is the FIRST action if ${what.charAt(0).toLowerCase() + what.slice(1)}?`, first, sample(pool, 3).map(e => e[1]), `${what}: first, ${first.charAt(0).toLowerCase() + first.slice(1)}. ${then}`)
+  const e = pick(EMERGENCIES)
+  return mc(`What is the FIRST action if ${lower(e.what)}?`, e.first, firstActionDistractors(e), `${e.what}: first, ${lower(e.first)}. ${followUp(e)}`, { type: 'emergency', id: e.id })
 }
 
 /** Typed recall of the handout's "Name the FIRST action" list (Section C Q12), for the answers short enough to type. */
-const FIRST_TYPED: [string, string[], string][] = [
-  ['a shroud breaks', ['tack', 'tacking', 'tack the boat', 'tack immediately', 'tack away'], 'Tack, so the broken shroud is on the leeward (unloaded) side.'],
-  ['the forestay breaks', ['turn downwind', 'bear away', 'bear off', 'head downwind', 'run downwind', 'turn down wind', 'go downwind', 'turn away from the wind'], 'Turn downwind, so the load goes onto the backstay.'],
-  ['the anchor drags', ['increase scope', 'increase the scope', 'more scope', 'let out more scope', 'let out more rode', 'pay out more rode', 'let out more chain', 'let out more line', 'let out rode'], 'Increase scope: let out more rode so the pull is flatter and the anchor can bite.'],
-  ['the propeller is fouled', ['stop the engine', 'stop engine', 'turn off the engine', 'turn the engine off', 'kill the engine', 'shut off the engine', 'shut down the engine', 'engine off', 'switch off the engine'], 'Stop the engine before anything else, then sail if you can.'],
-  ['the boat grounds at anchor', ['consult the chart and tide table', 'consult chart and tide table', 'check the chart and tide table', 'check chart and tide table', 'consult the chart and tide tables', 'check the chart and tide tables', 'chart and tide table', 'chart and tide tables', 'check the tide table and chart', 'consult the tide table and chart'], 'Consult the chart and tide table: is the tide rising or falling, and how much water will you get?'],
-]
-
 const firstTypedQ = (): Question => {
-  const [what, accept, why] = pick(FIRST_TYPED)
-  return fill(`Name the FIRST action if ${what}.`, accept, `The handout’s answer key (Section C Q12): ${why}`, 'Type the first action')
+  const e = pick(EMERGENCIES.filter(x => x.typed))
+  return { ...fill(`Name the FIRST action if ${lower(e.what)}.`, e.typed!, `The handout’s answer key (Section C Q12): ${e.typedWhy}`, 'Type the first action'), visual: { type: 'emergency', id: e.id } }
+}
+
+/** A near-cardinal wind for the lee shore pictures, so each side of the bay is unambiguous. */
+const quizWind = () => norm(pick([0, 90, 180, 270]) + between(-15, 15))
+
+const leeShoreQ = (): Question => {
+  const wind = quizWind()
+  const weather = coin()
+  const side = sideFor(weather ? wind : downwind(wind))
+  const answer = `Shore ${SIDE_LETTER[side]}`
+  const others = (['N', 'E', 'S', 'W'] as const).filter(x => x !== side).map(x => `Shore ${SIDE_LETTER[x]}`)
+  const from = COMPASS_WORD[compass(wind)]
+  return mc(
+    weather ? 'The arrow shows the wind. Which is the weather shore for the boat in the middle?' : 'The arrow shows the wind. Which is the lee shore for the boat in the middle?',
+    answer,
+    others,
+    weather
+      ? `The wind blows from the ${from}, so the weather shore is ${answer}, upwind of you: the wind blows off it. The lee shore is the one opposite, downwind, where you’d drift if the engine failed.`
+      : `The wind blows from the ${from} towards ${answer}, so that’s the lee shore: downwind of you, where you’d be blown if the engine failed. The shore upwind is the weather shore.`,
+    { type: 'leeshore', wind },
+  )
+}
+
+const leeTypedQ = (): Question => {
+  const wind = quizWind()
+  const letter = SIDE_LETTER[sideFor(downwind(wind))]
+  return {
+    ...fill(`The arrow shows the wind. If the boat lost its engine, it would drift onto shore ${letter}. What kind of shore is shore ${letter} to this boat?`, ['lee shore', 'leeward shore', 'lee', 'a lee shore'], `Shore ${letter} is downwind: the wind blows from the boat towards it, so it’s a lee shore, the dangerous one.`, 'Type the kind of shore'),
+    visual: { type: 'leeshore', wind },
+  }
+}
+
+/** Heel-and-helm pictures: clearly comfortable or clearly overpowered, never borderline. */
+const reefSignsQ = (): Question => {
+  const over = coin()
+  const kn = over ? between(21, 26) : between(9, 13)
+  const sail: SailPlanId = over ? pick(['full', 'depower'] as const) : 'full'
+  const s = heelState(kn, sail)
+  return tf(
+    'The picture shows a boat close-hauled, from astern and from above. Does it show the two signs that it’s time to reduce sail?',
+    over,
+    over
+      ? `Yes: it’s heeled ${Math.round(s.heel)}° (excessive heel) and the tiller is held ${Math.round(s.helm)}° to windward (strong weather helm). Those are the handout’s two signs: depower, then reef.`
+      : `No: at ${Math.round(s.heel)}° of heel with the tiller only ${Math.round(s.helm)}° to windward the boat is comfortable. Reduce sail when you see excessive heel and strong weather helm.`,
+    { type: 'heel', kn, sail },
+  )
 }
 
 export const seamanship: Section = {
@@ -183,17 +210,17 @@ export const seamanship: Section = {
       title: 'Reducing sail',
       body: (
         <>
-          <p>Reef when you first think about it. Two signs say it’s time: <strong>excessive heel</strong> and <strong>strong weather helm</strong>.</p>
+          <p>Reef when you first think about it. Two signs say it’s time: <strong>{REEF_SIGNS[0].toLowerCase()}</strong> and <strong>{REEF_SIGNS[1].toLowerCase()}</strong>.</p>
           <Legend
             items={[
-              ['Weather helm', 'The boat’s tendency to turn towards the wind, so you have to hold the tiller to windward to sail straight.'],
-              ['Why too much heel is slow', 'The boat makes a lot of leeway, and you have to drag the rudder sideways to hold a straight course.'],
+              ['Weather helm', WEATHER_HELM],
+              ['Why too much heel is slow', HEEL_COSTS_PROSE],
             ]}
           />
+          <p>Raise the wind and watch both signs appear: the boat heels, the tiller has to come further to windward, the track slides off to leeward and the speed drops. Then work down the sail plan.</p>
+          <HeelHelm />
           <p>A typical sequence as the wind builds (the exact order depends on the boat and rig):</p>
-          <Steps
-            items={['Depower: flatten the sails (outhaul, cunningham, halyard tension), drop the traveller, ease the main in gusts.', 'Reduce the headsail: partly furl the genoa, or change down to a smaller jib.', 'Put the first reef in the mainsail.', 'Second reef, and reduce the headsail further.', 'Storm jib and deepest reef, or drop the main altogether.']}
-          />
+          <Steps items={REEF_STEPS.map(r => r.long)} />
           <Callout tone="note" title="Check with your instructor">
             <p>On a masthead rig with a big genoa, the headsail usually comes in first. On some boats you reef the main first. Learn the order for the boat you’re sailing.</p>
           </Callout>
@@ -206,6 +233,8 @@ export const seamanship: Section = {
       body: (
         <>
           <p>A <strong>lee shore</strong> is the shore downwind of you, the one the wind is blowing towards. It’s dangerous because if anything goes wrong (engine fails, sail tears, anchor drags) the wind and waves push you onto it, and clawing off upwind is hard. Waves also steepen and break as they reach it.</p>
+          <p>The names flip with the wind, so don’t learn them as places: the same beach is a lee shore in the morning and a weather shore when the wind turns. Ask “if I stopped now, where would I drift?” That shore is your lee shore.</p>
+          <LeeShore />
           <p>Give a lee shore plenty of room, and in a building wind head for open water or the shelter of a windward shore.</p>
         </>
       ),
@@ -215,16 +244,20 @@ export const seamanship: Section = {
       title: 'First action in an emergency',
       body: (
         <>
-          <p>Each emergency has a first move you should be able to name instantly, then the follow-up.</p>
-          <div className="emerg-grid">
-            {EMERGENCIES.map(([what, first, then]) => (
-              <div key={what} className="emerg-card">
-                <p className="emerg-what">{what}</p>
-                <p className="emerg-first">{first}</p>
-                <p>{then}</p>
-              </div>
-            ))}
-          </div>
+          <p>Each emergency has a first move you should be able to name instantly, then the follow-up. Drill them until they’re automatic: a miss comes back round until you’ve got all ten.</p>
+          <EmergencyDrill />
+          <details className="emerg-all">
+            <summary>All ten at a glance</summary>
+            <div className="emerg-grid">
+              {EMERGENCIES.map(e => (
+                <div key={e.id} className="emerg-card">
+                  <p className="emerg-what">{e.what}</p>
+                  <p className="emerg-first">{e.first}</p>
+                  <p>{followUp(e)}</p>
+                </div>
+              ))}
+            </div>
+          </details>
           <Legend
             items={[
               ['Kedging', 'Pulling the boat off with an anchor: row or carry the anchor out to deep water, set it, and winch the boat towards it.'],
@@ -244,15 +277,22 @@ export const seamanship: Section = {
         { kind: 'match', prompt: 'Match each emergency to the first action.', pairs: [['A shroud breaks', 'Tack'], ['The forestay breaks', 'Turn downwind'], ['The anchor drags', 'Increase scope'], ['The propeller is fouled', 'Stop the engine']], explain: 'Tacking puts a broken shroud on the unloaded leeward side; turning downwind loads the backstay instead of a broken forestay; more scope helps a dragging anchor bite; and a fouled prop needs the engine stopped before anything else.' },
       ]),
       ...inLesson('reef', [
-        multiFrom('When the wind is increasing, what tells you to reduce sail? (Select all that apply.)', ['Excessive heel', 'Strong weather helm'], ['The sails are luffing in light air', 'Lee helm when sailing close-hauled', 'The boat is going slowly on a run', 'The telltales are streaming evenly'], 'The handout’s answer: the two signs are excessive heel and strong weather helm.'),
+        multiFrom('When the wind is increasing, what tells you to reduce sail? (Select all that apply.)', [...REEF_SIGNS], ['The sails are luffing in light air', 'Lee helm when sailing close-hauled', 'The boat is going slowly on a run', 'The telltales are streaming evenly'], 'The handout’s answer: the two signs are excessive heel and strong weather helm.'),
         { kind: 'order', prompt: 'The wind keeps building. Put a typical sail-reduction sequence in order.', items: ['Depower: flatten the sails and ease the main in gusts', 'Reduce the headsail (partly furl it or change down)', 'Put the first reef in the mainsail', 'Second reef, and reduce the headsail further', 'Storm jib and deepest reef, or drop the main'], explain: 'Standard item 27 asks for the sequence of sail reduction as the wind increases. This is the typical order; on some boats the main is reefed before the headsail, so learn the order for the boat you sail.' },
         mc('The wind is building and you’ve already flattened the sails. On a masthead rig with a big roller-furling genoa, what usually comes next?', 'Partly furl the genoa', ['Put in the second reef', 'Hoist the storm jib', 'Drop the mainsail'], 'On a masthead rig the big genoa is most of the sail area, so it usually comes in first, then you reef the main. Some boats reef the main first; check with your instructor.'),
         tf('You should wait until the boat is overpowered before you reef.', false, 'Reef when you first think about it. Reefing an overpowered boat in a big wind is much harder than doing it early.'),
         fill('When the wind is increasing, name one of the two signs that tell you to reduce sail.', ['excessive heel', 'too much heel', 'heeling too much', 'heeling too far', 'heavy heel', 'excess heel', 'strong weather helm', 'weather helm', 'heavy weather helm', 'too much weather helm', 'excessive weather helm'], 'The handout’s answer: excessive heel and strong weather helm.', 'Type one sign'),
+        reefSignsQ,
+        reefSignsQ,
+        { ...fill('In the picture, the helmsman holds the tiller to windward because the boat keeps trying to turn into the wind. What is that tendency called?', ['weather helm', 'weather helm tendency', 'strong weather helm'], `Weather helm: ${lower(WEATHER_HELM)} Strong weather helm is one of the two signs that it’s time to reduce sail.`, 'Type the term'), visual: { type: 'heel', kn: 22, sail: 'full' } },
+        mc('The boat in the picture is heeled hard with the tiller pulled well to windward. What should the skipper do?', 'Reduce sail: depower, then reef', ['Harden the sheets to stand the boat up', 'Bear away onto a run and keep full sail', 'Keep going and reef once it is overpowered'], 'Excessive heel and strong weather helm are the two signs to reduce sail. Depower first (flatten the sails, ease the main), then reef; a reefed boat is often faster as well as safer.', { type: 'heel', kn: 23, sail: 'full' }),
         mc('What is weather helm?', 'The boat’s tendency to turn towards the wind', ['The boat’s tendency to turn away from the wind', 'The boat’s tendency to heel over in gusts', 'Steering a little upwind to allow for leeway'], 'Weather helm is the tendency to turn to windward, so you hold the tiller to windward to keep a straight course. Strong weather helm means too much sail.'),
-        multiFrom('Why is it inefficient to sail heeled too far? (Select all that apply.)', ['The boat makes a lot of leeway', 'You need lots of rudder to hold a straight course'], ['The sails catch more wind', 'The keel grips the water better', 'The boat gains waterline speed'], 'Heeled too far, the boat slides sideways (leeway) and the dragging rudder acts as a brake.'),
+        multiFrom('Why is it inefficient to sail heeled too far? (Select all that apply.)', [...HEEL_COSTS], ['The sails catch more wind', 'The keel grips the water better', 'The boat gains waterline speed'], 'Heeled too far, the boat slides sideways (leeway) and the dragging rudder acts as a brake.'),
       ]),
       ...inLesson('lee', [
+        ...Array.from({ length: 2 }, () => leeShoreQ),
+        leeTypedQ,
+        mc('Your engine fails half a mile off a lee shore in a building wind. Why is that worse than losing it half a mile off a weather shore?', 'Wind and waves push you towards the lee shore', ['A lee shore always has deeper water close in', 'The wind is lighter and gustier near a lee shore', 'You are not allowed to anchor near a lee shore'], `${LEE_SHORE.why} Off a weather shore you drift away from the land, into open water.`),
         mc('What is a lee shore?', 'The shore downwind of your boat', ['The shore upwind of your boat', 'A shore sheltered from the wind', 'The nearest shore on your port side'], 'A lee shore is the shore to leeward of you: the wind blows from you towards it.'),
         fill('The shore downwind of you, the one the wind is blowing towards, is called a _____.', ['lee shore', 'leeward shore', 'lee'], 'A lee shore: if anything fails, wind and waves push you onto it.'),
         mc('Why is a lee shore dangerous?', 'You can be blown onto it and wrecked', ['Its water is always too shallow to anchor in', 'It gives no shelter from an offshore wind', 'The wind there is gusty and keeps shifting'], 'If the engine, sails or anchor fail, wind and waves push you onto it, and clawing off upwind is hard.'),

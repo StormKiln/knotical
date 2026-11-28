@@ -5514,6 +5514,86 @@ strong.starboard {
 }
 /* ---- end directions label ---- */
 
+/* ---- Section I parts: positions drill, port/starboard drill, tiller demo (#102) ---- */
+.pos-svg,
+.ps-day,
+.tiller-svg {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  margin: 8px auto;
+  touch-action: manipulation;
+}
+.pos-svg.placing {
+  cursor: crosshair;
+}
+.pos-water {
+  fill: #cfe6f3;
+}
+.pos-guides path,
+.pos-guides line {
+  stroke: #0f3a5c;
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+  opacity: 0.35;
+}
+.pos-bow {
+  font-family: var(--ui);
+  font-size: 12px;
+  fill: #0f3a5c;
+}
+.pos-mark {
+  stroke: #fff;
+  stroke-width: 2.5;
+}
+.pos-mark.ok {
+  fill: var(--port);
+}
+.pos-mark.no {
+  fill: var(--stbd);
+}
+.pos-answer {
+  fill: none;
+  stroke: var(--port);
+  stroke-width: 3;
+  stroke-dasharray: 4 3;
+}
+.row-opts.pos-opts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+.pos-spots {
+  justify-content: center;
+}
+.ps-stage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+}
+.ps-stage .night-view {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+}
+.ps-arcs {
+  width: 180px;
+}
+.tiller-svg {
+  max-width: 320px;
+  cursor: grab;
+}
+.tiller-arrow {
+  fill: none;
+  stroke: #b0157a;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+/* ---- end positions drill ---- */
+
 /* ---- Section I parts: deck plan and bow-on rig views (#101, #119) ---- */
 .anatomy > .segmented {
   margin-bottom: 10px;

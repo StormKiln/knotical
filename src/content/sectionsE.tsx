@@ -3,7 +3,7 @@ import { meta } from './meta'
 import { ANCHORS, COB_RECOVERY, COIL_SECURING, COIL_STYLES, CURRENT_TERMS, POWER_HANDLING, TIDE_TERMS, VHF_BASICS, VHF_CALLS, VHF_WORDS } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { CurrentExplorer, TideExplorer } from '../components/widgets/Navigation'
-import { AnchorSequence, UnderPower } from '../components/widgets/Explainers'
+import { AnchorSequence, TelltaleTrim, UnderPower } from '../components/widgets/Explainers'
 import { COBTriangle, DockLinesExplorer, EngineChecklist, KnotTimer, KNOTS, MaydayBuilder, ScopeCalculator } from '../components/widgets/Seamanship'
 import { DOCK_LINES } from '../visuals/DockLines'
 import { fill, inLesson, mc, multi, multiFrom, num, tf } from '../quiz/helpers'
@@ -660,6 +660,32 @@ export const power: Section = {
 
 /* ============ 20. Under sail & COB ============ */
 
+/** Read the jib telltales (the trim explainer's skill): what to do for each picture. */
+const TT_DO = { windward: 'Trim in, or bear away', leeward: 'Ease the sheet, or head up', both: 'Leave it: the trim is right' } as const
+const TT_WRONG = ['Trim in, or head up', 'Ease the sheet, or bear away']
+const telltaleQ = (): Question => {
+  const state = pick(['windward', 'leeward', 'windward', 'leeward', 'both'] as const)
+  const right = TT_DO[state]
+  const wrong = [...TT_WRONG, ...Object.values(TT_DO).filter(v => v !== right)].slice(0, 3)
+  return {
+    ...mc(
+      'Sailing on a reach, you look at the telltales near the jib’s luff (shown from above). What should you do?',
+      right,
+      wrong,
+      state === 'windward' ? 'The windward (inside) telltale is lifting: the sail is too far out for the course, or you are pinching. Trim in, or bear away, until both stream aft.' : state === 'leeward' ? 'The leeward (outside) telltale is fluttering: the sail is stalled, in too far for the course. Ease the sheet, or head up, until both stream aft.' : 'Both telltales are streaming aft, so the air is flowing smoothly on both sides. Leave the trim alone (and keep checking: when in doubt, let it out).',
+      { type: 'telltales', state },
+    ),
+    key: 'telltale-read',
+  }
+}
+const telltaleSteerQ = (): Question => {
+  const windward = Math.random() < 0.5
+  return {
+    ...fill(`Your jib sheet is cleated. The ${windward ? 'windward (inside)' : 'leeward (outside)'} telltale starts to flutter. Which way do you steer: head up or bear away?`, windward ? ['bear away', 'bear off', 'bearing away', 'away'] : ['head up', 'heading up', 'luff up', 'up'], windward ? 'A lifting windward telltale means the wind is meeting the sail too fine: you’re pinching. Bear away (or trim in) until it streams.' : 'A fluttering leeward telltale means the sail is stalled: you’ve borne away too far for the trim. Head up (or ease) until it streams.', 'head up or bear away'),
+    key: 'telltale-steer',
+  }
+}
+
 export const undersail: Section = {
   ...meta('undersail'),
   lessons: [
@@ -672,6 +698,10 @@ export const undersail: Section = {
           <p>
             <strong>Trim:</strong> ease the sheet until the sail just starts to luff, then bring it back in a little. Heading up means harden; bearing away means ease. Telltales streaming aft evenly on both sides of the sail mean the air is flowing smoothly.
           </p>
+          <p>
+            <strong>Reading the telltales.</strong> The short yarns near the jib’s luff show the airflow on each side. Windward (inside) one lifting: trim in, or bear away. Leeward (outside) one fluttering: ease, or head up. Steer and trim below, then try a wind shift.
+          </p>
+          <TelltaleTrim />
           <p>
             <strong>Heaving to:</strong> tack without releasing the jib sheet, so the jib is backed, then put the tiller to leeward and lash it. The boat sits almost stopped, drifting slowly. It’s a good way to pause, reef or deal with a problem.
           </p>
@@ -751,6 +781,9 @@ export const undersail: Section = {
       ...inLesson('sails', [
         mc('After hoisting, what do you do with the halyard tails?', 'Flake or coil them so they run free', ['Wrap them round the winch and cleat them', 'Tie them round the mast in a knot', 'Leave them in a pile in the cockpit'], 'Afloat item 14 includes flaking halyards, so they can run out cleanly when you need to drop a sail in a hurry.'),
         mc('How do you find the right sheet trim?', 'Ease until the sail just starts to luff, then trim in a little', ['Pull it in until the sail stops moving, then cleat it', 'Let it out until the sail flogs, then trim to stop it', 'Trim in until the boat heels, then hold it there'], 'Ease to the luff, then trim in slightly. Telltales streaming aft evenly on both sides show smooth airflow.'),
+        telltaleQ,
+        telltaleQ,
+        telltaleSteerQ,
         { kind: 'match', prompt: 'Match each change of course to the sail adjustment.', pairs: [['Heading up', 'Harden sheets'], ['Bearing away', 'Ease sheets'], ['Sails luffing', 'Trim in a little'], ['Leeward telltale stalling', 'Ease a little']], explain: 'Turning towards the wind needs the sails in; turning away needs them out. A luffing sail wants trimming in; a stalled leeward telltale means the sail is in too far, so ease it.' },
         mc('Where can you lower or furl the sails, according to the standard?', 'Under power, at anchor or on a mooring', ['Only alongside the dock, once lines are on', 'Only while running downwind under sail', 'Only once you’re inside the marina basin'], 'Afloat item 20: lower or furl sails while under power, at anchor or on a mooring, usually head to wind.'),
       ]),

@@ -18,3 +18,4 @@ function deferred(load: () => Promise<{ default: ComponentType }>, minHeight: nu
 export const ChartMeasure = deferred(() => import('./ChartMeasure'), 560, 'the chart measuring tool')
 export const UnderPower = deferred(() => import('./UnderPower'), 620, 'the under-power sandbox')
 export const AnchorSequence = deferred(() => import('./AnchorSequence'), 520, 'the anchoring sequence')
+export const TelltaleTrim = deferred(() => import('./TelltaleTrim'), 480, 'the telltale trim tool')

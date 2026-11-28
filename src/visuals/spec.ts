@@ -84,6 +84,8 @@ export type VisualSpec =
   | SafetyVisual
   /** dividers laid on a chart's latitude scale, points at minutes `from` and `to` past 45° N */
   | { type: 'latscale'; from: number; to: number }
+  /** a slice through the jib luff showing which telltale is streaming */
+  | { type: 'telltales'; state: 'both' | 'windward' | 'leeward' }
 
 /** A small harbour-entrance chart for the preferred-channel question: drawn returning from sea (bottom to top). */
 export interface ChannelSpec {

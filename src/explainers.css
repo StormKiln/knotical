@@ -265,3 +265,60 @@
     justify-self: center;
   }
 }
+
+/* telltales */
+.tt-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: 16px;
+  align-items: center;
+}
+.tt-boat {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  margin: 0 auto;
+  display: block;
+}
+.luff-section {
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  display: block;
+}
+.tt-controls {
+  margin-top: 12px;
+  font-family: var(--ui);
+  font-size: 15px;
+}
+.tt-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.tt-advice {
+  font-size: 16px;
+  margin: 8px 0 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  min-height: 3.4em;
+}
+.tt-advice.both {
+  border-color: var(--port);
+  background: #eef7f1;
+}
+.tt-advice.windward,
+.tt-advice.leeward,
+.tt-advice.irons {
+  border-color: #c2410c;
+  background: #fdf3ec;
+}
+@media (max-width: 700px) {
+  .tt-stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px;
+  }
+}

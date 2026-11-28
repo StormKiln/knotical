@@ -16,6 +16,7 @@ import { EmergencyScene } from './EmergencyScene'
 import { BodyView, PostureScene } from './Body'
 import { BurningItem, FireTriangle, GasCutaway, RefuelScene } from './Fire'
 import { LatScaleReading } from './ChartPieces'
+import { LuffSection } from './LuffSection'
 
 export function PosView({ heading, size = 240 }: { heading: number; size?: number }) {
   return (
@@ -74,5 +75,7 @@ export function Visual({ spec }: { spec: VisualSpec }) {
       return <RefuelScene step={spec.step} />
     case 'latscale':
       return <LatScaleReading from={spec.from} to={spec.to} />
+    case 'telltales':
+      return <LuffSection state={spec.state} attack={spec.state === 'windward' ? 2 : spec.state === 'leeward' ? 34 : 15} still />
   }
 }

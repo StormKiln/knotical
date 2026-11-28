@@ -1,0 +1,285 @@
+/* Skipper or crew? duty sorter (#226). */
+
+.ds-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    'deck deck'
+    'skipper crew';
+  gap: 14px;
+  align-items: start;
+}
+.ds-deck {
+  grid-area: deck;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.ds-skipper {
+  grid-area: skipper;
+  --ds-tone: var(--navy);
+  --ds-tint: #e4eef6;
+}
+.ds-crew {
+  grid-area: crew;
+  --ds-tone: var(--port-text);
+  --ds-tint: #e3f2e8;
+}
+@media (min-width: 760px) {
+  .ds-stage {
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 300px) minmax(0, 1fr);
+    grid-template-areas: 'skipper deck crew';
+  }
+}
+
+/* the stack and the card on top */
+.ds-stack {
+  position: relative;
+  width: 100%;
+  max-width: 300px;
+  min-height: 178px;
+}
+.ds-stack::before,
+.ds-stack::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-md);
+  background: var(--white);
+  border: 1px solid var(--line);
+  pointer-events: none;
+}
+.ds-stack::before {
+  transform: translate(6px, 7px) rotate(1.6deg);
+}
+.ds-stack::after {
+  transform: translate(3px, 3.5px) rotate(0.8deg);
+}
+.ds-stack[data-left='1']::before,
+.ds-stack[data-left='1']::after,
+.ds-stack[data-left='2']::before,
+.ds-stack[data-left='0']::before,
+.ds-stack[data-left='0']::after {
+  display: none;
+}
+.ds-card-wrap {
+  position: relative;
+  z-index: 1;
+  touch-action: none;
+  cursor: grab;
+}
+.ds-card {
+  min-height: 178px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 18px;
+  background: var(--white);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-md);
+  box-shadow: 0 10px 22px rgba(15, 58, 92, 0.16);
+  user-select: none;
+}
+.ds-card.wrong {
+  border-color: var(--stbd);
+}
+.ds-card-n,
+.ds-card-q {
+  font-family: var(--ui);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.ds-card-q {
+  text-align: right;
+}
+.ds-card-text {
+  font-size: 20px;
+  line-height: 1.3;
+}
+.ds-done {
+  position: relative;
+  z-index: 1;
+  min-height: 178px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  text-align: center;
+  background: var(--paper);
+  border: 2px dashed var(--line);
+  border-radius: var(--r-md);
+}
+.ds-done p {
+  margin: 0;
+}
+.ds-score {
+  font-family: var(--ui);
+  font-size: 19px;
+}
+.ds-score strong {
+  font-size: 30px;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+}
+.ds-done-note {
+  font-size: 15.5px;
+  color: var(--ink-2);
+}
+
+/* feedback under the card */
+.ds-said {
+  max-width: 420px;
+  min-height: 3em;
+  margin: 4px 0 0;
+  font-size: 16px;
+  text-align: center;
+  color: var(--ink-2);
+}
+.ds-said.ok strong {
+  color: var(--port-text);
+}
+.ds-said.no strong {
+  color: var(--stbd);
+}
+.ds-src {
+  font-family: var(--ui);
+  font-size: 14px;
+}
+
+/* the two piles */
+.ds-pile {
+  border: 2px solid transparent;
+  border-radius: var(--r-md);
+  background: var(--ds-tint);
+  padding: 8px;
+  min-height: 140px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.ds-pile.over {
+  border-color: var(--ds-tone);
+  box-shadow: 0 0 0 4px rgba(15, 58, 92, 0.12);
+}
+.ds-pile-head {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    'fig name n'
+    'fig hint hint';
+  align-items: center;
+  column-gap: 10px;
+  padding: 8px 10px;
+  background: var(--white);
+  border: 2px solid var(--ds-tone);
+  border-radius: 10px;
+  font-family: var(--ui);
+  color: var(--ds-tone);
+  text-align: left;
+  cursor: pointer;
+  min-height: 56px;
+}
+.ds-pile-head:hover:not(:disabled) {
+  background: var(--ds-tint);
+}
+.ds-pile-head:disabled {
+  cursor: default;
+}
+.ds-fig {
+  grid-area: fig;
+  width: 40px;
+  height: 40px;
+}
+.ds-fig-head,
+.ds-fig-body {
+  fill: var(--ds-tone);
+}
+.ds-fig-cap {
+  fill: var(--ink);
+}
+.ds-fig-coil ellipse {
+  fill: none;
+  stroke: var(--yellow);
+  stroke-width: 2.4;
+}
+.ds-pile-name {
+  grid-area: name;
+  font-weight: 700;
+  font-size: 19px;
+}
+.ds-pile-n {
+  grid-area: n;
+  min-width: 28px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--ds-tone);
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.ds-pile-hint {
+  grid-area: hint;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.ds-pile-hint kbd {
+  font-family: var(--ui);
+  font-size: 12px;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--paper);
+}
+.ds-pile-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ds-placed {
+  padding: 8px 10px;
+  background: var(--white);
+  border-left: 4px solid var(--ds-tone);
+  border-radius: 6px;
+  font-size: 15.5px;
+  line-height: 1.3;
+}
+.ds-placed small {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--ui);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.ds-placed.retried {
+  border-left-color: var(--stbd);
+}
+@media (max-width: 420px) {
+  .ds-pile-hint {
+    display: none;
+  }
+  .ds-pile-head {
+    grid-template-columns: auto 1fr auto;
+    column-gap: 6px;
+    padding: 6px 8px;
+  }
+  .ds-fig {
+    width: 32px;
+    height: 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-card-wrap {
+    cursor: default;
+  }
+}

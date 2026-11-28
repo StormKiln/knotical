@@ -1,11 +1,11 @@
 import type { Section } from './types'
 import { meta } from './meta'
-import { CHART_MARKS, COMMANDS, COMMAND_WORDS, LIGHT_CHARACTERS } from './terms'
+import { BEFORE_DOCK, CHART_MARKS, COMMANDS, COMMAND_WORDS, CREW_DUTIES, INCIDENT_FACTORS, LIGHT_CHARACTERS, SKIPPER_DUTIES } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { Link } from 'react-router-dom'
 import { BuoyGallery, CardinalExplorer, SymbolGallery } from '../components/widgets/Navigation'
-import { ChartMeasure, JiffyReef } from '../components/widgets/Explainers'
-import { fill, inLesson, mc, multiFrom, num, tf } from '../quiz/helpers'
+import { BriefingWalkthrough, ChartMeasure, DutySorter, JiffyReef } from '../components/widgets/Explainers'
+import { fill, inLesson, list, mc, multi, multiFrom, num, tf } from '../quiz/helpers'
 import { between, coin, pick, sample, shuffle } from '../lib/random'
 import { labelReef, labelSymbols } from '../quiz/labels'
 import type { Question } from '../quiz/types'
@@ -20,9 +20,43 @@ import { heelState, type SailPlanId } from '../visuals/heel'
 import { HeelHelm } from '../components/widgets/HeelHelm'
 import { LeeShore } from '../components/widgets/LeeShore'
 import { EmergencyDrill } from '../components/widgets/EmergencyDrill'
-import { BriefingWalkthrough } from '../components/widgets/Explainers'
 
 /* ============ 11. Skipper & crew ============ */
+
+/** Slide 10’s ways the crew help, without the standard’s “obey” and “assist”. */
+const CREW_HELP = CREW_DUTIES.filter(d => d.id !== 'obey' && d.id !== 'assist')
+
+/** Short incident stories for the four contributing factors on slide 8 (own examples, not from the slides). */
+const FACTOR_SCENES: [factor: string, scene: string][] = [
+  ['Lack of judgement', 'The wind builds to 25 knots with whitecaps, and the crew leave their PFDs in the locker because they’re uncomfortable.'],
+  ['Lack of judgement', 'A thunderstorm is forecast for the afternoon, and the skipper heads across the open lake anyway without a plan to get off the water.'],
+  ['Alcohol', 'After a long lunch at anchor with a few beers, the skipper motors back through a busy channel.'],
+  ['Alcohol', 'The crew share a bottle of wine while under way, and the helm misjudges the gap between two moored boats.'],
+  ['Excessive speed', 'Late for dinner, a skipper motors at full throttle through a crowded anchorage at dusk.'],
+  ['Excessive speed', 'Powering hard down a narrow channel, a boat can’t stop in time when a tour boat appears round the bend.'],
+  ['Lack of familiarity with the boat', 'A first-time charterer heads out without finding out where the seacocks or the fire extinguisher are.'],
+  ['Lack of familiarity with the boat', 'A skipper borrows a friend’s keelboat without learning how its reefing works, and can’t shorten sail when the wind rises.'],
+]
+
+const factorScene = (): Question => {
+  const [factor, scene] = pick(FACTOR_SCENES)
+  const meaning = INCIDENT_FACTORS.find(([f]) => f === factor)?.[1] ?? ''
+  return {
+    ...mc(`Which of the four incident factors on your Section VI slides is at work here? ${scene}`, factor, INCIDENT_FACTORS.map(([f]) => f).filter(f => f !== factor), `${factor}: ${meaning} The four on slide 8 are lack of judgement, alcohol, excessive speed, and lack of familiarity with the boat.`),
+    key: 'deck6:factor-scene',
+  }
+}
+
+/** “Which of these are the crew’s (or the skipper’s) duties?”, drawn from the same lists as the sorter. */
+const whoseDuties = (who: 'skipper' | 'crew') => (): Question => {
+  const mine = who === 'crew' ? CREW_DUTIES : SKIPPER_DUTIES
+  const theirs = who === 'crew' ? SKIPPER_DUTIES : CREW_DUTIES
+  const nt = 2 + Math.floor(Math.random() * 2)
+  return {
+    ...multi(`Which of these are the ${who}’s duties, on your course slides and the standard? (Select all that apply.)`, sample(mine, nt).map(d => d.text), sample(theirs, 5 - nt).map(d => d.text), who === 'crew' ? 'The crew obey and assist the skipper; slide 10’s ways to help are stowing lines and gear, a turn at the helm, tending sheets, anchoring, cooking, helping with navigation and helping in emergencies. Navigating, briefing, assigning duties and the final decisions are the skipper’s.' : 'The skipper is responsible for safety, the briefing, assigning duties, teaching the crew, helping others in distress, respect for other boaters, leading and giving orders, navigating, warning of dangers and the final decisions. Tending sheets, cooking and taking a turn at the helm are crew jobs.'),
+    key: `deck6:whose-${who}`,
+  }
+}
 
 export const crew: Section = {
   ...meta('crew'),
@@ -38,13 +72,22 @@ export const crew: Section = {
             items={['Safety of crew and boat', 'Briefing everyone on where the lifesaving and safety gear is, and how it works, before getting underway', 'Assigning duties', 'Teaching safe use of the boat’s equipment while underway', 'Meeting obligations when you see an accident or a vessel in distress', 'Showing respect for other boaters and their property']}
           />
           <p>
-            The crew’s job is simpler: <strong>obey the skipper</strong> and <strong>assist the skipper</strong>. If you see something the skipper hasn’t, say so clearly, but there’s one decision-maker on a boat.
+            Your Section VI slides add what a good skipper does from day to day (slides 5 and 7). It takes <strong>leadership and people skills</strong> to talk with the crew and give clear orders. The skipper gets the crew helping to handle the boat and gives them the skills to do it safely, <strong>navigates</strong> and keeps track of the hazards, gives everyone a good <strong>standard of care</strong> (which includes warning the crew where the dangers are aboard), and makes the <strong>final decisions</strong> about the boat and the crew’s well-being.
           </p>
+          <p>
+            The crew’s job is simpler: <strong>obey the skipper</strong> and <strong>assist the skipper</strong>. Your slides put it as helping the skipper run the boat safely, and a crew who can pitch in makes the day more fun, more relaxed and safer (slide 9). If you see something the skipper hasn’t, say so clearly, but there’s one decision-maker on a boat.
+          </p>
+          <Recall title="Ways the crew can help (slide 10): how many can you name?" items={CREW_HELP.map(d => d.text)} />
+          <DutySorter />
+          <Callout tone="exam" title="Naming the skipper’s responsibilities">
+            <p>The handout’s exam list is the standard’s six above, and its sample answer for the <em>main</em> responsibility is the safety of the crew and the boat. The slides’ quiz asks you to name any four; in this app either list counts. Ask your instructor which one your exam marks.</p>
+          </Callout>
           <p>
             <strong>Where this course takes you:</strong> the handout’s Sailing for Life chart says Basic Cruising prepares you to act as skipper or crew of a <strong>6–10 m boat in familiar waters, by day, in winds under 15 knots</strong>. Start Keelboat Sailing is crew only (6–12 m, under 20 knots); Intermediate Cruising goes to 9–12 m boats in coastal and inland waters under 25 knots; Advanced Cruising to 10–15 m boats within 100 miles of shore, by day and night.
           </p>
           <Callout tone="note" title="Duty to help">
             <p>Under the Canada Shipping Act, 2001, you must help anyone in danger at sea as far as you can without seriously endangering your own boat and crew. If you’re involved in or see a collision, stop, help, and exchange details.</p>
+            <p>Your Section VI slides put it simply: if you see a distress signal or a boater who needs help, the law requires you to go to their aid, as long as you can do it without risking your life or your boat (slide 5).</p>
           </Callout>
           <p>
             <strong>Respecting others</strong> looks like: watching your wake near docks and small boats, keeping noise down in anchorages, not anchoring on top of someone, and leaving moorings and docks as you found them.
@@ -57,10 +100,33 @@ export const crew: Section = {
       title: 'Before getting underway',
       body: (
         <>
+          <p>Your Section VI slides give the skipper four jobs before leaving the dock (slide 6):</p>
+          <Legend items={BEFORE_DOCK.slice(0, 4).map(([task, detail]) => [task, detail])} />
+          <p>The standard’s afloat skills (item 3) put the same preparation in order, and add assigning the jobs:</p>
           <Steps
             items={['Get the weather and decide if the trip suits this boat and crew.', 'Check the boat: safety gear, bilge, engine, rigging, fuel.', 'Brief the crew: PFDs, where the safety gear is, how to use the radio, crew-overboard drill, heads, hand holds, “one hand for you, one for the boat”.', 'Assign jobs: helm, sheets, lines and fenders, lookout.', 'Confirm the boat and everyone aboard are fit for what you’ve planned.']}
           />
           <BriefingWalkthrough />
+          <p>
+            The forecast isn’t finished with once you’re out: keep monitoring it. And leave a <Link to={{ pathname: '/s/distress', search: '?lesson=capsize' }}>float plan</Link> with someone ashore before you go.
+          </p>
+          <Callout tone="local" title="On the Ottawa River">
+            <p>There are no tides to look up here. The slides’ tide table becomes a check of the river’s water level and flow, which the Ottawa River Regulating Committee publishes. High water in spring changes the currents, the depths and what’s floating down the river.</p>
+          </Callout>
+        </>
+      ),
+    },
+    {
+      id: 'statistic',
+      title: 'Don’t become a statistic',
+      body: (
+        <>
+          <p>Your Section VI slides close the skipper’s part with a warning: most reported boating incidents come down to one of four things (slide 8). A responsible, knowledgeable skipper keeps all four off the boat.</p>
+          <Recall title="Four factors behind boating incidents: can you name them?" items={INCIDENT_FACTORS.map(([factor]) => factor)} />
+          <Legend items={INCIDENT_FACTORS.map(([factor, meaning]) => [factor, meaning])} />
+          <p>
+            The same ideas run through the rest of the course: the <Link to={{ pathname: '/s/distress', search: '?lesson=rules' }}>rules for keeping safe</Link> (no alcohol or drugs, wear your PFD), a <Link to={{ pathname: '/s/rules', search: '?lesson=conduct' }}>safe speed</Link> under the Collision Regulations, and getting to know a boat, through the pre-trip checkout and this course, before you take it out.
+          </p>
         </>
       ),
     },
@@ -139,6 +205,37 @@ export const crew: Section = {
         fill('Name the skipper’s main responsibility.', ['safety of the crew and the boat', 'safety of crew and boat', 'safety of the crew and boat', 'safety of the boat and crew', 'safety of boat and crew', 'safety of the boat and the crew', 'crew and boat safety', 'boat and crew safety', 'safety of crew and vessel', 'safety of the crew and vessel', 'safety of everyone aboard and the boat', 'crew safety and boat safety', 'safety'], 'The handout’s sample exam answer: the safety of the crew and the boat.', 'Type the responsibility'),
         fill('The crew has two responsibilities: obey the skipper and _____ the skipper.', ['assist', 'help', 'support', 'assist the skipper', 'help the skipper'], 'The standard: the crew obey the skipper and assist the skipper.'),
         mc('Who makes the final decisions aboard?', 'The skipper', ['Whoever is steering', 'The most experienced crew member', 'A vote of everyone aboard'], 'There’s one decision-maker on a boat. Crew should speak up clearly about anything the skipper may have missed, then obey and assist.'),
+      ]),
+      // Section VI deck quiz (slide 13) and slides 5–10 (#225, #226)
+      ...inLesson('duties', [
+        list('Name four main responsibilities of a skipper.', SKIPPER_DUTIES.map(d => d.accept), 'Any four. The standard’s six (the handout’s list): safety of the crew and boat; the safety briefing before getting underway; assigning duties; teaching safe use of the equipment; helping at an accident or a vessel in distress; respect for other boaters and their property. Your Section VI slides add leadership and giving orders, navigating and knowing the hazards, warning the crew of dangers aboard, and making the final decisions.', { noun: 'responsibility', key: 'deck6:q5-skipper', pick: 4 }),
+        list('Name three ways your crew can assist you.', [...CREW_HELP.map(d => d.accept), ['keep a lookout', 'lookout', 'be a lookout', 'act as lookout', 'keep watch', 'watch for hazards', 'look out']], 'Slide 10: put away the dock lines and gear, take a turn at the helm, tend the sheets, help anchor, share the cooking, help with navigation, and help in an emergency. Keeping a lookout (from the briefing’s job list) counts too.', { noun: 'way', key: 'deck6:q3-crew', pick: 3 }),
+        list(
+          'As skipper, you see a distress signal or a boat in trouble. What are your legal obligations? Give both parts: what you must do, and how far it goes.',
+          [
+            ['go to their aid', 'come to their aid', 'go to the aid of the other boater', 'help them', 'help', 'assist them', 'assist', 'render assistance', 'give assistance', 'provide assistance', 'offer assistance', 'go and help', 'help the boater', 'assist the vessel', 'help the vessel', 'respond', 'respond and help', 'you must help', 'you must assist', 'must help', 'must assist', 'help anyone in danger', 'help people in danger'],
+            ['without risking your life or your boat', 'without risking your life or the safety of your boat', 'without risking your own life or boat', 'without endangering yourself', 'without endangering your boat', 'without endangering your boat or crew', 'without endangering your own boat or crew', 'without endangering your own vessel', 'without serious danger to your boat', 'without serious danger to your boat or crew', 'without seriously endangering your own boat and crew', 'without seriously endangering your boat', 'without putting yourself in danger', 'without putting your boat in danger', 'without risking your own safety', 'as long as it doesnt endanger your boat', 'as long as it doesnt endanger you or your boat', 'as long as you dont endanger your boat or crew', 'as long as its safe', 'as long as it is safe', 'if it is safe', 'if its safe', 'if safe', 'if safe to do so', 'only if safe to do so', 'if you can do so safely', 'if you can do it safely', 'safely', 'as far as you safely can', 'as far as you can safely'],
+          ],
+          'The law requires you to go to their aid, as long as you can do so without risking your life or your boat (slide 5). The Canada Shipping Act, 2001 puts it as helping anyone in danger as far as you can without serious danger to your own boat and the people aboard.',
+          { noun: 'part', key: 'deck6:q4-distress' },
+        ),
+        whoseDuties('crew'),
+        whoseDuties('skipper'),
+        { ...tf('On your Section VI slides, helping with the navigation is one of the ways the crew can assist the skipper.', true, 'Slide 10 lists it. The crew help with navigation; navigating the boat, and knowing the hazards, is the skipper’s responsibility (slide 7).'), key: 'deck6:crew-nav' },
+        { ...mc('According to your Section VI slides, what does a skipper need in order to communicate with the crew and give them orders?', 'Leadership and people skills', ['A licence endorsement for each crew member', 'A loud hailer and a set of hand signals', 'More sea miles than anyone else aboard'], 'Slide 5: a good skipper has leadership and interpersonal skills to talk with the crew and give orders.'), key: 'deck6:leadership' },
+        { ...mc('Which of these is part of the skipper’s “standard of care” on your Section VI slides?', 'Warning the crew about the dangers aboard', ['Taking every turn at the helm personally', 'Tending the sheets on every tack', 'Deciding nothing without a crew vote'], 'Slide 7: a good standard of care for everyone aboard, including making the crew aware of anything aboard that could hurt them.'), key: 'deck6:care' },
+      ]),
+      ...inLesson('briefing', [
+        list('Name four things that you, as skipper, are responsible for completing before you leave the dock.', BEFORE_DOCK.map(([, , accept]) => accept), 'Slide 6’s four: check the safety gear is working and stowed in its place; make sure the crew know where it is and how to use it; get a marine forecast and keep monitoring it; and do a pre-trip checkout (charts, tide table or water levels, itinerary, boat systems including thru-hulls). Assigning jobs, leaving a float plan and confirming the boat and crew are fit also count.', { noun: 'task', key: 'deck6:q2-before-dock', pick: 4 }),
+        { ...tf('Your Section VI slides say to get a marine forecast before leaving the dock, and then keep monitoring it.', true, 'Slide 6: get a marine forecast before you leave and keep monitoring it while you’re out; weather can change quickly.'), key: 'deck6:monitor' },
+        { ...mc('Which of these is part of the skipper’s pre-trip checkout on your Section VI slides?', 'Checking the boat’s systems, including the thru-hulls', ['Firing a flare to make sure they work', 'Re-registering the boat with Transport Canada', 'Taking the sails off to inspect them'], 'Slide 6: review the charts, the tide table and the itinerary, and check the boat’s systems, including the thru-hulls.'), key: 'deck6:checkout' },
+        multiFrom('Which are part of the pre-trip checkout on your Section VI slides? (Select all that apply.)', ['Review the charts', 'Check the tide table (water levels, on the Ottawa River)', 'Go over the itinerary', 'Check the boat’s systems, including the thru-hulls'], ['Fire a flare to test it', 'Re-tune the rig', 'Book a slip for the return', 'Re-register the boat'], 'Slide 6: charts, tide table, itinerary, and the boat’s systems including the thru-hulls.'),
+      ]),
+      ...inLesson('statistic', [
+        list('Name the four factors that often contribute to boating incidents.', INCIDENT_FACTORS.map(([, , accept]) => accept), 'Slide 8: lack of judgement (such as not wearing a PFD in bad conditions), alcohol, excessive speed, and lack of familiarity with the boat (or not enough knowledge or skill).', { noun: 'factor', key: 'deck6:q1-factors' }),
+        factorScene,
+        { ...mc('Which is the slides’ example of “lack of judgement”?', 'Not wearing a PFD when conditions are bad', ['Not knowing where the boat’s seacocks are', 'Motoring too fast through an anchorage', 'Having a few drinks before sailing'], 'Slide 8 gives not wearing a PFD in adverse conditions. The others are the other three factors: unfamiliarity with the boat, excessive speed and alcohol.'), key: 'deck6:judgement' },
+        { ...tf('Your Section VI slides list excessive speed as one of the usual contributing factors in boating incidents.', true, 'Slide 8’s four: lack of judgement, alcohol, excessive speed, and lack of familiarity with the boat.'), key: 'deck6:speed' },
       ]),
     ],
   },

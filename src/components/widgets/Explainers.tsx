@@ -41,3 +41,5 @@ export const CumulusLifeCycle = deferred(() => import('./CloudAtlas').then(m => 
 export const SquallApproach = deferred(() => import('./Squall'), 900, 'the thunderstorm approach explainer')
 /* fog formation (#215) */
 export const FogFormation = deferred(() => import('./Fog'), 820, 'the fog formation explainer')
+/* skipper-or-crew duty sorter (#226) */
+export const DutySorter = deferred(() => import('./DutySorter'), 520, 'the skipper-or-crew sorter')

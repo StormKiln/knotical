@@ -73,7 +73,7 @@ export function Visual({ spec }: { spec: VisualSpec }) {
     case 'gases':
       return <GasCutaway gas={spec.gas} label="Cutaway of a sailboat showing where a gas is collecting" />
     case 'refuel':
-      return <RefuelScene step={spec.step} />
+      return <RefuelScene step={spec.step} legacy />
     case 'latscale':
       return <LatScaleReading from={spec.from} to={spec.to} />
     case 'telltales':

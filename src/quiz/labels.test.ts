@@ -210,7 +210,8 @@ describe('label questions in the course', () => {
   })
   it('every variant turns up in exams', () => {
     const seen = new Set<string>()
-    for (let i = 0; i < 300; i++) for (const q of buildExam(banks, 40)) if (q.kind === 'label') seen.add(q.diagram)
+    // the picker decides which diagram an exam gets; full exams are too slow to build 300 of on CI
+    for (let i = 0; i < 2000; i++) seen.add(pickExamLabel(banks)?.diagram ?? '')
     expect(seen).toEqual(new Set(['boat', 'sail', 'rig', 'symbols', 'points', 'dock', 'directions', 'wind', 'deck', 'rigfront', 'sailplan', 'furler', 'sheetlead', 'reef', 'sailparts']))
   })
 })

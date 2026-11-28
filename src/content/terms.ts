@@ -229,6 +229,18 @@ export const VESSEL_TERMS: [string, string][] = [
   ['Recommended safe limit of engine power', 'The largest engine the boat is designed to carry safely.'],
 ]
 
+/**
+ * sectionsC lesson “registration” (Section IV Part A deck slides 6–12, #196). The deck's 15-gross-ton line is the
+ * course answer; today registration is optional for a pleasure craft of any tonnage (Canada Shipping Act, 2001 s. 46–47, #194).
+ */
+export const REG_TERMS: [string, string][] = [
+  ['Pleasure craft licence', 'The document Transport Canada issues for a pleasure craft with engines of 10 hp (7.5 kW) or more. Its number goes on both sides of the bow.'],
+  ['Registration', 'Entry in the Canadian Register of Vessels: a title document that proves ownership, a different process from licensing. The course deck requires it at 15 gross tons or more.'],
+  ['Gross tonnage', 'A measure of a vessel’s total enclosed volume, not its weight. The course deck puts the line between a licence and registration at 15.'],
+  ['Official number', 'The number the Canadian Register of Vessels gives a vessel, marked on it with the vessel’s name.'],
+  ['Tender', 'A dinghy that goes with a larger boat. With its own engine of 10 hp or more, it needs a licence of its own.'],
+]
+
 /** sectionsC lesson “arcs” */
 export const LIGHT_TERMS: [string, string][] = [
         ['Sidelights', 'Red to port, green to starboard. Each covers 112.5°, from dead ahead to 22.5° abaft the beam.'],

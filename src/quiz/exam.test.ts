@@ -94,3 +94,11 @@ describe('Section III Part A in the mock exam (#177)', () => {
     }
   })
 })
+
+describe('Section IV Part A in the mock exam', () => {
+  it('draws deck4a items into mock exams (#196)', () => {
+    let exams = 0
+    for (let i = 0; i < EXAMS; i++) if (buildExam(banks, 50).some(q => q.key?.startsWith('deck4a:'))) exams++
+    expect(exams).toBeGreaterThan(0)
+  })
+})

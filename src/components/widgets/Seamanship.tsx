@@ -199,7 +199,7 @@ export function MaydayBuilder() {
           <strong>MAYDAY, MAYDAY, MAYDAY.</strong>
         </p>
         <p>
-          This is {b}, {b}, {b}.
+          This is {b}, {b}, {b} (and your call sign or MMSI, if you have one).
         </p>
         <p>
           <strong>MAYDAY</strong> {b}.
@@ -280,7 +280,7 @@ const COB_STEPS = [
   { cmd: '“Adjust sheets for a beam reach”', note: 'Sail away on a beam reach for a few boat lengths, enough room to manoeuvre.', pts: [[184, 192], [290, 190]], h: 90 },
   { cmd: '“Ready about… Helm’s a-lee”', note: 'Tack around onto the other tack.', pts: [[290, 190], [312, 170], [300, 150]], h: 270 },
   { cmd: '“Bearing away, ease sheets for a broad reach”', note: 'Run back on a broad reach until you are downwind of the victim.', pts: [[300, 150], [211, 240]], h: 225 },
-  { cmd: '“Adjusting course to a close reach”', note: 'Turn up onto a close reach towards the person. Ease the sheets to slow down and stop with them alongside, on the leeward side.', pts: [[211, 240], [160, 211]], h: 300 },
+  { cmd: '“Adjusting course to a close reach”', note: 'Turn up onto a close reach towards the person. Ease the sheets to luff the sails, slow down and stop with them alongside.', pts: [[211, 240], [160, 211]], h: 300 },
 ]
 
 export function COBTriangle() {

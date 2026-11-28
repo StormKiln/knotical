@@ -27,8 +27,8 @@ export const REEF_STEPS = [
 
 /** Section C Q8. */
 export const LEE_SHORE = {
-  what: 'The shore to leeward of your boat: downwind of you, the one the wind is blowing towards.',
-  why: 'You could be blown onto it and shipwrecked. If anything goes wrong (engine fails, sail tears, anchor drags) the wind and waves push you onto it, and clawing off upwind is hard.',
+  what: 'The shore to leeward of your boat: downwind of you, the one the wind is blowing towards. It need not be land: another boat, a dock or a large buoy downwind counts too.',
+  why: 'You could be blown onto it and shipwrecked. If anything goes wrong (engine fails, sail tears, anchor drags) leeway and the waves, which steepen and break near land, push you onto it, and clawing off upwind is hard.',
 }
 
 export type EmergencyId = 'aground' | 'prop' | 'shroud' | 'forestay' | 'drag' | 'fire' | 'capsize' | 'leak' | 'steering' | 'tide'

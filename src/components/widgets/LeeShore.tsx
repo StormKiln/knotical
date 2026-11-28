@@ -157,7 +157,7 @@ export function LeeShore() {
           <i style={{ background: KIND_COLOUR.lee }} /> Lee shore: wind blows onto it
         </li>
         <li>
-          <i style={{ background: KIND_COLOUR.weather }} /> Weather shore: wind blows off it
+          <i style={{ background: KIND_COLOUR.weather }} /> Weather shore: wind blows off it; close under it you’re in its lee
         </li>
         <li>
           <i style={{ background: KIND_COLOUR.along }} /> Wind along the shore
@@ -175,7 +175,7 @@ export function LeeShore() {
           <>
             <p className="ws-cat">Wind from the {from}.</p>
             <p>
-              Your lee shore is {where(lee)}, {nm(lee.dist)} NM downwind: if anything fails, that’s where wind and waves push you. The weather shore is {where(weather)}, {nm(weather.dist)} NM upwind, where the wind blows off the land and the water is flatter.
+              Your lee shore is {where(lee)}, {nm(lee.dist)} NM downwind: if anything fails, that’s where wind and waves push you. The weather shore is {where(weather)}, {nm(weather.dist)} NM upwind, where the wind blows off the land: tuck in close and you’re in the lee of the shore, sheltered from big waves, though the wind can bend round or over the land.
             </p>
           </>
         )}

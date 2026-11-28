@@ -61,12 +61,13 @@ export function Recall({ title, items }: { title: string; items: ReactNode[] }) 
   )
 }
 
-export function Steps({ items }: { items: ReactNode[] }) {
+/** Numbered steps. `start` continues the numbering from an earlier list (a procedure split under headings). */
+export function Steps({ items, start = 1 }: { items: ReactNode[]; start?: number }) {
   return (
-    <ol className="steps">
+    <ol className="steps" start={start === 1 ? undefined : start}>
       {items.map((it, i) => (
         <li key={i}>
-          <span className="step-n">{i + 1}</span>
+          <span className="step-n">{i + start}</span>
           <div>{it}</div>
         </li>
       ))}

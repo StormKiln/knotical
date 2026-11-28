@@ -113,18 +113,42 @@ export const HYPOTHERMIA: [string, string][] = [
 /** sectionsB lesson “co” */
 export const CO_POISONING: [string, string][] = [
         ['Signs and symptoms', 'Headache, dizziness, nausea, fatigue, irritated eyes, confusion, then collapse. It is easily mistaken for seasickness.'],
-        ['Prevention', 'Fit and test a marine CO alarm. Ventilate the cabin. Maintain exhaust systems. Don’t let exhaust blow back into the cockpit (the “station wagon effect” when motoring), and keep away from the transom and other boats’ exhausts while engines or generators run.'],
+        ['Where it comes from', 'Incomplete combustion of fuel: cooking, heating, or an engine or generator left running, especially in an enclosed space. CO is also flammable.'],
+        ['Prevention', 'Fit and test a marine CO alarm. Ventilate any enclosed space with a fuel-burning engine or appliance, and use only engines and appliances certified or designed for marine use. Maintain exhaust systems. Don’t let exhaust blow back into the cockpit (the “station wagon effect” when motoring), and keep away from the transom and other boats’ exhausts while engines or generators run.'],
         ['Treatment', 'Get the person into fresh air, shut off the source, give oxygen if available, call for medical help, and start CPR if they aren’t breathing.'],
 ]
 
 /** sectionsB lesson “fire” */
 export const FIRE_SOURCES: [string, string][] = [
         ['Gasoline vapour', 'Heavier than air: it sinks into the bilge and waits for a spark.'],
-        ['Propane', 'Also heavier than air. Leaks collect low in the boat.'],
+        ['Propane', 'Also heavier than air. Leaks collect low in the boat, in the bilge, which is why a propane locker drains overboard.'],
         ['Galley stoves', 'Open flames, hot fat, and flare-ups when lighting alcohol stoves.'],
         ['Electrical faults', 'Chafed wiring, loose connections and overloaded circuits.'],
         ['Hydrogen', 'Given off by charging batteries. Often overlooked.'],
         ['Methane', 'Given off by the head (toilet) and holding tank. Often overlooked.'],
+        // Section III Part A slide 33 lists “gasoline or diesel”; diesel is kept as the course answer pending the instructor (#166 item 7).
+        ['Diesel', 'Your Section III slides list gasoline or diesel fuel as an explosion hazard. Diesel vapour is far less volatile than gasoline (Transport Canada’s guidance focuses on gasoline), but leaking or spilled diesel still burns.'],
+]
+
+/** sectionsB lesson “fire”: the four explosion hazards (Section III Part A slide 33) */
+export const EXPLOSION_HAZARDS: [string, string][] = [
+        ['Hydrogen', 'from charging batteries'],
+        ['Methane', 'from the holding tank'],
+        ['Propane', 'in the bilge'],
+        ['Gasoline or diesel', 'fuel and its vapour'],
+]
+
+/** sectionsB lesson “rules”: rules for keeping safe (Section III Part A slides 21–24) */
+export const SAFE_RULES: [string, string][] = [
+        ['No alcohol or drugs', 'You’re driving the boat, and the same impaired-driving rules apply.'],
+        ['Stay with the boat', 'Every year people drown trying to swim ashore, while those who stay with the boat are rescued.'],
+        ['Watch the weather', 'Check it before you head out and keep watching it: it can change fast and hit hard if you aren’t prepared.'],
+        ['Be prepared', 'Leave a float plan with a responsible person and run a pre-departure checklist.'],
+        // 86 % is the slides’ (2014) figure; kept as the course number pending the instructor (#166 item 6).
+        ['Wear your PFD', 'An approved PFD or lifejacket of the right size, worn and done up: it’s no use if it isn’t worn or comes off in the water. Your slides’ figure: in 86% of boating drownings the victim wasn’t wearing one.'],
+        ['Balance the load', 'Keep heavy items, and passengers, low and near the centre of the boat.'],
+        ['Know your distress signals', 'Know how to use them before you need them: read the maker’s instructions.'],
+        ['Never fend off with arms or legs', 'Even in a small boat the forces can cause severe injury. Keep hands and feet inside the boat when casting off or coming alongside a dock or another boat.'],
 ]
 
 /** sectionsB lesson “flares” */

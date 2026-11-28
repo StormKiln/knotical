@@ -2,20 +2,26 @@ import type { FleetScenario } from './spec'
 import { TopBoat, WindArrow } from './TopBoat'
 import { FLEET_CENTRE } from './fleet'
 
-/** Several boats converging on a balloon in the water, seen from above with the wind from the top. */
+/** Several boats converging on a balloon in the water (or, `centre: 'none'`, just converging), seen from above. */
 export function FleetView({ scenario, focus }: { scenario: FleetScenario; focus?: string }) {
   const c = FLEET_CENTRE
+  const balloon = scenario.centre !== 'none'
+  const hasSail = scenario.boats.some(b => b.type === 'sail')
   const names = scenario.boats.map(b => `${b.label} ${b.type === 'sail' ? 'under sail' : b.type === 'power' ? 'powerboat' : 'motoring'}`).join(', ')
+  const aria = balloon ? `Boats converging on a balloon, wind from the top: ${names}` : `Power-driven boats converging, seen from above: ${names}`
   return (
-    <svg viewBox="0 0 400 350" className="row-view fleet-view" role="img" aria-label={`Boats converging on a balloon, wind from the top: ${names}`}>
+    <svg viewBox="0 0 400 350" className="row-view fleet-view" role="img" aria-label={aria}>
       <rect width="400" height="350" rx="12" fill="#cfe6f3" />
       {[...Array(9)].map((_, i) => (
         <path key={i} d={`M${(i * 97) % 380} ${30 + ((i * 61) % 300)} q10 -5 20 0 t20 0`} fill="none" stroke="#7fb3d5" strokeWidth="1.3" />
       ))}
-      <WindArrow x={28} y={14} len={50} />
-      {/* the balloon */}
-      <circle cx={c.x} cy={c.y} r="11" fill="#f2f6f8" stroke="#1c2733" strokeWidth="1.4" />
-      <path d={`M${c.x - 11} ${c.y} h22 M${c.x} ${c.y - 11} v22`} stroke="#e8731a" strokeWidth="1.6" />
+      {hasSail && <WindArrow x={28} y={14} len={50} />}
+      {balloon && (
+        <g>
+          <circle cx={c.x} cy={c.y} r="11" fill="#f2f6f8" stroke="#1c2733" strokeWidth="1.4" />
+          <path d={`M${c.x - 11} ${c.y} h22 M${c.x} ${c.y - 11} v22`} stroke="#e8731a" strokeWidth="1.6" />
+        </g>
+      )}
       {scenario.boats.map(b => {
         const r = (b.heading * Math.PI) / 180
         const dx = Math.sin(r) * 30
@@ -32,7 +38,7 @@ export function FleetView({ scenario, focus }: { scenario: FleetScenario; focus?
         )
       })}
       <text x="392" y="342" textAnchor="end" fontSize="11" fill="#0f3a5c" fontFamily="IBM Plex Sans Condensed">
-        Cream hull: power-driven (sails down = motoring)
+        {hasSail ? 'Cream hull: power-driven (sails down = motoring)' : 'All power-driven'}
       </text>
     </svg>
   )

@@ -287,6 +287,9 @@ export const regs: Section = {
           <Legend items={ACTS.map(([a, b]) => [a, b])} />
           <p>The Navigation Safety Regulations, 2020 (which replaced the old Charts and Nautical Publications Regulations) set the charts and publications a vessel must carry. A boat under 100 gross tonnage is exempt only if the person navigating has enough local knowledge of the routes, lights, buoys, hazards, tides, currents and weather. In unfamiliar waters you don’t, so a 10 m boat needs the most recent:</p>
           <Recall title="Charts and publications" items={['Charts for the area, at their largest scale (and the Canadian Hydrographic Service chart catalogue)', 'Annual edition of Notices to Mariners', 'Sailing Directions', 'Tide and Current Tables', 'List of Lights, Buoys and Fog Signals', 'Radio Aids to Marine Navigation (if the boat must carry a radio)']} />
+          <p>
+            <strong>Also worth carrying</strong> (Sail Canada recommends them; they aren’t on the required list above): <strong>Chart 1</strong>, the key to chart symbols and abbreviations; the <strong>Canadian Aids to Navigation System</strong>, which explains buoys and other aids; and the <strong>Collision Regulations</strong>.
+          </p>
         </>
       ),
     },
@@ -317,6 +320,8 @@ export const regs: Section = {
         fill('Which regulations (under the Canada Shipping Act, 2001) list the safety equipment a pleasure craft must carry?', ['small vessel regulations', 'small vessel regulation', 'svr', 'the small vessel regulations'], 'The Small Vessel Regulations: required safety equipment by boat type and length, plus construction standards, capacity plates and licensing.', 'Name the regulations'),
         fill('Impaired or dangerous operation of a boat is an offence under which law?', ['criminal code', 'criminal code of canada', 'the criminal code'], 'The Criminal Code of Canada, with the same penalties as impaired driving.', 'Name the law'),
         fill('Name the law that lets an officer give you a ticket and fine for a boating offence instead of going to court.', ['contraventions act', 'the contraventions act'], 'The Contraventions Act lets many regulatory offences be handled with a ticket.', 'Name the act'),
+        fill('Name the publication that explains the symbols and abbreviations used on Canadian charts.', ['chart 1', 'chart one', 'chart no 1', 'chart no. 1', 'chart number 1', 'chart #1', 'chart1'], 'Chart 1 (Symbols, Abbreviations and Terms). Sail Canada recommends carrying it, with the Canadian Aids to Navigation System and the Collision Regulations.', 'Name it'),
+        multiFrom('Which publications does Sail Canada recommend carrying, beyond the required charts and publications? (Select all that apply.)', ['Chart 1 (symbols and abbreviations)', 'The Canadian Aids to Navigation System', 'The Collision Regulations'], ['The Contraventions Act', 'The Criminal Code', 'The boat’s insurance policy'], 'Sail Canada adds Chart 1, the Canadian Aids to Navigation System and the Collision Regulations to the publications the Navigation Safety Regulations, 2020 require.'),
         tf('A small boat is exempt from carrying charts and publications only if the person navigating has enough local knowledge of the waters.', true, 'Vessels under 100 gross tonnage are exempt only when the person navigating knows the local routes, lights, buoys, hazards, tides, currents and weather well enough. In unfamiliar waters, you don’t.'),
       ]),
     ],

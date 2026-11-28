@@ -329,3 +329,19 @@ export const BY_THE_LEE: [string, string][] = [
   ['Tiller towards the boom', 'The fix when you find yourself by the lee: move the tiller quickly towards the boom, which brings the wind back to the side opposite the boom before it gybes.'],
   ['Keep the wind opposite the boom', 'Running downwind the wind creeps towards the stern. Watch your course so it stays on the side opposite the boom.'],
 ]
+
+/** sectionsA lesson “recommended”: Sail Canada's recommended equipment beyond the Transport Canada minimum (Section II deck, slides 8–13) */
+export const RECOMMENDED_GEAR: [string, string][] = [
+  ['Headlamp or personal light', 'Handy for night work and can flash SOS. Carry a spare bulb and batteries.'],
+  ['First-aid kit', 'Check the supplies regularly, and stock it for the conditions you expect to sail in.'],
+  ['Tools and spare parts', 'Spares of the parts you can’t do without. A good multi-tool saves space.'],
+  ['Softwood plugs', 'Tapered bungs, one tied to each through-hull, ready to hammer into a failed fitting.'],
+  ['Safety harness and tether', 'For strong wind or waves, at night, or alone on deck. It must fit you, and be stored away from fuel, bilge water and sunlight.'],
+  ['Radar reflector, well mounted', 'At least 4 m above the deck, in the catch-rain position. On a small boat a sectional panel type works best and folds flat.'],
+  ['Emergency steering', 'Know where it is and how it fits. Try it before you need it, and improve an awkward setup.'],
+  ['Charts and publications', 'A large-scale chart of your area, Sailing Directions, Chart 1, the Canadian Aids to Navigation System, the List of Lights, Buoys and Fog Signals, Radio Aids to Marine Navigation, and the Collision Regulations.'],
+  ['VHF radio', 'One that receives the weather channels. The operator needs a ROC(M) certificate by law.'],
+  ['Compass and deviation card', 'Keep a current deviation card, and check it again whenever new equipment is installed.'],
+  ['Depth sounder or lead line', 'Electronics are fine, but a lead line works too if you know how to use it.'],
+  ['A qualified crew member', 'At least one other person aboard who can sail the boat and help in an emergency.'],
+]

@@ -1,0 +1,345 @@
+/* ============ Section II interactions (#156): build your boat's kit, PFD check ============ */
+
+/* ---------- kit builder ---------- */
+.kb-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-md);
+  margin-bottom: 8px;
+}
+.kb-tag {
+  font: 600 13px var(--ui);
+}
+.kb-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 18px;
+}
+.kb-flags {
+  grid-column: 1 / -1;
+  border: 0;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 4px 16px;
+}
+.kb-flags .toggle {
+  min-height: 40px;
+  line-height: 1.25;
+}
+.kb-flags .toggle em {
+  font-style: normal;
+  color: var(--ink-2);
+}
+.kb-flags .toggle.off {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.kb-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 14px 0 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.kb-sum {
+  margin: 0;
+  font: 400 16px var(--ui);
+}
+.kb-sum strong {
+  font-size: 20px;
+  color: var(--navy);
+}
+.kb-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.kb-row {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr);
+  gap: 2px 12px;
+  align-items: start;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-family: var(--ui);
+  overflow: hidden;
+}
+.kb-chip {
+  grid-row: span 2;
+  align-self: center;
+  justify-self: start;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--port-text);
+}
+.kb-item {
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--navy);
+}
+.kb-why {
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+.kb-not {
+  background: transparent;
+  border-style: dashed;
+}
+.kb-not .kb-chip {
+  background: #55616d;
+}
+.kb-not .kb-item {
+  color: var(--ink-2);
+  text-decoration: line-through;
+  text-decoration-color: rgba(74, 89, 103, 0.5);
+}
+.kb-reduced .kb-chip {
+  background: #9a5b00;
+}
+.kb-row.missed {
+  border-color: var(--stbd);
+  background: #fdeced;
+}
+.kb-row.missed .kb-chip {
+  background: var(--stbd);
+}
+.kb-row.got {
+  border-color: #b9dcc6;
+  background: #eef7f1;
+}
+.kb-test {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.kb-form {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+.kb-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: 400 17px var(--ui);
+}
+.kb-said,
+.kb-score {
+  margin: 0;
+  font: 400 16px var(--ui);
+}
+.kb-score {
+  margin-bottom: 10px;
+}
+.kb-again {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: 600 16px var(--ui);
+  color: var(--navy);
+  text-decoration: underline;
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  .kb-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kb-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kb-chip {
+    grid-row: auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kb-smoke {
+    animation: kb-rise 2.4s ease-in-out infinite;
+  }
+  .kb-glow {
+    animation: kb-pulse 1.8s ease-in-out infinite;
+  }
+  .kb-waves {
+    animation: kb-pulse 1.2s ease-in-out infinite;
+  }
+  .kb-swell {
+    animation: kb-swell 3s linear infinite;
+  }
+}
+@keyframes kb-rise {
+  50% {
+    transform: translate(2px, -4px);
+    opacity: 0.6;
+  }
+}
+@keyframes kb-pulse {
+  50% {
+    opacity: 0.15;
+  }
+}
+@keyframes kb-swell {
+  to {
+    transform: translateX(40px);
+  }
+}
+
+/* ---------- PFD check ---------- */
+.pc-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 12px;
+}
+.pc-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pc-side {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  font-family: var(--ui);
+  font-size: 16px;
+}
+.pc-side p {
+  margin: 0;
+}
+.pc-say {
+  font-family: var(--ui);
+  font-size: 16px;
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  margin: 0 0 10px;
+}
+.pc-side .pc-say {
+  margin: 0;
+}
+.pc-tag {
+  font: 600 13px var(--ui);
+  fill: var(--navy);
+}
+.pc-chin {
+  stroke: var(--magenta);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.pc-spot {
+  cursor: pointer;
+  outline: none;
+}
+.pc-hit {
+  fill: transparent;
+}
+.pc-spot:focus-visible .pc-hit {
+  stroke: var(--magenta);
+  stroke-width: 3;
+}
+.pc-ring {
+  fill: rgba(176, 21, 122, 0.12);
+  stroke: var(--magenta);
+  stroke-width: 3;
+}
+.pc-found,
+.pc-wade {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.pc-found li.on {
+  color: var(--port-text);
+  font-weight: 600;
+}
+.pc-wade li.on {
+  color: var(--navy);
+  font-weight: 700;
+}
+.pc-wade li.done {
+  color: var(--port-text);
+}
+.pc-cards {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+.pc-card {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+  font-family: var(--ui);
+  transition:
+    background-color 0.25s,
+    border-color 0.25s;
+}
+.pc-card.right {
+  background: #eef7f1;
+  border-color: #b9dcc6;
+}
+.pc-card.wrong {
+  background: #fdeced;
+  border-color: #f0b6b9;
+}
+.pc-card-t {
+  margin: 0 0 8px;
+  font-weight: 600;
+  font-size: 15.5px;
+  color: var(--navy);
+}
+.pc-card-v {
+  margin: 0;
+  font-size: 14.5px;
+}
+.pc-card-btns {
+  display: flex;
+  gap: 6px;
+}
+.pc-card-btns button {
+  flex: 1;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--paper);
+  font: 600 15px var(--ui);
+  color: var(--navy);
+  cursor: pointer;
+}
+.pc-card-btns button:hover {
+  border-color: var(--navy);
+}
+@media (max-width: 640px) {
+  .pc-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pc-svg {
+    max-width: 320px;
+    margin: 0 auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pc-swell {
+    animation: kb-swell 3s linear infinite;
+  }
+}

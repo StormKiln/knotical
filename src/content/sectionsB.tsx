@@ -7,6 +7,7 @@ import { FlareTypesFigure } from '../visuals/SafetyKit'
 import { ColdWaterPositions, HypothermiaBody } from '../components/widgets/Hypothermia'
 import { FireClassSorter, FireTriangleExplorer, GasExplorer, RefuelSequence } from '../components/widgets/Fire'
 import { Flag } from '../visuals/ChartSymbol'
+import { RadarReflector } from '../visuals/RadarReflector'
 import { fill, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
 
 /* ============ 4. Cold water, hypothermia & CO ============ */
@@ -194,6 +195,7 @@ export const hazards: Section = {
           <p>
             <strong>Radar reflector:</strong> fibreglass sailboats barely show up on a ship’s radar. A reflector makes you a bigger target, especially in fog, rain or at night. Mount it as high as possible and the right way up: your Section II slides say at least <strong>4 m</strong> above the deck, in the <strong>catch-rain</strong> position (an open corner facing up, as if to catch rain, not balanced on a point). On a small boat a sectional panel type works best, and it folds flat when not in use. Limitations: small reflectors give a weak return, heeling and sea clutter reduce it, and it never guarantees you’ve been seen, so keep a lookout anyway.
           </p>
+          <RadarReflector />
           <p>
             <strong>Overhead power lines:</strong> the chief danger is electrocution. Current can arc across a gap without the mast touching. Know your mast height (including antennas), check the charted clearance, and take extra care with the mast up at ramps and in yards.
           </p>

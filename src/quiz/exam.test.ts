@@ -130,3 +130,11 @@ describe('Section IV Part A in the mock exam', () => {
     expect(exams).toBeGreaterThan(0)
   })
 })
+
+describe('Section IV Part B speed items in the mock exam (#197)', () => {
+  it('draws deck4B items into mock exams', () => {
+    let exams = 0
+    for (let i = 0; i < EXAMS; i++) if (buildExam(banks, 60).some(q => q.key?.startsWith('deck4B:'))) exams++
+    expect(exams).toBeGreaterThan(0)
+  })
+})

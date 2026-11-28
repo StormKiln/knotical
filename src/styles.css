@@ -6085,3 +6085,58 @@ strong.starboard {
     transition: none;
   }
 }
+
+/* ---------- speed near shore and your wake (#197) ---------- */
+.sz-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+.q-visual .sz-svg {
+  max-width: 560px;
+}
+.sz-limit {
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 700;
+  fill: #1c2733;
+}
+.sz-small,
+.sz-label {
+  font-family: var(--ui);
+  font-size: 12px;
+  fill: #1c2733;
+}
+.sz-label {
+  font-size: 18px;
+  font-weight: 600;
+}
+.sz-tag {
+  font-family: var(--ui);
+  font-size: 15px;
+  font-weight: 600;
+  fill: #fff;
+}
+.sz-exempt {
+  font-family: var(--ui);
+  font-size: 18px;
+  font-weight: 600;
+  fill: #4a5866;
+}
+.sz-band path {
+  transition: opacity 0.3s ease;
+}
+.sz-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 14px 0 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sz-band path {
+    transition: none;
+  }
+}
+/* ---------- end speed near shore ---------- */

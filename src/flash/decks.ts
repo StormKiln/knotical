@@ -75,7 +75,7 @@ const SOURCES: Record<string, () => Card[]> = {
   distress: () => [...pairs('distress', T.SAFE_RULES, { lesson: 'rules', termLabel: 'Rule for keeping safe' }), ...pairs('distress', T.FLARE_TYPES, { lesson: 'flares', termLabel: 'Flare' })],
   lights: () => [...pairs('lights', T.LIGHT_TERMS, { lesson: 'arcs', termLabel: 'Light' }), ...pairs('lights', T.READING_LIGHTS, { lesson: 'reading', termLabel: 'You see', meaningLabel: 'It means' })],
   rules: () => [...pairs('rules', T.RULE_TERMS, { termLabel: 'Rule' }), ...pairs('rules', T.GIVE_WAY, { lesson: 'giveway', termLabel: 'Situation', meaningLabel: 'Who does what' })],
-  regs: () => [...pairs('regs', T.VESSEL_TERMS), ...pairs('regs', T.REG_TERMS, { lesson: 'registration' }), ...pairs('regs', T.ACTS, { termLabel: 'Act or regulation' })],
+  regs: () => [...pairs('regs', T.VESSEL_TERMS), ...pairs('regs', T.REG_TERMS, { lesson: 'registration' }), ...pairs('regs', T.ACTS, { termLabel: 'Act or regulation' }), ...pairs('regs', T.SPEED_TERMS, { lesson: 'speed', termLabel: 'Restriction' })],
   weather: () => [...pairs('weather', T.WIND_WORDS, { lesson: 'wind', termLabel: 'Forecast words' }), ...pairs('weather', T.WEATHER_HAZARDS, { lesson: 'local', termLabel: 'Local hazard' })],
   crew: () => [
     ...T.COMMANDS.filter(([, response]) => response).map(

@@ -139,6 +139,30 @@ export const EXPLOSION_HAZARDS: [string, string][] = [
         ['Gasoline or diesel', 'fuel and its vapour'],
 ]
 
+/** sectionsB lesson “refuel”: the 13-step refuelling procedure, in the order of the Section III Part A slides (35–37) */
+export const REFUEL_STEPS: [string, string][] = [
+        ['Refuelling step 1', 'Moor the boat securely, so it can’t move and spill fuel.'],
+        ['Refuelling step 2', 'Shut off all engines.'],
+        ['Refuelling step 3', 'Have all passengers go ashore.'],
+        ['Refuelling step 4', 'Put out all open flames (stoves, heaters, pilot lights).'],
+        ['Refuelling step 5', 'No smoking while refuelling.'],
+        ['Refuelling step 6', 'Turn off electrical switches and the battery switches, and don’t use electrical devices.'],
+        ['Refuelling step 7', 'Close all windows, ports, hatches and cabin doors, so vapour can’t get below.'],
+        ['Refuelling step 8', 'Take portable tanks off the boat and fill them on the dock.'],
+        ['Refuelling step 9', 'Keep the nozzle grounded against the fill pipe (to prevent a static spark).'],
+        ['Refuelling step 10', 'Know your tank’s capacity and don’t overfill it: you have a duty to keep fuel out of the hull and the water.'],
+        ['Refuelling step 11', 'Wipe up any spill, and dispose of the rag or towel properly.'],
+        ['Refuelling step 12', 'Run the engine compartment blower for at least 4 minutes, immediately before starting a gasoline engine.'],
+        ['Refuelling step 13', 'Check the air coming out of the blower vent for vapour or a fuel smell before you start the engine.'],
+]
+
+/** sectionsB lesson “compass”: the two diving flags (Section III Part A slides 25–29) */
+export const DIVE_FLAGS: [string, string][] = [
+        ['Red flag with a white diagonal stripe', 'A diver is in the water. In North America it’s used on dive boats and on the floats or buoys marking a dive area.'],
+        ['Code flag A (Alpha), blue and white', '“I have a diver down; keep well clear at slow speed.” The Collision Regulations require a rigid replica, at least 1 m high, on a vessel engaged in diving operations.'],
+        ['Seeing either flag', 'Slow down and give a wide berth: the divers may be well away from the flag.'],
+]
+
 /** sectionsB lesson “rules”: rules for keeping safe (Section III Part A slides 21–24) */
 export const SAFE_RULES: [string, string][] = [
         ['No alcohol or drugs', 'You’re driving the boat, and the same impaired-driving rules apply.'],

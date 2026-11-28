@@ -19,4 +19,12 @@ describe('inLesson', () => {
       }
     }
   })
+
+  it('the new Section III lessons have enough items for a lesson check (#177)', () => {
+    for (const [sec, lesson] of [['distress', 'rules'], ['hazards', 'local']]) {
+      const s = SECTIONS.find(x => x.id === sec)!
+      const n = s.bank.items.filter(i => (typeof i === 'function' ? i() : i).lesson === lesson).length
+      expect(n, `${sec}/${lesson}`).toBeGreaterThanOrEqual(3)
+    }
+  })
 })

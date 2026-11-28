@@ -1,6 +1,6 @@
 import type { Section } from './types'
 import { meta } from './meta'
-import { COLD_SHOCK, COLD_SURVIVAL, CO_POISONING, EXPLOSION_HAZARDS, FIRE_SOURCES, FLARE_TYPES, HYPOTHERMIA, LOCAL_HAZARDS, SAFE_RULES } from './terms'
+import { COLD_SHOCK, COLD_SURVIVAL, CO_POISONING, DIVE_FLAGS, EXPLOSION_HAZARDS, FIRE_SOURCES, FLARE_TYPES, HYPOTHERMIA, LOCAL_HAZARDS, REFUEL_STEPS, SAFE_RULES } from './terms'
 import { Callout, Legend, Recall, Steps, Figure } from '../components/ui'
 import { ColdWaterTimeline } from '../components/widgets/Safety'
 import { FLARE_SPECS, FlareTypesFigure } from '../visuals/SafetyKit'
@@ -298,36 +298,15 @@ export const hazards: Section = {
           <p>
             <strong>Before you fuel</strong>
           </p>
-          <Steps
-            items={[
-              'Moor the boat securely, so it can’t move and spill fuel.',
-              'Shut off all engines.',
-              'Have all passengers go ashore.',
-              'Put out all open flames (stoves, heaters, pilot lights).',
-              'No smoking while refuelling.',
-              'Turn off electrical switches and the battery switches, and don’t use electrical devices.',
-              'Close all windows, ports, hatches and cabin doors, so vapour can’t get below.',
-              'Take portable tanks off the boat and fill them on the dock.',
-            ]}
-          />
+          <Steps items={REFUEL_STEPS.slice(0, 8).map(([, step]) => step)} />
           <p>
             <strong>While you fill</strong>
           </p>
-          <Steps
-            start={9}
-            items={['Keep the nozzle grounded against the fill pipe (to prevent a static spark).', 'Know your tank’s capacity and don’t overfill it: you have a duty to keep fuel out of the hull and the water.']}
-          />
+          <Steps start={9} items={REFUEL_STEPS.slice(8, 10).map(([, step]) => step)} />
           <p>
             <strong>After filling, before you start</strong>
           </p>
-          <Steps
-            start={11}
-            items={[
-              'Wipe up any spill, and dispose of the rag or towel properly.',
-              'Run the engine compartment blower for at least 4 minutes, immediately before starting a gasoline engine.',
-              'Check the air coming out of the blower vent for vapour or a fuel smell before you start the engine.',
-            ]}
-          />
+          <Steps start={11} items={REFUEL_STEPS.slice(10).map(([, step]) => step)} />
           <Callout tone="note" title="Open up and sniff">
             <p>Transport Canada’s Safe Boating Guide also has you open all the hatches and ports after fuelling and sniff the bilge and engine compartment. The slides’ list doesn’t include it, but do it anyway: if you smell gasoline, don’t start the engine. Notice too that the slides stop the engines before the passengers go ashore.</p>
           </Callout>
@@ -387,8 +366,9 @@ export const hazards: Section = {
             </Figure>
           </div>
           <p>
-            <strong>Divers:</strong> boating near divers needs extra care: slow down and give the area a wide berth. Two flags mark diving. The <strong>red flag with a white diagonal stripe</strong> means a diver is in the water; in North America it’s used on dive boats and on the floats or buoys marking a dive area (your Section III slides say it’s required on a buoy marking a dive area). The blue-and-white <strong>code flag A</strong> (Alpha) means “I have a diver down; keep well clear at slow speed”. The Collision Regulations require a rigid replica of flag A, at least 1 m high, on a vessel engaged in diving operations.
+            <strong>Divers:</strong> boating near divers needs extra care: slow down and give the area a wide berth. Two flags mark diving. (Your Section III slides say the red-and-white flag is required on a buoy marking a dive area.)
           </p>
+          <Legend items={DIVE_FLAGS} />
           <Callout tone="warn" title="The flag may be far from the divers">
             <p>Often only one flag is flown, on the dive boat, and the divers may be hundreds of feet away from it. Slow down and give a wide berth whichever flag you see, and keep a sharp lookout for bubbles and heads.</p>
           </Callout>

@@ -2,11 +2,12 @@ import type { Section } from './types'
 import { Link } from 'react-router-dom'
 import { meta } from './meta'
 import { ACTS, GIVE_WAY, LIGHT_TERMS, READING_LIGHTS, REG_TERMS, RULE_TERMS, SPEED_TERMS, VESSEL_TERMS, WEATHER_HAZARDS, WIND_WORDS } from './terms'
-import { Callout, Legend, Recall, Steps } from '../components/ui'
+import { Callout, HazardTable, Legend, Recall, Steps } from '../components/ui'
 import { LightsExplorer, NightIdDrill, RowTrainer, SetYourLights, SoundSignals } from '../components/widgets/Rules'
 import { SteadyBearing } from '../components/widgets/Bearing'
 import { BalloonPuzzle } from '../components/widgets/Fleet'
 import { WindScale, windCategory } from '../components/widgets/Safety'
+import { SquallApproach } from '../components/widgets/Explainers'
 import { SAIL_SELECTION, SAIL_SELECTION_TERMS, rowRange, rowWords } from './sails'
 import { sailSelection } from '../visuals/sailArea'
 import { CapacityPlateFigure } from '../visuals/CapacityPlate'
@@ -14,7 +15,9 @@ import { SpeedZone } from '../visuals/SpeedZone'
 import { SHORE_KMH, SHORE_M, SHORE_RULE_WATERS, WATERS, shoreLegal, shoreVerdict } from '../visuals/speedRule'
 import { LicenceCheckFigure } from '../visuals/LicenceCheck'
 import { licenceQ } from './licenceQ'
-import { labelLights, labelNotice, labelPlate } from '../quiz/labels'
+import { labelLights, labelNotice, labelPlate, labelSky } from '../quiz/labels'
+import { CloudExplorer, CumulusLifeCycle } from '../components/widgets/Explainers'
+import { CLOUD, CLOUD_ALIASES, CLOUD_BANDS, CLOUD_GROUPS, CLOUD_TERMS, CLOUDS, NIMBOSTRATUS_NOTE, type Outlook } from './clouds'
 import { capacityQ } from './capacityQ'
 import { fill, glossary, list, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
 import { coin, pick, sample } from '../lib/random'
@@ -748,6 +751,41 @@ const forecastQ = (): Question => {
   return { ...mc(`Read this marine forecast:\n\n${text}\n\nYou plan a day sail with a Basic Cruising crew (winds under 15 knots). What is the best plan?`, answer, [goBack, goAll, stay, reef].filter(o => o !== answer).slice(0, 3), why), key: 'forecast:plan' }
 }
 
+/* ---- clouds (#212) ---- */
+
+const BAND_OPTION = { high: 'High clouds', middle: 'Middle clouds', low: 'Low clouds', vertical: 'Clouds with vertical development' } as const
+
+/** Show a close-up of a cloud and ask its name; the other names are the options. */
+const whichCloudQ = (): Question => {
+  const c = pick(CLOUDS)
+  const others = CLOUDS.filter(x => x.id !== c.id).map(x => x.name)
+  return { ...mc('Which cloud is this?', c.name, sample(others, 3), `${c.name}: ${c.looks}`, { type: 'cloud', cloud: c.id }), key: 'cloud:which' }
+}
+
+const SIGNAL_OPTION: Record<Outlook, string> = {
+  fair: 'Fair weather, for now at least',
+  change: 'Weather getting worse within about a day',
+  rain: 'Rain or drizzle, now or soon',
+  storm: 'A thunderstorm, possibly within half an hour',
+}
+
+/** What does this cloud usually mean? (Towering cumulus is left out: it means showers and a possible thunderstorm.) */
+const cloudSignalQ = (): Question => {
+  const c = pick(CLOUDS.filter(x => x.id !== 'congestus'))
+  const right = SIGNAL_OPTION[c.outlook]
+  return { ...mc('What does a sky with this cloud usually tell a sailor?', right, Object.values(SIGNAL_OPTION).filter(o => o !== right), `${c.name}: ${c.signal}`, { type: 'cloud', cloud: c.id }), key: 'cloud:signal' }
+}
+
+/** Which band of the course's cloud chart a cloud is in. */
+const cloudBandQ = (): Question => {
+  const c = pick(CLOUDS)
+  const right = BAND_OPTION[c.band]
+  const note = c.id === 'nimbostratus' ? ` ${NIMBOSTRATUS_NOTE}` : ''
+  return { ...mc(`On your course’s cloud chart, where is ${c.name.toLowerCase()}?`, right, Object.values(BAND_OPTION).filter(o => o !== right), `${c.name} is with the ${CLOUD_BANDS[c.band].name.toLowerCase()}: ${CLOUD_BANDS[c.band].height}.${note}`), key: 'cloud:band' }
+}
+
+const accepts = (id: keyof typeof CLOUD) => [CLOUD[id].name, ...CLOUD[id].aka]
+
 /** Section V quiz Q3, "What is the expected wind speed in a gale?": the slides' 34 knots, or the handout's range (#218 item 2). */
 const GALE_ANSWERS = ['34', '34 knots', '34 kn', '34 kts', 'over 34', 'over 34 knots', 'more than 34 knots', 'more than 34', 'above 34 knots', 'exceeding 34 knots', '34 and over', '34 knots and over', '34 or more', '34+', '34-47', '34 to 47', '34-47 knots', '34 to 47 knots', '34 47']
 
@@ -775,11 +813,14 @@ export const weather: Section = {
         <>
           <Legend
             items={[
-              ['Static forecasts', 'Text marine forecasts and warnings from Environment Canada: the website, the WeatherCAN app, and the continuous marine broadcast on VHF weather channels.'],
+              ['Static forecasts', 'Text marine forecasts and warnings from Environment Canada: weather.gc.ca, the WeatherCAN app, and the Canadian Coast Guard’s Continuous Marine Broadcast on VHF (where it reaches; Radio Aids to Marine Navigation lists the channel for each area).'],
               ['Dynamic visualizations', 'Apps such as Windy or PredictWind that animate forecast models on a map, so you can see wind changing hour by hour.'],
               ['Other sources', 'Commercial radio, the airport weather office, weather websites, and your own eyes on the sky.'],
             ]}
           />
+          <Callout tone="note" title="Weatheradio has been shut down">
+            <p>Environment Canada discontinued Weatheradio (the 162 MHz broadcasts a radio’s WX key tunes to) and its Hello Weather phone line in 2026. Around Ottawa a WX channel may now be silent: use weather.gc.ca, WeatherCAN, or the Coast Guard broadcast where you can receive it. Your course slides, from 2014, also list a TV weather channel, phoning Environment Canada, weather fax and the newspaper; the phone numbers on them are out of date, a weather fax is a ship’s service, and a newspaper is too old for a go/no-go decision.</p>
+          </Callout>
           <p>Before you go, decide: is it safe for this boat and this crew? What will change over the next six hours, and what does that mean for the plan? If the forecast says “increasing to 20 knots this afternoon”, plan to be home before then.</p>
         </>
       ),
@@ -839,14 +880,60 @@ export const weather: Section = {
       ),
     },
     {
+      id: 'clouds',
+      title: 'Reading the clouds',
+      body: (
+        <>
+          <p>Clouds are weather you can see coming. Your course sorts them by height into three bands, plus the heap clouds that grow upwards through all of them. The names are built from a few Latin words: <em>cirro-</em> (a curl of hair) for the high ones, <em>alto-</em> for the middle ones, <em>stratus</em> for a flat layer, <em>cumulus</em> for a heap, and <em>nimbus</em> for a cloud that brings rain.</p>
+          <CloudExplorer />
+          <Recall title="The cloud chart, band by band" items={['High (above about 7000 m, 23,000 ft): cirrus, cirrostratus, cirrocumulus', 'Middle (about 2000 to 7000 m): altostratus, altocumulus', 'Low (below about 2000 m, 6500 ft): stratus, stratocumulus, nimbostratus', 'Vertical development: cumulus, cumulus congestus, cumulonimbus']} />
+          <h3>How a summer cumulus grows</h3>
+          <p>On a warm day the sun heats the land, the air above it rises and cools, and by late morning its moisture condenses into small fair-weather cumulus. Most days they fade as the land cools in the late afternoon. On a hot, humid day they can keep building instead: first into towering cumulus congestus, then into a cumulonimbus, the thunderstorm cloud, with its flat anvil top.</p>
+          <CumulusLifeCycle />
+          <Callout tone="exam" title="Signs in the sky">
+            <p>
+              <strong>Change coming (about 6 to 24 hours):</strong> after fair weather, thin cirrus that thickens and lowers, a halo round the sun or moon (cirrostratus), then lower, thicker cloud.
+            </p>
+            <p>
+              <strong>Thunderstorm coming:</strong> cumulus still growing taller by early afternoon. A cumulonimbus, with its dark base and anvil top, can reach you in 15 to 30 minutes: get the sails down early.
+            </p>
+            <p>
+              <strong>Steady or showery:</strong> nimbostratus brings steady rain for hours; cumulus congestus and cumulonimbus bring showers.
+            </p>
+          </Callout>
+          <Callout title="Heights on the chart">
+            <p>The heights are rough guides: the bands overlap, and clouds sit lower in winter and nearer the poles. {NIMBOSTRATUS_NOTE}</p>
+          </Callout>
+        </>
+      ),
+    },
+    {
       id: 'local',
       title: 'Local weather hazards',
       body: (
         <>
-          <Legend items={WEATHER_HAZARDS} />
-          <Steps
-            items={['Watch the sky and check forecasts and radar through the day.', 'Reef early, before the wind arrives.', 'Head for shelter or open water away from a lee shore.', 'Get everyone in PFDs, secure loose gear, close hatches.', 'In lightning, keep low and away from the mast and rigging.']}
+          <p>For each hazard the standard asks how you’d identify it, how much warning you normally get, and what to do. The warning times are your course slides’: a front gives you hours, a thunderstorm minutes.</p>
+          <HazardTable rows={WEATHER_HAZARDS} caption="Local weather hazards: how to identify each, the normal warning time, and what to do" />
+          <Legend
+            items={[
+              ['Gust or squall?', 'Both are short-lived increases in wind speed. A gust lasts a few seconds; a squall lasts a few minutes.'],
+              ['Backing or veering?', 'A backing wind (anticlockwise, west through south to east) often heralds poor weather; a veering wind (clockwise) usually means it’s improving.'],
+              ['When?', 'On the lakes of central Canada thunderstorms are usually an afternoon event (they are less common on the Atlantic and Pacific coasts). They pass quickly but are violent while they last.'],
+            ]}
           />
+          <p>As a thunderstorm approaches:</p>
+          <Steps
+            items={['Get all sail down quickly and start the motor. (Reef early for wind that builds steadily; a thunderstorm’s gust front comes too fast for that.)', 'Get everyone into PFDs, secure loose gear, close hatches.', 'Head for shelter, or open water well away from a lee shore.', 'Lightning: nowhere on an open boat is safe, so aim to be in before it arrives. If you are caught, keep low and away from the mast and shrouds.']}
+          />
+          <Callout tone="note" title="Squall and waterspout warnings">
+            <p>Environment Canada now also issues squall watches and warnings (gusts of 34 knots or more with a line or organized area of thunderstorms) and waterspout watches and warnings. Strong wind, gale and storm ranges are for sustained winds, so gusts can be far stronger than the warning says.</p>
+          </Callout>
+          <Callout tone="local" title="Around Ottawa (to confirm with your instructor)">
+            <p>On Lac Deschênes, storms usually arrive from the west or north-west across the river. Expect gusts and sudden shifts close to wooded or built-up shores.</p>
+          </Callout>
+          <h3>Watch one come in</h3>
+          <p>Step through a thunderstorm approaching across open water, from the first towers in the west to the gust front and the rain. Decide at each stage what to do, and see what the gust front does to a boat that kept its sails up.</p>
+          <SquallApproach />
           <Recall title="Signs of deteriorating weather" items={['High cirrus clouds thickening and lowering', 'A halo around the sun or moon', 'Backing wind (shifting anticlockwise)', 'A falling barometer', 'Cumulus clouds building upwards']} />
         </>
       ),
@@ -860,7 +947,8 @@ export const weather: Section = {
         mc('When reading the forecast before you go, which time window does the standard ask you to think about?', 'The next six hours', ['The next 15 minutes', 'The next week', 'Only the current conditions'], 'Decide whether it’s safe to set sail now, then what will change over the next six hours and what that means for the day’s plan.'),
         mc('The forecast says “winds light, increasing to 20 knots this afternoon”. What is the best plan for a Basic Cruising crew?', 'Plan to be back, or reefed and near shelter, before the wind arrives', ['Go out in the afternoon, when there is more wind to sail with', 'Go as planned; afternoon forecasts are often wrong', 'Go out, and put in a reef if it reaches 20 knots'], '20 knots is beyond the Basic Cruising scope of under 15 knots. Use the forecast to time the day so you’re home before conditions build.'),
         tf('When checking a forecast you should think about what will change over the next six hours.', true, 'The standard asks you to decide what changes are forecast over the next six hours and how they affect the day’s plans.'),
-        fill('Name one reliable source of marine weather information.', ['vhf', 'vhf radio', 'vhf weather', 'vhf weather channel', 'weather radio', 'radio', 'commercial radio', 'commercial radio station', 'airport', 'airport weather office', 'weather website', 'website', 'internet', 'online', 'environment canada', 'environment canada website', 'weathercan', 'weathercan app', 'windy', 'predictwind', 'marine forecast', 'continuous marine broadcast'], 'Handout answer (any four for the exam): VHF radio, commercial radio stations, the airport weather office, weather websites, and the Environment Canada website. Windy and PredictWind are dynamic visualizations.', 'One source'),
+        fill('Name one reliable source of marine weather information.', ['vhf', 'vhf radio', 'vhf weather', 'vhf weather channel', 'weather radio', 'radio', 'commercial radio', 'commercial radio station', 'airport', 'airport weather office', 'weather website', 'website', 'internet', 'online', 'environment canada', 'environment canada website', 'weathercan', 'weathercan app', 'windy', 'predictwind', 'marine forecast', 'continuous marine broadcast', 'coast guard broadcast', 'weather.gc.ca', 'local radio', 'local radio station', 'weather network', 'the weather network', 'weather network channel', 'weather channel', 'tv', 'television', 'tv weather channel', 'telephone', 'phone', 'phone environment canada', 'telephone environment canada', 'weather fax', 'weatherfax', 'newspaper'], 'Handout answer (any four for the exam): VHF radio, commercial radio stations, the airport weather office, weather websites, and the Environment Canada website. Your course slides also list the Weather Network TV channel, phoning Environment Canada, weather fax and the newspaper. Windy and PredictWind are dynamic visualizations.', 'One source'),
+        mc('Environment Canada’s Weatheradio service (the 162 MHz WX broadcasts) is…', 'Shut down in 2026', ['Broadcast hourly on channel 16', 'The official Ottawa River forecast', 'Only on radios with DSC'], 'Environment Canada shut down Weatheradio and its Hello Weather phone line in 2026. Marine forecasts still go out on the Canadian Coast Guard’s Continuous Marine Broadcast, and on weather.gc.ca and the WeatherCAN app.'),
       ]),
       ...inLesson('reading', [
         ...Array.from({ length: 4 }, () => forecastQ),
@@ -890,15 +978,77 @@ export const weather: Section = {
         tf('On the Great Lakes, strong wind warnings are issued only during the boating season (1 May to 30 November).', true, 'Strong wind warnings are only issued in some areas and seasons; for the Great Lakes, from 1 May to 30 November.'),
         mc('The Basic Cruising standard covers sailing in winds of about…', 'Under 15 knots', ['Under 25 knots', 'Under 35 knots', 'Any wind'], 'The handout’s pathway chart: Basic Cruising is skipper or crew on a 6–10 m boat, by day in familiar waters, in under 15 knots. Intermediate Cruising goes to 25.'),
       ]),
+      ...inLesson('clouds', [
+        labelSky,
+        ...Array.from({ length: 3 }, () => whichCloudQ),
+        ...Array.from({ length: 2 }, () => cloudSignalQ),
+        ...Array.from({ length: 2 }, () => cloudBandQ),
+        mc('Which cloud puts a halo round the sun or moon?', 'Cirrostratus', ['Altostratus', 'Cirrocumulus', 'Nimbostratus'], 'Cirrostratus: a thin, milky veil of ice crystals high up. The crystals bend the light into a ring round the sun or moon. A halo followed by lower, thicker cloud means deteriorating weather within about 6 to 24 hours.'),
+        mc('Through which cloud does the sun look dim, as if through frosted glass, with no halo?', 'Altostratus', ['Cirrostratus', 'Stratocumulus', 'Cumulus'], 'Altostratus: a grey sheet at middle height. The sun shows dimly through it with no halo (a halo is cirrostratus). It often means rain within hours.'),
+        mc('Steady rain that lasts for hours usually falls from…', 'Nimbostratus', ['Cumulonimbus', 'Cumulus congestus', 'Cirrostratus'], 'Nimbostratus, the thick dark layer, gives steady rain. Heap clouds with vertical development (cumulus congestus and cumulonimbus) give showers: short and heavy.'),
+        mc('Short, heavy showers usually come from…', 'Heap clouds that grow tall: cumulus congestus and cumulonimbus', ['Flat layer clouds such as nimbostratus', 'High ice clouds such as cirrus', 'Middle-level sheets such as altostratus'], 'Showery rain comes from clouds with vertical development. Layer clouds such as nimbostratus give steady rain.'),
+        mc('What does “nimbus” (or “nimbo-”) in a cloud’s name tell you?', 'It brings rain', ['It is very high', 'It is made of ice crystals', 'It forms only over land'], 'Nimbus means a rain cloud: nimbostratus brings steady rain, cumulonimbus heavy showers and thunderstorms.'),
+        mc('On your course’s cloud chart, the line between low and middle clouds is at about…', '2000 m (6500 ft)', ['7000 m (23,000 ft)', '500 m (1600 ft)', '12,000 m (40,000 ft)'], 'Low clouds sit below about 2000 m (6500 ft), middle clouds from there to about 7000 m (23,000 ft), and high clouds above that.'),
+        mc('On your course’s cloud chart, high clouds start at about…', '7000 m (23,000 ft)', ['2000 m (6500 ft)', '1000 m (3300 ft)', '15,000 m (50,000 ft)'], 'High clouds (cirrus, cirrostratus, cirrocumulus) sit above about 7000 m (23,000 ft), where they are made of ice crystals.'),
+        mc('When do fair-weather cumulus usually form on a summer day?', 'Late in the morning, as the land heats up', ['Just before dawn, as the land cools', 'Only in the evening', 'At night over cold water'], 'The sun heats the land, warm air rises and cools until its moisture condenses: small cumulus with flat bases by late morning. They usually fade as the land cools in the late afternoon.'),
+        tf('Fair-weather cumulus usually fade away in the late afternoon as the land cools.', true, 'As the sun gets lower the land cools, the rising air dies away and the cumulus shrink. If they keep growing taller instead, watch for showers and thunderstorms.'),
+        tf('A thin veil of high cirrus after a spell of fair weather is a sign the weather will improve.', false, 'Thin cirrus that thickens and lowers is the first sign of deteriorating weather, about 6 to 24 hours ahead.'),
+        tf('Several towering cumulus can grow into each other and form a line of towering clouds.', true, 'Cumulus congestus is usually a single cloud, but several can merge into a line. Precipitation from them is showery.'),
+        { kind: 'order', prompt: 'Put the stages of a summer cumulus growing into a thunderstorm in order.', items: ['Fair-weather cumulus', 'Cumulus congestus (towering cumulus)', 'Cumulonimbus with an anvil top'], explain: 'Small fair-weather cumulus form by late morning; on a hot, humid day they keep building into towering cumulus congestus, then into a cumulonimbus whose top spreads into an anvil.' },
+        multiFrom('Which are high clouds on your course’s cloud chart? (Select all that apply.)', ['Cirrus', 'Cirrostratus', 'Cirrocumulus'], ['Altostratus', 'Altocumulus', 'Stratocumulus', 'Nimbostratus'], 'High clouds start with cirro-: cirrus, cirrostratus and cirrocumulus, above about 7000 m (23,000 ft). Alto- clouds are middle clouds.'),
+        multiFrom('Which are low clouds on your course’s cloud chart? (Select all that apply.)', ['Stratus', 'Stratocumulus', 'Nimbostratus'], ['Cirrus', 'Altocumulus', 'Cirrostratus', 'Altostratus'], `Low clouds, below about 2000 m (6500 ft): stratus, stratocumulus and nimbostratus. ${NIMBOSTRATUS_NOTE}`),
+        fill('Name the thunderstorm cloud.', accepts('cumulonimbus'), 'Cumulonimbus: a huge tower with a very dark base, rain beneath and a flat anvil top. Violent gusts, squalls, lightning and heavy showers.', 'Cloud name'),
+        fill('A huge cloud with a dark, flat base and a flat top spreading out into an anvil is a _____.', accepts('cumulonimbus'), 'Cumulonimbus, the thunderstorm cloud: the anvil forms where the tower reaches the top of the weather and spreads downwind.', 'Cloud name'),
+        fill('Tall, cauliflower-headed heap clouds with showers are called towering cumulus, or cumulus _____.', ['congestus', 'cumulus congestus'], 'Cumulus congestus (towering cumulus): it may keep growing into a cumulonimbus.', 'One word'),
+        fill('Rows of tiny white ripples high up, the “mackerel sky”, are which cloud?', accepts('cirrocumulus'), 'Cirrocumulus: tiny ripples of ice cloud in rows, like the scales on a mackerel.', 'Cloud name'),
+        fill('Which cloud gives steady rain for hours?', accepts('nimbostratus'), 'Nimbostratus: a thick, dark grey layer that hides the sun. Heap clouds (cumulonimbus) give showers instead.', 'Cloud name'),
+        fill('What are high, thin, wispy “mares’ tails” clouds called?', accepts('cirrus'), 'Cirrus: wisps of ice crystals high up. After fair weather, cirrus thickening and lowering is the first sign of a change 6 to 24 hours away.', 'Cloud name'),
+        fill('Which word at the start of a cloud’s name marks a middle-level cloud (as in altocumulus)?', ['alto'], 'Alto-: altocumulus and altostratus are the middle clouds, about 2000 to 7000 m. Cirro- marks the high ones.', 'Prefix'),
+        ...glossary(CLOUD_TERMS, { noun: 'cloud', groups: CLOUD_GROUPS, aliases: CLOUD_ALIASES }),
+      ]),
       ...inLesson('local', [
         multiFrom('Which hazards are associated with thunderstorms? (Select all that apply.)', ['Violent gusty winds', 'Lightning', 'Heavy rain or hail', 'Decreased visibility', 'Waterspouts', 'Squalls'], ['Fog that lasts for days', 'A steady, gentle breeze', 'A rising barometer and clearing sky'], 'Handout answer: violent gusty winds, squalls, lightning, heavy rain or hail, decreased visibility and waterspouts.'),
-        multiFrom('How can you spot an approaching thunderstorm? (Select all that apply.)', ['Towering cumulonimbus cloud with an anvil top', 'Distant thunder or lightning', 'Static crashes on AM radio'], ['A rising barometer and clearing sky', 'Fair-weather cumulus that stay small', 'A steady light breeze'], 'Watch for towering cumulonimbus with an anvil top, thunder and lightning, and static on AM radio. Warning time ranges from under an hour to a few hours.'),
+        multiFrom('How can you spot an approaching thunderstorm? (Select all that apply.)', ['Towering cumulonimbus cloud with an anvil top', 'Distant thunder or lightning', 'Static crashes on AM radio'], ['A rising barometer and clearing sky', 'Fair-weather cumulus that stay small', 'A steady light breeze'], 'Watch for towering cumulonimbus with an anvil top (usually building to the west), a sudden wind shift then a calm, a line of dark water, thunder and lightning, and static on AM radio. Course slides: about 15 to 30 minutes of warning.'),
         multiFrom('Which are signs of deteriorating weather? (Select all that apply.)', ['Cirrus clouds thickening', 'A halo around the sun or moon', 'A backing wind', 'A falling barometer'], ['A rising barometer', 'Clear, cloudless skies all day', 'Fair-weather cumulus that stay small'], 'Handout answer: cirrus cloud, a halo around the sun or moon, and a backing wind. A falling barometer also signals an approaching low.'),
-        mc('How much warning do you usually get from a squall line?', 'Minutes', ['Several hours', 'About a day', 'Up to a week'], 'A dark roll cloud and a line of whitecaps racing towards you give only minutes of warning. Reef and prepare as soon as you see it.'),
-        multiFrom('A thunderstorm is approaching. Which actions should you take? (Select all that apply.)', ['Reef early, before the wind arrives', 'Get everyone into PFDs', 'Secure loose gear and close hatches', 'Keep low and away from the mast and rigging'], ['Hoist more sail to outrun it', 'Head for a lee shore for shelter', 'Stand at the mast to keep watch'], 'Reef early, get PFDs on, secure the boat, head for shelter or open water away from a lee shore, and in lightning keep low and away from the mast and rigging.'),
+        mc('How much warning do you usually get from a squall line?', 'Minutes', ['Several hours', 'About a day', 'Up to a week'], 'A dark roll cloud and a line of whitecaps racing towards you give only minutes of warning. Get the sails down as soon as you see it.'),
+        multiFrom('A thunderstorm is approaching. Which actions should you take? (Select all that apply.)', ['Get all sail down quickly and motor', 'Get everyone into PFDs', 'Secure loose gear and close hatches', 'Keep low and away from the mast and rigging'], ['Hoist more sail to outrun it', 'Head for a lee shore for shelter', 'Stand at the mast to keep watch'], 'Course slides: at the approach of a thunderstorm, get all sail down quickly. Get PFDs on, secure the boat, head for shelter or open water away from a lee shore, and in lightning keep low and away from the mast and rigging.'),
         fill('Name one sign of deteriorating weather (the handout lists three).', ['cirrus', 'cirrus cloud', 'cirrus clouds', 'thickening cirrus', 'halo', 'halo around the sun', 'halo around the moon', 'halo around sun or moon', 'halo around the sun or moon', 'backing wind', 'backing', 'wind backing', 'falling barometer', 'dropping barometer', 'barometer falling', 'falling pressure'], 'Handout answer: cirrus cloud, a halo around the sun or moon, and a backing wind. A falling barometer also signals an approaching low.', 'One sign'),
         fill('Name one hazard associated with thunderstorms (the handout lists six).', ['violent gusty winds', 'gusty winds', 'gusts', 'strong gusts', 'strong winds', 'squalls', 'squall', 'lightning', 'heavy rain', 'hail', 'heavy rain or hail', 'decreased visibility', 'reduced visibility', 'poor visibility', 'waterspouts', 'waterspout'], 'Handout answer: violent gusty winds, squalls, lightning, heavy rain or hail, decreased visibility and waterspouts.', 'One hazard'),
+        // Section V deck slides 12–15 and quiz slide 28 Q1: a hazard, how it's indicated, and its warning time
+        { kind: 'match', prompt: 'Match each hazard to the warning time your course slides give.', pairs: [['Deteriorating weather', '6 to 24 hours'], ['Thunderstorm', '15 to 30 minutes'], ['Squall line', 'Minutes'], ['Sea breeze', 'Builds through the day']], explain: 'Course slides 12–13: cirrus, a halo and a backing wind give 6 to 24 hours of warning; an approaching thunderstorm 15 to 30 minutes. The line of whitecaps under a squall line gives only minutes. A sea breeze builds predictably on sunny afternoons.', key: 'deck5:q1-warning' },
+        { kind: 'match', prompt: 'Match each hazard to how you’d spot it.', pairs: [['Deteriorating weather', 'Cirrus, then a halo, then lower cloud; wind backing'], ['Thunderstorm', 'Anvil-topped cumulonimbus, a calm, static on the radio'], ['Squall line', 'A dark roll cloud and a line of whitecaps'], ['Waterspout', 'A spinning funnel from cloud base to water']], explain: 'Course slides 12–14. Deteriorating weather: high cirrus, a halo round the sun or moon, lower thicker cloud, a backing wind. Thunderstorm: towering cumulonimbus with an anvil top, a wind shift then a calm, a fast-approaching line of dark water, heavy radio static. A waterspout is like a tornado over water, usually less violent.', key: 'deck5:q1-signs' },
+        list(
+          'Name three local weather hazards.',
+          [
+            ['deteriorating weather', 'worsening weather', 'bad weather coming', 'frontal weather', 'a front', 'cold front', 'warm front', 'approaching front', 'storm front'],
+            ['thunderstorm', 'thunderstorms', 'thunder storm', 'lightning', 'electrical storm'],
+            ['squall', 'squalls', 'line squall', 'line squalls', 'squall line', 'gust front'],
+            ['gusts', 'gust', 'gusty winds', 'strong gusts'],
+            ['waterspout', 'waterspouts', 'water spout'],
+            ['fog', 'reduced visibility', 'poor visibility'],
+            ['sea breeze', 'lake breeze', 'sea breezes', 'lake breezes', 'onshore breeze'],
+            ['funnelling', 'funneling', 'wind funnelling', 'acceleration zones'],
+          ],
+          'Course quiz Q1. Deteriorating weather (cirrus, a halo, a backing wind; 6 to 24 hours); thunderstorm (anvil-topped cumulonimbus, a calm, a line of dark water, radio static; 15 to 30 minutes); squall line (dark roll cloud, line of whitecaps; minutes); gusts (dark patches on the water; seconds); waterspouts; fog; sea breezes; funnelling. Any three count.',
+          { noun: 'hazard', key: 'deck5:q1-three', pick: 3 },
+        ),
+        { ...mc('How much warning does an approaching thunderstorm usually give, according to your course slides?', '15 to 30 minutes', ['6 to 24 hours', 'A few seconds', 'Two to three hours'], 'Course slide 13: from the towering cloud in the west to the storm arriving is usually 15 to 30 minutes. Don’t wait for the gusts to start getting the sails down.'), key: 'deck5:q1-ts-time' },
+        { ...mc('High cirrus, a halo round the sun and a backing wind give about how much warning of deteriorating weather?', '6 to 24 hours', ['15 to 30 minutes', 'Only a few minutes', 'Two to three days'], 'Course slide 12: these signs after a spell of fair weather give 6 to 24 hours. Watch the rate of change and consider heading for harbour.'), key: 'deck5:q1-det-time' },
+        { ...fill('Gusts and squalls are both short increases in wind speed. A gust lasts a few _____.', ['seconds', 'second', 'secs'], 'Course slide 14: a gust lasts a few seconds; a squall lasts a few minutes.', 'One word'), key: 'deck5:gust' },
+        { ...fill('A squall is a temporary increase in wind speed that lasts a few _____.', ['minutes', 'minute', 'mins'], 'Course slide 14: a squall lasts a few minutes; a gust only a few seconds.', 'One word'), key: 'deck5:squall' },
+        { ...tf('A veering wind (shifting clockwise) usually signals improving weather.', true, 'Course slide 12: a backing wind (anticlockwise) often heralds poor weather; a veering wind is considered a sign of improvement.'), key: 'deck5:veering' },
+        { ...mc('On the lakes of central Canada, from which direction do thunderstorms usually build?', 'The west', ['The east', 'The north-east', 'Directly overhead, without warning'], 'Course slide 13: thunderstorms develop to the west, as single clouds or a wall of cloud. Keep an eye on the western sky through the afternoon.'), key: 'deck5:ts-west' },
+        { ...mc('A thunderstorm is approaching. What is the first thing to do with the sails?', 'Get all sail down quickly', ['Reef the main and keep sailing', 'Shake out any reef to reach shelter faster', 'Ease the sheets and wait for the first gust'], 'Course slide 15: at the approach of a thunderstorm, get all sails down quickly and motor. The gust front arrives too fast and too hard to sail through.'), key: 'deck5:ts-sails' },
+        { ...mc('In the lake areas of central Canada, thunderstorms are most often…', 'An afternoon event', ['An early-morning event', 'A midnight event', 'A winter event'], 'Course slide 15: they usually occur in the afternoon, after the day’s heating, and less often on the Atlantic and Pacific coasts.'), key: 'deck5:ts-afternoon' },
         tf('Fog only forms in the early morning.', false, 'Fog can form any time warm, moist air passes over colder water (or cold air over warmer water), and it can roll in quickly.'),
+      ]),
+      // the thunderstorm approach explainer (#214): picture questions from its stages, and the order of the signs
+      ...inLesson('local', [
+        { ...mc('You’re sailing and see this to the west, with a dark line of ruffled water under the cloud racing towards you, and the breeze has just died. What is about to happen?', 'A gust front: a sudden blast of strong wind', ['A long spell of calm, settled weather', 'Thick fog rolling in for the afternoon', 'A slow, steady build of the sea breeze'], 'The calm before the storm, then the dark line of water: the cold outflow from the thunderstorm (the gust front) is minutes away, with violent gusts and a big wind shift, then rain.', { type: 'squall', step: 2 }), key: 'squall:next' },
+        { ...mc('An anvil is spreading towards you and your AM radio crackles with static. What should you do now?', 'Get the sails down, motor on, PFDs on, hatches shut', ['Keep sailing: it’s still sunny where you are', 'Reef the main and carry on to windward', 'Head under full sail for the nearest lee shore'], 'Course slide 15: at the approach of a thunderstorm, get all sail down quickly. Do it now, while it’s still calm enough to work on deck.', { type: 'squall', step: 1 }), key: 'squall:do' },
+        { ...mc('These towers are building fast in the west. Roughly how long have you got before the thunderstorm arrives?', 'About 15 to 30 minutes', ['About 6 to 24 hours', 'A few seconds', 'Two or three hours'], 'Course slide 13: an approaching thunderstorm gives about 15 to 30 minutes of warning. Use it to get the sails down and head for shelter.', { type: 'squall', step: 0 }), key: 'squall:time-towers' },
+        { ...mc('The wind has died and a line of dark water and whitecaps is racing across the lake towards you. How much warning is left?', 'Minutes', ['About 15 to 30 minutes', 'About an hour', 'Half a day'], 'The dark line is the gust front itself, arriving: minutes at most. If a sail is still up, get it down now.', { type: 'squall', step: 2 }), key: 'squall:time-line' },
+        { kind: 'order', prompt: 'Put the signs of an approaching thunderstorm in the order you’d usually see them.', items: ['Towering cloud building in the west', 'Anvil spreading overhead and static on the radio', 'The wind dies: the calm before the storm', 'A dark line of water racing towards you', 'Violent gusts, then heavy rain'], explain: 'Course slides 8–15: cumulus grows into towers (congestus), then a cumulonimbus with an anvil; static on the radio; a wind shift and a calm; a fast-approaching line of dark water; then the gust front, rain and lightning. Get the sails down at the first signs.', key: 'squall:order' },
       ]),
     ],
   },

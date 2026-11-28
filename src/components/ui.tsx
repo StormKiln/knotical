@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useRovingRadios } from '../lib/roving'
+import '../hazards.css'
 
 export function Callout({ tone = 'note', title, children }: { tone?: 'note' | 'warn' | 'exam' | 'local'; title?: string; children: ReactNode }) {
   return (
@@ -96,6 +97,49 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
           {o.label}
         </button>
       ))}
+    </div>
+  )
+}
+
+export interface HazardRow {
+  hazard: string
+  signs: ReactNode
+  warning: ReactNode
+  action: ReactNode
+}
+
+/**
+ * The local-hazards table (standard item 25): hazard, how you identify it, the normal warning time, what to do.
+ * A real table on wide screens; each row stacks as a card at phone width, with the column names shown inline.
+ * Rows ease in as the table scrolls into view (not under reduced motion).
+ */
+export function HazardTable({ rows, caption }: { rows: HazardRow[]; caption: string }) {
+  const reduce = useReducedMotion()
+  return (
+    <div className="hazard-table-wrap">
+      <table className="hazard-table">
+        <caption className="sr-only">{caption}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Hazard</th>
+            <th scope="col">Identified by</th>
+            <th scope="col">Warning time</th>
+            <th scope="col">What to do</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <motion.tr key={r.hazard} initial={reduce ? false : { opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '0px 0px -40px 0px' }} transition={{ duration: 0.35, delay: Math.min(i, 6) * 0.05 }}>
+              <th scope="row">{r.hazard}</th>
+              <td data-label="Identified by">{r.signs}</td>
+              <td data-label="Warning time" className="hazard-warn">
+                <span>{r.warning}</span>
+              </td>
+              <td data-label="What to do">{r.action}</td>
+            </motion.tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   )
 }

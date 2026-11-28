@@ -29,7 +29,7 @@ describe('mock exam (#104)', () => {
     expect(seen.size).toBeGreaterThanOrEqual(10)
     const fair = DRAWS / seen.size
     // the Section I diagrams and the Section III body are all in the pool, each near its fair share
-    for (const d of ['boat', 'deck', 'rig', 'rigfront', 'directions', 'wind', 'points', 'dock', 'symbols', 'sail', 'body']) {
+    for (const d of ['boat', 'deck', 'rig', 'rigfront', 'directions', 'wind', 'points', 'dock', 'symbols', 'sail', 'body', 'sky']) {
       expect(seen.get(d) ?? 0, d).toBeGreaterThan(fair * 0.6)
     }
   })
@@ -104,6 +104,14 @@ describe('Section III Part A in the mock exam (#177)', () => {
       const qs = s.bank.items.map(i => (typeof i === 'function' ? i() : i))
       expect(qs.filter(q => q.kind === 'list').length / qs.length, s.id).toBeLessThanOrEqual(0.2)
     }
+  })
+})
+
+describe('Section V in the mock exam (#213)', () => {
+  it('keeps typed lists a minority of the weather bank', () => {
+    const weather = SECTIONS.find(s => s.id === 'weather')!
+    const qs = weather.bank.items.map(i => (typeof i === 'function' ? i() : i))
+    expect(qs.filter(q => q.kind === 'list').length / qs.length).toBeLessThanOrEqual(0.2)
   })
 })
 

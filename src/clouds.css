@@ -1,0 +1,270 @@
+/* ---------- cloud atlas and cumulus life cycle (#212) ---------- */
+.ca-svg,
+.ca-life-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+.ca-picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 300px;
+  border-radius: 12px;
+}
+.q-visual .ca-picture {
+  max-width: 420px;
+  margin: 0 auto;
+}
+.ca-frame {
+  border-radius: 14px;
+  box-shadow: 0 1px 0 rgba(15, 58, 92, 0.06), 0 8px 24px -12px rgba(15, 58, 92, 0.35);
+}
+.ca-height,
+.ca-band,
+.ca-name,
+.ca-life-time {
+  font-family: var(--ui);
+  pointer-events: none;
+}
+.ca-height {
+  font-size: 15px;
+  font-weight: 600;
+  fill: #ffffff;
+  paint-order: stroke;
+  stroke: rgba(15, 58, 92, 0.35);
+  stroke-width: 3px;
+}
+.ca-ft {
+  font-weight: 500;
+  opacity: 0.9;
+}
+.ca-band {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  fill: #0f3a5c;
+  opacity: 0.7;
+}
+.ca-name {
+  font-size: 15px;
+  font-weight: 600;
+  fill: #0f3a5c;
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 4px;
+  transition: opacity 0.3s ease;
+}
+.ca-has-sel .ca-name {
+  opacity: 0.55;
+}
+.ca-has-sel .ca-name.is-on {
+  opacity: 1;
+  fill: var(--magenta);
+}
+.ca-cloud {
+  transition: opacity 0.35s ease;
+}
+.ca-cloud[data-cloud] {
+  cursor: pointer;
+}
+.ca-has-sel .ca-cloud {
+  opacity: 0.62;
+}
+.ca-has-sel .ca-cloud.is-on {
+  opacity: 1;
+}
+.ca-hit {
+  fill: transparent;
+}
+.ca-glow {
+  fill: rgba(255, 255, 255, 0.28);
+  stroke: #ffffff;
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+  animation: ca-glow 2.6s ease-in-out infinite;
+}
+@keyframes ca-glow {
+  50% {
+    fill: rgba(255, 255, 255, 0.12);
+  }
+}
+/* the sky breathes: each cloud drifts a few pixels with the wind and back */
+.ca-drift .ca-cloud > :last-child {
+  animation: ca-drift 22s ease-in-out infinite alternate;
+  animation-delay: inherit;
+}
+.ca-drift .ca-cirrus > :last-child,
+.ca-drift .ca-cirrocumulus > :last-child {
+  animation-duration: 30s;
+}
+.ca-drift .ca-cumulus > :last-child,
+.ca-drift .ca-congestus > :last-child,
+.ca-drift .ca-cumulonimbus > :last-child {
+  animation-name: ca-swell;
+  animation-duration: 9s;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+@keyframes ca-drift {
+  from {
+    transform: translateX(-5px);
+  }
+  to {
+    transform: translateX(5px);
+  }
+}
+@keyframes ca-swell {
+  from {
+    transform: scale(1, 1);
+  }
+  to {
+    transform: scale(1.015, 1.03);
+  }
+}
+.ca-bolt {
+  animation: ca-flash 4.2s steps(1, end) infinite;
+}
+@keyframes ca-flash {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  6%,
+  12% {
+    opacity: 1;
+  }
+  9% {
+    opacity: 0.4;
+  }
+}
+
+/* the bands and their clouds, below the picture */
+.ca-pick {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 4px 18px;
+  margin: 14px 0 12px;
+}
+.ca-pick .chips {
+  margin: 4px 0 8px;
+}
+.ca-pick-h {
+  margin: 0;
+  font-family: var(--ui);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--navy);
+}
+.ca-pick-h span {
+  display: block;
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.ca-card {
+  display: grid;
+  grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.ca-card-pic .ca-picture {
+  max-height: 200px;
+}
+.ca-card .ws-cat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.ca-card-band {
+  font-family: var(--ui);
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.ca-badge {
+  font-family: var(--ui);
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--port-text);
+}
+.ca-badge-change {
+  background: #8a5a00;
+}
+.ca-badge-rain {
+  background: #3d5a78;
+}
+.ca-badge-storm {
+  background: #b01c22;
+}
+.ws-readout.rain {
+  background: #eef3f8;
+  border-left-color: #3d5a78;
+}
+.ca-note {
+  font-size: 15px;
+  color: var(--ink-2);
+  font-style: italic;
+}
+.ca-life-svg {
+  margin: 12px 0 4px;
+}
+.ca-life-time {
+  font-size: 20px;
+  font-weight: 700;
+  fill: #ffffff;
+  paint-order: stroke;
+  stroke: rgba(15, 58, 92, 0.4);
+  stroke-width: 3px;
+}
+.ca-life-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 6px 0 12px;
+}
+.ca-life-controls .chips {
+  margin: 0;
+}
+@media (max-width: 560px) {
+  .ca-name {
+    display: none;
+  }
+  .ca-height {
+    font-size: 26px;
+  }
+  .ca-band {
+    font-size: 22px;
+  }
+  .ca-life-time {
+    font-size: 30px;
+  }
+  .ca-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ca-card-pic {
+    max-width: 260px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ca-drift .ca-cloud > :last-child,
+  .ca-glow,
+  .ca-bolt {
+    animation: none;
+  }
+  .ca-bolt {
+    opacity: 1;
+  }
+  .ca-cloud,
+  .ca-name {
+    transition: none;
+  }
+}
+/* ---------- end cloud atlas ---------- */

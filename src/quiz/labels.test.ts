@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { SECTIONS } from '../content'
-import { bodyPinsPlaced, directionPinsFit, labelBody, labelBoat, labelDeck, labelDirections, labelDock, labelKit, labelLights, labelNotice, labelPlate, labelPoints, labelRig, labelRigFront, labelSail, labelSymbols, labelWind } from './labels'
+import { bodyPinsPlaced, directionPinsFit, labelBody, labelBoat, labelDeck, labelDirections, labelDock, labelKit, labelLights, labelNotice, labelPlate, labelPoints, labelRig, labelRigFront, labelSail, labelSky, labelSymbols, labelWind } from './labels'
 import { SCENE } from '../visuals/windGeometry'
 import { EXAM_LABEL_MARKS, buildExam, buildLessonCheck, isLabelItem, resolve, pickExamLabel } from './helpers'
 import { LABEL_PASS, answerText, earnedMarks, gradeLabel, isPerfect, labelPassed, marksOf } from './grade'
@@ -11,12 +11,15 @@ import { DECK_PARTS, PARTS, RIG_FRONT_PARTS } from '../content/parts'
 import { seedRandom } from '../test/seed'
 import type { Label } from './types'
 import { NOTICE_PARTS } from '../visuals/CapacityPlate'
+import { SKY_BOUNDS } from '../visuals/labelPins'
+import { SKY_LAYOUT } from '../visuals/CloudAtlas'
+import { CLOUDS, type CloudId } from '../content/clouds'
 
 beforeEach(() => {
   seedRandom()
 })
 
-const gens = { boat: labelBoat, sail: labelSail, rig: labelRig, symbols: labelSymbols, points: labelPoints, dock: labelDock, directions: labelDirections, wind: labelWind, deck: labelDeck, rigfront: labelRigFront, kit: labelKit, plate: labelPlate, notice: labelNotice, lights: labelLights, body: labelBody }
+const gens = { boat: labelBoat, sail: labelSail, rig: labelRig, symbols: labelSymbols, points: labelPoints, dock: labelDock, directions: labelDirections, wind: labelWind, deck: labelDeck, rigfront: labelRigFront, kit: labelKit, plate: labelPlate, notice: labelNotice, lights: labelLights, body: labelBody, sky: labelSky }
 
 describe('label generators', () => {
   for (const [name, gen] of Object.entries(gens)) {
@@ -24,7 +27,7 @@ describe('label generators', () => {
       for (let i = 0; i < 150; i++) {
         const q = gen()
         expect(problems(q), name).toEqual([])
-        expect(q.pins.length).toBeGreaterThanOrEqual(name === 'lights' ? 4 : name === 'points' || name === 'directions' || name === 'plate' || name === 'body' ? 6 : name === 'dock' || name === 'wind' || name === 'notice' ? 5 : 8)
+        expect(q.pins.length).toBeGreaterThanOrEqual(name === 'lights' ? 4 : name === 'points' || name === 'directions' || name === 'plate' || name === 'body' ? 6 : name === 'dock' || name === 'wind' || name === 'notice' || name === 'sky' ? 5 : 8)
         expect(q.pins.length).toBeLessThanOrEqual(12)
         const extras = q.bank.length - q.pins.length
         expect(extras).toBeGreaterThanOrEqual(3)
@@ -188,7 +191,7 @@ describe('gradeLabel', () => {
 describe('label questions in the course', () => {
   const labelItems = SECTIONS.flatMap(s => s.bank.items.filter(isLabelItem).map(item => ({ s, item })))
   it('every diagram is in a bank, tagged with a lesson that exists', () => {
-    expect(labelItems.map(x => (resolve(x.item) as Label).diagram).sort()).toEqual(['boat', 'body', 'deck', 'directions', 'dock', 'furler', 'kit', 'lights', 'notice', 'plate', 'points', 'reef', 'rig', 'rigfront', 'sail', 'sailparts', 'sailplan', 'sheetlead', 'symbols', 'wind'])
+    expect(labelItems.map(x => (resolve(x.item) as Label).diagram).sort()).toEqual(['boat', 'body', 'deck', 'directions', 'dock', 'furler', 'kit', 'lights', 'notice', 'plate', 'points', 'reef', 'rig', 'rigfront', 'sail', 'sailparts', 'sailplan', 'sheetlead', 'sky', 'symbols', 'wind'])
     for (const { s, item } of labelItems) {
       const q = resolve(item)
       expect(s.lessons.some(l => l.id === q.lesson), `${s.id}/${q.lesson}`).toBe(true)
@@ -213,7 +216,7 @@ describe('label questions in the course', () => {
     const seen = new Set<string>()
     // the picker decides which diagram an exam gets; full exams are too slow to build 300 of on CI
     for (let i = 0; i < 2000; i++) seen.add(pickExamLabel(banks)?.diagram ?? '')
-    expect(seen).toEqual(new Set(['boat', 'sail', 'rig', 'symbols', 'points', 'dock', 'directions', 'wind', 'deck', 'rigfront', 'sailplan', 'furler', 'sheetlead', 'reef', 'sailparts', 'kit', 'plate', 'notice', 'lights', 'body']))
+    expect(seen).toEqual(new Set(['boat', 'sail', 'rig', 'symbols', 'points', 'dock', 'directions', 'wind', 'deck', 'rigfront', 'sailplan', 'furler', 'sheetlead', 'reef', 'sailparts', 'kit', 'plate', 'notice', 'lights', 'body', 'sky']))
   })
 })
 
@@ -377,5 +380,43 @@ describe('heat-loss body label (#176)', () => {
     // the chest is not the armpits, and the arms are not the armpits
     const mixed = q.pins.map(p => (p.id === 'armpits' ? 'chest' : p.id === 'chest' ? 'armpits' : p.accept[0]))
     expect(gradeLabel(q, mixed).got).toBe(4)
+  })
+})
+
+describe('label the sky (#212)', () => {
+  it('sky: pins sit on clouds, never overlap and stay inside the picture', () => {
+    for (let i = 0; i < 150; i++) {
+      const q = labelSky()
+      expect(q.key).toBe('label:sky')
+      expect(q.diagram).toBe('sky')
+      const placed = q.pins.map(p => ({ x: p.x!, y: p.y!, dir: p.dir! }))
+      placed.forEach((a, j) => {
+        expect(fits(a, a.dir, SKY_BOUNDS), JSON.stringify(a)).toBe(true)
+        for (const b of placed.slice(j + 1)) expect(clash(a, b), `${JSON.stringify(a)} vs ${JSON.stringify(b)}`).toBe(false)
+      })
+      for (const p of q.pins) {
+        const [x, y, w, h] = SKY_LAYOUT[p.id as CloudId].box
+        expect(p.x! >= x && p.x! <= x + w && p.y! >= y && p.y! <= y + h, p.id).toBe(true)
+      }
+    }
+  })
+  it('sky: every cloud on the chart can be drawn as a pin', () => {
+    const seen = new Set<string>()
+    for (let i = 0; i < 300; i++) for (const p of labelSky().pins) seen.add(p.id)
+    expect([...seen].sort()).toEqual(CLOUDS.map(c => c.id).sort())
+  })
+  it('sky: accepts the usual other names and spellings', () => {
+    const say: Record<string, string> = { cumulonimbus: 'thunderhead', congestus: 'towering cumulus', cirrocumulus: 'mackerel sky', cirrus: 'mares’ tails', cumulus: 'fair-weather cumulus', nimbostratus: 'nimbo-stratus', altostratus: 'Alto stratus', altocumulus: 'altocumulus', stratus: 'Stratus', stratocumulus: 'strato-cumulus', cirrostratus: 'cirro-stratus' }
+    for (let i = 0; i < 40; i++) {
+      const q = labelSky()
+      expect(gradeLabel(q, q.pins.map(p => say[p.id])).credit).toBe(1)
+    }
+  })
+  it('sky: a near-miss name is marked wrong', () => {
+    for (let i = 0; i < 40; i++) {
+      const q = labelSky()
+      const swap: Record<string, string> = { cirrus: 'cirrostratus', cirrostratus: 'cirrus', cirrocumulus: 'altocumulus', altocumulus: 'cirrocumulus', altostratus: 'nimbostratus', nimbostratus: 'altostratus', stratus: 'stratocumulus', stratocumulus: 'stratus', cumulus: 'cumulonimbus', congestus: 'cumulus', cumulonimbus: 'cumulus' }
+      expect(gradeLabel(q, q.pins.map(p => swap[p.id])).got).toBe(0)
+    }
   })
 })

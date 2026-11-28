@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Reorder } from 'framer-motion'
 import type { Fill, Match, Multi, Order, Question } from './types'
-import { normalize } from './helpers'
+import { gradeFill, gradeMatch, gradeMulti, gradeOrder, gradeTf } from './grade'
 import { shuffle } from '../lib/random'
 import { Visual } from '../visuals/Visual'
 import { BoatProfile } from '../visuals/BoatProfile'
@@ -13,6 +13,8 @@ export interface Answer {
   given: string
 }
 
+export { answerText } from './grade'
+
 interface Props {
   q: Question
   locked: boolean
@@ -20,36 +22,24 @@ interface Props {
   onAnswer: (a: Answer) => void
 }
 
-export function answerText(q: Question): string {
-  switch (q.kind) {
-    case 'mcq':
-      return q.options[q.answer]
-    case 'tf':
-      return q.answer ? 'True' : 'False'
-    case 'multi':
-      return q.answers.map(i => q.options[i]).join('\n')
-    case 'match':
-      return q.pairs.map(([a, b]) => `${a} → ${b}`).join('\n')
-    case 'order':
-      return q.items.join(' → ')
-    case 'fill':
-      return q.numeric ? `${q.numeric.value}${q.numeric.unit ? ' ' + q.numeric.unit : ''}` : (q.accept?.[0] ?? '')
-    case 'hotspot':
-      return PARTS.find(p => p.id === q.target)?.name ?? q.target
-  }
-}
-
-export function QuestionView({ q, locked, reveal, onAnswer }: Props) {
+export function QuestionView({ q, locked, reveal, onAnswer, focusPrompt }: Props & { focusPrompt?: boolean }) {
+  const prompt = useRef<HTMLParagraphElement>(null)
+  // A new question gets keyboard focus so screen readers announce it and Tab starts from its options.
+  useEffect(() => {
+    if (focusPrompt) prompt.current?.focus({ preventScroll: true })
+  }, [focusPrompt])
   return (
     <div className="question">
-      <p className="q-prompt">{q.prompt}</p>
+      <p className="q-prompt" ref={prompt} tabIndex={-1}>
+        {q.prompt}
+      </p>
       {q.visual && (
         <div className="q-visual">
           <Visual spec={q.visual} />
         </div>
       )}
       {q.kind === 'mcq' && <Choices options={q.options} correct={[q.answer]} locked={locked} reveal={reveal} onPick={i => onAnswer({ correct: i === q.answer, given: q.options[i] })} />}
-      {q.kind === 'tf' && <Choices options={['True', 'False']} correct={[q.answer ? 0 : 1]} locked={locked} reveal={reveal} onPick={i => onAnswer({ correct: (i === 0) === q.answer, given: i === 0 ? 'True' : 'False' })} />}
+      {q.kind === 'tf' && <Choices options={['True', 'False']} correct={[q.answer ? 0 : 1]} locked={locked} reveal={reveal} onPick={i => onAnswer({ correct: gradeTf(q.answer, i), given: i === 0 ? 'True' : 'False' })} />}
       {q.kind === 'multi' && <MultiView q={q} locked={locked} reveal={reveal} onAnswer={onAnswer} />}
       {q.kind === 'match' && <MatchView q={q} locked={locked} reveal={reveal} onAnswer={onAnswer} />}
       {q.kind === 'order' && <OrderView q={q} locked={locked} reveal={reveal} onAnswer={onAnswer} />}
@@ -97,8 +87,7 @@ function Choices({ options, correct, locked, reveal, onPick }: { options: string
 function MultiView({ q, locked, reveal, onAnswer }: { q: Multi } & Omit<Props, 'q'>) {
   const [sel, setSel] = useState<Set<number>>(new Set())
   const submit = () => {
-    const ok = sel.size === q.answers.length && q.answers.every(a => sel.has(a))
-    onAnswer({ correct: ok, given: [...sel].map(i => q.options[i]).join('\n') || '(nothing)' })
+    onAnswer({ correct: gradeMulti(q.answers, sel), given: [...sel].map(i => q.options[i]).join('\n') || '(nothing)' })
   }
   return (
     <>
@@ -167,19 +156,18 @@ function MatchView({ q, locked, reveal, onAnswer }: { q: Match } & Omit<Props, '
   }
   const complete = Object.keys(pairs).length === q.pairs.length
   const submit = () => {
-    const ok = q.pairs.every((p, i) => rights[pairs[i]] === p[1])
-    onAnswer({ correct: ok, given: q.pairs.map((p, i) => `${p[0]} → ${rights[pairs[i]] ?? '?'}`).join('\n') })
+    onAnswer({ correct: gradeMatch(q, rights, pairs), given: q.pairs.map((p, i) => `${p[0]} → ${rights[pairs[i]] ?? '?'}`).join('\n') })
   }
   return (
     <>
-      <p className="hint">Tap an item on the left, then its match on the right.</p>
+      <p className="hint">Choose an item on the left, then its match on the right. Choose a matched item again to undo it.</p>
       <div className="match">
         <div className="match-col">
           {q.pairs.map(([l], i) => {
             const paired = pairs[i] !== undefined
             const ok = locked && reveal ? rights[pairs[i]] === q.pairs[i][1] : null
             return (
-              <button key={i} className={`match-item${left === i ? ' sel' : ''}${paired ? ' paired' : ''}${ok === true ? ' correct' : ok === false ? ' wrong' : ''}`} style={paired ? { borderColor: PAIR_COLORS[i % PAIR_COLORS.length] } : undefined} onClick={() => !locked && setLeft(left === i ? null : i)} disabled={locked}>
+              <button key={i} className={`match-item${left === i ? ' sel' : ''}${paired ? ' paired' : ''}${ok === true ? ' correct' : ok === false ? ' wrong' : ''}`} style={paired ? { borderColor: PAIR_COLORS[i % PAIR_COLORS.length] } : undefined} onClick={() => !locked && setLeft(left === i ? null : i)} disabled={locked} aria-pressed={left === i}>
                 {paired && <span className="pair-dot" style={{ background: PAIR_COLORS[i % PAIR_COLORS.length] }} />}
                 {l}
                 {ok === false && <span className="match-fix">→ {q.pairs[i][1]}</span>}
@@ -214,39 +202,59 @@ function OrderView({ q, locked, reveal, onAnswer }: { q: Order } & Omit<Props, '
     for (let i = 0; i < 5 && s.every((x, j) => x === q.items[j]); i++) s = shuffle(q.items)
     return s
   })
+  const list = useRef<HTMLDivElement>(null)
+  const [note, setNote] = useState('')
+  /** which arrow button to refocus after a move, so repeated key presses keep working */
+  const refocus = useRef<{ item: string; dir: 'up' | 'down' } | null>(null)
+  useEffect(() => {
+    const r = refocus.current
+    if (!r) return
+    refocus.current = null
+    const btns = list.current?.querySelectorAll<HTMLButtonElement>('button[data-item]')
+    const el = [...(btns ?? [])].find(b => b.dataset.item === r.item && b.dataset.dir === r.dir)
+    // at the end of the list the arrow is disabled, so fall back to the opposite one
+    ;(el && !el.disabled ? el : [...(btns ?? [])].find(b => b.dataset.item === r.item && !b.disabled))?.focus()
+  }, [items])
   const move = (i: number, d: number) => {
     const j = i + d
     if (j < 0 || j >= items.length) return
     const n = [...items]
     ;[n[i], n[j]] = [n[j], n[i]]
+    refocus.current = { item: items[i], dir: d < 0 ? 'up' : 'down' }
+    setNote(`${items[i]} moved to position ${j + 1} of ${items.length}`)
     setItems(n)
   }
   return (
     <>
-      <p className="hint">Drag to reorder, or use the arrows. First at the top.</p>
-      <Reorder.Group axis="y" values={items} onReorder={locked ? () => {} : setItems} className="order-list">
-        {items.map((it, i) => {
-          const ok = locked && reveal ? q.items[i] === it : null
-          return (
-            <Reorder.Item key={it} value={it} className={`order-item${ok === true ? ' correct' : ok === false ? ' wrong' : ''}`} dragListener={!locked}>
-              <span className="order-n">{i + 1}</span>
-              <span className="order-text">{it}</span>
-              {!locked && (
-                <span className="order-btns">
-                  <button aria-label="Move up" onClick={() => move(i, -1)} disabled={i === 0}>
-                    ↑
-                  </button>
-                  <button aria-label="Move down" onClick={() => move(i, 1)} disabled={i === items.length - 1}>
-                    ↓
-                  </button>
-                </span>
-              )}
-            </Reorder.Item>
-          )
-        })}
-      </Reorder.Group>
+      <p className="hint">Drag to reorder, or use the arrow buttons. First at the top.</p>
+      <div ref={list}>
+        <Reorder.Group axis="y" values={items} onReorder={locked ? () => {} : setItems} className="order-list">
+          {items.map((it, i) => {
+            const ok = locked && reveal ? q.items[i] === it : null
+            return (
+              <Reorder.Item key={it} value={it} className={`order-item${ok === true ? ' correct' : ok === false ? ' wrong' : ''}`} dragListener={!locked}>
+                <span className="order-n">{i + 1}</span>
+                <span className="order-text">{it}</span>
+                {!locked && (
+                  <span className="order-btns">
+                    <button data-item={it} data-dir="up" aria-label={`Move “${it}” up`} onClick={() => move(i, -1)} disabled={i === 0}>
+                      ↑
+                    </button>
+                    <button data-item={it} data-dir="down" aria-label={`Move “${it}” down`} onClick={() => move(i, 1)} disabled={i === items.length - 1}>
+                      ↓
+                    </button>
+                  </span>
+                )}
+              </Reorder.Item>
+            )
+          })}
+        </Reorder.Group>
+      </div>
+      <p className="sr-only" role="status" aria-live="polite">
+        {note}
+      </p>
       {!locked && (
-        <button className="btn submit" onClick={() => onAnswer({ correct: items.every((x, i) => x === q.items[i]), given: items.join(' → ') })}>
+        <button className="btn submit" onClick={() => onAnswer({ correct: gradeOrder(q.items, items), given: items.join(' → ') })}>
           Check order
         </button>
       )}
@@ -256,18 +264,7 @@ function OrderView({ q, locked, reveal, onAnswer }: { q: Order } & Omit<Props, '
 
 function FillView({ q, locked, reveal, onAnswer }: { q: Fill } & Omit<Props, 'q'>) {
   const [v, setV] = useState('')
-  const check = () => {
-    let ok = false
-    if (q.numeric) {
-      const n = parseFloat(v.replace(/[^0-9.-]/g, ''))
-      ok = !isNaN(n) && Math.abs(n - q.numeric.value) <= (q.numeric.tol ?? 0) + 1e-9
-    } else {
-      const g = normalize(v)
-      const squash = (x: string) => x.replace(/ /g, '').replace(/s$/, '')
-      ok = (q.accept ?? []).some(a => normalize(a) === g || squash(normalize(a)) === squash(g))
-    }
-    onAnswer({ correct: ok, given: v || '(blank)' })
-  }
+  const check = () => onAnswer({ correct: gradeFill(q, v), given: v || '(blank)' })
   return (
     <form
       className="fill"
@@ -291,18 +288,32 @@ function FillView({ q, locked, reveal, onAnswer }: { q: Fill } & Omit<Props, 'q'
 
 function HotspotView({ target, locked, reveal, onAnswer }: { target: string } & Omit<Props, 'q'>) {
   const [picked, setPicked] = useState<string | null>(null)
+  const [choice, setChoice] = useState('')
+  const pick = (id: string) => {
+    if (locked) return
+    setPicked(id)
+    onAnswer({ correct: id === target, given: PARTS.find(p => p.id === id)?.name ?? id })
+  }
+  const sorted = useMemo(() => [...PARTS].sort((a, b) => a.name.localeCompare(b.name)), [])
   return (
     <div className="q-boat">
-      <BoatProfile
-        anonymous
-        onPick={id => {
-          if (locked) return
-          setPicked(id)
-          onAnswer({ correct: id === target, given: PARTS.find(p => p.id === id)?.name ?? id })
-        }}
-        active={!reveal ? picked : null}
-        reveal={locked && reveal ? { correct: target, picked } : undefined}
-      />
+      <BoatProfile anonymous onPick={pick} active={!reveal ? picked : null} reveal={locked && reveal ? { correct: target, picked } : undefined} />
+      {!locked && (
+        <div className="hotspot-list">
+          <label htmlFor="hotspot-choice">Or choose from a list</label>
+          <select id="hotspot-choice" value={choice} onChange={e => setChoice(e.target.value)}>
+            <option value="">Choose a part…</option>
+            {sorted.map(p => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+          <button className="btn-ghost" disabled={!choice} onClick={() => pick(choice)}>
+            Check answer
+          </button>
+        </div>
+      )}
     </div>
   )
 }

@@ -9,17 +9,60 @@ export interface Progress {
 }
 
 const KEY = 'knotical:v1'
-let state: Progress = load()
-const listeners = new Set<() => void>()
+const empty = (): Progress => ({ best: {}, attempts: {}, visited: {} })
+
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
+const clampPct = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(100, Math.max(0, v)) : undefined)
+
+function mapValues<T>(v: unknown, f: (x: unknown) => T | undefined): Record<string, T> {
+  const out: Record<string, T> = {}
+  if (isRecord(v)) {
+    for (const [k, x] of Object.entries(v)) {
+      const y = f(x)
+      if (y !== undefined) out[k] = y
+    }
+  }
+  return out
+}
+
+/** Turn whatever is in storage (missing, corrupt, old, hand-edited) into valid progress. */
+export function parseProgress(raw: string | null): Progress {
+  let data: unknown
+  try {
+    data = raw ? JSON.parse(raw) : null
+  } catch {
+    return empty()
+  }
+  if (!isRecord(data)) return empty()
+  const p: Progress = {
+    best: mapValues(data.best, clampPct),
+    attempts: mapValues(data.attempts, x => (typeof x === 'number' && Number.isInteger(x) && x >= 0 ? x : undefined)),
+    visited: mapValues(data.visited, x => (x === true ? true : undefined)),
+  }
+  if (typeof data.last === 'string') p.last = data.last
+  const exam = clampPct(data.examBest)
+  if (exam !== undefined) p.examBest = exam
+  return p
+}
 
 function load(): Progress {
   try {
-    const raw = localStorage.getItem(KEY)
-    if (raw) return { best: {}, attempts: {}, visited: {}, ...JSON.parse(raw) }
+    return parseProgress(localStorage.getItem(KEY))
   } catch {
-    /* storage unavailable */
+    return empty() // storage unavailable (private mode, blocked)
   }
-  return { best: {}, attempts: {}, visited: {} }
+}
+
+let state: Progress = load()
+const listeners = new Set<() => void>()
+
+// keep several open tabs in step
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('storage', e => {
+    if (e.key !== KEY) return
+    state = parseProgress(e.newValue)
+    listeners.forEach(l => l())
+  })
 }
 
 function save(next: Progress) {

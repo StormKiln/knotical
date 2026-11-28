@@ -19,6 +19,7 @@ import { LatScaleReading } from './ChartPieces'
 import { LuffSection } from './LuffSection'
 import { TurnView, WindFromView } from './WindFigures'
 import { SpeedZoneQuizView } from './SpeedZone'
+import { CloudPicture } from './CloudAtlas'
 
 export function PosView({ heading, size = 240 }: { heading: number; size?: number }) {
   return (
@@ -85,5 +86,7 @@ export function Visual({ spec }: { spec: VisualSpec }) {
       return <WindFromView from={spec.from} />
     case 'speedzone':
       return <SpeedZoneQuizView dist={spec.dist} kmh={spec.kmh} />
+    case 'cloud':
+      return <CloudPicture id={spec.cloud} />
   }
 }

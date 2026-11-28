@@ -15,6 +15,7 @@ import { KitIcon, type KitId } from './SafetyKit'
 import { CapacityPlate } from './CapacityPlate'
 import { LightsLabelFigure } from './NavLights'
 import { BodyFigure } from './Body'
+import { SkyScene } from './CloudAtlas'
 
 /** How a pin looks: waiting, answered, being filled in now, or (after checking) right or wrong. `done` is answered with the verdict hidden. */
 export type PinState = 'idle' | 'filled' | 'active' | 'right' | 'wrong' | 'done'
@@ -32,7 +33,7 @@ const STATE_WORD: Record<PinState, string> = { idle: 'empty', filled: 'filled in
 
 /** What a screen reader hears for the whole picture; the numbered list beside it is the way in. */
 export const diagramName = (q: Label) => {
-  const what = { boat: 'a sailboat', sail: 'the sails of a sailboat', rig: 'the rig of a sailboat', symbols: 'chart symbols', points: 'boats on different points of sail', directions: 'a boat seen from above with positions around it', dock: 'a boat lying alongside a dock with its lines and fenders', wind: 'a boat beam-on to the wind, with its heading and its course over ground', deck: 'a sailboat’s deck seen from above', rigfront: 'a sailboat’s rig seen from ahead', sailplan: SAIL_DIAGRAMS.sailplan.title, furler: SAIL_DIAGRAMS.furler.title, sheetlead: SAIL_DIAGRAMS.sheetlead.title, reef: SAIL_DIAGRAMS.reef.title, sailparts: SAIL_DIAGRAMS.sailparts.title, kit: 'pictures of the required safety equipment for a 6–9 m sailboat', plate: 'a boat’s capacity plate and compliance notice, with the hull serial number on the transom below', notice: 'a larger sailboat’s stand-alone compliance notice (the course’s conformity label), with the hull serial number on the transom below', lights: 'a power-driven vessel seen from above with the coloured arcs of its four navigation lights', body: 'a person seen from the front' }[q.diagram]
+  const what = { boat: 'a sailboat', sail: 'the sails of a sailboat', rig: 'the rig of a sailboat', symbols: 'chart symbols', points: 'boats on different points of sail', directions: 'a boat seen from above with positions around it', dock: 'a boat lying alongside a dock with its lines and fenders', wind: 'a boat beam-on to the wind, with its heading and its course over ground', deck: 'a sailboat’s deck seen from above', rigfront: 'a sailboat’s rig seen from ahead', sailplan: SAIL_DIAGRAMS.sailplan.title, furler: SAIL_DIAGRAMS.furler.title, sheetlead: SAIL_DIAGRAMS.sheetlead.title, reef: SAIL_DIAGRAMS.reef.title, sailparts: SAIL_DIAGRAMS.sailparts.title, kit: 'pictures of the required safety equipment for a 6–9 m sailboat', plate: 'a boat’s capacity plate and compliance notice, with the hull serial number on the transom below', notice: 'a larger sailboat’s stand-alone compliance notice (the course’s conformity label), with the hull serial number on the transom below', lights: 'a power-driven vessel seen from above with the coloured arcs of its four navigation lights', body: 'a person seen from the front', sky: 'a sky with clouds drawn at their heights, and lines at about 2000 metres (6500 feet) and 7000 metres (23,000 feet)' }[q.diagram]
   return `Diagram of ${what} with ${q.pins.length} numbered pins. Name each one in the list below.`
 }
 
@@ -130,6 +131,16 @@ export function LabelDiagram({ q, states, active, onPick }: Props) {
           <Pin key={p.id} n={i + 1} x={p.x ?? 0} y={p.y ?? 0} dir={p.dir ?? -1} state={state(i)} delay={i * 60} onPick={() => onPick?.(i)} />
         ))}
       </CapacityPlate>
+    )
+  }
+
+  if (q.diagram === 'sky') {
+    return (
+      <SkyScene label={diagramName(q)}>
+        {q.pins.map((p, i) => (
+          <Pin key={p.id} n={i + 1} x={p.x ?? 0} y={p.y ?? 0} dir={p.dir ?? -1} state={state(i)} delay={i * 60} onPick={() => onPick?.(i)} />
+        ))}
+      </SkyScene>
     )
   }
 

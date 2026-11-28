@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { QuizRunner } from './QuizRunner'
@@ -148,8 +148,12 @@ describe('focus and state between questions', () => {
   it('keeps the first answer if a second click lands before the card locks', () => {
     const { onFinish } = setup([mcq('Q1')])
     const [right, wrong] = [screen.getByRole('radio', { name: /^right$/ }), screen.getByRole('radio', { name: /wrong one/ })]
-    fireEvent.click(wrong)
-    fireEvent.click(right)
+    // both clicks land inside one batch, so React cannot re-render (and disable the options) in between:
+    // only the guard in answer() can keep the first answer
+    act(() => {
+      fireEvent.click(wrong)
+      fireEvent.click(right)
+    })
     fireEvent.click(screen.getByRole('button', { name: 'See results' }))
     expect(onFinish).toHaveBeenCalledWith(0)
   })

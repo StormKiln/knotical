@@ -3,7 +3,6 @@ import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { LightsExplorer, RowTrainer, SoundSignals } from '../components/widgets/Rules'
 import { WindScale, windCategory } from '../components/widgets/Safety'
 import { fill, glossary, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
-import { explainGlossary } from './explain'
 import { between, pick, sample } from '../lib/random'
 import type { Question } from '../quiz/types'
 import type { LightVessel } from '../visuals/spec'
@@ -193,7 +192,7 @@ export const rules: Section = {
   bank: {
     items: [
       ...inLesson('conduct', [
-        ...explainGlossary(glossary(RULE_TERMS, { noun: 'rule', fillable: false }), RULE_TERMS),
+        ...glossary(RULE_TERMS, { noun: 'rule', fillable: false }),
         mc('How can you tell if risk of collision exists?', 'The other vessel’s compass bearing stays steady as the range closes', ['It is flying a flag', 'It sounds one short blast', 'Its bearing changes quickly'], 'Rule 7: a steady bearing with decreasing range means risk of collision. Even a changing bearing can be risky with a big ship, a tow, or at close range.'),
         mc('Action to avoid collision should be…', 'Early, substantial and obvious (positive, in ample time, readily apparent)', ['Late, small and subtle', 'Only taken by the stand-on vessel', 'Signalled by radio first'], 'Rule 8: positive, made in ample time and large enough to be readily apparent to the other vessel. Small, late changes of course are hard to see and confuse the other skipper.'),
         mc('In a narrow channel, which side should you keep to?', 'Starboard', ['Port', 'The middle', 'Whichever side is deeper'], 'Rule 9: keep as near to the starboard side of the channel as is safe and practicable, so oncoming traffic passes port to port.'),
@@ -301,7 +300,7 @@ export const regs: Section = {
   bank: {
     items: [
       ...inLesson('definitions', [
-        ...explainGlossary(glossary(VESSEL_TERMS, { noun: 'term', fillable: false, groups: [['Capacity plate', 'Compliance notice', 'Recommended gross load capacity', 'Recommended safe limit of engine power']] }), VESSEL_TERMS),
+        ...glossary(VESSEL_TERMS, { noun: 'term', fillable: false, groups: [['Capacity plate', 'Compliance notice', 'Recommended gross load capacity', 'Recommended safe limit of engine power']] }),
         tf('A sailboat motoring with sails up but engine running is a sailing vessel.', false, 'Any vessel using its engine is power-driven, even with sails up.'),
         tf('After earning Basic Cruising you can apply for the PCOC without another exam.', true, 'The Sail Canada standard says candidates awarded Basic Cruising may apply for a Pleasure Craft Operator Card without any additional examination.'),
       ]),
@@ -313,7 +312,7 @@ export const regs: Section = {
         tf('A sailboat over 6 m with no engine will never need a pleasure craft licence.', false, 'Amendments to the Small Vessel Regulations (SOR/2025-272) require a licence for wind-powered pleasure craft over 6 m from 31 December 2027, whatever their engine power.'),
       ]),
       ...inLesson('acts', [
-        ...explainGlossary(glossary(ACTS, { noun: 'act or regulation', fillable: false }), ACTS),
+        ...glossary(ACTS, { noun: 'act or regulation', fillable: false }),
         mc('Which regulations set the safety equipment you must carry?', 'Small Vessel Regulations', ['Contraventions Act', 'Vessel Operation Restriction Regulations', 'Criminal Code'], 'The Small Vessel Regulations (under the Canada Shipping Act, 2001) list the required safety equipment by boat type and length.'),
         mc('Impaired operation of a boat is an offence under…', 'The Criminal Code of Canada', ['The Small Vessel Regulations only', 'The Contraventions Act only', 'No law; it only applies to cars'], 'Impaired or dangerous operation of a vessel is a Criminal Code offence, with the same penalties as driving a car.'),
         mc('Which act lets officers give you a ticket for a regulatory offence?', 'Contraventions Act', ['Canada Shipping Act, 2001', 'Collision Regulations', 'Competency of Operators of Pleasure Craft Regulations'], 'The Contraventions Act lets many regulatory offences be handled with a ticket and fine instead of going to court.'),

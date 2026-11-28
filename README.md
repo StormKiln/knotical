@@ -41,7 +41,7 @@ Every pull request runs `make ci` through `.github/workflows/ci.yml`. Pushing to
 - `src/visuals/` – SVG diagrams: boat profile, top-down boats, buoys, lights, chart symbols, tide graphs
 - `src/components/widgets/` – the interactive lesson widgets
 
-To add a question, append to a section's `bank.items`. Use the helpers in `src/quiz/helpers.ts` (`mc`, `tf`, `multiFrom`, `fill`, `num`, `glossary`), or add a function that returns a new question each time it's called.
+To add a question, append to a section's `bank.items`. Use the helpers in `src/quiz/helpers.ts` (`mc`, `tf`, `multiFrom`, `fill`, `num`, `glossary`; `glossary` explains every question it generates, so no wrapper is needed), or add a function that returns a new question each time it's called.
 
 ## A note on the content
 

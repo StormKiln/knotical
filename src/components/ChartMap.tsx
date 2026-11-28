@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import { SECTION_META as SECTIONS } from '../content/meta'
 import { PASS, useProgress } from '../lib/progress'
@@ -7,11 +9,15 @@ const W = 640
 const TOP = 150
 const STEP = 106
 const H = TOP + SECTIONS.length * STEP + 90
+/** Rough rendered width of chart label text, to keep it inside the frame and clear of soundings. */
+const textW = (t: string, em: number, k = 0.5) => t.length * em * k
 const cx = (y: number) => 320 + Math.sin((y - TOP) / 190) * 52 + Math.sin((y - TOP) / 77) * 10
 
 /** The home chart: a channel winding upstream past one buoy per section. */
 export function ChartMap() {
   const p = useProgress()
+  const [open, setOpen] = useState<number | null>(null)
+  const lastFocus = useRef<Element | null>(null)
   const reduce = useReducedMotion()
   const firstOpen = SECTIONS.findIndex(s => (p.best[s.id] ?? 0) < PASS)
   const boatIdx = firstOpen === -1 ? SECTIONS.length - 1 : firstOpen
@@ -23,15 +29,37 @@ export function ChartMap() {
     return d
   }
   const land = (side: -1 | 1) => `${bank(side, 210)} L${side < 0 ? 0 : W} ${H} L${side < 0 ? 0 : W} 0 Z`
+  const status = (i: number) => {
+    const s = SECTIONS[i]
+    const best = p.best[s.id]
+    return best !== undefined ? `Best ${best}%${best >= PASS ? ', passed' : ''}` : p.visited[s.id] ? 'Started' : 'Not started'
+  }
+  /** Where buoy i and its label sit; labels flip to the other side of the buoy rather than leave the frame. */
+  const layout = (i: number) => {
+    const y = TOP + i * STEP
+    const green = i % 2 === 0 // odd number → port hand → green
+    // heading down-page, the boat's starboard is screen-left: red left, green right
+    const bx = cx(y) + (green ? 58 : -58)
+    const w = Math.max(textW(SECTIONS[i].short, 23, 0.52), textW(status(i), 13.5, 0.52))
+    let anchorEnd = !green
+    if (!anchorEnd && bx + 34 + w > W - 10) anchorEnd = true
+    else if (anchorEnd && bx - 34 - w < 10) anchorEnd = false
+    const labelX = anchorEnd ? bx - 34 : bx + 34
+    const box = { x0: (anchorEnd ? labelX - w : labelX) - 8, x1: (anchorEnd ? labelX : labelX + w) + 8, y0: y - 42, y1: y + 12 }
+    return { y, green, bx, anchorEnd, labelX, box }
+  }
+  const boxes = SECTIONS.map((_, i) => layout(i).box)
+  // keep depth soundings out from under the labels
   const soundings = Array.from({ length: 46 }, (_, k) => {
     const y = 60 + ((k * 137) % (H - 120))
     const side = k % 2 ? 1 : -1
     const off = 92 + ((k * 53) % 90)
     return { x: cx(y) + side * off, y, d: 4 + ((k * 7) % 40), deep: off < 120 }
-  })
+  }).filter(s => !boxes.some(b => s.x > b.x0 - 14 && s.x < b.x1 && s.y > b.y0 && s.y < b.y1 + 14))
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="chartmap" role="navigation" aria-label="Course chart: one buoy per section">
+    <>
+    <svg viewBox={`0 0 ${W} ${H}`} className="chartmap" role="group" aria-label="Course chart: one buoy per section">
       <defs>
         <pattern id="landhatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
           <line x1="0" y1="0" x2="0" y2="10" stroke="#d8c383" strokeWidth="1" />
@@ -81,32 +109,50 @@ export function ChartMap() {
 
       {/* buoys */}
       {SECTIONS.map((s, i) => {
-        const y = TOP + i * STEP
-        const green = i % 2 === 0 // odd number → port hand → green
-        // heading down-page, the boat's starboard is screen-left: red left, green right
-        const bx = cx(y) + (green ? 58 : -58)
+        const { y, green, bx, anchorEnd, labelX } = layout(i)
         const best = p.best[s.id]
         const passed = (best ?? 0) >= PASS
-        const labelX = green ? bx + 34 : bx - 34
+        const anchor = anchorEnd ? 'end' : 'start'
         return (
-          <a key={s.id} href={`#/s/${s.id}`} className={`map-buoy${passed ? ' passed' : ''}${i === boatIdx ? ' current' : ''}`} aria-label={`${i + 1}. ${s.title}${best !== undefined ? `, best score ${best}%` : ''}`}>
+          <g
+            key={s.id}
+            role="button"
+            tabIndex={0}
+            aria-haspopup="dialog"
+            className={`map-buoy${passed ? ' passed' : ''}${i === boatIdx ? ' current' : ''}`}
+            aria-label={`${i + 1}. ${s.short}, ${status(i)}`}
+            onClick={e => {
+              lastFocus.current = e.currentTarget
+              setOpen(i)
+            }}
+            onKeyDown={e => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                lastFocus.current = e.currentTarget
+                setOpen(i)
+              }
+            }}
+          >
             <g transform={`translate(${bx - 26} ${y - 64})`}>
               <Buoy kind={green ? 'port' : 'starboard'} num={i + 1} size={86} lit={passed} />
             </g>
+            {' '}
             <circle cx={bx} cy={y} r="40" fill="transparent" />
-            <text x={labelX} y={y - 16} textAnchor={green ? 'start' : 'end'} className="map-label">
+            <text x={labelX} y={y - 16} textAnchor={anchor} className="map-label">
               {s.short}
             </text>
-            <text x={labelX} y={y + 4} textAnchor={green ? 'start' : 'end'} className="map-sub">
-              {best !== undefined ? `Best ${best}%${passed ? ', passed' : ''}` : p.visited[s.id] ? 'Started' : 'Not started'}
+            {' '}
+            <text x={labelX} y={y + 4} textAnchor={anchor} className="map-sub">
+              {status(i)}
             </text>
-          </a>
+          </g>
         )
       })}
 
       {/* harbour */}
       <a href="#/exam" className="map-exam">
         <g transform={`translate(${cx(H - 60)} ${H - 52})`}>
+          <rect x="-110" y="-50" width="220" height="100" fill="transparent" />
           <rect x="-96" y="-22" width="192" height="44" rx="22" fill="#0f3a5c" />
           <text textAnchor="middle" y="6" className="map-exam-text">
             Mock exam
@@ -126,5 +172,54 @@ export function ChartMap() {
         </g>
       </motion.g>
     </svg>
+    <BuoySheet index={open} onClose={() => { setOpen(null); (lastFocus.current as HTMLElement | SVGElement | null)?.focus?.() }} />
+    </>
+  )
+}
+
+/** Tap a buoy: a small sheet with the section's lessons and quiz, so a quiz is two taps from the chart. */
+function BuoySheet({ index, onClose }: { index: number | null; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const p = useProgress()
+  const s = index === null ? null : SECTIONS[index]
+  useEffect(() => {
+    const d = ref.current
+    if (!d) return
+    if (s && !d.open) d.showModal?.()
+    if (!s && d.open) d.close()
+  }, [s])
+  const best = s ? p.best[s.id] : undefined
+  const tries = s ? (p.attempts[s.id] ?? 0) : 0
+  return (
+    <dialog
+      ref={ref}
+      className="buoy-sheet"
+      aria-labelledby="buoy-sheet-title"
+      onClose={onClose}
+      onClick={e => {
+        if (e.target === ref.current) ref.current?.close() // click on the backdrop
+      }}
+    >
+      {s && index !== null && (
+        <div className="buoy-sheet-body">
+          <p className="buoy-sheet-n">Buoy {index + 1} of {SECTIONS.length}</p>
+          <h2 id="buoy-sheet-title">{s.title}</h2>
+          <p className="buoy-sheet-score">
+            {best === undefined ? 'No quiz taken yet.' : `Best score ${best}%${best >= PASS ? ', passed' : ''}${tries > 1 ? `, ${tries} attempts` : ''}.`}
+          </p>
+          <div className="buoy-sheet-actions">
+            <Link className="btn" to={`/s/${s.id}/quiz`}>
+              Quiz
+            </Link>
+            <Link className="btn-ghost" to={`/s/${s.id}`}>
+              Lessons
+            </Link>
+          </div>
+          <button className="btn-text buoy-sheet-close" onClick={() => ref.current?.close()}>
+            Close
+          </button>
+        </div>
+      )}
+    </dialog>
   )
 }

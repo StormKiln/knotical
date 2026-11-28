@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { parseDay, parseHistory, type History } from './srs'
 
 export interface Progress {
   best: Record<string, number>
@@ -6,12 +7,16 @@ export interface Progress {
   visited: Record<string, boolean>
   /** best "check yourself" result per lesson (key `<section>/<lesson>`, percent); kept apart from the section quiz scores */
   checks: Record<string, number>
+  /** per-question answer history for the review deck, keyed by question id (see quiz/itemId.ts); see lib/history.ts */
+  history: History
+  /** the student's exam date as `YYYY-MM-DD`, if they entered one; compresses review gaps */
+  examDate?: string
   last?: string
   examBest?: number
 }
 
 const KEY = 'knotical:v1'
-const empty = (): Progress => ({ best: {}, attempts: {}, visited: {}, checks: {} })
+const empty = (): Progress => ({ best: {}, attempts: {}, visited: {}, checks: {}, history: {} })
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const clampPct = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(100, Math.max(0, v)) : undefined)
@@ -41,7 +46,10 @@ export function parseProgress(raw: string | null): Progress {
     attempts: mapValues(data.attempts, x => (typeof x === 'number' && Number.isInteger(x) && x >= 0 ? x : undefined)),
     visited: mapValues(data.visited, x => (x === true ? true : undefined)),
     checks: mapValues(data.checks, clampPct),
+    // saves from before the review deck have no history: they load with an empty one and keep everything else
+    history: parseHistory(data.history),
   }
+  if (parseDay(data.examDate) !== undefined) p.examDate = data.examDate as string
   if (typeof data.last === 'string') p.last = data.last
   const exam = clampPct(data.examBest)
   if (exam !== undefined) p.examBest = exam
@@ -117,8 +125,13 @@ export function recordExam(pct: number) {
   save({ ...state, examBest: Math.max(state.examBest ?? 0, pct) })
 }
 
+/** Replace the progress with `fn(current)`; the one way other lib modules write to the store. */
+export function updateProgress(fn: (p: Progress) => Progress) {
+  save(fn(state))
+}
+
 export function resetProgress() {
-  save({ best: {}, attempts: {}, visited: {}, checks: {} })
+  save(empty())
 }
 
 export const PASS = 70

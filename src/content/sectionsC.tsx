@@ -415,8 +415,9 @@ const forecastQ = (): Question => {
   const warning = max >= 20 ? 'Strong wind warning in effect.\n' : ''
   const waves = max <= 10 ? 'Waves less than 1 metre.' : max <= 20 ? 'Waves 1 metre.' : 'Waves building to 1 to 2 metres.'
   const text = `Western Lake Ontario\nIssued 5:00 a.m. EDT Saturday 14 June.\n${warning}${wind}\n${waves} Visibility fair in showers.`
+  // the forecast text is built from parts, so it is two questions for the review history, not one per forecast
   if (coin()) {
-    return num(`Read this marine forecast:\n\n${text}\n\nWhat is the strongest wind speed (in knots) it calls for?`, max, 'knots', `The wind line gives the range; the top of it is ${max} knots${max >= 15 ? ', beyond the Basic Cruising scope of under 15 knots' : ''}.${warning ? ' The “Strong wind warning in effect” line at the top applies to the whole forecast period, even while the morning is light.' : ''}`, 0)
+    return { ...num(`Read this marine forecast:\n\n${text}\n\nWhat is the strongest wind speed (in knots) it calls for?`, max, 'knots', `The wind line gives the range; the top of it is ${max} knots${max >= 15 ? ', beyond the Basic Cruising scope of under 15 knots' : ''}.${warning ? ' The “Strong wind warning in effect” line at the top applies to the whole forecast period, even while the morning is light.' : ''}`, 0), key: 'forecast:max' }
   }
   const goBack = `Go this morning, and be in before the wind builds ${when.p}`
   const goAll = 'Go: the wind stays under 15 knots for the whole day'
@@ -429,7 +430,7 @@ const forecastQ = (): Question => {
       : style === 'strong'
         ? `The wind is already ${max - 5} to ${max} knots, beyond the Basic Cruising scope of under 15 knots${warning ? ', and a strong wind warning is in effect' : ''}. Reefing doesn’t make it a Basic Cruising day.`
         : `The morning is within the Basic Cruising scope, but the wind is forecast to reach ${max} knots ${when.p}${max >= 15 ? ', beyond the under-15-knot limit' : ''}. Use the six-hour outlook to plan: be back in harbour before the change.${warning ? ' The strong wind warning in the header applies to the whole period, even though the morning is light.' : ''}`
-  return mc(`Read this marine forecast:\n\n${text}\n\nYou plan a day sail with a Basic Cruising crew (winds under 15 knots). What is the best plan?`, answer, [goBack, goAll, stay, reef].filter(o => o !== answer).slice(0, 3), why)
+  return { ...mc(`Read this marine forecast:\n\n${text}\n\nYou plan a day sail with a Basic Cruising crew (winds under 15 knots). What is the best plan?`, answer, [goBack, goAll, stay, reef].filter(o => o !== answer).slice(0, 3), why), key: 'forecast:plan' }
 }
 
 export const weather: Section = {

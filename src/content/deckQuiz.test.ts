@@ -106,5 +106,6 @@ describe('Section II deck quiz (#152)', () => {
   it('has typed recall for the flare facts', () => {
     expect(gradeFill(find('gear', 'Flares aren’t required on a river') as Fill, 'one nautical mile')).toBe(true)
     expect(gradeFill(find('distress', 'How many types of approved pyrotechnic') as Fill, '4')).toBe(true)
+    expect(gradeFill(find('gear', 'Besides running water, what should you use to clean a PFD?') as Fill, 'mild soap')).toBe(true)
   })
 })

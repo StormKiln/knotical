@@ -7,6 +7,7 @@ import { FlareTypesFigure } from '../visuals/SafetyKit'
 import { ColdWaterPositions, HypothermiaBody } from '../components/widgets/Hypothermia'
 import { FireClassSorter, FireTriangleExplorer, GasExplorer, RefuelSequence } from '../components/widgets/Fire'
 import { Flag } from '../visuals/ChartSymbol'
+import { DiverFlags } from '../components/widgets/DiverFlags'
 import { fill, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
 
 /* ============ 4. Cold water, hypothermia & CO ============ */
@@ -208,6 +209,7 @@ export const hazards: Section = {
           <Callout tone="exam" title="Seeing a diver flag">
             <p>Slow down and keep well clear.</p>
           </Callout>
+          <DiverFlags />
         </>
       ),
     },

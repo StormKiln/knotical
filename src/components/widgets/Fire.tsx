@@ -3,7 +3,10 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Segmented } from '../ui'
 import { BurningItem, ClassBadge, FireTriangle, GAS_COLOR, GasCutaway, RefuelScene } from '../../visuals/Fire'
 import type { BoatGas, FireSide } from '../../visuals/spec'
-import { BURNING, CLASSES, GASES, REFUEL_STEPS, SIDES, bcCovers, type FireClass } from './fireFacts'
+import { BURNING, CLASSES, DECK_REFUEL_ORDER, GASES, REFUEL_GROUPS, REFUEL_STEPS, SIDES, bcCovers, placedRight, type FireClass, type RefuelStep } from './fireFacts'
+import { QuestionView } from '../../quiz/QuestionView'
+import type { Order } from '../../quiz/types'
+import '../../fuelDivers.css'
 
 /* ---------- fire triangle ---------- */
 
@@ -134,13 +137,31 @@ export function FireClassSorter() {
 
 /* ---------- where the gases go ---------- */
 
+/** The course deck's four explosion hazards (slide 33), in its order. */
+const DECK_HAZARDS: BoatGas[] = ['hydrogen', 'methane', 'propane', 'gasoline']
+
 export function GasExplorer() {
   const [gas, setGas] = useState<BoatGas>('propane')
   const [cleared, setCleared] = useState(false)
+  const [locker, setLocker] = useState(false)
   const reduce = useReducedMotion()
   const g = GASES[gas]
+  const sealed = gas === 'propane' && locker
   return (
     <div className="widget gasx">
+      <div className="gasx-hazards">
+        <p className="gasx-hazards-title" id="gasx-hazards">
+          Four explosion hazards (course deck)
+        </p>
+        <ol aria-labelledby="gasx-hazards">
+          {DECK_HAZARDS.map(k => (
+            <li key={k} className={k === gas ? 'on' : ''}>
+              <i style={{ background: GAS_COLOR[k] }} aria-hidden />
+              {GASES[k].deck}
+            </li>
+          ))}
+        </ol>
+      </div>
       <Segmented
         label="Gas"
         value={gas}
@@ -150,49 +171,86 @@ export function GasExplorer() {
         }}
         options={(Object.keys(GASES) as BoatGas[]).map(k => ({ value: k, label: GASES[k].name }))}
       />
-      <GasCutaway gas={gas} cleared={cleared} />
+      <GasCutaway gas={gas} cleared={cleared} locker={locker} />
       <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={gas} className="gas-card" style={{ borderLeftColor: GAS_COLOR[gas] }} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} aria-live="polite">
+        <motion.div key={gas + sealed} className="gas-card" style={{ borderLeftColor: GAS_COLOR[gas] }} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} aria-live="polite">
           <p className="fire-card-name">
             {g.name}
             {g.overlooked && <span className="gas-flag">Often overlooked (exam answer)</span>}
           </p>
           <p className="tag">Source: {g.source}</p>
-          <p>{g.collects}</p>
+          {sealed ? <p>In a sealed locker, a leak at the tank runs down the locker’s drain and out over the side, above the waterline. With the solenoid shut, the line to the stove holds no gas. Nothing reaches the bilge.</p> : <p>{g.collects}</p>}
           <p>{g.prevent}</p>
+          {g.deckNote && <p className="gas-deck-note">{g.deckNote}</p>}
         </motion.div>
       </AnimatePresence>
-      <button className="btn-ghost" onClick={() => setCleared(c => !c)} aria-pressed={cleared}>
-        {cleared ? 'Let it build up again' : g.clear}
-      </button>
+      <div className="gasx-actions">
+        <button className="btn-ghost" onClick={() => setCleared(c => !c)} aria-pressed={cleared}>
+          {cleared ? 'Let it build up again' : g.clear}
+        </button>
+        {gas === 'propane' && (
+          <label className="toggle">
+            <input type="checkbox" checked={locker} onChange={e => setLocker(e.target.checked)} />
+            <span>Sealed propane locker</span>
+          </label>
+        )}
+      </div>
     </div>
   )
 }
 
-/* ---------- refuelling ---------- */
+/* ---------- refuelling: the course deck's 13 steps ---------- */
 
 export function RefuelSequence() {
+  const [mode, setMode] = useState<'steps' | 'order'>('steps')
+  return (
+    <div className="widget refuel">
+      <Segmented
+        label="Refuelling"
+        value={mode}
+        onChange={setMode}
+        options={[
+          { value: 'steps', label: 'Step through' },
+          { value: 'order', label: 'Put them in order' },
+        ]}
+      />
+      {mode === 'steps' ? <RefuelSteps /> : <RefuelOrder />}
+    </div>
+  )
+}
+
+function RefuelSteps() {
   const [step, setStep] = useState(0)
   const reduce = useReducedMotion()
   const s = REFUEL_STEPS[step]
   const last = step === REFUEL_STEPS.length - 1
+  const label = (r: RefuelStep) => (r.n ? `Step ${r.n}: ${r.title}` : `Extra step (Transport Canada guide): ${r.title}`)
   return (
-    <div className="widget refuel">
+    <>
       <RefuelScene step={step} />
-      <ol className="refuel-dots" aria-label="Refuelling steps">
-        {REFUEL_STEPS.map((r, i) => (
-          <li key={r.title}>
-            <button className={i === step ? 'on' : i < step ? 'done' : ''} aria-current={i === step ? 'step' : undefined} aria-label={`Step ${i + 1}: ${r.title}`} onClick={() => setStep(i)}>
-              {i + 1}
-            </button>
-          </li>
+      <div className="refuel-groups">
+        {(Object.keys(REFUEL_GROUPS) as RefuelStep['group'][]).map(gr => (
+          <div key={gr} className="refuel-group">
+            <p className="refuel-group-name" id={`refuel-${gr}`}>
+              {REFUEL_GROUPS[gr]}
+            </p>
+            <ol className="refuel-dots" aria-labelledby={`refuel-${gr}`}>
+              {REFUEL_STEPS.map((r, i) =>
+                r.group !== gr ? null : (
+                  <li key={r.title}>
+                    <button className={`${i === step ? 'on' : i < step ? 'done' : ''}${r.n ? '' : ' extra'}`} aria-current={i === step ? 'step' : undefined} aria-label={label(r)} onClick={() => setStep(i)}>
+                      {r.n ?? '+'}
+                    </button>
+                  </li>
+                ),
+              )}
+            </ol>
+          </div>
         ))}
-      </ol>
+      </div>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={step} className="cob-bubble" initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} aria-live="polite">
-          <p className="cob-n">
-            Step {step + 1} of {REFUEL_STEPS.length}
-          </p>
+          <p className="cob-n">{s.n ? `Step ${s.n} of 13 · ${REFUEL_GROUPS[s.group]}` : 'Extra step: Transport Canada’s Safe Boating Guide'}</p>
           <p className="cob-cmd">{s.title}</p>
           <p>{s.body}</p>
         </motion.div>
@@ -204,6 +262,41 @@ export function RefuelSequence() {
         <button className="btn" onClick={() => setStep(x => (last ? 0 : x + 1))}>
           {last ? 'Start over' : 'Next step'}
         </button>
+      </div>
+    </>
+  )
+}
+
+function RefuelOrder() {
+  const [round, setRound] = useState(0)
+  const [given, setGiven] = useState<string[] | null>(null)
+  const q: Order = { kind: 'order', prompt: 'Put the course deck’s 13 refuelling steps in order.', items: DECK_REFUEL_ORDER }
+  const right = given ? placedRight(given) : 0
+  return (
+    <div className="refuel-order">
+      <QuestionView key={round} q={q} locked={!!given} reveal={!!given} onAnswer={a => setGiven(a.given.split(' → '))} />
+      <div aria-live="polite">
+        {given && (
+          <div className={`hypo-card ${right === DECK_REFUEL_ORDER.length ? 'verdict-core' : 'verdict-cover'}`}>
+            <p className="hypo-card-name">{right === DECK_REFUEL_ORDER.length ? 'All 13 in the deck’s order.' : `${right} of ${DECK_REFUEL_ORDER.length} in the right place.`}</p>
+            <ol className="refuel-key">
+              {DECK_REFUEL_ORDER.map((t, i) => (
+                <li key={t} className={given[i] === t ? 'ok' : ''}>
+                  {t}
+                </li>
+              ))}
+            </ol>
+            <button
+              className="btn"
+              onClick={() => {
+                setGiven(null)
+                setRound(r => r + 1)
+              }}
+            >
+              Try again
+            </button>
+          </div>
+        )}
       </div>
     </div>
   )

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { parseProgress } from './progress'
+import { EXAM_LOG_MAX, parseProgress, recordExam, getProgress } from './progress'
 
 const blank = { best: {}, attempts: {}, visited: {}, checks: {}, history: {} }
 
@@ -77,3 +77,20 @@ describe('storage failures', () => {
 function parseProgressFrom(m: typeof import('./progress'), store: Map<string, string>) {
   return m.parseProgress(store.get('knotical:v1') ?? null)
 }
+
+describe('mock exam log', () => {
+  it('parses valid attempts oldest first and drops junk', () => {
+    const p = parseProgress(JSON.stringify({ exams: [{ at: 20, pct: 80 }, { at: 10, pct: 250 }, { at: 'x', pct: 5 }, null, { at: 30 }] }))
+    expect(p.exams).toEqual([{ at: 10, pct: 100 }, { at: 20, pct: 80 }])
+  })
+  it('omits the field when there are no attempts', () => {
+    expect(parseProgress('{"exams":"oops"}')).toEqual(blank)
+  })
+  it('recordExam logs each attempt with its date, keeps the best, and caps the log', () => {
+    for (let i = 0; i < EXAM_LOG_MAX + 3; i++) recordExam(50 + i, 1000 + i)
+    const p = getProgress()
+    expect(p.exams).toHaveLength(EXAM_LOG_MAX)
+    expect(p.exams![EXAM_LOG_MAX - 1]).toEqual({ at: 1000 + EXAM_LOG_MAX + 2, pct: 50 + EXAM_LOG_MAX + 2 })
+    expect(p.examBest).toBe(50 + EXAM_LOG_MAX + 2)
+  })
+})

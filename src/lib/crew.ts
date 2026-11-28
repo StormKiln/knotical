@@ -12,6 +12,7 @@
  */
 import { SECTION_META } from '../content/meta'
 import { importHistory } from './history'
+import { computeReadiness } from './readiness'
 import { parseProgress, updateProgress, type Progress } from './progress'
 import { formatDay, parseDay } from './srs'
 
@@ -81,13 +82,9 @@ const pct = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.
 
 // ---------- readiness ----------
 
-/**
- * How exam-ready this progress looks, 0..100. This is the one place that decides it; when the review deck's
- * `computeReadiness` (lib/readiness.ts) lands, call it from here and nothing else changes.
- */
-export function readinessOf(p: Pick<Progress, 'best'>): number {
-  const total = SECTION_IDS.reduce((sum, id) => sum + (pct(p.best[id]) ?? 0), 0)
-  return Math.round(total / SECTION_IDS.length)
+/** How exam-ready this progress looks, 0..100: the same score as the home page's readiness card. */
+export function readinessOf(p: Progress, now = Date.now()): number {
+  return computeReadiness(p, p.history, now).score
 }
 
 export function summarize(p: Progress, name = '', now = Date.now()): CrewSummary {
@@ -97,7 +94,7 @@ export function summarize(p: Progress, name = '', now = Date.now()): CrewSummary
     if (v !== undefined) best[id] = v
   }
   const mock = pct(p.examBest)
-  return { name: cleanName(name), best, ...(mock !== undefined ? { mock } : {}), ready: readinessOf(p), day: formatDay(now) }
+  return { name: cleanName(name), best, ...(mock !== undefined ? { mock } : {}), ready: readinessOf(p, now), day: formatDay(now) }
 }
 
 // ---------- crew link: encode / decode ----------

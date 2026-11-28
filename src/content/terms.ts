@@ -2,6 +2,7 @@
  * Terminology and “first action” data for the lessons’ Legend lists, the flashcard decks and the glossary question banks.
  * Lessons render these arrays and the flashcards read them, so each wording lives in exactly one place.
  */
+import { FLARE_SPECS } from '../visuals/SafetyKit'
 
 export const DIRS: [string, string][] = [
   ['Ahead', 'The area in front of the boat, in the water beyond the bow.'],
@@ -151,12 +152,28 @@ export const SAFE_RULES: [string, string][] = [
         ['Never fend off with arms or legs', 'Even in a small boat the forces can cause severe injury. Keep hands and feet inside the boat when casting off or coming alongside a dock or another boat.'],
 ]
 
-/** sectionsB lesson “flares” */
-export const FLARE_TYPES: [string, string][] = [
-        ['Type A', 'Rocket parachute flare: climbs highest and can be seen from farthest away.'],
-        ['Type B', 'Multi-star flare: fires two or more red stars.'],
-        ['Type C', 'Hand-held flare: shows your exact position to a nearby rescuer.'],
-        ['Type D', 'Smoke flare: orange smoke, daytime only.'],
+/**
+ * sectionsB lesson “flares”. Heights and burn times come from FLARE_SPECS (Section III Part B slides 17–20), the same
+ * data the flare figure draws, so the legend, the flashcards and the figure can't drift apart. The single-star Type B
+ * rule is the 2014 deck's, kept pending the instructor (#166 item 7).
+ */
+export const FLARE_TYPES: [string, string][] = FLARE_SPECS.map(f => [
+        `Type ${f.type}`,
+        `${f.name} flare. ${f.heightM ? `Reaches ${f.height} and burns ${f.burn}` : `Used at the surface; lasts ${f.burn}`}. ${f.note}`,
+])
+
+/** sectionsB lesson “local”: hazards to plan around (Section III Part B slides 6–13). Also the source for the deck quiz's “name five hazards”. */
+export const LOCAL_HAZARDS: [string, string][] = [
+        ['Overhead obstacles and bridges', 'Check the chart’s clearance against your mast height, antennas included. Hitting an overhead hazard can kill or wreck the boat.'],
+        ['Overhead power lines', 'Electrocution: current can arc to a mast that isn’t even touching the line.'],
+        ['Underwater cables', 'Marked on the chart. Don’t anchor over them.'],
+        ['Shoals and shoaling waves', 'Waves get bigger and steeper, quickly, where the bottom comes up.'],
+        ['Tides and currents', 'Find out the local times and directions from tide tables and current atlases.'],
+        ['Sudden winds, such as outflow winds', 'Cold air pouring off the land, down valleys and inlets, can arrive suddenly and hard.'],
+        ['Swimming areas', 'Keep clear: even a canoe can injure a swimmer.'],
+        ['Being too close to shore', 'Rocks, shallows, swimmers and overhead hazards, with little room to get out of trouble.'],
+        ['Low-head dams', 'A small dam or weir with a powerful current recirculating below it that can trap a boat or a swimmer. Ask locals where they are.'],
+        ['Rapids and white water', 'Fast, broken water over rocks. Ask locals where they are if the area isn’t charted.'],
 ]
 
 export const RULE_TERMS: [string, string][] = [

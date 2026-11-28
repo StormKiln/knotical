@@ -1,6 +1,6 @@
 import type { Section } from './types'
 import { meta } from './meta'
-import { COLD_SHOCK, COLD_SURVIVAL, CO_POISONING, EXPLOSION_HAZARDS, FIRE_SOURCES, FLARE_TYPES, HYPOTHERMIA, SAFE_RULES } from './terms'
+import { COLD_SHOCK, COLD_SURVIVAL, CO_POISONING, EXPLOSION_HAZARDS, FIRE_SOURCES, FLARE_TYPES, HYPOTHERMIA, LOCAL_HAZARDS, SAFE_RULES } from './terms'
 import { Callout, Legend, Recall, Steps, Figure } from '../components/ui'
 import { ColdWaterTimeline } from '../components/widgets/Safety'
 import { FlareTypesFigure } from '../visuals/SafetyKit'
@@ -246,6 +246,23 @@ export const hazards: Section = {
       ),
     },
     {
+      id: 'local',
+      title: 'Avoiding local hazards',
+      body: (
+        <>
+          <p>Being prepared is more than having a boat that works. Before you go, find out what the water you’re heading into can do to you: what’s overhead, what’s underneath, and what the water and wind do there.</p>
+          <Recall title="Hazards to look out for: how many can you name?" items={LOCAL_HAZARDS.map(([hazard]) => hazard)} />
+          <Legend items={LOCAL_HAZARDS} />
+          <p>
+            <strong>Where to find out:</strong> the <strong>chart</strong> shows bridges and overhead clearances, power lines, underwater cables and shoals (see “Chart symbols” in the Charts section). Read it with the <strong>Sailing Directions</strong> for the area. <strong>Tide tables</strong> and <strong>current atlases</strong> give water levels, the times of low, slack and high water, and which way the current flows. For local winds, check the forecast (see the Weather section) and keep watching the sky. Where there’s no chart, talk to <strong>local residents</strong> who know the water: they can point out low-head dams, rapids and white water, local winds and currents, and places where waves build quickly.
+          </p>
+          <Callout tone="local" title="Around Ottawa">
+            <p>Low-head dams and weirs on the Rideau and Ottawa rivers are the real local case. From upstream they can look like a harmless step in the water, but the current recirculating below one can hold a boat or a swimmer. Keep well clear and follow the posted signs and booms.</p>
+          </Callout>
+        </>
+      ),
+    },
+    {
       id: 'compass',
       title: 'Compass, radar reflector, power lines and divers',
       body: (
@@ -257,9 +274,15 @@ export const hazards: Section = {
             <strong>Deviation card:</strong> the boat’s own engine, wiring and metal pull the compass off by an amount that changes with heading. That error is called deviation, and a deviation card lists it heading by heading. Keep a current one aboard, and check it again whenever you install new equipment near the compass.
           </p>
           <p>
-            <strong>Radar reflector:</strong> fibreglass sailboats barely show up on a ship’s radar. A reflector makes you a bigger target, especially in fog, rain or at night. Mount it as high as possible and the right way up: your Section II slides say at least <strong>4 m</strong> above the deck, in the <strong>catch-rain</strong> position (an open corner facing up, as if to catch rain, not balanced on a point). On a small boat a sectional panel type works best, and it folds flat when not in use. Limitations: small reflectors give a weak return, heeling and sea clutter reduce it, and it never guarantees you’ve been seen, so keep a lookout anyway.
+            <strong>Radar reflector:</strong> make your boat visible to avoid collisions. Fibreglass sailboats barely show up on a ship’s radar; a reflector makes you a bigger target, especially in fog, rain or at night. Mount it as high as possible and the right way up: your Section II slides say at least <strong>4 m</strong> above the deck, and your Section III slides at least 4 m off the water; either way, higher is better. Mount it in the <strong>catch-rain</strong> position (an open corner facing up, as if to catch rain, not balanced on a point). An <strong>octahedral</strong> reflector works much better than the tubular type, and on a small boat your Section II slides recommend a sectional panel type that folds flat when not in use.
           </p>
           <RadarReflector />
+          <p>
+            <strong>Its limits:</strong> use one, but don’t depend on it blindly. A wet sail in front of it can block it. Rough seas, heavy weather or a badly tuned radar set give a poor echo or none, small reflectors give a weak return, and heeling reduces it.
+          </p>
+          <Callout tone="warn" title="Radar doesn’t mean they see you">
+            <p>A ship’s radar beam is very narrow vertically, so close to a large ship you can be under the beam: it “looks over” you. And a ship having radar doesn’t mean it sees you: no one may be watching it, or the set may be off or badly tuned. Like GPS and other electronics, a reflector is a good aid, but it never replaces a proper lookout and early, substantial action to keep clear.</p>
+          </Callout>
           <p>
             <strong>Overhead power lines:</strong> the chief danger is electrocution. Current can arc across a gap without the mast touching. Know your mast height (including antennas), check the charted clearance, and take extra care with the mast up at ramps and in yards.
           </p>
@@ -318,6 +341,13 @@ export const hazards: Section = {
         num('How long should you ventilate (run the blower) after refuelling before starting a gas engine?', 4, 'minutes', 'At least 4 minutes, then sniff the bilge. If you smell gasoline, don’t start.', 0),
         mc('Why keep the fuel nozzle touching the fill pipe while filling, as shown?', 'To prevent a static spark', ['To fill faster', 'To stop water getting in', 'To measure how much fuel went in'], 'Metal-to-metal contact grounds the nozzle so static electricity can’t build up and spark in the fuel vapour.', { type: 'refuel', step: 4 }),
         mc('The boat is closed up for refuelling, as shown. Why are the hatches and ports shut?', 'So fuel vapour can’t get below', ['So the fuel stays cool in the tank', 'So the blower can pull air from the dock', 'So static can’t build up in the cabin'], 'Gasoline vapour is heavier than air and would flow below and settle in the bilge. Open everything up again and ventilate after fuelling.', { type: 'refuel', step: 2 }),
+      ]),
+      ...inLesson('local', [
+        mc('What makes a low-head dam so dangerous?', 'The current recirculating below it can trap a boat or a swimmer', ['Its tall concrete wall is hard to see in fog', 'It drains the water so fast the river runs dry below it', 'It blocks VHF signals along that stretch of river'], 'From upstream it can look like a harmless step in the water, but the current circulating back below it can hold a boat or swimmer. Find out where they are and keep well clear.'),
+        fill('Which publication gives the times of high, low and slack water for a port?', ['tide tables', 'tide table', 'canadian tide and current tables', 'tide and current tables', 'tables'], 'Tide tables give water levels and the times of high and low water; current atlases show the direction and strength of the flow. Read the chart together with the Sailing Directions.', 'Publication'),
+        mc('You’re heading into an area with no marine chart. Who can best tell you about low-head dams, rapids and local winds?', 'Local residents who know the water', ['The nearest Coast Guard radio station', 'The marina where you launched, far downstream', 'Nobody: uncharted water has no hazards worth knowing'], 'Where there’s no chart, people who know the water can point out low-head dams, rapids and white water, local winds and currents, and places where waves build quickly.'),
+        tf('Swimming areas are no concern for a small, slow boat such as a canoe.', false, 'Keep clear of swimming areas: even a canoe can injure a swimmer.'),
+        fill('Name one local hazard to plan around before you head out.', ['overhead obstacles', 'overhead hazards', 'bridges', 'low bridges', 'power lines', 'overhead power lines', 'underwater cables', 'submarine cables', 'cables', 'shoals', 'shoaling', 'shoaling waves', 'large waves', 'tides', 'currents', 'tides and currents', 'sudden winds', 'outflow winds', 'local winds', 'swimming areas', 'swimmers', 'too close to shore', 'boating too close to shore', 'low head dams', 'low head dam', 'dams', 'weirs', 'rapids', 'white water', 'whitewater', 'rapids and white water'], 'Your Section III slides list: overhead obstacles and bridges, power lines, underwater cables, shoals and shoaling waves, tides and currents, sudden and outflow winds, swimming areas, being too close to shore, low-head dams, and rapids and white water.', 'One hazard'),
       ]),
       ...inLesson('compass', [
         multiFrom('Which should be kept away from the compass? (Select all that apply.)', ['Mobile phones', 'Steel tools and knives', 'Speakers', 'Drink cans'], ['A paper chart', 'A wooden pencil', 'A plastic water bottle'], 'Anything magnetic, metallic (steel) or electrical deflects the compass. Paper, wood and plastic are fine.'),
@@ -379,7 +409,10 @@ export const distress: Section = {
           <FlareTypesFigure />
           <Legend items={FLARE_TYPES} />
           <p>
-            <strong>Launching safely:</strong> read the instructions before you need them. Use flares only when a boat or aircraft is likely to see them. Hold them at arm’s length, downwind and over the leeward side, pointing away from yourself, the boat and the sails. Never point one at people or aircraft. Don’t put expired flares in the garbage or the water; ask a retailer, your local fire department or police how to dispose of them.
+            <strong>Launching safely:</strong> read the instructions before you need them. Use flares only when a boat or aircraft is likely to see them. Hold hand-held and smoke flares at arm’s length, downwind and over the leeward side, pointing away from yourself, the boat and the sails, and don’t look straight at a burning flare. Never point one at people or aircraft. Firing a flare when you aren’t in distress is prohibited by the Collision Regulations.
+          </p>
+          <p>
+            <strong>Storing and carrying flares:</strong> keep them in a cool, dry place in a watertight container, where you can reach them quickly in an emergency. They’re valid for <strong>4 years</strong> from the date of manufacture stamped on each flare. Don’t put expired flares in the garbage or the water: handle them with care and ask your local fire department, the police or a Transport Canada Centre (or the retailer) how to dispose of them.
           </p>
           <Recall
             title="Recognized distress signals: how many can you name?"
@@ -436,7 +469,7 @@ export const distress: Section = {
         mc('Which flare is best for showing a nearby rescuer exactly where you are?', 'Type C (hand-held)', ['Type A (rocket parachute)', 'Type D (smoke) at night', 'None; flares only work far away'], 'A hand-held flare burns at your position, so a nearby boat or aircraft can home in on you. Aerial flares (A, B) attract attention from farther away.'),
         mc('How should a hand-held flare be held?', 'At arm’s length, downwind, over the leeward side', ['Over the windward side, held high above your head', 'Low inside the cockpit, sheltered from the wind', 'Pointed straight down at the water to stay safe'], 'Downwind and over the leeward side, so hot slag and smoke blow away from you, the boat and the sails.'),
         multiFrom('Which are safe practices when launching flares? (Select all that apply.)', ['Read the instructions before you need them', 'Fire only when a boat or aircraft is likely to see them', 'Hold at arm’s length, downwind, over the leeward side', 'Never point one at people or aircraft'], ['Fire them all at once for a bigger signal', 'Hold it over the windward side', 'Test-fire one at the dock'], 'Know how they work in advance, fire when someone is likely to see them, hold them downwind and away from yourself, the boat and the sails, and never aim at anyone.'),
-        tf('Expired flares can be thrown in the garbage or the water.', false, 'Never. Ask a retailer, your local fire department or police how to dispose of them safely.'),
+        tf('Expired flares can be thrown in the garbage or the water.', false, 'Never. Ask your local fire department, the police, a Transport Canada Centre or the retailer how to dispose of them safely.'),
         multiFrom('Which of these are recognized distress signals? (Select all that apply.)', ['Slowly raising and lowering outstretched arms', 'Continuous sounding of a fog horn', 'Orange smoke', 'SOS by flashlight', 'Mayday on VHF channel 16', 'A square flag with a ball above or below it'], ['Waving a white towel overhead quickly', 'Flying the burgee upside down', 'Three short horn blasts', 'One prolonged blast every two minutes'], 'Recognized signals include Mayday, red flares, orange smoke, slowly raising and lowering the arms, continuous sounding of a fog signal, SOS by light or sound, flames on the vessel, the square flag and ball, the orange sheet with black square and circle, and EPIRB/PLB/DSC alerts. Three short blasts means operating astern propulsion; one prolonged every two minutes is a fog signal.'),
         mc('A boat is flying an orange sheet showing a black square and a black circle. What does it mean?', 'It is in distress and needs help', ['It is racing and has right of way', 'It has a diver down; keep clear', 'It is at anchor in a channel'], 'The orange flag or sheet with a black square and circle is a recognized distress signal, visible from the air.'),
         fill('What is the international voice distress call, used on VHF channel 16 for grave and imminent danger?', ['mayday', 'mayday mayday mayday', 'may day'], 'Mayday (repeated three times) is for grave and imminent danger. Pan-Pan is urgency and Sécurité is a safety message.', 'The call'),

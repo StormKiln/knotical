@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { Link } from 'react-router-dom'
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-motion'
 import confetti from 'canvas-confetti'
 import type { Question } from './types'
 import { QuestionView, answerText, type Answer } from './QuestionView'
 import { PASS } from '../lib/progress'
+import { SECTIONS } from '../content'
+import type { Section } from '../content/types'
 
 interface Props {
   questions: Question[]
@@ -18,6 +21,28 @@ interface Props {
 const RIGHT = ['Right on.', 'Nailed it.', 'Spot on.', 'Correct.', 'That’s it.', 'Well sailed.']
 const WRONG = ['Not quite.', 'Close, but no.', 'Not this time.', 'Missed that one.']
 
+const sectionOf = (q: Question): Section | undefined => (q.source ? SECTIONS.find(s => s.bank === q.source) : undefined)
+
+/** Where to send a student who missed `q`: its section, and the exact lesson when the question names one. */
+function lessonTarget(q: Question) {
+  const section = sectionOf(q)
+  if (!section) return null
+  const lesson = q.lesson ? section.lessons.find(l => l.id === q.lesson) : undefined
+  return { section, lesson, to: { pathname: `/s/${section.id}`, search: lesson ? `?lesson=${lesson.id}` : '' } }
+}
+
+function ReviewLink({ q, className = '' }: { q: Question; className?: string }) {
+  const t = lessonTarget(q)
+  if (!t) return null
+  return (
+    <Link className={`review-link ${className}`} to={t.to}>
+      Review this lesson
+      <span className="review-link-where">{t.lesson ? t.lesson.title : t.section.short}</span>
+      <span aria-hidden>→</span>
+    </Link>
+  )
+}
+
 export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, backLabel, onBack }: Props) {
   const [i, setI] = useState(0)
   const [answers, setAnswers] = useState<(Answer | null)[]>(() => questions.map(() => null))
@@ -29,7 +54,8 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
   const score = answers.filter(x => x?.correct).length
   const pct = Math.round((score / questions.length) * 100)
 
-  const answer = (ans: Answer) => setAnswers(s => s.map((x, j) => (j === i ? ans : x)))
+  // the first answer to a question stands, even if a second click lands before the UI locks
+  const answer = (ans: Answer) => setAnswers(s => s.map((x, j) => (j === i ? (x ?? ans) : x)))
   const next = () => {
     if (i + 1 >= questions.length) {
       setDone(true)
@@ -50,90 +76,142 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
   if (done) {
     const missed = questions.map((qq, j) => ({ q: qq, a: answers[j] })).filter(x => !x.a?.correct)
     const pass = pct >= PASS
+    // group misses by section (in course order) so students know what to reread
+    const groups = SECTIONS.map(sec => ({ sec, items: missed.filter(m => sectionOf(m.q) === sec) })).filter(g => g.items.length > 0)
+    const loose = missed.filter(m => !sectionOf(m.q))
     return (
-      <div className="results" ref={top}>
-        <div className={`results-head ${pass ? 'pass' : 'fail'}`}>
-          <ScoreRing pct={pct} />
-          <div>
-            <p className="results-title">{pass ? 'Passed' : 'Keep practising'}</p>
-            <p>
-              {score} of {questions.length} correct. The written exam pass mark is {PASS}%.
-            </p>
+      <MotionConfig reducedMotion="user">
+        <div className="results" ref={top}>
+          <motion.div className={`results-head ${pass ? 'pass' : 'fail'}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+            <ScoreRing pct={pct} reduce={!!reduce} />
+            <div>
+              <p className="results-title">{pass ? 'Passed' : 'Keep practising'}</p>
+              <p>
+                {score} of {questions.length} correct. The written exam pass mark is {PASS}%.
+              </p>
+            </div>
+          </motion.div>
+          {missed.length > 0 && (
+            <div className="review">
+              {groups.length > 0 && (
+                <motion.div className="reread" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
+                  <p className="review-title">Reread these lessons</p>
+                  <ul className="reread-list">
+                    {groups.map(({ sec, items }) => (
+                      <li key={sec.id}>
+                        <Link className="reread-chip" to={`/s/${sec.id}`}>
+                          <span className="reread-n">{items.length}</span>
+                          <span>
+                            {sec.title}
+                            <span className="reread-sub">
+                              {items.length} missed
+                            </span>
+                          </span>
+                          <span aria-hidden>→</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </motion.div>
+              )}
+              <p className="review-title">Review what you missed</p>
+              {[...groups.map(g => ({ key: g.sec.id, title: groups.length > 1 || loose.length ? g.sec.title : null, items: g.items })), ...(loose.length ? [{ key: 'other', title: 'Other', items: loose }] : [])].map(g => (
+                <section key={g.key} className="review-group">
+                  {g.title && <h3 className="review-group-title">{g.title}</h3>}
+                  {g.items.map(({ q: mq, a: ma }, k) => (
+                    <motion.div key={k} className="review-item" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 + Math.min(k, 6) * 0.05 }}>
+                      <p className="review-q">{mq.prompt}</p>
+                      <p className="review-a">
+                        <span className="label-wrong">You said</span> {ma?.given ?? '(skipped)'}
+                      </p>
+                      <p className="review-a">
+                        <span className="label-right">Answer</span> {answerText(mq)}
+                      </p>
+                      {mq.explain && (
+                        <p className="review-x">
+                          <span className="why-label">Why</span> {mq.explain}
+                        </p>
+                      )}
+                      <ReviewLink q={mq} />
+                    </motion.div>
+                  ))}
+                </section>
+              ))}
+            </div>
+          )}
+          <div className="results-actions">
+            <button className="btn" onClick={onRestart}>
+              New quiz, fresh questions
+            </button>
+            <button className="btn-ghost" onClick={onBack}>
+              {backLabel}
+            </button>
           </div>
         </div>
-        {missed.length > 0 && (
-          <div className="review">
-            <p className="review-title">Review what you missed</p>
-            {missed.map(({ q: mq, a: ma }, k) => (
-              <div key={k} className="review-item">
-                <p className="review-q">{mq.prompt}</p>
-                <p className="review-a">
-                  <span className="label-wrong">You said</span> {ma?.given ?? '(skipped)'}
-                </p>
-                <p className="review-a">
-                  <span className="label-right">Answer</span> {answerText(mq)}
-                </p>
-                {mq.explain && <p className="review-x">{mq.explain}</p>}
-              </div>
-            ))}
-          </div>
-        )}
-        <div className="results-actions">
-          <button className="btn" onClick={onRestart}>
-            New quiz, fresh questions
-          </button>
-          <button className="btn-ghost" onClick={onBack}>
-            {backLabel}
-          </button>
-        </div>
-      </div>
+      </MotionConfig>
     )
   }
 
   const showFeedback = !!a && !deferFeedback
   return (
-    <div className="runner" ref={top}>
-      <Passage total={questions.length} index={i} answers={answers} deferFeedback={deferFeedback} />
-      <AnimatePresence mode="wait">
-        <motion.div key={i} className="q-card" initial={reduce ? false : { opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={reduce ? undefined : { opacity: 0, x: -30 }} transition={{ duration: 0.22 }}>
-          <p className="q-count">
-            Question {i + 1} of {questions.length}
-          </p>
-          <QuestionView key={i} q={q} locked={!!a} reveal={showFeedback} onAnswer={answer} />
-          <AnimatePresence>
-            {showFeedback && (
-              <motion.div className={`feedback ${a!.correct ? 'ok' : 'no'}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} role="status">
-                <p className="verdict">{a!.correct ? RIGHT[i % RIGHT.length] : WRONG[i % WRONG.length]}</p>
-                {!a!.correct && q.kind !== 'mcq' && q.kind !== 'tf' && (
-                  <p>
-                    <strong>Answer:</strong> {answerText(q)}
-                  </p>
+    <MotionConfig reducedMotion="user">
+      <div className="runner" ref={top}>
+        <Passage total={questions.length} index={i} answers={answers} deferFeedback={deferFeedback} />
+        <AnimatePresence mode="wait">
+          <motion.div key={i} className="q-card" initial={reduce ? false : { opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={reduce ? undefined : { opacity: 0, x: -30 }} transition={{ duration: 0.22 }}>
+            <p className="q-count">
+              Question {i + 1} of {questions.length}
+            </p>
+            <QuestionView key={i} q={q} locked={!!a} reveal={showFeedback} onAnswer={answer} focusPrompt={i > 0} />
+            {/* the live region exists before its content, so screen readers announce the verdict */}
+            <div role="status" aria-live="polite">
+              <AnimatePresence>
+                {showFeedback && (
+                  <motion.div className={`feedback ${a!.correct ? 'ok' : 'no'}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+                    <p className="verdict">{a!.correct ? RIGHT[i % RIGHT.length] : WRONG[i % WRONG.length]}</p>
+                    {!a!.correct && q.kind !== 'mcq' && q.kind !== 'tf' && (
+                      <p>
+                        <strong>Answer:</strong> {answerText(q)}
+                      </p>
+                    )}
+                    {q.explain && (
+                      <motion.p className="why" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.12 }}>
+                        <span className="why-label">Why</span> {q.explain}
+                      </motion.p>
+                    )}
+                    {!a!.correct && <ReviewLink q={q} className="in-feedback" />}
+                  </motion.div>
                 )}
-                {q.explain && <p>{q.explain}</p>}
-              </motion.div>
+              </AnimatePresence>
+            </div>
+            {a && (
+              <button className="btn next" onClick={next} autoFocus>
+                {i + 1 >= questions.length ? 'See results' : 'Next question'}
+              </button>
             )}
-          </AnimatePresence>
-          {a && (
-            <button className="btn next" onClick={next} autoFocus>
-              {i + 1 >= questions.length ? 'See results' : 'Next question'}
-            </button>
-          )}
-        </motion.div>
-      </AnimatePresence>
-    </div>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </MotionConfig>
   )
 }
 
-/** Progress shown as a channel of buoys; the boat advances as you answer. */
+/**
+ * Progress shown as a channel of buoys; the boat advances as you answer.
+ * Buoys are neutral until answered, then show a tick or a cross as well as a colour.
+ */
 function Passage({ total, index, answers, deferFeedback }: { total: number; index: number; answers: (Answer | null)[]; deferFeedback?: boolean }) {
   const w = 100 / total
+  const answered = answers.filter(Boolean).length
+  const reduce = useReducedMotion()
   return (
-    <div className="passage" aria-label={`Question ${index + 1} of ${total}`}>
+    <div className="passage" role="img" aria-label={`Question ${index + 1} of ${total}, ${answered} answered`}>
       <div className="passage-track">
-        {answers.map((a, j) => (
-          <span key={j} className={`passage-mark ${j % 2 ? 'red' : 'green'}${a ? (deferFeedback ? ' done' : a.correct ? ' ok' : ' no') : ''}${j === index ? ' here' : ''}`} style={{ left: `${(j + 0.5) * w}%` }} />
-        ))}
-        <motion.span className="passage-boat" animate={{ left: `${(index + 0.5) * w}%` }} transition={{ type: 'spring', stiffness: 120, damping: 18 }}>
+        {answers.map((a, j) => {
+          const state = !a ? 'pending' : deferFeedback ? 'done' : a.correct ? 'ok' : 'no'
+          return <span key={j} className={`passage-mark ${state}${j === index ? ' here' : ''}`} style={{ left: `${(j + 0.5) * w}%` }} />
+        })}
+        <motion.span className="passage-boat" animate={{ left: `${(index + 0.5) * w}%` }} transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 120, damping: 18 }}>
           <svg viewBox="-12 -14 24 24" width="26" height="26" aria-hidden>
             <path d="M-10 4 L10 4 L7 9 L-7 9 Z" fill="#0f3a5c" />
             <path d="M-1 -12 L-1 3 L-9 3 Z" fill="#fff" stroke="#0f3a5c" strokeWidth="1.2" />
@@ -145,13 +223,13 @@ function Passage({ total, index, answers, deferFeedback }: { total: number; inde
   )
 }
 
-function ScoreRing({ pct }: { pct: number }) {
+function ScoreRing({ pct, reduce }: { pct: number; reduce: boolean }) {
   const r = 42
   const c = 2 * Math.PI * r
   return (
     <svg viewBox="0 0 100 100" width="110" height="110" className="score-ring" role="img" aria-label={`${pct} percent`}>
       <circle cx="50" cy="50" r={r} fill="none" stroke="#dbe6ee" strokeWidth="9" />
-      <motion.circle cx="50" cy="50" r={r} fill="none" stroke={pct >= PASS ? '#1f8a4c' : '#d2232a'} strokeWidth="9" strokeLinecap="round" strokeDasharray={c} initial={{ strokeDashoffset: c }} animate={{ strokeDashoffset: c * (1 - pct / 100) }} transition={{ duration: 1.1, ease: 'easeOut' }} transform="rotate(-90 50 50)" />
+      <motion.circle cx="50" cy="50" r={r} fill="none" stroke={pct >= PASS ? '#1f8a4c' : '#d2232a'} strokeWidth="9" strokeLinecap="round" strokeDasharray={c} initial={{ strokeDashoffset: c }} animate={{ strokeDashoffset: c * (1 - pct / 100) }} transition={{ duration: reduce ? 0 : 1.1, ease: 'easeOut' }} transform="rotate(-90 50 50)" />
       <text x="50" y="57" textAnchor="middle" fontSize="22" fontWeight="700" fill="#0f3a5c" fontFamily="IBM Plex Sans Condensed">
         {pct}%
       </text>

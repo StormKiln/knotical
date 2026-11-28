@@ -1,0 +1,238 @@
+// @vitest-environment jsdom
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
+import { QuizRunner } from './QuizRunner'
+import { SECTIONS } from '../content'
+import type { Question } from './types'
+
+vi.mock('canvas-confetti', () => ({ default: vi.fn() }))
+
+beforeAll(() => {
+  // jsdom lacks these
+  Element.prototype.scrollIntoView = vi.fn()
+  window.matchMedia ??= ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false })) as unknown as typeof window.matchMedia
+})
+afterEach(cleanup)
+
+const [A, B] = SECTIONS
+const mcq = (prompt: string, over: Partial<Question> = {}): Question => ({ kind: 'mcq', prompt, options: ['right', 'wrong one', 'wrong two'], answer: 0, source: A.bank, ...over }) as Question
+
+function setup(questions: Question[], props: Partial<React.ComponentProps<typeof QuizRunner>> = {}) {
+  const onFinish = vi.fn()
+  const user = userEvent.setup()
+  render(
+    <MemoryRouter>
+      <QuizRunner questions={questions} onFinish={onFinish} onRestart={() => {}} backLabel="Back" onBack={() => {}} {...props} />
+    </MemoryRouter>,
+  )
+  return { user, onFinish }
+}
+
+const marks = () => [...document.querySelectorAll('.passage-mark')].map(m => [...m.classList].find(c => ['pending', 'ok', 'no', 'done'].includes(c)))
+
+describe('progress track (issue #9)', () => {
+  it('is neutral before anything is answered', () => {
+    setup([mcq('Q1'), mcq('Q2'), mcq('Q3')])
+    expect(marks()).toEqual(['pending', 'pending', 'pending'])
+  })
+
+  it('marks each answered position correct or incorrect, with a glyph as well as a colour', async () => {
+    const { user } = setup([mcq('Q1'), mcq('Q2'), mcq('Q3')])
+    await user.click(screen.getByRole('radio', { name: /right/ }))
+    expect(marks()).toEqual(['ok', 'pending', 'pending'])
+    await user.click(screen.getByRole('button', { name: 'Next question' }))
+    await screen.findByText('Q2')
+    await user.click(screen.getByRole('radio', { name: /wrong one/ }))
+    expect(marks()).toEqual(['ok', 'no', 'pending'])
+  })
+
+  it('does not reveal right or wrong in deferred-feedback (exam) mode', async () => {
+    const { user } = setup([mcq('Q1'), mcq('Q2')], { deferFeedback: true })
+    await user.click(screen.getByRole('radio', { name: /wrong one/ }))
+    expect(marks()).toEqual(['done', 'pending'])
+    expect(screen.queryByText('Why')).toBeNull()
+  })
+})
+
+describe('feedback (issue #3)', () => {
+  it('shows nothing before answering, then the explanation and a lesson link for a miss', async () => {
+    const { user } = setup([mcq('Q1', { explain: 'Because reasons.' })])
+    expect(screen.queryByText(/Because reasons/)).toBeNull()
+    expect(screen.queryByRole('link', { name: /Review this lesson/ })).toBeNull()
+    await user.click(screen.getByRole('radio', { name: /wrong one/ }))
+    expect(screen.getByText(/Because reasons/)).toBeTruthy()
+    const link = screen.getByRole('link', { name: /Review this lesson/ })
+    expect(link.getAttribute('href')).toBe(`/s/${A.id}`)
+  })
+
+  it('shows the explanation for a correct answer but no review link', async () => {
+    const { user } = setup([mcq('Q1', { explain: 'Because reasons.' })])
+    await user.click(screen.getByRole('radio', { name: /^right$/ }))
+    expect(screen.getByText(/Because reasons/)).toBeTruthy()
+    expect(screen.queryByRole('link', { name: /Review this lesson/ })).toBeNull()
+  })
+
+  it('shows the lesson title and deep-links when the question names a lesson', async () => {
+    const lesson = A.lessons[1] ?? A.lessons[0]
+    const { user } = setup([mcq('Q1', { lesson: lesson.id })])
+    await user.click(screen.getByRole('radio', { name: /wrong one/ }))
+    const link = screen.getByRole('link', { name: /Review this lesson/ })
+    expect(link.textContent).toContain(lesson.title)
+    expect(link.getAttribute('href')).toBe(`/s/${A.id}?lesson=${lesson.id}`)
+  })
+
+  it('has a live region in place before the verdict arrives', () => {
+    setup([mcq('Q1')])
+    expect(document.querySelector('[role="status"][aria-live="polite"]')).not.toBeNull()
+  })
+})
+
+describe('results (issue #3)', () => {
+  async function finish(qs: Question[], picks: RegExp[]) {
+    const { user, onFinish } = setup(qs)
+    for (const [i, p] of picks.entries()) {
+      await screen.findByText(qs[i].prompt)
+      await user.click(screen.getByRole('radio', { name: p }))
+      await user.click(screen.getByRole('button', { name: i === qs.length - 1 ? 'See results' : 'Next question' }))
+    }
+    return { user, onFinish }
+  }
+
+  it('groups missed questions by section, with explanations and links, and reports the score', async () => {
+    const qs = [mcq('Q-A1', { explain: 'Why A1' }), mcq('Q-B1', { source: B.bank }), mcq('Q-A2'), mcq('Q-B2', { source: B.bank })]
+    const { onFinish } = await finish(qs, [/wrong one/, /wrong one/, /^right$/, /^right$/])
+    expect(onFinish).toHaveBeenCalledWith(50)
+    const reread = document.querySelector('.reread')!
+    const chips = within(reread as HTMLElement).getAllByRole('link')
+    expect(chips.map(c => c.getAttribute('href'))).toEqual([`/s/${A.id}`, `/s/${B.id}`])
+    expect(chips[0].textContent).toContain(A.title)
+    expect(chips[0].textContent).toContain('1 missed')
+    const groups = [...document.querySelectorAll('.review-group')]
+    expect(groups.map(g => g.querySelector('h3')?.textContent)).toEqual([A.title, B.title])
+    expect(groups[0].textContent).toContain('Q-A1')
+    expect(groups[0].textContent).toContain('Why A1')
+    expect(groups[0].textContent).not.toContain('Q-B1')
+    expect(within(groups[1] as HTMLElement).getByRole('link', { name: /Review this lesson/ }).getAttribute('href')).toBe(`/s/${B.id}`)
+  })
+
+  it('omits the review block when nothing was missed', async () => {
+    await finish([mcq('Q1')], [/^right$/])
+    expect(screen.getByText('Passed')).toBeTruthy()
+    expect(document.querySelector('.review')).toBeNull()
+  })
+})
+
+describe('focus and state between questions', () => {
+  it('moves focus to the new question and starts it fresh', async () => {
+    const { user } = setup([mcq('First question'), mcq('Second question')])
+    await user.click(screen.getByRole('radio', { name: /wrong one/ }))
+    await user.click(screen.getByRole('button', { name: 'Next question' }))
+    const prompt = await screen.findByText('Second question')
+    await vi.waitFor(() => expect(document.activeElement).toBe(prompt))
+    for (const r of screen.getAllByRole('radio')) {
+      expect(r.getAttribute('aria-checked')).toBe('false')
+      expect((r as HTMLButtonElement).disabled).toBe(false)
+    }
+    expect(screen.queryByText('Not quite.')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Next question' })).toBeNull()
+  })
+
+  it('moves focus to Next after answering, so Enter continues', async () => {
+    const { user } = setup([mcq('Q1'), mcq('Q2')])
+    await user.click(screen.getByRole('radio', { name: /right/ }))
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Next question' }))
+  })
+
+  it('keeps the first answer if a second click lands before the card locks', () => {
+    const { onFinish } = setup([mcq('Q1')])
+    const [right, wrong] = [screen.getByRole('radio', { name: /^right$/ }), screen.getByRole('radio', { name: /wrong one/ })]
+    fireEvent.click(wrong)
+    fireEvent.click(right)
+    fireEvent.click(screen.getByRole('button', { name: 'See results' }))
+    expect(onFinish).toHaveBeenCalledWith(0)
+  })
+})
+
+describe('keyboard operation', () => {
+  const order: Question = { kind: 'order', prompt: 'Order these', items: ['one', 'two', 'three'], source: A.bank }
+
+  it('reorders with the arrow buttons from the keyboard and keeps focus on the moved item', async () => {
+    const { user } = setup([order])
+    const texts = () => [...document.querySelectorAll('.order-text')].map(e => e.textContent)
+    // find the item that is not already first and walk it to the top using only the keyboard
+    const start = texts()
+    const target = start[start.length - 1]!
+    const up = () => screen.getByRole('button', { name: `Move “${target}” up` }) as HTMLButtonElement
+    up().focus()
+    for (let n = 0; n < 5 && texts()[0] !== target; n++) {
+      await user.keyboard('{Enter}')
+      await vi.waitFor(() => expect(document.activeElement).not.toBe(document.body))
+    }
+    expect(texts()[0]).toBe(target)
+    expect(document.activeElement?.getAttribute('data-item')).toBe(target)
+    expect(document.querySelector('[role="status"]')).not.toBeNull()
+  })
+
+  it('names the item in every arrow button', () => {
+    setup([order])
+    for (const t of order.items) {
+      expect(screen.getByRole('button', { name: `Move “${t}” up` })).toBeTruthy()
+      expect(screen.getByRole('button', { name: `Move “${t}” down` })).toBeTruthy()
+    }
+  })
+
+  it('checks a correctly ordered list', async () => {
+    const { user } = setup([{ ...order, items: ['a', 'b'] }])
+    const texts = () => [...document.querySelectorAll('.order-text')].map(e => e.textContent)
+    if (texts()[0] !== 'a') await user.click(screen.getByRole('button', { name: 'Move “a” up' }))
+    await user.click(screen.getByRole('button', { name: 'Check order' }))
+    expect(screen.getByText(/Right on|Nailed|Spot on|Correct|That’s it|Well sailed/)).toBeTruthy()
+  })
+
+  it('completes a matching question using only buttons', async () => {
+    const q: Question = { kind: 'match', prompt: 'Match', pairs: [['L1', 'R1'], ['L2', 'R2']], source: A.bank }
+    const { user } = setup([q])
+    const check = screen.getByRole('button', { name: 'Check answer' }) as HTMLButtonElement
+    expect(check.disabled).toBe(true)
+    for (const [l, r] of [['L1', 'R1'], ['L2', 'R2']]) {
+      const left = screen.getByRole('button', { name: l })
+      await user.click(left)
+      expect(left.getAttribute('aria-pressed')).toBe('true')
+      await user.click(screen.getByRole('button', { name: r }))
+    }
+    expect(check.disabled).toBe(false)
+    await user.click(check)
+    expect(screen.getByRole('status').textContent).toMatch(/\w/)
+    expect(document.querySelector('.feedback.ok')).not.toBeNull()
+  })
+
+  it('answers a hotspot question from a list when the diagram is not usable', async () => {
+    const q: Question = { kind: 'hotspot', prompt: 'Tap the bow', target: 'bow', source: A.bank }
+    const { user } = setup([q])
+    const select = screen.getByLabelText('Or choose from a list')
+    const go = screen.getByRole('button', { name: 'Check answer' }) as HTMLButtonElement
+    expect(go.disabled).toBe(true)
+    await user.selectOptions(select, 'bow')
+    await user.click(go)
+    expect(document.querySelector('.feedback.ok')).not.toBeNull()
+  })
+
+  it('submits a fill answer with Enter', async () => {
+    const q: Question = { kind: 'fill', prompt: 'Name it', accept: ['bow'], source: A.bank }
+    const { user } = setup([q])
+    await user.type(screen.getByLabelText('Your answer'), 'The Bow.{Enter}')
+    expect(document.querySelector('.feedback.ok')).not.toBeNull()
+  })
+})
+
+describe('reduced motion', () => {
+  it('still renders the feedback in full when the user prefers reduced motion', async () => {
+    const mm = vi.spyOn(window, 'matchMedia').mockImplementation(q => ({ matches: /reduce/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false }) as MediaQueryList)
+    const { user } = setup([mcq('Q1', { explain: 'Because.' })])
+    await user.click(screen.getByRole('radio', { name: /wrong one/ }))
+    expect(screen.getByText(/Because/)).toBeTruthy()
+    mm.mockRestore()
+  })
+})

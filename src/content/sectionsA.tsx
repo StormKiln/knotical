@@ -6,7 +6,7 @@ import { AnatomyExplorer, PointsOfSailDial, TackGybeDemo } from '../components/w
 import { EquipmentChecklist } from '../components/widgets/Safety'
 import { PARTS, MORE_TERMS } from './parts'
 import { fill, glossary, list, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
-import { labelBoat, labelPoints, labelSail } from '../quiz/labels'
+import { labelBoat, labelPoints, labelRig, labelSail } from '../quiz/labels'
 import { pick, sample, coin } from '../lib/random'
 import type { BankItem, Question } from '../quiz/types'
 import { POINTS, headingFor, norm, pointOfSail, tackOf, twa } from '../visuals/sailing'
@@ -115,6 +115,7 @@ export const parts: Section = {
       ...inLesson('explore', Array.from({ length: 24 }, () => hotspot)),
       ...inLesson('explore', [labelBoat]),
       ...inLesson('sails', [labelSail]),
+      ...inLesson('rigging', [labelRig]),
       ...(() => {
         const items = glossary(PART_TERMS, {
           noun: 'part',
@@ -129,6 +130,9 @@ export const parts: Section = {
             ['Cringles', 'Reef points'],
             ['Hull', 'Keel'],
             ['Pintle', 'Gudgeon'],
+            ['Telltales', 'Shroud telltales'],
+            ['Stern', 'Transom'],
+            ['Deck', 'Foredeck', 'Toe rail'],
           ],
         })
         return tagGlossary(PART_TERMS, items, t => PART_LESSON[t], 'explore')

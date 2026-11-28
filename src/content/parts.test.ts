@@ -43,6 +43,13 @@ describe('boat diagram hotspots', () => {
     expect(Math.hypot(t.x - 436, t.y - 345)).toBeLessThan(22)
   })
 
+  it('has the course deck’s side-view parts, and tells the two kinds of telltale apart (#101, #118)', () => {
+    for (const id of ['toerail', 'transom', 'foredeck', 'shroudtelltales']) expect(at(id)).toBeTruthy()
+    expect(at('telltales').ask).not.toBe(at('shroudtelltales').ask)
+    // the transom dot sits on the drawn transom face (140,428)–(152,480), just aft of the stern dot
+    expect(toSegment(at('transom').x, at('transom').y, 140, 428, 161, 478)).toBeLessThan(8)
+  })
+
   it('gives the pintle and gudgeon their own dots', () => {
     expect(PARTS.some(p => p.id === 'gudgeons')).toBe(false)
     expect(Math.hypot(at('pintle').x - at('gudgeon').x, at('pintle').y - at('gudgeon').y)).toBeGreaterThan(40)

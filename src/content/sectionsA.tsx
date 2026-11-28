@@ -1,11 +1,11 @@
 import type { Section } from './types'
 import { meta } from './meta'
-import { DIRS, PFD_CARE, SAIL_TERMS } from './terms'
+import { DIRS, PFD_CARE, SAIL_ALIASES, SAIL_TERMS } from './terms'
 import { Callout, Figure, Legend, Recall, Steps } from '../components/ui'
 import { AnatomyExplorer, PointsOfSailDial, TackGybeDemo } from '../components/widgets/Sailing'
 import { EquipmentChecklist } from '../components/widgets/Safety'
 import { PARTS, MORE_TERMS } from './parts'
-import { fill, glossary, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
+import { fill, glossary, list, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
 import { labelBoat, labelPoints, labelSail } from '../quiz/labels'
 import { pick, sample, coin } from '../lib/random'
 import type { BankItem, Question } from '../quiz/types'
@@ -150,6 +150,7 @@ export const parts: Section = {
         mc('Battens are found along which edge of the sail?', 'Leech', ['Luff', 'Foot', 'Head'], 'Battens sit in pockets along the leech (back edge) to help it hold its shape.'),
       ]),
       ...inLesson('rigging', [
+        list('Name the three kinds of standing rigging that support the mast.', [['forestay', 'fore stay', 'headstay'], ['backstay', 'back stay'], ['shrouds', 'shroud']], 'The forestay runs from the masthead to the bow, the backstay to the stern, and the shrouds down each side to the deck. Together they hold the mast up; they stay fixed while you sail.', { noun: 'kind', key: 'standing-rigging-three' }),
         fill('Name the type of reefing: lower the mainsail partway, haul the luff and leech cringles down to the boom, and tie up the loose cloth.', ['jiffy reefing', 'slab reefing', 'jiffy', 'slab', 'jiffy slab reefing', 'jiffy (slab) reefing', 'jiffy or slab reefing', 'jiffy reef', 'slab reef'], 'Jiffy (slab) reefing. Roller reefing rolls the sail around a spar or stay instead; roller furling rolls a headsail around the forestay.', 'Type the kind of reefing'),
         mc('Which of these is standing rigging?', 'Shrouds', ['Halyards', 'Sheets', 'Outhaul'], 'Standing rigging is the fixed wire that holds the mast up: shrouds and stays. Halyards, sheets and the outhaul are running rigging, adjusted while sailing.'),
         mc('Which of these is running rigging?', 'Halyards', ['Forestay', 'Shrouds', 'Backstay'], 'Halyards raise the sails and are adjusted while sailing, so they are running rigging. Forestay, backstay and shrouds are standing rigging.'),
@@ -322,6 +323,7 @@ export const sailing: Section = {
         SAIL_TERMS,
         glossary(SAIL_TERMS, {
           noun: 'term',
+          aliases: SAIL_ALIASES,
           groups: [
             ['Running', 'Sailing by the lee'],
             ['Beating', 'Close-hauled', 'Tacking', 'On a tack'],

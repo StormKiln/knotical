@@ -84,6 +84,21 @@ export function CurrentGraph({ time, dst, onTime }: Props) {
       <Axis dst={dst} />
       <rect x={x(0)} y={PAD.t} width={x(1440) - x(0)} height={y(0) - PAD.t} fill="#1f8a4c" opacity=".07" />
       <rect x={x(0)} y={y(0)} width={x(1440) - x(0)} height={H - PAD.b - y(0)} fill="#d2232a" opacity=".06" />
+      {/* outside the table's turns an ebb is running, but the table gives no rate */}
+      {[
+        [0, from],
+        [to, 1440],
+      ].map(([a, b]) => (
+        <g key={a}>
+          <rect x={x(a)} y={PAD.t} width={x(b) - x(a)} height={H - PAD.t - PAD.b} fill="#c9d6df" opacity=".55" />
+          <text x={(x(a) + x(b)) / 2} y={y(-2)} textAnchor="middle" className="axis-label">
+            ebb
+          </text>
+          <text x={(x(a) + x(b)) / 2} y={y(-2) + 13} textAnchor="middle" className="axis-label">
+            (no rate)
+          </text>
+        </g>
+      ))}
       <text x={PAD.l + 6} y={PAD.t + 14} className="axis-label">
         Flood (+) 090°T
       </text>
@@ -96,21 +111,6 @@ export function CurrentGraph({ time, dst, onTime }: Props) {
           {r > 0 ? '+' : ''}
           {r}
         </text>
-      ))}
-      {/* outside the table's turns an ebb is running, but the table gives no rate */}
-      {[
-        [0, from],
-        [to, 1440],
-      ].map(([a, b]) => (
-        <g key={a}>
-          <rect x={x(a)} y={PAD.t} width={x(b) - x(a)} height={H - PAD.t - PAD.b} fill="#c9d6df" opacity=".55" />
-          <text x={(x(a) + x(b)) / 2} y={y(-5.5)} textAnchor="middle" className="axis-label">
-            ebb
-          </text>
-          <text x={(x(a) + x(b)) / 2} y={y(-5.5) + 13} textAnchor="middle" className="axis-label">
-            (no rate)
-          </text>
-        </g>
       ))}
       <path d={line} fill="none" stroke="#0f3a5c" strokeWidth="2.5" />
       {CURRENT.map(p => (

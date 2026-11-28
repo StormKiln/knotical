@@ -59,12 +59,22 @@ export function ChannelChart({ spec, size = 300 }: { spec: ChannelSpec; size?: n
       <DayTriangle x={168} y={214} />
       <Label x={168} y={236} t="R" />
       {/* bifurcation buoy */}
-      <g>
-        <path d="M122 168 L122 160 L130 150 L138 160 L138 168 Z" fill={bottom} stroke={C.ink} strokeWidth="1" />
-        <rect x="122" y="158" width="16" height="4" fill={mid} />
-        <path d="M122 158 L130 150 L138 158 Z" fill={top} stroke={C.ink} strokeWidth="1" />
-        <Label x={130} y={180} t={spec.bif} />
-      </g>
+      {/* red on top: a nun shape like a starboard hand buoy; green on top: a can like a port hand buoy */}
+      {spec.bif === 'RGR' ? (
+        <g>
+          <path d="M122 168 L122 160 L130 150 L138 160 L138 168 Z" fill={bottom} stroke={C.ink} strokeWidth="1" />
+          <rect x="122" y="158" width="16" height="4" fill={mid} />
+          <path d="M122 158 L130 150 L138 158 Z" fill={top} stroke={C.ink} strokeWidth="1" />
+        </g>
+      ) : (
+        <g>
+          <rect x="122" y="152" width="16" height="16" fill={bottom} stroke={C.ink} strokeWidth="1" />
+          <rect x="122" y="152" width="16" height="6" fill={top} />
+          <rect x="122" y="158" width="16" height="4" fill={mid} />
+          <rect x="122" y="152" width="16" height="16" fill="none" stroke={C.ink} strokeWidth="1" />
+        </g>
+      )}
+      <Label x={130} y={180} t={spec.bif} />
       {/* left branch */}
       <Can x={42} y={108} />
       <Label x={42} y={126} t="G" />

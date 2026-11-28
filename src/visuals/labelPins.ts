@@ -90,3 +90,6 @@ export const LIGHTS_LABEL_BOUNDS: Bounds = { x0: -200, y0: -200, x1: 200, y1: 20
 /** The label stage for the body: the body figure (viewBox 240 × 420) drawn centred in this box, under BODY_TOP of headroom. */
 export const BODY_BOUNDS: Bounds = { x0: 0, y0: 0, x1: 480, y1: 480 }
 export const BODY_TOP = 40
+
+/** The cloud atlas sky (see CloudAtlas, viewBox 0 0 880 600). */
+export const SKY_BOUNDS: Bounds = { x0: 0, y0: 0, x1: 880, y1: 600 }

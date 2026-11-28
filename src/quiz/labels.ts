@@ -16,6 +16,9 @@ import { NUMBERED_KIT } from '../visuals/SafetyKit'
 import { NOTICE_PARTS, PLATE_PARTS } from '../visuals/CapacityPlate'
 import { LIGHT_LABEL_PINS } from '../visuals/labelPins'
 import { region } from '../components/widgets/hypothermiaFacts'
+import { CLOUDS } from '../content/clouds'
+import { SKY_LAYOUT } from '../visuals/CloudAtlas'
+import { SKY_BOUNDS } from '../visuals/labelPins'
 
 /**
  * Generators for label-the-diagram questions, in the handout's exam format (Section A Q1 boat parts, A4 points of
@@ -454,4 +457,24 @@ export const bodyPinsPlaced = () => BODY_PINS.map(p => ({ id: p.id, ...bodyToSta
 export function labelBody(): Label {
   const pins: LabelPin[] = BODY_PINS.map(p => ({ id: p.id, accept: p.accept, def: region(p.id).explore, ...bodyToStage(...p.at), dir: p.dir }))
   return build('body', 'label:body', 'Name each numbered area of the body. Three of them are the main areas of heat loss in your course materials.', pins, BODY_POOL, 'The main areas of heat loss: the groin and the armpits and sides of the chest (the handout’s exam answer), and the head (your Section III slides). The chest is the core you protect and rewarm; the arms and legs cool first but are never where you put heat. The ones you missed are listed above.', 3)
+}
+
+/* ---------- Section V: the cloud atlas (#212) ---------- */
+
+/** Sky words that are not on the course's cloud chart: wrong extras for the word bank when the cloud names run out. */
+const SKY_POOL: Entry[] = [
+  ...CLOUDS.map(c => [c.name, c.def] as Entry),
+  ['Fog', 'Cloud lying on the surface of the water or land.'],
+  ['Haze', 'Fine dust or smoke in dry air that dulls the view.'],
+  ['Contrail', 'A thin line of ice cloud left behind a high aircraft.'],
+  ['Lenticular cloud', 'A smooth, lens-shaped cloud that sits over hills in strong wind.'],
+  ['Scud', 'Low, ragged scraps of cloud racing under rain clouds.'],
+]
+
+/** Name the numbered clouds on the course's cloud chart (Section V deck, slide 11). */
+export function labelSky(): Label {
+  const candidates = CLOUDS.map(c => ({ ...c, ...SKY_LAYOUT[c.id].pin }))
+  const placed = choosePins(candidates, between(5, 7), SKY_BOUNDS)
+  const pins: LabelPin[] = placed.map(c => ({ id: c.id, accept: [c.name, ...c.aka], def: c.def, x: c.x, y: c.y, dir: c.dir }))
+  return build('sky', 'label:sky', 'The clouds are drawn at their heights, with lines at about 2000 m (6500 ft) and 7000 m (23,000 ft). Name each numbered cloud.', pins, SKY_POOL, 'High clouds (above about 7000 m) start with cirro-: cirrus wisps, the cirrostratus veil that makes a halo, and the cirrocumulus mackerel sky. Middle clouds start with alto-: altocumulus puffs and the altostratus sheet that leaves the sun dim. Low clouds: stratus, stratocumulus, and nimbostratus with its steady rain. Clouds with vertical development: cumulus, towering cumulus congestus, and the cumulonimbus with its anvil and showers. The ones you missed are listed above.', 3)
 }

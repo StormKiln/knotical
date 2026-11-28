@@ -13,7 +13,9 @@ import { SpeedZone } from '../visuals/SpeedZone'
 import { SHORE_KMH, SHORE_M, SHORE_RULE_WATERS, WATERS, shoreLegal, shoreVerdict } from '../visuals/speedRule'
 import { LicenceCheckFigure } from '../visuals/LicenceCheck'
 import { licenceQ } from './licenceQ'
-import { labelLights, labelNotice, labelPlate } from '../quiz/labels'
+import { labelLights, labelNotice, labelPlate, labelSky } from '../quiz/labels'
+import { CloudExplorer, CumulusLifeCycle } from '../components/widgets/Explainers'
+import { CLOUD, CLOUD_ALIASES, CLOUD_BANDS, CLOUD_GROUPS, CLOUD_TERMS, CLOUDS, NIMBOSTRATUS_NOTE, type Outlook } from './clouds'
 import { capacityQ } from './capacityQ'
 import { fill, glossary, list, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
 import { coin, pick, sample } from '../lib/random'
@@ -747,6 +749,41 @@ const forecastQ = (): Question => {
   return { ...mc(`Read this marine forecast:\n\n${text}\n\nYou plan a day sail with a Basic Cruising crew (winds under 15 knots). What is the best plan?`, answer, [goBack, goAll, stay, reef].filter(o => o !== answer).slice(0, 3), why), key: 'forecast:plan' }
 }
 
+/* ---- clouds (#212) ---- */
+
+const BAND_OPTION = { high: 'High clouds', middle: 'Middle clouds', low: 'Low clouds', vertical: 'Clouds with vertical development' } as const
+
+/** Show a close-up of a cloud and ask its name; the other names are the options. */
+const whichCloudQ = (): Question => {
+  const c = pick(CLOUDS)
+  const others = CLOUDS.filter(x => x.id !== c.id).map(x => x.name)
+  return { ...mc('Which cloud is this?', c.name, sample(others, 3), `${c.name}: ${c.looks}`, { type: 'cloud', cloud: c.id }), key: 'cloud:which' }
+}
+
+const SIGNAL_OPTION: Record<Outlook, string> = {
+  fair: 'Fair weather, for now at least',
+  change: 'Weather getting worse within about a day',
+  rain: 'Rain or drizzle, now or soon',
+  storm: 'A thunderstorm, possibly within half an hour',
+}
+
+/** What does this cloud usually mean? (Towering cumulus is left out: it means showers and a possible thunderstorm.) */
+const cloudSignalQ = (): Question => {
+  const c = pick(CLOUDS.filter(x => x.id !== 'congestus'))
+  const right = SIGNAL_OPTION[c.outlook]
+  return { ...mc('What does a sky with this cloud usually tell a sailor?', right, Object.values(SIGNAL_OPTION).filter(o => o !== right), `${c.name}: ${c.signal}`, { type: 'cloud', cloud: c.id }), key: 'cloud:signal' }
+}
+
+/** Which band of the course's cloud chart a cloud is in. */
+const cloudBandQ = (): Question => {
+  const c = pick(CLOUDS)
+  const right = BAND_OPTION[c.band]
+  const note = c.id === 'nimbostratus' ? ` ${NIMBOSTRATUS_NOTE}` : ''
+  return { ...mc(`On your course’s cloud chart, where is ${c.name.toLowerCase()}?`, right, Object.values(BAND_OPTION).filter(o => o !== right), `${c.name} is with the ${CLOUD_BANDS[c.band].name.toLowerCase()}: ${CLOUD_BANDS[c.band].height}.${note}`), key: 'cloud:band' }
+}
+
+const accepts = (id: keyof typeof CLOUD) => [CLOUD[id].name, ...CLOUD[id].aka]
+
 export const weather: Section = {
   ...meta('weather'),
   lessons: [
@@ -818,6 +855,34 @@ export const weather: Section = {
       ),
     },
     {
+      id: 'clouds',
+      title: 'Reading the clouds',
+      body: (
+        <>
+          <p>Clouds are weather you can see coming. Your course sorts them by height into three bands, plus the heap clouds that grow upwards through all of them. The names are built from a few Latin words: <em>cirro-</em> (a curl of hair) for the high ones, <em>alto-</em> for the middle ones, <em>stratus</em> for a flat layer, <em>cumulus</em> for a heap, and <em>nimbus</em> for a cloud that brings rain.</p>
+          <CloudExplorer />
+          <Recall title="The cloud chart, band by band" items={['High (above about 7000 m, 23,000 ft): cirrus, cirrostratus, cirrocumulus', 'Middle (about 2000 to 7000 m): altostratus, altocumulus', 'Low (below about 2000 m, 6500 ft): stratus, stratocumulus, nimbostratus', 'Vertical development: cumulus, cumulus congestus, cumulonimbus']} />
+          <h3>How a summer cumulus grows</h3>
+          <p>On a warm day the sun heats the land, the air above it rises and cools, and by late morning its moisture condenses into small fair-weather cumulus. Most days they fade as the land cools in the late afternoon. On a hot, humid day they can keep building instead: first into towering cumulus congestus, then into a cumulonimbus, the thunderstorm cloud, with its flat anvil top.</p>
+          <CumulusLifeCycle />
+          <Callout tone="exam" title="Signs in the sky">
+            <p>
+              <strong>Change coming (about 6 to 24 hours):</strong> after fair weather, thin cirrus that thickens and lowers, a halo round the sun or moon (cirrostratus), then lower, thicker cloud.
+            </p>
+            <p>
+              <strong>Thunderstorm coming:</strong> cumulus still growing taller by early afternoon. A cumulonimbus, with its dark base and anvil top, can reach you in 15 to 30 minutes: get the sails down early.
+            </p>
+            <p>
+              <strong>Steady or showery:</strong> nimbostratus brings steady rain for hours; cumulus congestus and cumulonimbus bring showers.
+            </p>
+          </Callout>
+          <Callout title="Heights on the chart">
+            <p>The heights are rough guides: the bands overlap, and clouds sit lower in winter and nearer the poles. {NIMBOSTRATUS_NOTE}</p>
+          </Callout>
+        </>
+      ),
+    },
+    {
       id: 'local',
       title: 'Local weather hazards',
       body: (
@@ -881,6 +946,34 @@ export const weather: Section = {
         tf('Warning wind speeds include gusts.', false, 'Warning ranges are for sustained winds and exclude gusts, which can be much stronger.'),
         tf('On the Great Lakes, strong wind warnings are issued only during the boating season (1 May to 30 November).', true, 'Strong wind warnings are only issued in some areas and seasons; for the Great Lakes, from 1 May to 30 November.'),
         mc('The Basic Cruising standard covers sailing in winds of about…', 'Under 15 knots', ['Under 25 knots', 'Under 35 knots', 'Any wind'], 'The handout’s pathway chart: Basic Cruising is skipper or crew on a 6–10 m boat, by day in familiar waters, in under 15 knots. Intermediate Cruising goes to 25.'),
+      ]),
+      ...inLesson('clouds', [
+        labelSky,
+        ...Array.from({ length: 3 }, () => whichCloudQ),
+        ...Array.from({ length: 2 }, () => cloudSignalQ),
+        ...Array.from({ length: 2 }, () => cloudBandQ),
+        mc('Which cloud puts a halo round the sun or moon?', 'Cirrostratus', ['Altostratus', 'Cirrocumulus', 'Nimbostratus'], 'Cirrostratus: a thin, milky veil of ice crystals high up. The crystals bend the light into a ring round the sun or moon. A halo followed by lower, thicker cloud means deteriorating weather within about 6 to 24 hours.'),
+        mc('Through which cloud does the sun look dim, as if through frosted glass, with no halo?', 'Altostratus', ['Cirrostratus', 'Stratocumulus', 'Cumulus'], 'Altostratus: a grey sheet at middle height. The sun shows dimly through it with no halo (a halo is cirrostratus). It often means rain within hours.'),
+        mc('Steady rain that lasts for hours usually falls from…', 'Nimbostratus', ['Cumulonimbus', 'Cumulus congestus', 'Cirrostratus'], 'Nimbostratus, the thick dark layer, gives steady rain. Heap clouds with vertical development (cumulus congestus and cumulonimbus) give showers: short and heavy.'),
+        mc('Short, heavy showers usually come from…', 'Heap clouds that grow tall: cumulus congestus and cumulonimbus', ['Flat layer clouds such as nimbostratus', 'High ice clouds such as cirrus', 'Middle-level sheets such as altostratus'], 'Showery rain comes from clouds with vertical development. Layer clouds such as nimbostratus give steady rain.'),
+        mc('What does “nimbus” (or “nimbo-”) in a cloud’s name tell you?', 'It brings rain', ['It is very high', 'It is made of ice crystals', 'It forms only over land'], 'Nimbus means a rain cloud: nimbostratus brings steady rain, cumulonimbus heavy showers and thunderstorms.'),
+        mc('On your course’s cloud chart, the line between low and middle clouds is at about…', '2000 m (6500 ft)', ['7000 m (23,000 ft)', '500 m (1600 ft)', '12,000 m (40,000 ft)'], 'Low clouds sit below about 2000 m (6500 ft), middle clouds from there to about 7000 m (23,000 ft), and high clouds above that.'),
+        mc('On your course’s cloud chart, high clouds start at about…', '7000 m (23,000 ft)', ['2000 m (6500 ft)', '1000 m (3300 ft)', '15,000 m (50,000 ft)'], 'High clouds (cirrus, cirrostratus, cirrocumulus) sit above about 7000 m (23,000 ft), where they are made of ice crystals.'),
+        mc('When do fair-weather cumulus usually form on a summer day?', 'Late in the morning, as the land heats up', ['Just before dawn, as the land cools', 'Only in the evening', 'At night over cold water'], 'The sun heats the land, warm air rises and cools until its moisture condenses: small cumulus with flat bases by late morning. They usually fade as the land cools in the late afternoon.'),
+        tf('Fair-weather cumulus usually fade away in the late afternoon as the land cools.', true, 'As the sun gets lower the land cools, the rising air dies away and the cumulus shrink. If they keep growing taller instead, watch for showers and thunderstorms.'),
+        tf('A thin veil of high cirrus after a spell of fair weather is a sign the weather will improve.', false, 'Thin cirrus that thickens and lowers is the first sign of deteriorating weather, about 6 to 24 hours ahead.'),
+        tf('Several towering cumulus can grow into each other and form a line of towering clouds.', true, 'Cumulus congestus is usually a single cloud, but several can merge into a line. Precipitation from them is showery.'),
+        { kind: 'order', prompt: 'Put the stages of a summer cumulus growing into a thunderstorm in order.', items: ['Fair-weather cumulus', 'Cumulus congestus (towering cumulus)', 'Cumulonimbus with an anvil top'], explain: 'Small fair-weather cumulus form by late morning; on a hot, humid day they keep building into towering cumulus congestus, then into a cumulonimbus whose top spreads into an anvil.' },
+        multiFrom('Which are high clouds on your course’s cloud chart? (Select all that apply.)', ['Cirrus', 'Cirrostratus', 'Cirrocumulus'], ['Altostratus', 'Altocumulus', 'Stratocumulus', 'Nimbostratus'], 'High clouds start with cirro-: cirrus, cirrostratus and cirrocumulus, above about 7000 m (23,000 ft). Alto- clouds are middle clouds.'),
+        multiFrom('Which are low clouds on your course’s cloud chart? (Select all that apply.)', ['Stratus', 'Stratocumulus', 'Nimbostratus'], ['Cirrus', 'Altocumulus', 'Cirrostratus', 'Altostratus'], `Low clouds, below about 2000 m (6500 ft): stratus, stratocumulus and nimbostratus. ${NIMBOSTRATUS_NOTE}`),
+        fill('Name the thunderstorm cloud.', accepts('cumulonimbus'), 'Cumulonimbus: a huge tower with a very dark base, rain beneath and a flat anvil top. Violent gusts, squalls, lightning and heavy showers.', 'Cloud name'),
+        fill('A huge cloud with a dark, flat base and a flat top spreading out into an anvil is a _____.', accepts('cumulonimbus'), 'Cumulonimbus, the thunderstorm cloud: the anvil forms where the tower reaches the top of the weather and spreads downwind.', 'Cloud name'),
+        fill('Tall, cauliflower-headed heap clouds with showers are called towering cumulus, or cumulus _____.', ['congestus', 'cumulus congestus'], 'Cumulus congestus (towering cumulus): it may keep growing into a cumulonimbus.', 'One word'),
+        fill('Rows of tiny white ripples high up, the “mackerel sky”, are which cloud?', accepts('cirrocumulus'), 'Cirrocumulus: tiny ripples of ice cloud in rows, like the scales on a mackerel.', 'Cloud name'),
+        fill('Which cloud gives steady rain for hours?', accepts('nimbostratus'), 'Nimbostratus: a thick, dark grey layer that hides the sun. Heap clouds (cumulonimbus) give showers instead.', 'Cloud name'),
+        fill('What are high, thin, wispy “mares’ tails” clouds called?', accepts('cirrus'), 'Cirrus: wisps of ice crystals high up. After fair weather, cirrus thickening and lowering is the first sign of a change 6 to 24 hours away.', 'Cloud name'),
+        fill('Which word at the start of a cloud’s name marks a middle-level cloud (as in altocumulus)?', ['alto'], 'Alto-: altocumulus and altostratus are the middle clouds, about 2000 to 7000 m. Cirro- marks the high ones.', 'Prefix'),
+        ...glossary(CLOUD_TERMS, { noun: 'cloud', groups: CLOUD_GROUPS, aliases: CLOUD_ALIASES }),
       ]),
       ...inLesson('local', [
         multiFrom('Which hazards are associated with thunderstorms? (Select all that apply.)', ['Violent gusty winds', 'Lightning', 'Heavy rain or hail', 'Decreased visibility', 'Waterspouts', 'Squalls'], ['Fog that lasts for days', 'A steady, gentle breeze', 'A rising barometer and clearing sky'], 'Handout answer: violent gusty winds, squalls, lightning, heavy rain or hail, decreased visibility and waterspouts.'),

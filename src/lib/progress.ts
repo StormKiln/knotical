@@ -13,7 +13,16 @@ export interface Progress {
   examDate?: string
   last?: string
   examBest?: number
+  /** mock exam attempts, oldest first (epoch ms and percent); the last EXAM_LOG_MAX are kept. Feeds the readiness score. */
+  exams?: ExamAttempt[]
 }
+
+export interface ExamAttempt {
+  at: number
+  pct: number
+}
+
+export const EXAM_LOG_MAX = 12
 
 const KEY = 'knotical:v1'
 const empty = (): Progress => ({ best: {}, attempts: {}, visited: {}, checks: {}, history: {} })
@@ -53,7 +62,20 @@ export function parseProgress(raw: string | null): Progress {
   if (typeof data.last === 'string') p.last = data.last
   const exam = clampPct(data.examBest)
   if (exam !== undefined) p.examBest = exam
+  const exams = parseExams(data.exams)
+  if (exams.length) p.exams = exams
   return p
+}
+
+function parseExams(v: unknown): ExamAttempt[] {
+  if (!Array.isArray(v)) return []
+  const out: ExamAttempt[] = []
+  for (const x of v) {
+    if (!isRecord(x)) continue
+    const pct = clampPct(x.pct)
+    if (typeof x.at === 'number' && Number.isFinite(x.at) && x.at > 0 && pct !== undefined) out.push({ at: x.at, pct })
+  }
+  return out.sort((a, b) => a.at - b.at).slice(-EXAM_LOG_MAX)
 }
 
 function load(): Progress {
@@ -121,8 +143,8 @@ export function recordCheck(sectionId: string, lessonId: string, pct: number) {
   save({ ...state, checks: { ...state.checks, [k]: Math.max(state.checks[k] ?? 0, pct) } })
 }
 
-export function recordExam(pct: number) {
-  save({ ...state, examBest: Math.max(state.examBest ?? 0, pct) })
+export function recordExam(pct: number, now = Date.now()) {
+  save({ ...state, examBest: Math.max(state.examBest ?? 0, pct), exams: [...(state.exams ?? []), { at: now, pct }].slice(-EXAM_LOG_MAX) })
 }
 
 /** Replace the progress with `fn(current)`; the one way other lib modules write to the store. */

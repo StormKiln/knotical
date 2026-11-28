@@ -1,0 +1,118 @@
+/* Local weather hazards table (#213): HazardTable in components/ui.tsx */
+.hazard-table-wrap {
+  margin: 18px 0 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--white);
+}
+.hazard-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.hazard-table thead th {
+  background: var(--navy);
+  color: #fff;
+  font-family: var(--ui);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  text-align: left;
+  padding: 10px 12px;
+}
+.hazard-table tbody tr {
+  border-top: 1px solid var(--line);
+}
+.hazard-table tbody tr:nth-child(even) {
+  background: #f2f7fa;
+}
+.hazard-table tbody th,
+.hazard-table td {
+  padding: 12px;
+  vertical-align: top;
+  text-align: left;
+}
+.hazard-table tbody th {
+  font-family: var(--ui);
+  font-weight: 600;
+  color: var(--navy);
+  font-size: 17px;
+  width: 15%;
+}
+.hazard-table td:nth-of-type(1) {
+  width: 36%;
+}
+.hazard-table td.hazard-warn {
+  width: 16%;
+}
+.hazard-warn span {
+  display: inline-block;
+  font-family: var(--ui);
+  font-weight: 600;
+  color: var(--magenta);
+  background: rgba(176, 21, 122, 0.08);
+  border-radius: var(--r-sm);
+  padding: 2px 8px;
+}
+@media (max-width: 720px) {
+  .hazard-table-wrap {
+    border: 0;
+    background: none;
+    overflow: visible;
+  }
+  .hazard-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .hazard-table,
+  .hazard-table tbody,
+  .hazard-table tr,
+  .hazard-table tbody th,
+  .hazard-table td {
+    display: block;
+    width: auto;
+  }
+  .hazard-table tbody th,
+  .hazard-table td,
+  .hazard-table td:nth-of-type(1),
+  .hazard-table td.hazard-warn {
+    width: auto;
+  }
+  .hazard-table tbody tr {
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--white);
+    margin: 0 0 12px;
+    overflow: hidden;
+  }
+  .hazard-table tbody tr:nth-child(even) {
+    background: var(--white);
+  }
+  .hazard-table tbody th {
+    background: var(--navy);
+    color: #fff;
+    padding: 9px 14px;
+  }
+  .hazard-table td {
+    padding: 8px 14px;
+  }
+  .hazard-table td + td {
+    border-top: 1px dashed var(--line);
+  }
+  .hazard-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-family: var(--ui);
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-2);
+  }
+}

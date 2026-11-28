@@ -300,14 +300,73 @@ export const WIND_WORDS: [string, string][] = [
         ['Note', 'Warning speeds exclude gusts.'],
 ]
 
-/** sectionsC lesson “local” */
-export const WEATHER_HAZARDS: [string, string][] = [
-        ['Thunderstorms', 'Towering cumulonimbus with an anvil top, distant thunder, lightning, static on AM radio. Warning time: from under an hour to a few hours. Hazards: violent gusty winds, squalls, lightning, heavy rain or hail, poor visibility, waterspouts.'],
-        ['Squall lines and gust fronts', 'A dark roll cloud and a line of whitecaps racing towards you. Warning time: minutes.'],
-        ['Fog', 'Warm moist air over cold water, or cold air over warmer water. Can form quickly.'],
-        ['Sea and lake breezes', 'Afternoon onshore winds that build on sunny days and die at evening.'],
-        ['Funnelling and gusts', 'Wind accelerating between hills, islands and buildings.'],
+/** One row of the local-hazards table (standard item 25: how it's identified, the normal warning time, what to do). */
+export interface WeatherHazard {
+  hazard: string
+  /** how you identify it */
+  signs: string
+  /** the normal warning time, as the course deck gives it where it gives one */
+  warning: string
+  /** what to do to reduce or avoid it */
+  action: string
+}
+
+/**
+ * sectionsC lesson “local”. Section V deck slides 12–15 (paraphrased): deteriorating weather 6–24 h, thunderstorm
+ * 15–30 min, gust = seconds vs squall = minutes, sails down as a thunderstorm approaches. The handout's six
+ * thunderstorm hazards stay in the thunderstorm row. Lightning follows current ECCC safety advice, not slide 15 (#218).
+ */
+export const WEATHER_HAZARDS: WeatherHazard[] = [
+  {
+    hazard: 'Deteriorating weather',
+    signs: 'A thin, see-through veil of high, wispy cirrus, then a halo round the sun or moon, then lower, thicker cloud. The wind backs (anticlockwise, west through south to east) and the barometer falls.',
+    warning: '6 to 24 hours',
+    action: 'Watch how fast it is changing and plan to be in harbour before it arrives; it may stay just grey and unsettled, or bring heavy rain and strong south or east winds. A veering (clockwise) wind usually means the weather is improving.',
+  },
+  {
+    hazard: 'Thunderstorms',
+    signs: 'Towering cumulonimbus with a dark, flat base and an anvil top, usually building to the west as one cloud or a wall of cloud. A big wind shift, often a calm, then a fast-approaching line of dark water. Heavy static on AM radio; thunder and lightning. Brings violent gusty winds, line squalls, lightning, heavy rain or hail, poor visibility and waterspouts.',
+    warning: '15 to 30 minutes',
+    action: 'Get all sail down quickly and motor; PFDs on, loose gear secured, hatches shut. Head for shelter, or open water clear of a lee shore. No place on an open boat is safe from lightning: get in before the storm arrives, and if caught, keep low and away from the mast and shrouds.',
+  },
+  {
+    hazard: 'Squall lines and gust fronts',
+    signs: 'A dark roll or shelf cloud along the front of the storm, and a line of whitecaps racing across the water towards you.',
+    warning: 'Minutes',
+    action: 'Sails down now. If there is no time, ease the sheets right out (or round up into the wind) as it hits. A squall lasts minutes, and the wind shifts sharply.',
+  },
+  {
+    hazard: 'Gusts and squalls',
+    signs: 'Dark patches (cat’s paws) moving across the water from upwind. Both are temporary increases in wind speed: a gust lasts a few seconds, a squall a few minutes.',
+    warning: 'Seconds',
+    action: 'In a gust, ease the mainsheet or feather up into the wind until it passes. If gusts keep overpowering the boat, reef.',
+  },
+  {
+    hazard: 'Waterspouts',
+    signs: 'A funnel of spinning cloud and spray reaching from the cloud base down to the water: like a tornado, though usually less violent.',
+    warning: 'Minutes',
+    action: 'Avoid it: steer away at right angles to its track. Environment Canada issues waterspout watches and warnings for the Great Lakes.',
+  },
+  {
+    hazard: 'Fog',
+    signs: 'Warm, moist air over cold water, or a calm, clear night cooling the land. Visibility closes in.',
+    warning: 'Can form quickly',
+    action: 'Slow down, post a lookout, nav lights and sound signals on, fix your position (see the fog lesson).',
+  },
+  {
+    hazard: 'Sea and lake breezes',
+    signs: 'Onshore winds that build on sunny afternoons and die at evening.',
+    warning: 'Builds through the day',
+    action: 'Expect more wind in the afternoon than the morning; plan to be in, or reefed, before it peaks.',
+  },
+  {
+    hazard: 'Funnelling',
+    signs: 'Wind speeding up between hills, islands and buildings, with sudden shifts close to high shores.',
+    warning: 'Little',
+    action: 'Reef before you sail into a gap, and give high shores a wide berth.',
+  },
 ]
+
 
 
 /** sectionsD lesson “commands” */
@@ -379,7 +438,7 @@ export const COIL_SECURING: [string, string][] = [
 /** sectionsE lesson “basics” */
 export const VHF_BASICS: [string, string][] = [
         ['Channel 16', 'The international distress, safety and calling channel. Monitor it whenever you’re underway.'],
-        ['Weather channels', 'The Canadian Coast Guard’s continuous marine broadcast on the WX channels, where available: forecasts, warnings and conditions, repeating around the clock.'],
+        ['Weather broadcast', 'The Canadian Coast Guard’s Continuous Marine Broadcast: forecasts, warnings and conditions, repeating around the clock on the VHF channel listed for your area in Radio Aids to Marine Navigation (on the Great Lakes, for example, 21B or 83B). Environment Canada’s separate Weatheradio service (162 MHz) was shut down in 2026, so around Ottawa a radio’s WX key may now be silent.'],
         ['Licence', 'In Canada you need a Restricted Operator Certificate (Maritime), the ROC(M), to operate a marine VHF.'],
         ['DSC', 'Digital Selective Calling. A radio programmed with your MMSI number can send a distress alert at the press of its red button, including your position if it’s connected to GPS.'],
 ]
@@ -446,7 +505,7 @@ export const RECOMMENDED_GEAR: [string, string][] = [
   ['Radar reflector, well mounted', 'At least 4 m above the deck, in the catch-rain position. On a small boat a sectional panel type works best and folds flat.'],
   ['Emergency steering', 'Know where it is and how it fits. Try it before you need it, and improve an awkward setup.'],
   ['Charts and publications', 'A large-scale chart of your area, Sailing Directions, Chart 1, the Canadian Aids to Navigation System, the List of Lights, Buoys and Fog Signals, Radio Aids to Marine Navigation, and the Collision Regulations.'],
-  ['VHF radio', 'One that receives the weather channels. The operator needs a ROC(M) certificate by law.'],
+  ['VHF radio', 'One that receives the Coast Guard weather broadcast. The operator needs a ROC(M) certificate by law.'],
   ['Compass and deviation card', 'Keep a current deviation card, and check it again whenever new equipment is installed.'],
   ['Depth sounder or lead line', 'Electronics are fine, but a lead line works too if you know how to use it.'],
   ['A qualified crew member', 'At least one other person aboard who can sail the boat and help in an emergency.'],

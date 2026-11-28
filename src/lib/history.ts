@@ -20,6 +20,7 @@ import {
   daysToExam as daysToExamAt,
   dueDay as dueDayOf,
   dueItems as dueItemsOf,
+  isCard,
   mergeHistory,
   nextDueDay,
   parseDay,
@@ -85,7 +86,7 @@ export function weakItems(limit: number, section?: string): DueItem[] {
   const p = getProgress()
   const today = dayOf(Date.now())
   return Object.entries(p.history)
-    .filter(([, e]) => !section || e.sec === section)
+    .filter(([, e]) => !isCard(e) && (!section || e.sec === section))
     .sort(([ia, a], [ib, b]) => Number(a.lastOk) - Number(b.lastOk) || a.box - b.box || a.last - b.last || (ia < ib ? -1 : 1))
     .slice(0, limit)
     .map(([id, entry]) => {
@@ -148,13 +149,13 @@ export function useReviewSummary(): ReviewSummary {
     const dueBySection: Record<string, number> = {}
     for (const d of due) dueBySection[d.entry.sec] = (dueBySection[d.entry.sec] ?? 0) + 1
     return {
-      tracked: Object.keys(history).length,
+      tracked: Object.values(history).filter(e => !isCard(e)).length,
       due,
       nextInDays: next === undefined ? undefined : next - dayOf(now),
       weakest: weakestSectionsOf(history, SECTION_META.map(s => s.id), now, examDate),
       examDate,
       daysToExam: daysToExamAt(examDate, now),
-      boxCounts: Array.from({ length: MAX_BOX + 1 }, (_, b) => Object.values(history).filter(e => e.box === b).length),
+      boxCounts: Array.from({ length: MAX_BOX + 1 }, (_, b) => Object.values(history).filter(e => !isCard(e) && e.box === b).length),
       dueBySection,
     }
   }, [history, examDate, now])

@@ -1,0 +1,177 @@
+import { SECTION_META } from '../content/meta'
+import { PARTS, MORE_TERMS } from '../content/parts'
+import { BUOYS, CARDINAL, LATERAL, SPECIAL } from '../content/buoys'
+import * as T from '../content/terms'
+import { EMERGENCIES, followUp } from '../content/seamanship'
+import { SYMBOL_INFO } from '../visuals/ChartSymbol'
+import { DOCK_LINES } from '../visuals/DockLines'
+import { KNOTS } from '../components/widgets/Seamanship'
+import type { BuoyKind, ChartSym, VisualSpec } from '../visuals/spec'
+import { cardId } from '../quiz/itemId'
+import { shuffle } from '../lib/random'
+
+/**
+ * Flashcard decks, built from the data the lessons already render (content/terms.ts, parts, buoys, chart symbols,
+ * dock lines, knots). Nothing here is written twice: change a wording in the data and the lesson and the card both change.
+ */
+
+/** A picture that goes with a card: a marked spot on the boat diagram, or any existing visual. */
+export type CardPicture = { type: 'part'; id: string } | { type: 'visual'; spec: VisualSpec }
+
+export interface Card {
+  /** history id, `<section>:card:<hash of the term>` */
+  id: string
+  sec: string
+  lesson?: string
+  term: string
+  meaning: string
+  /** a second line on the back: the follow-up to a first action, how to pass a buoy */
+  more?: string
+  picture?: CardPicture
+  /** what to ask when the picture is the whole front ("Which buoy is this?") */
+  ask?: string
+  /** what the two sides are called ("Emergency" / "First action"); default "Term" / "Meaning" */
+  termLabel?: string
+  meaningLabel?: string
+}
+
+type Pair = readonly [string, string]
+interface Opts {
+  lesson?: string
+  termLabel?: string
+  meaningLabel?: string
+}
+
+const pairs = (sec: string, rows: readonly Pair[], o: Opts = {}): Card[] => rows.map(([term, meaning]) => ({ id: cardId(sec, term), sec, term, meaning, ...o }))
+
+const SOURCES: Record<string, () => Card[]> = {
+  parts: () => {
+    const onDiagram: Card[] = PARTS.map(p => {
+      const term = p.name.replace(' (corner)', '')
+      return { id: cardId('parts', term), sec: 'parts', term, meaning: p.def, picture: { type: 'part', id: p.id }, ask: 'Which part of the boat is marked?', termLabel: 'Part' }
+    })
+    return [...onDiagram, ...pairs('parts', MORE_TERMS, { termLabel: 'Part' })]
+  },
+  sailing: () => [...pairs('sailing', T.DIRS, { lesson: 'directions', termLabel: 'Direction' }), ...pairs('sailing', T.SAIL_TERMS)],
+  gear: () => pairs('gear', T.PFD_CARE, { lesson: 'pfd', termLabel: 'PFD care' }),
+  cold: () => [
+    ...pairs('cold', T.COLD_SHOCK, { lesson: 'shock' }),
+    ...pairs('cold', T.HYPOTHERMIA, { lesson: 'hypothermia' }),
+    ...pairs('cold', T.CO_POISONING, { lesson: 'co', termLabel: 'Carbon monoxide' }),
+  ],
+  hazards: () => pairs('hazards', T.FIRE_SOURCES, { lesson: 'fire', termLabel: 'Fire or explosion source' }),
+  distress: () => pairs('distress', T.FLARE_TYPES, { lesson: 'flares', termLabel: 'Flare' }),
+  lights: () => [...pairs('lights', T.LIGHT_TERMS, { lesson: 'arcs', termLabel: 'Light' }), ...pairs('lights', T.READING_LIGHTS, { lesson: 'reading', termLabel: 'You see', meaningLabel: 'It means' })],
+  rules: () => [...pairs('rules', T.RULE_TERMS, { termLabel: 'Rule' }), ...pairs('rules', T.GIVE_WAY, { lesson: 'giveway', termLabel: 'Situation', meaningLabel: 'Who does what' })],
+  regs: () => [...pairs('regs', T.VESSEL_TERMS), ...pairs('regs', T.ACTS, { termLabel: 'Act or regulation' })],
+  weather: () => [...pairs('weather', T.WIND_WORDS, { lesson: 'wind', termLabel: 'Forecast words' }), ...pairs('weather', T.WEATHER_HAZARDS, { lesson: 'local', termLabel: 'Local hazard' })],
+  crew: () => [
+    ...T.COMMANDS.filter(([, response]) => response).map(
+      ([command, response, alert]): Card => ({ id: cardId('crew', command), sec: 'crew', lesson: 'commands', term: command, meaning: `Response: ${response}`, more: `Alert: ${alert}`, termLabel: 'Command', meaningLabel: 'Response and alert' }),
+    ),
+    ...pairs('crew', T.COMMAND_WORDS, { lesson: 'commands' }),
+  ],
+  seamanship: () =>
+    EMERGENCIES.map((e): Card => ({ id: cardId('seamanship', e.what), sec: 'seamanship', lesson: 'emergencies', term: e.what, meaning: e.first, more: followUp(e), termLabel: 'Emergency', meaningLabel: 'First action' })),
+  charts: () => [
+    ...(Object.keys(SYMBOL_INFO) as ChartSym[]).map(
+      (sym): Card => ({
+        id: cardId('charts', SYMBOL_INFO[sym].name),
+        sec: 'charts',
+        lesson: 'symbols',
+        term: SYMBOL_INFO[sym].name,
+        meaning: SYMBOL_INFO[sym].meaning,
+        picture: { type: 'visual', spec: { type: 'symbol', sym } },
+        ask: 'What does this chart symbol show?',
+        termLabel: 'Chart symbol',
+      }),
+    ),
+    ...pairs('charts', T.CHART_MARKS, { lesson: 'symbols', termLabel: 'On the chart' }),
+    ...pairs('charts', T.LIGHT_CHARACTERS, { lesson: 'symbols', termLabel: 'Light abbreviation' }),
+  ],
+  buoys: () => {
+    const lessonOf = (k: BuoyKind) => (LATERAL.includes(k) ? 'lateral' : CARDINAL.includes(k) ? 'cardinal' : SPECIAL.includes(k) ? 'special' : undefined)
+    return [...LATERAL, ...CARDINAL, ...SPECIAL].map(
+      (kind): Card => ({
+        id: cardId('buoys', BUOYS[kind].name),
+        sec: 'buoys',
+        lesson: lessonOf(kind),
+        term: BUOYS[kind].name,
+        meaning: BUOYS[kind].desc,
+        ...(BUOYS[kind].pass ? { more: BUOYS[kind].pass } : {}),
+        picture: { type: 'visual', spec: { type: 'buoy', buoy: kind } },
+        ask: 'Which buoy or beacon is this?',
+        termLabel: 'Buoy',
+      }),
+    )
+  },
+  tides: () => [...pairs('tides', T.TIDE_TERMS, { lesson: 'tides' }), ...pairs('tides', T.CURRENT_TERMS, { lesson: 'currents' })],
+  anchoring: () => pairs('anchoring', T.ANCHORS, { lesson: 'where', termLabel: 'Anchor' }),
+  knots: () => [
+    ...KNOTS.map((k): Card => ({ id: cardId('knots', k.name), sec: 'knots', lesson: 'knots', term: k.name, meaning: k.use, termLabel: 'Knot', meaningLabel: 'Use' })),
+    ...DOCK_LINES.map(
+      (l): Card => ({
+        id: cardId('knots', l.name),
+        sec: 'knots',
+        lesson: 'docking',
+        term: l.name,
+        meaning: l.def,
+        more: l.note,
+        picture: { type: 'visual', spec: { type: 'docklines', highlight: l.id } },
+        ask: 'Which dock line is highlighted?',
+        termLabel: 'Dock line',
+      }),
+    ),
+    ...pairs('knots', T.COIL_STYLES, { lesson: 'lines', termLabel: 'Coil' }),
+    ...pairs('knots', T.COIL_SECURING, { lesson: 'lines', termLabel: 'Securing a coil' }),
+  ],
+  radio: () => [...pairs('radio', T.VHF_BASICS, { lesson: 'basics' }), ...pairs('radio', T.VHF_WORDS, { lesson: 'basics', termLabel: 'Procedure word' }), ...pairs('radio', T.VHF_CALLS, { lesson: 'mayday' })],
+  power: () => pairs('power', T.POWER_HANDLING, { lesson: 'manoeuvres' }),
+  undersail: () => pairs('undersail', T.COB_RECOVERY, { lesson: 'cob' }),
+}
+
+const cache = new Map<string, Card[]>()
+
+/** Every card of one section, in lesson order. Cards with the same term (so the same id) appear once. */
+export function sectionDeck(sectionId: string): Card[] {
+  const hit = cache.get(sectionId)
+  if (hit) return hit
+  const seen = new Set<string>()
+  const deck = (SOURCES[sectionId]?.() ?? []).filter(c => {
+    if (seen.has(c.id)) return false
+    seen.add(c.id)
+    return true
+  })
+  cache.set(sectionId, deck)
+  return deck
+}
+
+/** Every card of every section, in section order. */
+export const allCards = (): Card[] => SECTION_META.flatMap(s => sectionDeck(s.id))
+
+/** A deck by route id: a section id or `all`. Undefined for an id that is neither. */
+export function deckFor(id: string): Card[] | undefined {
+  if (id === 'all') return allCards()
+  return SECTION_META.some(s => s.id === id) ? sectionDeck(id) : undefined
+}
+
+export const deckSize = (id: string) => deckFor(id)?.length ?? 0
+
+/** The session sizes offered for a deck of `n` cards: 10, 20, 40 where they fit, and all of it. */
+export function sizeOptions(n: number): number[] {
+  return [...[10, 20, 40].filter(s => s < n), n]
+}
+
+/** The size to preselect: 20, or the whole deck when it is smaller. */
+export const defaultSize = (n: number) => Math.min(n, 20)
+
+/**
+ * Draw `size` cards for a session. Cards whose last answer was "not yet" go first (so a short session still
+ * works on what is shaky), then the rest in random order; the drawn cards are shuffled together.
+ */
+export function drawCards(cards: readonly Card[], size: number, lastOk: (id: string) => boolean | undefined = () => undefined): Card[] {
+  const shaky: Card[] = []
+  const rest: Card[] = []
+  for (const c of shuffle(cards)) (lastOk(c.id) === false ? shaky : rest).push(c)
+  return shuffle([...shaky, ...rest].slice(0, Math.max(0, size)))
+}

@@ -6,6 +6,7 @@ import { Buoy } from './visuals/Buoy'
 import { PASS, checkKey, markVisited, useProgress } from './lib/progress'
 import { LessonCheck } from './components/LessonCheck'
 import { NotFound } from './pages'
+import { deckSize } from './flash/decks'
 
 export default function SectionPage() {
   const { id = '' } = useParams()
@@ -44,6 +45,9 @@ export default function SectionPage() {
             <Link className="btn" to={`/s/${s.id}/quiz`}>
               Take the quiz
             </Link>
+            <Link className="btn-ghost" to={`/cards/${s.id}`}>
+              Flashcards ({deckSize(s.id)})
+            </Link>
             {best !== undefined && <span className="best-pill">Best {best}%</span>}
           </div>
         </div>
@@ -74,6 +78,9 @@ export default function SectionPage() {
           </ol>
           <Link className="toc-quiz" to={`/s/${s.id}/quiz`}>
             Quiz yourself
+          </Link>
+          <Link className="toc-quiz toc-cards" to={`/cards/${s.id}`}>
+            Flashcards
           </Link>
         </nav>
         <div className="lessons">

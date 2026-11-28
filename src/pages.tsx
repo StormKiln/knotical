@@ -41,6 +41,9 @@ export function Home() {
                 {review.due.length > 0 ? `Review ${review.due.length} due` : 'Review: all caught up'}
               </Link>
             )}
+            <Link className="btn-ghost" to="/cards">
+              Flashcards
+            </Link>
             <Link className="btn-ghost" to="/exam">
               Take a mock exam
             </Link>

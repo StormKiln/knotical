@@ -1,5 +1,6 @@
 import type { Section } from './types'
 import { meta } from './meta'
+import { ANCHORS, COB_RECOVERY, COIL_SECURING, COIL_STYLES, CURRENT_TERMS, POWER_HANDLING, TIDE_TERMS, VHF_BASICS, VHF_CALLS, VHF_WORDS } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { CurrentExplorer, TideExplorer } from '../components/widgets/Navigation'
 import { COBTriangle, DockLinesExplorer, EngineChecklist, KnotTimer, KNOTS, MaydayBuilder, ScopeCalculator } from '../components/widgets/Seamanship'
@@ -148,13 +149,7 @@ export const tides: Section = {
             <p>The handout’s practice table prints metres and feet side by side, but on 14 July they don’t agree (3.1 m is about 10.2 ft, not 9.2 ft; 3.7 m is about 12.1 ft, not 11.5 ft; 1.1 m is about 3.6 ft, not 4.9 ft). The 29 July columns do match. The handout’s worked answers use feet, so this guide does too.</p>
           </Callout>
           <TideExplorer />
-          <Legend
-            items={[
-              ['Flood tide', 'The tide rising, between low and high water.'],
-              ['Ebb tide', 'The tide falling, between high and low water.'],
-              ['Range', 'The difference between a high and a low. On 14 July: 15.1 − 4.9 = 10.2 ft. That’s how much more water you’ll have by the evening high if you anchor at the afternoon low.'],
-            ]}
-          />
+          <Legend items={TIDE_TERMS} />
           <p>
             <strong>The handout’s anchoring example (14 July):</strong> anchor where the chart shows 10 ft at about 1400 PST (1500 DST) and you’re in 10 + 4.9 = 14.9 ft. By the evening high at 2127 PST (2227 DST) you’re in 10 + 15.1 = 25.1 ft. Staying overnight, you’d have 10 + 9.2 = 19.2 ft at the next low and 10 + 11.5 = 21.5 ft at the next high. (The handout’s working for that last figure says “10′ + 9.2′”, a typo; 21.5 ft is right.) Knowing the full range tells you whether you’ll stay afloat and whether you’ve let out enough rode.
           </p>
@@ -168,13 +163,7 @@ export const tides: Section = {
       body: (
         <>
           <p>Current tables describe the horizontal movement of water at reference stations: its speed in knots and its direction.</p>
-          <Legend
-            items={[
-              ['Flood current', 'As the tide rises, water moves towards the shore. Shown with a + sign.'],
-              ['Ebb current', 'As the tide falls, water moves away from the shore. Shown with a − sign.'],
-              ['Slack water (turn)', 'The moment the current stops and reverses. The safe time to go through a narrow pass.'],
-            ]}
-          />
+          <Legend items={CURRENT_TERMS} />
           <p>This is the handout’s Strong Water Pass table for 20 July 2021. The current builds from slack to a maximum, then slows back to slack, then turns the other way. Flood sets 090° true and ebb 270° true.</p>
           <CurrentExplorer />
           <Callout tone="exam" title="Worked answers from the handout">
@@ -240,13 +229,6 @@ export const tides: Section = {
 
 /* ============ 16. Anchoring ============ */
 
-const ANCHORS: [string, string][] = [
-  ['Fluke (Danforth)', 'Light, with great holding in sand and mud. Can struggle to dig into weed or rock and may not reset when the wind shifts.'],
-  ['Plough (CQR, Delta)', 'Plough-shaped blade on a hinged or fixed shank. Good general-purpose holding in sand, mud and weed, and it buries deeper as the load builds.'],
-  ['Claw (Bruce)', 'Sets quickly in many bottoms including some rock and resets well; less holding for its weight in soft mud.'],
-  ['Mushroom', 'For permanent moorings in soft mud, where it gradually buries itself.'],
-  ['Grapnel', 'Small folding anchor for dinghies and rocky bottoms.'],
-]
 
 const anchorTypeQ = (): Question => {
   const [name, desc] = pick(ANCHORS)
@@ -419,20 +401,9 @@ export const knots: Section = {
       title: 'Coiling and winches',
       body: (
         <>
-          <Legend
-            items={[
-              ['Perfect coil', 'Loops laid the same way round, each the same size.'],
-              ['Figure-eight coil', 'Loops laid in a figure eight, which keeps twists from building up in the line.'],
-            ]}
-          />
+          <Legend items={COIL_STYLES} />
           <p>The standard asks for three ways to secure a coil. Schools vary in the details, so your instructor’s version is the one to learn:</p>
-          <Legend
-            items={[
-              ['Temporary', 'A couple of quick turns of the tail round the coil, tucked so it holds while you work. Fast to undo.'],
-              ['Sea-coil', 'The tail wrapped several times round the top of the coil, then a loop pushed through the coil and back over its top, so it can’t shake loose at sea.'],
-              ['Pull-through', 'For a line already made fast to a cleat: reach through the coil, pull a loop of the cleated part back through, twist it and hang it over the cleat.'],
-            ]}
-          />
+          <Legend items={COIL_SECURING} />
           <p>Stow lines coiled and out of the way, and bring fenders aboard once you leave the dock. Dangling fenders look sloppy and fall off.</p>
           <Callout tone="warn" title="Winch safety">
             <p>Winches handle loads strong enough to hurt you. Wrap clockwise (the way almost all winches turn), usually three or four turns, from the bottom up. Keep your hands flat and fingers well away from the drum, and never wrap the line around your hand. Keep tension on the tail to avoid an override (a turn trapped under another); to clear one, take the load off with another line (a rolling hitch to a second winch). Fit the handle after the line is loaded and take it out when you’re done so it can’t spin or fly off.</p>
@@ -506,21 +477,8 @@ export const radio: Section = {
       title: 'Using the VHF',
       body: (
         <>
-          <Legend
-            items={[
-              ['Channel 16', 'The international distress, safety and calling channel. Monitor it whenever you’re underway.'],
-              ['Weather channels', 'The Canadian Coast Guard’s continuous marine broadcast on the WX channels, where available: forecasts, warnings and conditions, repeating around the clock.'],
-              ['Licence', 'In Canada you need a Restricted Operator Certificate (Maritime), the ROC(M), to operate a marine VHF.'],
-              ['DSC', 'Digital Selective Calling. A radio programmed with your MMSI number can send a distress alert at the press of its red button, including your position if it’s connected to GPS.'],
-            ]}
-          />
-          <Legend
-            items={[
-              ['MAYDAY', 'Grave and imminent danger to a vessel or person; immediate help needed.'],
-              ['PAN-PAN', 'Urgent, but no immediate danger to life: for example a medical problem, or a disabled engine drifting towards hazards.'],
-              ['SÉCURITÉ', 'Safety information for others, such as a navigation hazard or a weather warning.'],
-            ]}
-          />
+          <Legend items={VHF_BASICS} />
+          <Legend items={VHF_WORDS} />
         </>
       ),
     },
@@ -537,13 +495,7 @@ export const radio: Section = {
           <p>
             <strong>With DSC:</strong> lift the cover and hold the red DISTRESS button (about 5 seconds) to send a digital alert on channel 70, then make the voice Mayday on channel 16. If the radio isn’t connected to a GPS, the alert can’t include your position, so say it clearly by voice.
           </p>
-          <Legend
-            items={[
-              ['Pan-Pan call', '“PAN-PAN, PAN-PAN, PAN-PAN. All stations, all stations, all stations. This is (boat name ×3)”, then position, the problem, the help you need, and “Over”.'],
-              ['Sécurité call', '“SÉCURITÉ ×3. All stations ×3. This is (boat name ×3)”, then the hazard or warning. Long messages are announced on 16 and read on a working channel.'],
-              ['Who answers', 'In Canada, Canadian Coast Guard Marine Communications and Traffic Services (MCTS) stations keep watch on channel 16 and DSC channel 70, and pass distress traffic to the Joint Rescue Coordination Centre.'],
-            ]}
-          />
+          <Legend items={VHF_CALLS} />
         </>
       ),
     },
@@ -632,14 +584,7 @@ export const power: Section = {
       title: 'Manoeuvring under power',
       body: (
         <>
-          <Legend
-            items={[
-              ['Steerage', 'The rudder only works with water flowing past it. Slow is good; dead stopped means no steering.'],
-              ['Prop walk', 'In reverse, the propeller pulls the stern sideways (to port with a typical right-handed prop). Learn which way your boat kicks and use it.'],
-              ['Stopping', 'There are no brakes: stop with reverse. The afloat test asks you to stop with the bow half a boat length from a buoy, keeping a straight course, to learn your stopping distance.'],
-              ['Wind and current', 'Approach into whichever is stronger. It slows you down and gives you more control.'],
-            ]}
-          />
+          <Legend items={POWER_HANDLING} />
           <p>
             <strong>Leaving the dock:</strong> brief the crew, start and check the engine, look around, take off lines in the order the skipper calls (usually the lines holding you against the wind last), push off or spring off, and bring lines and fenders aboard once clear.
           </p>
@@ -748,13 +693,7 @@ export const undersail: Section = {
           <p>The aim is to get back to the person fast without ever losing sight of them. Step through the triangle method:</p>
           <COBTriangle />
           <Recall title="Minimum actions" items={['Sound the alarm: “Crew overboard!”', 'Deploy a marker and buoyant objects', 'Appoint a lookout who points at the person and never looks away', 'Return using the triangle method (under sail)', 'Get the person back aboard']} />
-          <Legend
-            items={[
-              ['Getting them aboard', 'A swim or boarding ladder; a rescue sling (such as a Lifesling) hauled up with a halyard on a winch; or parbuckling, rolling them up the side in a lowered sail.'],
-              ['Recovery under power', 'Bring the boat into irons, start the engine, lower or furl the sails, and make sure every line is aboard so nothing fouls the prop. Approach slowly and put the engine in neutral before you reach them.'],
-              ['Two-person crew', 'The person left aboard must keep sight of the victim, throw buoyancy, stop the boat (heave to or tack immediately), send a Mayday or DSC alert, and return under power or sail.'],
-            ]}
-          />
+          <Legend items={COB_RECOVERY} />
         </>
       ),
     },

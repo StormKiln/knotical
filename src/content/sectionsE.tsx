@@ -3,6 +3,7 @@ import { meta } from './meta'
 import { ANCHORS, COB_RECOVERY, COIL_SECURING, COIL_STYLES, CURRENT_TERMS, POWER_HANDLING, TIDE_TERMS, VHF_BASICS, VHF_CALLS, VHF_WORDS } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { CurrentExplorer, TideExplorer } from '../components/widgets/Navigation'
+import { UnderPower } from '../components/widgets/Explainers'
 import { COBTriangle, DockLinesExplorer, EngineChecklist, KnotTimer, KNOTS, MaydayBuilder, ScopeCalculator } from '../components/widgets/Seamanship'
 import { DOCK_LINES } from '../visuals/DockLines'
 import { fill, inLesson, mc, multi, multiFrom, num, tf } from '../quiz/helpers'
@@ -560,6 +561,16 @@ export const radio: Section = {
 
 /* ============ 19. Under power ============ */
 
+/** Prop walk depends on the propeller: right-hand walks the stern to port in reverse, left-hand to starboard. */
+const propWalkQ = (): Question => {
+  const rh = Math.random() < 0.6
+  const side = rh ? 'port' : 'starboard'
+  return {
+    ...fill(`Your boat has a ${rh ? 'right' : 'left'}-hand propeller. From a standstill you go into reverse with the tiller centred. Which way does the stern walk: port or starboard?`, [side, `to ${side}`, `the stern goes to ${side}`], `Prop walk: in reverse a ${rh ? 'right' : 'left'}-hand propeller walks the stern to ${side}${rh ? ' (the usual case)' : ''}, strongest before the boat has sternway. Learn which way your boat kicks and use it.`, 'port or starboard'),
+    key: 'propwalk-side',
+  }
+}
+
 export const power: Section = {
   ...meta('power'),
   lessons: [
@@ -585,6 +596,10 @@ export const power: Section = {
       body: (
         <>
           <Legend items={POWER_HANDLING} />
+          <p>
+            Prop walk and steerage surprise everyone at the dock the first time. Try them here: back out of a slip, then turn down the fairway. The stern walks one way or the other depending on the propeller, so pick your boat’s before you start.
+          </p>
+          <UnderPower />
           <p>
             <strong>Leaving the dock:</strong> brief the crew, start and check the engine, look around, take off lines in the order the skipper calls (usually the lines holding you against the wind last), push off or spring off, and bring lines and fenders aboard once clear.
           </p>
@@ -627,6 +642,10 @@ export const power: Section = {
         mc('Why must the boat keep moving slowly rather than stop dead when manoeuvring near the dock?', 'The rudder only steers when water flows past it', ['The engine overheats if it idles too long', 'Prop walk is strongest when you’re stopped', 'It keeps the fenders against the dock'], 'No water flow, no steering. Slow is good; stopped means you’re at the mercy of wind and current.'),
         mc('At roughly what angle do you approach a dock when coming alongside?', 'A shallow angle, about 20–30°', ['Straight in at 90°', 'Parallel from the start, at speed', 'Stern first at 45°'], 'A shallow approach lets you turn parallel and use reverse to stop alongside without hitting the dock bow first.'),
         tf('Fend off with your feet between the hull and the dock if you’re coming in too fast.', false, 'Never put hands or feet between the boat and the dock. Use fenders, reverse, and go round again if needed.'),
+        propWalkQ,
+        fill('You put the engine in reverse from a standstill. Why does the boat barely answer the tiller at first? There is no water flowing past the _____.', ['rudder', 'the rudder', 'rudder blade'], 'The rudder only steers with water flowing past it. In reverse the prop wash goes forward, away from the rudder, so you have no steering until the boat gathers sternway. In forward gear the wash blows straight over the rudder.', 'Type the part'),
+        mc('Going astern with a tiller, you want the stern to go to port. Which way do you push the tiller?', 'To starboard', ['To port', 'Hold it centred', 'Either way works'], 'Going astern, the stern goes the way the rudder blade points. Pushing the tiller to starboard swings the blade to port, so the stern goes to port. (Prop walk may help or fight you, depending on the propeller.)'),
+        mc('You need to turn a stopped boat in a tight space. Why does a short burst ahead with the tiller over help?', 'The prop wash flows over the rudder before the boat gathers speed', ['Prop walk is strongest in forward gear', 'The keel pivots the boat around its stern', 'Forward gear makes the rudder bigger'], 'In forward gear the propeller blows water straight over the rudder, so it steers before the boat is really moving: a “kick ahead”. In reverse the wash goes the other way.'),
       ]),
     ],
   },

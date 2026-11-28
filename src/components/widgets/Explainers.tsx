@@ -16,3 +16,4 @@ function deferred(load: () => Promise<{ default: ComponentType }>, minHeight: nu
 }
 
 export const ChartMeasure = deferred(() => import('./ChartMeasure'), 560, 'the chart measuring tool')
+export const UnderPower = deferred(() => import('./UnderPower'), 620, 'the under-power sandbox')

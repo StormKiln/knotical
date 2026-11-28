@@ -1,5 +1,5 @@
 import { PARTS } from '../content/parts'
-import { gradeFill, gradeLabel, gradeList, gradeMatch, gradeMulti, gradeOrder, gradeTf, gradeText, normalize } from '../quiz/grade'
+import { gradeFill, gradeLabel, gradeList, gradeMatch, gradeMulti, gradeOrder, gradeTf, gradeText, listBlanks, normalize } from '../quiz/grade'
 import type { Question } from '../quiz/types'
 
 export /** Returns problem codes for a resolved question; empty means the question is sound. */
@@ -71,8 +71,9 @@ function problems(q: Question): string[] {
       // two blanks sharing an accepted spelling make the question ambiguous
       const sets = q.answers.map(a => new Set(a.map(normalize)))
       if (sets.some((s, i) => sets.some((t, j) => j > i && [...s].some(x => t.has(x))))) out.push('overlapping-aliases')
-      if (gradeList(q, q.answers.map(a => a[0])).credit !== 1) out.push('answer-fails-grader')
-      if (gradeList(q, q.answers.map(a => a[a.length - 1]).reverse()).credit !== 1) out.push('answer-fails-grader')
+      if (q.pick !== undefined && (q.pick < 2 || q.pick >= q.answers.length)) out.push('pick-out-of-range')
+      if (gradeList(q, q.answers.map(a => a[0]).slice(0, listBlanks(q))).credit !== 1) out.push('answer-fails-grader')
+      if (gradeList(q, q.answers.map(a => a[a.length - 1]).reverse().slice(0, listBlanks(q))).credit !== 1) out.push('answer-fails-grader')
       break
     }
     case 'tf':

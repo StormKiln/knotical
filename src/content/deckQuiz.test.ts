@@ -103,6 +103,15 @@ describe('Section II deck quiz (#152)', () => {
     expect(gradeList(kit('deck2:kit-visual'), ['VHF radio', 'EPIRB']).got).toBe(0)
     expect(gradeList(kit('deck2:kit-vessel'), ['life raft', 'fenders']).got).toBe(0)
   })
+  it('names any five recommended items (slides 8–13)', () => {
+    const q = fixed('gear').find(i => i.key === 'deck2:recommended-five')
+    if (!q || q.kind !== 'list') throw new Error('no deck2:recommended-five')
+    expect(q.lesson).toBe('recommended')
+    expect(q.answers).toHaveLength(12)
+    expect(gradeList(q, ['headlamp', 'first aid kit', 'lead line', 'VHF', 'harness']).credit).toBe(1)
+    expect(gradeList(q, ['compass', 'deviation card', 'charts', 'tools', 'spares']).credit).toBe(0.6)
+    expect(gradeList(q, ['flares', 'bailer', 'PFD', 'anchor', 'horn']).got).toBe(0)
+  })
   it('has typed recall for the flare facts', () => {
     expect(gradeFill(find('gear', 'Flares aren’t required on a river') as Fill, 'one nautical mile')).toBe(true)
     expect(gradeFill(find('distress', 'How many types of approved pyrotechnic') as Fill, '4')).toBe(true)

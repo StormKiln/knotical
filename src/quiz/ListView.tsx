@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type CSSProperties } from 'react'
 import { motion } from 'framer-motion'
 import type { ListQ } from './types'
-import { gradeList, listPassed } from './grade'
+import { gradeList, listBlanks, listPassed } from './grade'
 import type { Answer } from './QuestionView'
 
 interface Props {
@@ -20,9 +20,10 @@ interface Props {
  */
 export function ListView({ q, locked, reveal, onAnswer, initial }: Props) {
   const uid = useId()
-  const n = q.answers.length
+  const n = listBlanks(q)
+  const any = n < q.answers.length
   const noun = q.noun ?? 'answer'
-  const [values, setValues] = useState<string[]>(() => initial ?? q.answers.map(() => ''))
+  const [values, setValues] = useState<string[]>(() => initial ?? Array.from({ length: n }, () => ''))
   const inputs = useRef<(HTMLInputElement | null)[]>([])
   const check = useRef<HTMLButtonElement>(null)
   const grade = locked ? gradeList(q, values) : null
@@ -41,57 +42,59 @@ export function ListView({ q, locked, reveal, onAnswer, initial }: Props) {
 
   return (
     <div className="list-q">
-      {!locked && <p className="hint" id={`${uid}-hint`}>{`Type ${n} ${noun}${n === 1 ? '' : 's'}, in any order. Naming the same one twice only counts once.`}</p>}
+      {!locked && <p className="hint" id={`${uid}-hint`}>{`Type ${any ? `any ${n}` : n} ${noun}${n === 1 ? '' : 's'}, in any order. Naming the same one twice only counts once.`}</p>}
       {locked && grade && reveal && (
         <motion.p className="label-score" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}>
           <span className="label-score-n">{grade.got}</span> of {grade.total} right
         </motion.p>
       )}
-      <ol className="label-rows list-rows" role="group" aria-label={`${n} blanks, any order`} aria-describedby={locked ? undefined : `${uid}-hint`}>
-        {values.map((v, i) => {
-          const st = grade ? (reveal ? (grade.right[i] ? 'right' : 'wrong') : 'done') : v.trim() ? 'filled' : 'idle'
-          return (
-            <li key={i} className={`label-row${st === 'right' ? ' right' : ''}${st === 'wrong' ? ' wrong' : ''}`} style={{ '--d': `${i * 40}ms` } as CSSProperties}>
-              <label className="label-n" htmlFor={`${uid}-${i}`}>
-                <span aria-hidden>{i + 1}</span>
-                <span className="sr-only">
-                  {noun} {i + 1} of {n}
-                </span>
-              </label>
-              <input
-                id={`${uid}-${i}`}
-                ref={el => {
-                  inputs.current[i] = el
-                }}
-                value={v}
-                title={v || undefined}
-                disabled={locked}
-                placeholder={locked ? '(blank)' : 'Type one'}
-                autoComplete="off"
-                autoCapitalize="off"
-                spellCheck={false}
-                onChange={e => set(i, e.target.value)}
-                onKeyDown={e => {
-                  if (e.key !== 'Enter') return
-                  e.preventDefault()
-                  if (i + 1 < n) inputs.current[i + 1]?.focus()
-                  else check.current?.focus()
-                }}
-              />
-              {locked && reveal && (
-                <span className="label-mark" aria-hidden>
-                  {st === 'right' ? '✓' : '✕'}
-                </span>
-              )}
-              {locked && reveal && <span className="sr-only">{st === 'right' ? ', right' : v.trim() ? ', not right' : ', left blank'}</span>}
-            </li>
-          )
-        })}
-      </ol>
-      {locked && grade && reveal && grade.missed.length > 0 && (
+      <div role="group" aria-label={`${n} blanks, any order`} aria-describedby={locked ? undefined : `${uid}-hint`}>
+        <ol className="label-rows list-rows">
+          {values.map((v, i) => {
+            const st = grade ? (reveal ? (grade.right[i] ? 'right' : 'wrong') : 'done') : v.trim() ? 'filled' : 'idle'
+            return (
+              <li key={i} className={`label-row${st === 'right' ? ' right' : ''}${st === 'wrong' ? ' wrong' : ''}`} style={{ '--d': `${i * 40}ms` } as CSSProperties}>
+                <label className="label-n" htmlFor={`${uid}-${i}`}>
+                  <span aria-hidden>{i + 1}</span>
+                  <span className="sr-only">
+                    {noun} {i + 1} of {n}
+                  </span>
+                </label>
+                <input
+                  id={`${uid}-${i}`}
+                  ref={el => {
+                    inputs.current[i] = el
+                  }}
+                  value={v}
+                  title={v || undefined}
+                  disabled={locked}
+                  placeholder={locked ? '(blank)' : 'Type one'}
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  spellCheck={false}
+                  onChange={e => set(i, e.target.value)}
+                  onKeyDown={e => {
+                    if (e.key !== 'Enter') return
+                    e.preventDefault()
+                    if (i + 1 < n) inputs.current[i + 1]?.focus()
+                    else check.current?.focus()
+                  }}
+                />
+                {locked && reveal && (
+                  <span className="label-mark" aria-hidden>
+                    {st === 'right' ? '✓' : '✕'}
+                  </span>
+                )}
+                {locked && reveal && <span className="sr-only">{st === 'right' ? ', right' : v.trim() ? ', not right' : ', left blank'}</span>}
+              </li>
+            )
+          })}
+        </ol>
+      </div>
+      {locked && grade && reveal && grade.got < grade.total && grade.missed.length > 0 && (
         <motion.div className="list-missed" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
           <p className="label-fix">
-            <strong>Not named:</strong>
+            <strong>{any ? 'Others that would have counted:' : 'Not named:'}</strong>
           </p>
           <ul>
             {grade.missed.map(a => (

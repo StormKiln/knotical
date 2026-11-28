@@ -94,6 +94,8 @@ export interface ListQ extends Base {
   answers: string[][]
   /** what each blank is, for the hint and screen readers ("stay", "sail"); defaults to "answer" */
   noun?: string
+  /** "Name any N of these": only this many blanks, each filled by a different entry of `answers`; default all of them */
+  pick?: number
 }
 
 export type Question = MCQ | TrueFalse | Multi | Match | Order | Fill | Hotspot | Label | ListQ

@@ -961,13 +961,13 @@ export const gear: Section = {
     items: [
       ...inLesson('tc', [
         labelKit,
-        list('Name the 3 personal life-saving items a 6–9 m sailboat must carry.', [KIT_PFD, KIT_LINE, KIT_REBOARD], 'A properly sized PFD or lifejacket for each person; a 15 m buoyant heaving line or a lifebuoy on a 15 m line; and a reboarding device if the freeboard is over 0.5 m.', { noun: 'item', key: 'deck2:kit-personal' }),
-        list('Name the 2 boat-safety items a 6–9 m sailboat must carry.', [KIT_PADDLE, KIT_BAILER], 'A manual propelling device or an anchor with at least 15 m of rode, and a bailer or manual bilge pump.', { noun: 'item', key: 'deck2:kit-vessel' }),
-        list('Name the 2 visual-signal items a 6–9 m sailboat must carry.', [KIT_LIGHT, KIT_FLARES], 'A watertight flashlight and 6 flares (Type A, B, C or D, no more than 2 smoke), unless the boat is exempt from flares.', { noun: 'item', key: 'deck2:kit-visual' }),
-        list('Name the 4 navigation-safety items a 6–9 m sailboat must carry (some with exceptions).', [KIT_SOUND, KIT_NAVLIGHTS, KIT_COMPASS, KIT_RADAR], 'A sound-signalling device, navigation lights (if out between sunset and sunrise or in poor visibility), a magnetic compass and a radar reflector, each of the last three with its exceptions.', { noun: 'item', key: 'deck2:kit-nav' }),
-        list('Name the 2 fire extinguishers a 6–9 m auxiliary sailboat with a propane stove must carry.', [KIT_EXT, KIT_EXT2], 'One 5BC because it has a motor, and a second 5BC because it has a fuel-burning cooking, heating or refrigerating appliance.', { noun: 'extinguisher', key: 'deck2:kit-fire' }),
-        list('From memory, name all 13 items on the Transport Canada list for a 6–9 m auxiliary sailboat with a stove.', [KIT_PFD, KIT_LINE, KIT_REBOARD, KIT_PADDLE, KIT_BAILER, KIT_LIGHT, KIT_FLARES, KIT_SOUND, KIT_NAVLIGHTS, KIT_COMPASS, KIT_RADAR, KIT_EXT, KIT_EXT2], KIT_ALL_WHY, { noun: 'item', key: 'deck2:kit-all' }),
-        list('Name the 4 ways the 9–12 m list differs from the 6–9 m list.', [
+        list('Name the 3 personal life-saving items a 6–9 m sailboat must carry.', [KIT_PFD, KIT_LINE, KIT_REBOARD], 'A properly sized PFD or lifejacket for each person; a 15 m buoyant heaving line or a lifebuoy on a 15 m line; and a reboarding device if the freeboard is over 0.5 m.', { noun: 'item', key: 'deck2:kit-personal' }),
+        list('Name the 2 boat-safety items a 6–9 m sailboat must carry.', [KIT_PADDLE, KIT_BAILER], 'A manual propelling device or an anchor with at least 15 m of rode, and a bailer or manual bilge pump.', { noun: 'item', key: 'deck2:kit-vessel' }),
+        list('Name the 2 visual-signal items a 6–9 m sailboat must carry.', [KIT_LIGHT, KIT_FLARES], 'A watertight flashlight and 6 flares (Type A, B, C or D, no more than 2 smoke), unless the boat is exempt from flares.', { noun: 'item', key: 'deck2:kit-visual' }),
+        list('Name the 4 navigation-safety items a 6–9 m sailboat must carry (some with exceptions).', [KIT_SOUND, KIT_NAVLIGHTS, KIT_COMPASS, KIT_RADAR], 'A sound-signalling device, navigation lights (if out between sunset and sunrise or in poor visibility), a magnetic compass and a radar reflector, each of the last three with its exceptions.', { noun: 'item', key: 'deck2:kit-nav' }),
+        list('Name the 2 fire extinguishers a 6–9 m auxiliary sailboat with a propane stove must carry.', [KIT_EXT, KIT_EXT2], 'One 5BC because it has a motor, and a second 5BC because it has a fuel-burning cooking, heating or refrigerating appliance.', { noun: 'extinguisher', key: 'deck2:kit-fire' }),
+        list('From memory, name all 13 items on the Transport Canada list for a 6–9 m auxiliary sailboat with a stove.', [KIT_PFD, KIT_LINE, KIT_REBOARD, KIT_PADDLE, KIT_BAILER, KIT_LIGHT, KIT_FLARES, KIT_SOUND, KIT_NAVLIGHTS, KIT_COMPASS, KIT_RADAR, KIT_EXT, KIT_EXT2], KIT_ALL_WHY, { noun: 'item', key: 'deck2:kit-all' }),
+        list('Name the 4 ways the 9–12 m list differs from the 6–9 m list.', [
           ['Both a heaving line and a lifebuoy', 'heaving line and lifebuoy', 'lifebuoy and heaving line', 'both heaving line and lifebuoy', 'heaving line and life ring', 'life ring and heaving line', 'both'],
           ['Anchor with 30 m of rode (no paddle option)', 'anchor with 30 m of rode', 'anchor with 30 m rode', 'anchor and 30 m of rode', '30 m of rode', '30 m rode', '30 m anchor rode', '30 m'],
           ['12 flares', 'twelve flares', '12'],
@@ -998,6 +998,25 @@ export const gear: Section = {
         { kind: 'match', prompt: 'Match each item to its 6–9 m requirement.', pairs: [['Heaving line', 'Buoyant, 15 m (or a lifebuoy on a 15 m line)'], ['Flares', '6 (no more than 2 smoke)'], ['Fire extinguisher', '5BC'], ['Anchor', '15 m of rode (or a paddle instead)']], explain: '6–9 m sailboat: a 15 m buoyant heaving line or a lifebuoy on a 15 m line; 6 flares, no more than 2 of them smoke; a 5BC extinguisher if it has a motor; an anchor with 15 m of rode or a manual propelling device.' },
       ]),
       ...inLesson('recommended', [
+        list(
+          'Name any five pieces of equipment Sail Canada recommends beyond the Transport Canada list.',
+          [
+            ['Headlamp or personal light', 'headlamp', 'head lamp', 'personal light', 'flashlight', 'torch', 'spare bulb and batteries'],
+            ['First-aid kit', 'first aid kit', 'first aid', 'medical kit'],
+            ['Tools and spare parts', 'tools', 'tool kit', 'toolkit', 'spare parts', 'spares', 'multi tool', 'multitool'],
+            ['Softwood plugs', 'soft wood plugs', 'wooden plugs', 'soft wooden plugs', 'plugs', 'bungs', 'through hull plugs'],
+            ['Safety harness and tether', 'safety harness', 'harness', 'harness and tether', 'harness and lanyard', 'jackline', 'tether', 'lanyard'],
+            ['Radar reflector, well mounted', 'radar reflector'],
+            ['Emergency steering', 'emergency tiller'],
+            ['Charts and publications', 'charts', 'chart', 'publications', 'navigation charts', 'chart 1', 'sailing directions', 'collision regulations', 'list of lights'],
+            ['VHF radio', 'vhf', 'radio', 'marine radio', 'vhf with weather channels'],
+            ['Compass and deviation card', 'compass', 'deviation card'],
+            ['Depth sounder or lead line', 'depth sounder', 'sounder', 'lead line', 'leadline', 'depth finder', 'echo sounder', 'fish finder'],
+            ['A qualified crew member', 'qualified crew member', 'qualified crew', 'crew member', 'crew', 'second qualified person'],
+          ],
+          'Sail Canada’s list (Section II slides 8–13): headlamp or personal light with spares, first-aid kit, tools and spare parts, softwood plugs, safety harness, a well-mounted radar reflector, emergency steering, charts and publications, VHF radio, compass with deviation card, depth sounder or lead line, and a qualified crew member.',
+          { noun: 'item', key: 'deck2:recommended-five', pick: 5 },
+        ),
         mc('Which of these is on Sail Canada’s recommended list, but not on the Transport Canada required list?', 'A first-aid kit', ['A watertight flashlight', 'A sound-signalling device', 'A bailer or manual bilge pump'], 'A first-aid kit is recommended (check it regularly and stock it for your conditions). The flashlight, sound signal and bailer are all Transport Canada requirements.'),
         tf('Sail Canada recommends carrying a spare bulb and batteries for your headlamp or personal light.', true, 'A personal light is handy and can flash SOS, but only if it works: carry spares.'),
         fill('Name the non-electronic way to measure the depth of water.', ['lead line', 'leadline', 'a lead line', 'sounding line', 'lead and line', 'lead'], 'A lead line: a weighted, marked line dropped to the bottom. Sail Canada recommends a depth sounder or a lead line.', 'Name it'),

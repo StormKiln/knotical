@@ -6,7 +6,7 @@ import type { Question } from './types'
 import { QuestionView, answerText, type Answer } from './QuestionView'
 import { LabelView } from './LabelView'
 import { ListView } from './ListView'
-import { earnedMarks, isPerfect, marksOf } from './grade'
+import { earnedMarks, isPerfect, listBlanks, marksOf } from './grade'
 import { retryQuestions } from './helpers'
 import { recordQuestion } from './itemId'
 import { PASS } from '../lib/progress'
@@ -221,7 +221,7 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
               <AnimatePresence>
                 {showFeedback && (
                   <motion.div className={`feedback ${a!.correct ? 'ok' : 'no'}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-                    <p className="verdict">{q.kind === 'label' ? labelVerdict(q.pins.length, a!.credit ?? 0, marksOf(q)) : q.kind === 'list' ? listVerdict(q.answers.length, a!.credit ?? 0) : a!.correct ? RIGHT[i % RIGHT.length] : WRONG[i % WRONG.length]}</p>
+                    <p className="verdict">{q.kind === 'label' ? labelVerdict(q.pins.length, a!.credit ?? 0, marksOf(q)) : q.kind === 'list' ? listVerdict(listBlanks(q), a!.credit ?? 0) : a!.correct ? RIGHT[i % RIGHT.length] : WRONG[i % WRONG.length]}</p>
                     {!a!.correct && q.kind !== 'mcq' && q.kind !== 'tf' && q.kind !== 'label' && q.kind !== 'list' && (
                       <p>
                         <strong>Answer:</strong> {answerText(q)}

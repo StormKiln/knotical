@@ -4,6 +4,10 @@ interface Base {
   prompt: string
   explain?: string
   visual?: VisualSpec
+  /** id of the lesson (in the question's section) that teaches this; content authors may fill this in */
+  lesson?: string
+  /** the bank this question was drawn from; set by buildQuiz/buildExam, used to link back to the section */
+  source?: Bank
 }
 
 export interface MCQ extends Base {

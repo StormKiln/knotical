@@ -1,5 +1,7 @@
-import { pick, sample, shuffle, coin } from '../lib/random'
+import { sample, shuffle, coin } from '../lib/random'
 import type { Bank, BankItem, MCQ, Multi, Question, Fill } from './types'
+import { normalize } from './grade'
+import { PARTS, type Part } from '../content/parts'
 import type { VisualSpec } from '../visuals/spec'
 
 /** Multiple choice with the correct answer first in `options`; shuffled at build time. */
@@ -41,9 +43,84 @@ export function multiFrom(prompt: string, truths: string[], falsehoods: string[]
   }
 }
 
+type Entry = [term: string, def: string]
+
+const key = (term: string) => normalize(term).replace(/s$/, '')
+
+/** Diagram category per term, from parts.ts, plus the extra glossary terms that are not on the diagram. */
+const TERM_GROUP: Record<string, Part['group']> = (() => {
+  const m: Record<string, Part['group']> = {}
+  for (const p of PARTS) m[key(p.name.replace(' (corner)', ''))] = p.group
+  const extra: Record<Part['group'], string[]> = {
+    sail: ['Genoa', 'Storm jib', 'Spinnaker', 'Slides', 'Roller reefing', 'Jiffy (slab) reefing', 'Roller furling'],
+    rig: ['Running rigging', 'Standing rigging'],
+    hull: ['Beam'],
+    deck: ['Self-bailing cockpit', 'Wheel', 'Spring line', 'Breast line'],
+  }
+  for (const [g, terms] of Object.entries(extra)) for (const t of terms) m[key(t)] ??= g as Part['group']
+  return m
+})()
+
+/** Pairs of terms students commonly mix up: the best distractors for each other. */
+const NEAR_MISSES = [
+  ['jib', 'genoa', 'storm jib', 'spinnaker', 'mainsail'],
+  ['sheets', 'halyards', 'topping lift', 'boom vang', 'outhaul', 'cunningham'],
+  ['shrouds', 'forestay', 'backstay', 'standing rigging', 'running rigging'],
+  ['luff', 'leech', 'foot'],
+  ['head', 'tack', 'clew'],
+  ['bow', 'stern'],
+  ['rudder', 'tiller', 'wheel', 'keel'],
+  ['mast', 'boom', 'spreader'],
+  ['cleat', 'winch', 'fairlead', 'shackle'],
+  ['pulpit', 'pushpit', 'stanchions', 'lifelines'],
+  ['spring line', 'breast line'],
+  ['roller reefing', 'jiffy (slab) reefing', 'roller furling'],
+  ['hanks', 'slides', 'cringles', 'reef points'],
+  ['gooseneck', 'boom vang', 'turnbuckle', 'chainplate', 'tang'],
+  ['cockpit', 'self-bailing cockpit', 'cabin', 'companionway'],
+  ['hull', 'deck', 'keel'],
+  ['battens', 'telltales'],
+].map(g => g.map(key))
+
+const STOP = new Set(['the', 'and', 'that', 'with', 'from', 'used', 'which', 'when', 'into', 'your', 'for', 'are', 'its', 'this', 'each', 'than', 'also', 'such'])
+const words = (s: string) => new Set(normalize(s).split(' ').filter(w => w.length > 3 && !STOP.has(w)).map(w => w.replace(/s$/, '')))
+
+/** How plausible `b` is as a wrong answer for `a`: same category, known near-miss, shared vocabulary. */
+function closeness(a: Entry, b: Entry): number {
+  let score = 0
+  const ga = TERM_GROUP[key(a[0])]
+  const gb = TERM_GROUP[key(b[0])]
+  if (ga && gb) score += ga === gb ? 4 : -2
+  if (NEAR_MISSES.some(g => g.includes(key(a[0])) && g.includes(key(b[0])))) score += 6
+  const wa = words(a[0] + ' ' + a[1])
+  let shared = 0
+  for (const w of words(b[0] + ' ' + b[1])) if (wa.has(w)) shared++
+  return score + Math.min(shared, 3) * 1.5
+}
+
+/** `n` distractors for `entry`: mostly the closest candidates, with enough randomness to vary between quizzes. */
+export function pickDistractors(entry: Entry, candidates: Entry[], n: number, field: 0 | 1): string[] {
+  const own = normalize(entry[field])
+  const ranked = candidates
+    .filter(c => normalize(c[field]) !== own)
+    .map(c => ({ c, s: closeness(entry, c) + Math.random() * 2.5 }))
+    .sort((x, y) => y.s - x.s)
+  const out: string[] = []
+  const seen = new Set([own])
+  for (const { c } of ranked) {
+    const k = normalize(c[field])
+    if (seen.has(k)) continue
+    seen.add(k)
+    out.push(c[field])
+    if (out.length === n) break
+  }
+  return out
+}
+
 /**
  * Turn a glossary into many randomized question styles:
  * term → definition, definition → term, fill-in-the-term, matching, and true/false pairs.
+ * Wrong answers are drawn from the same category and near-miss terms, not at random.
  */
 export function glossary(entries: [string, string][], opts: { noun?: string; fillable?: boolean; groups?: string[][] } = {}): BankItem[] {
   const noun = opts.noun ?? 'term'
@@ -51,20 +128,22 @@ export function glossary(entries: [string, string][], opts: { noun?: string; fil
   /** terms that overlap in meaning are never used as each other's wrong answers */
   const related = (a: string, b: string) => (opts.groups ?? []).some(g => g.includes(a) && g.includes(b))
   const items: BankItem[] = []
-  for (const [term, def] of entries) {
+  for (const entry of entries) {
+    const [term, def] = entry
+    const why = `“${term}” means ${lowerFirst(def)}`
     items.push(() => {
       const others = entries.filter(e => e[0] !== term && !related(e[0], term))
       const style = Math.floor(Math.random() * (opts.fillable === false ? 3 : 4))
-      if (style === 0) {
-        return mc(`Which ${noun} matches this description?\n“${def}”`, term, sample(others, 3).map(e => e[0]))
+      if (style === 0 && others.length >= 2) {
+        return mc(`Which ${noun} matches this description?\n“${def}”`, term, pickDistractors(entry, others, 3, 0), why)
       }
-      if (style === 1) {
-        return mc(`What is meant by “${term}”?`, def, sample(others, 3).map(e => e[1]))
+      if (style === 1 && others.length >= 2) {
+        return mc(`What is meant by “${term}”?`, def, pickDistractors(entry, others, 3, 1), why)
       }
-      if (style === 2) {
+      if (style === 2 && others.length >= 1) {
         const truth = coin()
-        const shown = truth ? def : pick(others)[1]
-        return tf(`True or false: “${term}” means ${lowerFirst(shown)}`, truth, truth ? undefined : `“${term}” means ${lowerFirst(def)}`)
+        const shown = truth ? def : (pickDistractors(entry, others, 3, 1)[0] ?? def)
+        return tf(`True or false: “${term}” means ${lowerFirst(shown)}`, shown === def, why)
       }
       return fill(`Name the ${noun}: ${def}`, [term, ...aliases(term)], undefined, `Type the ${noun}`)
     })
@@ -82,8 +161,11 @@ export function glossary(entries: [string, string][], opts: { noun?: string; fil
   return items
 }
 
+/** Lower-case a sentence start for mid-sentence use, leaving acronyms and proper nouns ("VHF", "CPR") alone. */
 function lowerFirst(s: string) {
-  return s.charAt(0).toLowerCase() + s.slice(1).replace(/\.$/, '') + '.'
+  const first = s.split(/\s/)[0]
+  const keep = /^[A-Z]{2,}/.test(first) || /^[A-Z][a-z]*[A-Z]/.test(first)
+  return (keep ? s.charAt(0) : s.charAt(0).toLowerCase()) + s.slice(1).replace(/\.$/, '') + '.'
 }
 
 /** Split “A / B” or “A (B)” terms into extra accepted spellings. */
@@ -92,18 +174,8 @@ function aliases(term: string): string[] {
   const paren = term.match(/^(.*?)\s*\((.*?)\)$/)
   if (paren) out.push(paren[1], paren[2])
   if (term.includes('/')) out.push(...term.split('/').map(s => s.trim()))
+  if (!paren && term.includes('(')) out.push(term.replace(/\s*\(.*?\)\s*/g, ' ').trim())
   return out
-}
-
-export function normalize(s: string) {
-  return s
-    .toLowerCase()
-    .replace(/[’']/g, '')
-    .replace(/[^a-z0-9.\- ]/g, ' ')
-    .replace(/-/g, ' ')
-    .replace(/\s+/g, ' ')
-    .replace(/^(the|a|an) /, '')
-    .trim()
 }
 
 function shuffleOptions(q: Question): Question {
@@ -122,17 +194,74 @@ export function resolve(item: BankItem): Question {
   return shuffleOptions(typeof item === 'function' ? item() : item)
 }
 
-export function buildQuiz(banks: Bank[], n: number): Question[] {
-  const all = banks.flatMap(b => b.items)
-  return sample(all, Math.min(n, all.length)).map(resolve)
+/** Identity of a question for de-duplication: the same prompt, picture and answer material. */
+export function questionKey(q: Question): string {
+  let body = ''
+  switch (q.kind) {
+    case 'mcq':
+    case 'multi':
+      body = [...q.options].map(normalize).sort().join('|')
+      break
+    case 'match':
+      body = q.pairs.map(p => p.join('=')).sort().join('|')
+      break
+    case 'order':
+      body = q.items.join('>')
+      break
+    case 'hotspot':
+      body = q.target
+      break
+    case 'fill':
+      body = JSON.stringify([q.accept, q.numeric])
+      break
+    case 'tf':
+      break
+  }
+  return `${q.kind}#${normalize(q.prompt)}#${body}#${q.visual ? JSON.stringify(q.visual) : ''}`
 }
 
-/** Draw evenly across banks (for the mock exam). */
+/** Next question from `pool` that is not already in `seen`; generators can land on an earlier question by chance. */
+function drawDistinct(pool: BankItem[], bank: Bank, seen: Set<string>): Question | undefined {
+  while (pool.length) {
+    const q = resolve(pool.pop()!)
+    const k = questionKey(q)
+    if (seen.has(k)) continue
+    seen.add(k)
+    return { ...q, source: bank }
+  }
+}
+
+/** Round-robin over banks, so no bank gets a second question until every bank that can has had its first. */
+function drawBalanced(banks: Bank[], n: number): Question[] {
+  const seen = new Set<string>()
+  let active = banks.map(bank => ({ bank, pool: shuffle(bank.items) }))
+  const out: Question[] = []
+  while (out.length < n && active.length) {
+    for (const p of shuffle(active)) {
+      if (out.length >= n) break
+      const q = drawDistinct(p.pool, p.bank, seen)
+      if (q) out.push(q)
+      else active = active.filter(x => x !== p)
+    }
+  }
+  return out
+}
+
+export function buildQuiz(banks: Bank[], n: number): Question[] {
+  // a quiz is a plain random draw, so draw every bank into one pool
+  const seen = new Set<string>()
+  const pool = banks.flatMap(b => b.items.map(item => ({ item, bank: b })))
+  const order = shuffle(pool)
+  const out: Question[] = []
+  while (out.length < n && order.length) {
+    const { item, bank } = order.pop()!
+    const q = drawDistinct([item], bank, seen)
+    if (q) out.push(q)
+  }
+  return out
+}
+
+/** Draw evenly across banks (for the mock exam): every bank gives within one question of every other. */
 export function buildExam(banks: Bank[], n: number): Question[] {
-  const per = Math.max(1, Math.floor(n / banks.length))
-  const picked: BankItem[] = []
-  for (const b of banks) picked.push(...sample(b.items, per))
-  const rest = shuffle(banks.flatMap(b => b.items).filter(i => !picked.includes(i)))
-  while (picked.length < n && rest.length) picked.push(rest.pop()!)
-  return shuffle(picked).map(resolve)
+  return shuffle(drawBalanced(banks, n))
 }

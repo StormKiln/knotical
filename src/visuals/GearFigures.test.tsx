@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { FlareTypes, KIT, NUMBERED_KIT, SafetyKit } from './SafetyKit'
-import { CapacityPlateExplorer, PLATE_PARTS } from './CapacityPlate'
+import { CapacityPlate, CapacityPlateExplorer, NOTICE_PARTS, PLATE_PARTS } from './CapacityPlate'
 import { PfdTypes } from './PfdTypes'
 import { LabelDiagram } from './LabelDiagram'
-import { labelKit, labelPlate } from '../quiz/labels'
+import { labelKit, labelNotice, labelPlate } from '../quiz/labels'
 
 afterEach(cleanup)
 
@@ -53,6 +53,49 @@ describe('capacity plate figure (#155)', () => {
     const { container } = render(<CapacityPlateExplorer />)
     expect(container.textContent).toContain('Example Boatworks')
     expect(container.textContent).not.toMatch(/Transport Canada|Coast Guard/)
+  })
+})
+
+describe('stand-alone compliance notice (#199)', () => {
+  it('switches to the larger boat’s label and walks its five items and the hull serial number', async () => {
+    render(<CapacityPlateExplorer />)
+    await userEvent.click(screen.getByRole('radio', { name: 'Larger boat' }))
+    expect(screen.getByRole('radio', { name: 'Larger boat' }).getAttribute('aria-checked')).toBe('true')
+    const list = await screen.findByRole('list', { name: /compliance notice/ })
+    expect(within(list).getAllByRole('button').map(b => b.textContent?.replace(/^\d+/, ''))).toEqual([...NOTICE_PARTS.map(p => p.name), 'Hull serial number'])
+    for (const p of NOTICE_PARTS) {
+      await userEvent.click(within(list).getByRole('button', { name: new RegExp(p.name.replace(/[()]/g, '.')) }))
+      expect(screen.getByRole('img').getAttribute('aria-label')).toContain(p.name)
+    }
+    // the drawing shows the deck's five items
+    const text = screen.getByRole('img').textContent ?? ''
+    for (const t of ['EXAMPLE BOATWORKS', 'XYZ', 'SAMPLE 30', '24-0417', 'certifies']) expect(text).toContain(t)
+    // each tab keeps its own pick
+    await userEvent.click(screen.getByRole('radio', { name: 'Boat up to 6 m' }))
+    await waitFor(() => expect(screen.getByRole('img').getAttribute('aria-label')).toContain('Showing: Capacity plate'))
+  })
+
+  it('the builder’s code on each label is the one in the hull serial number, and lights up with it', () => {
+    for (const kind of ['capacity', 'notice'] as const) {
+      const { container, unmount } = render(<CapacityPlate kind={kind} label="x" focus="hin" />)
+      const codes = [...container.querySelectorAll('.cp-code, .cp-hin')].filter(t => t.textContent === 'XYZ')
+      expect(codes).toHaveLength(2)
+      for (const c of codes) expect(c.classList.contains('on')).toBe(true)
+      expect(container.querySelector('svg')?.textContent).toContain('CA-XYZ12345K424')
+      expect(container.querySelectorAll('.cp-link path')).toHaveLength(1)
+      unmount()
+    }
+    const { container } = render(<CapacityPlate kind="notice" label="x" focus="model" />)
+    expect(container.querySelector('.cp-link')).toBeNull()
+  })
+
+  it('the label question hides the printed field names and draws five pins', () => {
+    const q = labelNotice()
+    const { container } = render(<LabelDiagram q={q} states={q.pins.map(() => 'idle')} />)
+    expect(container.querySelectorAll('.lp')).toHaveLength(5)
+    const text = container.textContent ?? ''
+    expect(text).not.toMatch(/BUILDER|MODEL|MIC|LABEL NO|STATEMENT/)
+    expect(text).toContain('EXAMPLE BOATWORKS')
   })
 })
 

@@ -1,18 +1,18 @@
 import type { Section } from './types'
 import { meta } from './meta'
-import { ACTS, GIVE_WAY, LIGHT_TERMS, READING_LIGHTS, RULE_TERMS, VESSEL_TERMS, WEATHER_HAZARDS, WIND_WORDS } from './terms'
+import { ACTS, GIVE_WAY, LIGHT_TERMS, READING_LIGHTS, REG_TERMS, RULE_TERMS, VESSEL_TERMS, WEATHER_HAZARDS, WIND_WORDS } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { LightsExplorer, NightIdDrill, RowTrainer, SetYourLights, SoundSignals } from '../components/widgets/Rules'
 import { BalloonPuzzle } from '../components/widgets/Fleet'
 import { WindScale, windCategory } from '../components/widgets/Safety'
 import { CapacityPlateFigure } from '../visuals/CapacityPlate'
-import { labelLights, labelPlate } from '../quiz/labels'
+import { labelLights, labelNotice, labelPlate } from '../quiz/labels'
 import { fill, glossary, list, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
 import { coin, pick, sample } from '../lib/random'
 import type { Question } from '../quiz/types'
 import { LIGHT_CASES, lightWrongs } from '../visuals/lightCases'
-import { rowCase, type RowKind } from '../visuals/rightOfWay'
-import { BALLOON, explainBoat, giveWayList, randomFleet, standOnOverAll } from '../visuals/fleet'
+import { DECK4B_CASES, rowCase, type RowCase, type RowKind } from '../visuals/rightOfWay'
+import { BALLOON, explainBoat, FOUR_POWER, giveWayList, randomFleet, standOnOverAll } from '../visuals/fleet'
 import type { FleetScenario } from '../visuals/spec'
 
 /* ============ 7. Navigation lights ============ */
@@ -147,17 +147,26 @@ export const lights: Section = {
 
 /* ============ 8. Rules of the road ============ */
 
+const rowOptions = (c: RowCase) =>
+  c.kind === 'headon'
+    ? ['Both alter course to starboard', 'Both alter course to port', 'Boat A keeps clear; B stands on', 'Boat B keeps clear; A stands on']
+    : [`Boat ${c.answer} keeps clear`, `Boat ${c.answer === 'A' ? 'B' : 'A'} keeps clear`, 'Both alter course to starboard']
+
 const rowQ = (kind?: RowKind) => (): Question => {
   const c = rowCase(kind)
-  const options =
-    c.kind === 'headon'
-      ? ['Both alter course to starboard', 'Both alter course to port', 'Boat A keeps clear; B stands on', 'Boat B keeps clear; A stands on']
-      : [`Boat ${c.answer} keeps clear`, `Boat ${c.answer === 'A' ? 'B' : 'A'} keeps clear`, 'Both alter course to starboard']
-  return { kind: 'mcq', prompt: c.stem, options, answer: 0, explain: c.explain, visual: { type: 'row', scenario: c.scenario } }
+  return { kind: 'mcq', prompt: c.stem, options: rowOptions(c), answer: 0, explain: c.explain, visual: { type: 'row', scenario: c.scenario } }
 }
 
+/** One of the course slides' right-of-way figures (Section IV Part B, slides 11–13) as a fixed question. */
+const deckRowQ = (id: string): Question => {
+  const c = DECK4B_CASES.find(x => x.id === id)!
+  return { kind: 'mcq', key: id, prompt: `${c.source}: ${c.stem}`, options: rowOptions(c), answer: 0, explain: c.explain, visual: { type: 'row', scenario: c.scenario } }
+}
+
+const BALLOON_SETTING = 'All the boats are heading for the balloon at about the same speed; wind from the top. Cream hulls are power-driven (sails down: motoring).'
+
 /** "Boat X gives way to which boats?" on the handout's balloon figure or a random fleet; "No one" is an option for every boat. */
-const fleetQ = (scene: () => FleetScenario, source: string) => (): Question => {
+const fleetQ = (scene: () => FleetScenario, source: string, setting = BALLOON_SETTING, key?: string) => (): Question => {
   const s = scene()
   const b = s.boats[Math.floor(Math.random() * s.boats.length)]
   const gw = giveWayList(b, s.boats)
@@ -166,7 +175,8 @@ const fleetQ = (scene: () => FleetScenario, source: string) => (): Question => {
   const wrong = [...others.filter(o => !correct.includes(o)), ...(gw.length ? ['No one'] : [])]
   return {
     kind: 'multi',
-    prompt: `${source} All the boats are heading for the balloon at about the same speed; wind from the top. Cream hulls are power-driven (sails down: motoring). Boat ${b.label} gives way to which boats? (Select all that apply.)`,
+    key,
+    prompt: `${source} ${setting} Boat ${b.label} gives way to which boats? (Select all that apply.)`,
     options: [...correct, ...wrong],
     answers: correct.map((_, i) => i),
     explain: explainBoat(b, s.boats),
@@ -219,12 +229,15 @@ export const rules: Section = {
           <Callout tone="warn" title="Sail doesn’t always win">
             <p>A sailboat with its engine running is power-driven. Any sailing vessel, and any vessel under 20 m, must not impede a vessel that can only navigate safely inside a narrow channel. And size counts in practice: a freighter can’t stop or turn for you.</p>
           </Callout>
-          <p>Practise on random situations. Wind is from the top of the picture.</p>
+          <p>Practise on the course slides’ figures (slides 11 to 13), then on random situations. Wind is from the top of the picture. After you answer, watch the avoiding action: the give-way boat alters course early and by a lot, and passes astern of the stand-on boat, which holds its course and speed.</p>
           <RowTrainer />
           <p>
             <strong>Several boats at once.</strong> The handout’s exam has a puzzle (Section B, question 1): a scientific balloon lands in the water and eight boats race for it. For each boat, list every boat it must give way to. Work it pair by pair: power-driven gives way to sail (Rule 18); between sailboats, port tack gives way to starboard tack, and on the same tack the windward (upwind) boat gives way (Rule 12); two power-driven boats crossing: the one with the other on its starboard side gives way (Rule 15).
           </p>
           <BalloonPuzzle />
+          <Callout tone="note" title="Course slide 12: a loop">
+            <p>The four power-driven boats on slide 12 have pairwise answers (A gives way to B, B to D, C to A and B, D to A and C), but A, B and D keep clear of each other in a circle. No boat is stand-on over all the others. With three or more boats, don’t count on anyone holding course: act early, make your intentions obvious, and keep a sharp lookout.</p>
+          </Callout>
         </>
       ),
     },
@@ -270,6 +283,33 @@ export const rules: Section = {
         fill('In the handout’s balloon puzzle (8 boats converging on a balloon), which boat is the stand-on vessel over all the others and picks up the balloon first? (Type its letter.)', ['c', 'boat c'], 'Handout answer key: Boat C. It is on starboard tack and the most leeward of the starboard-tack boats, so every sailboat either is on port tack or is to windward of it, and the power-driven boats D and G keep clear of all sail.', 'Boat letter'),
         ...Array.from({ length: 2 }, () => fleetQ(randomFleet, 'A new scene, built the same way as the handout’s balloon puzzle.')),
         standOnQ,
+        deckRowQ('deck4B:s11-headon'),
+        deckRowQ('deck4B:s11-crossing'),
+        deckRowQ('deck4B:s11-overtaking'),
+        deckRowQ('deck4B:s12-powersail'),
+        deckRowQ('deck4B:s13b'),
+        fleetQ(() => FOUR_POWER, 'Course slide 12.', 'Four power-driven boats at about the same speed: C is coming up from dead astern of A on the same course, B and D are crossing ahead.', 'deck4B:s12-four'),
+        {
+          ...mc(
+            'Course slide 12 shows four power-driven boats: A gives way to B, B to D, C to A and B, D to A and C. Which boat is the stand-on vessel over all the others?',
+            'None: A, B and D form a loop, so every boat has someone to keep clear of',
+            ['Boat B, since A and C both give way to it', 'Boat A, since it is in the middle of the group', 'Boat C, since the boats ahead of it must keep clear'],
+            'Pair by pair the answers come from Rule 15 (crossing: keep clear of a boat on your starboard side) and Rule 13 (C is overtaking A). But A keeps clear of B, B of D and D of A: a loop, so no boat can simply hold its course. With several boats, everyone acts early and substantially (Rule 8) and keeps a sharp lookout, ready to act under Rules 2 and 17.',
+            { type: 'fleet', scenario: FOUR_POWER },
+          ),
+          key: 'deck4B:s12-loop',
+        },
+        {
+          ...fill('Course slide 12: which boat must keep clear of both A and B? (Type its letter.)', ['c', 'boat c'], 'Boat C. It is coming up from dead astern of A on the same course, so it is overtaking A and keeps clear (Rule 13); B is on its starboard bow, so it keeps clear of B as well (Rule 15).', 'Boat letter'),
+          key: 'deck4B:s12-c',
+          visual: { type: 'fleet', scenario: FOUR_POWER, focus: 'C' },
+        },
+        { ...fill('Course slide 12: Boat C is coming up from dead astern of Boat A. Under which rule (number) does C keep clear?', ['13', 'rule 13', 'overtaking', 'rule 13 overtaking'], 'Rule 13, overtaking: a vessel coming up from more than 22.5° abaft the other’s beam keeps clear until it is past and clear. It is not a crossing (Rule 15): C sees A dead ahead.', 'Rule number'), key: 'deck4B:s12-rule13' },
+        {
+          ...fill('Course slide 13 (right): wind from the top, both sailboats on starboard tack, B upwind of A. Which boat gives way? (Type its letter.)', ['b', 'boat b'], 'Boat B. On the same tack the windward boat keeps clear of the leeward boat (Rule 12(a)(ii)), and B is the windward one.', 'Boat letter'),
+          key: 'deck4B:s13b-letter',
+          visual: { type: 'row', scenario: DECK4B_CASES.find(c => c.id === 'deck4B:s13b')!.scenario },
+        },
         tf('The give-way rules for crossing, overtaking and sailing vessels (Rules 12 to 18) apply only when vessels are in sight of one another.', true, 'Rule 11: the Section II rules apply to vessels in sight of one another. In restricted visibility, when you can’t see each other, Rule 19 applies instead.'),
         fill('On opposite tacks, the boat on _____ tack keeps clear.', ['port', 'port tack'], 'Rule 12: when two sailing vessels are on opposite tacks, the port-tack boat keeps clear of the starboard-tack boat.'),
         fill('Two sailboats on the same tack are converging. Which one keeps clear: the windward or the leeward boat?', ['windward', 'windward boat', 'the windward boat', 'upwind', 'upwind boat'], 'Rule 12: on the same tack, the windward boat keeps clear of the leeward boat.'),
@@ -335,6 +375,41 @@ export const regs: Section = {
       ),
     },
     {
+      id: 'registration',
+      title: 'Licence or registration?',
+      body: (
+        <>
+          <p>Every boat should have its paperwork in order. Your course slides divide boats into two groups: those that are <strong>licensed</strong> and those that are <strong>registered</strong>. They are different processes and give the boat a different kind of identity.</p>
+          <Legend
+            items={[
+              ['Licence', <>Course slides: a boat <strong>under 15 gross tons</strong> with engines of <strong>10 hp (7.5 kW)</strong> or more (it may be registered instead if the owner prefers). Issued by <strong>Transport Canada</strong>. Identified by its <strong>licence number</strong> on both sides of the bow.</>],
+              ['Registration', <>Course slides: a boat of <strong>15 gross tons or more</strong> must be registered. Kept in the <strong>Canadian Register of Vessels</strong> (Transport Canada, Marine Safety). Identified by its <strong>name</strong> rather than a licence number, and its official number.</>],
+            ]}
+          />
+          <Callout tone="exam" title="On the course exam">
+            <p>A boat of <strong>15 gross tons or more</strong> is <strong>registered</strong>, a different process from licensing, and is identified by its <strong>name</strong> rather than a licence number. Every boat should be documented, <strong>especially a dinghy or tender</strong> that goes with a larger boat.</p>
+          </Callout>
+          <Callout tone="note" title="What the rules say today">
+            <p>
+              The 15-ton line comes from the old Canada Shipping Act. Under the Canada Shipping Act, 2001, registration is <strong>optional for a pleasure craft of any size</strong>, and a registered boat is marked with its name and its <strong>official number</strong>. Your 2014 slides also name the Canada Border Services Agency as the licensing office; licences are now issued by <strong>Transport Canada</strong>. Use the course answers on the exam; this is the rule you’ll meet when you buy a boat.
+            </p>
+          </Callout>
+          {/* the licence and registration rows of REG_TERMS are covered by the comparison above */}
+          <Legend items={REG_TERMS.filter(([t]) => !['Pleasure craft licence', 'Registration'].includes(t)).map(([a, b]) => [a, b])} />
+          <Recall
+            title="Papers and tenders"
+            items={[
+              'A tender with its own engine of 10 hp or more needs its own licence: the mother boat’s licence doesn’t cover it.',
+              'Missing papers can mean delays clearing US–Canada customs, and a fine.',
+              'Keep the boat’s papers (a copy of the licence, or the certificate of registry) aboard.',
+              'Selling? Fill in the transfer details and give them to the new owner. They may operate the boat for up to 30 days with those documents aboard while the licence is transferred.',
+              'Moved or changed your name? Tell Transport Canada within 30 days.',
+            ]}
+          />
+        </>
+      ),
+    },
+    {
       id: 'acts',
       title: 'Acts, regulations and publications',
       body: (
@@ -353,6 +428,7 @@ export const regs: Section = {
     items: [
       ...inLesson('definitions', [
         labelPlate,
+        labelNotice,
         ...glossary(VESSEL_TERMS, { noun: 'term', fillable: false, groups: [['Capacity plate', 'Compliance notice', 'Recommended gross load capacity', 'Recommended safe limit of engine power']] }),
         tf('A sailboat motoring with sails up but engine running is a sailing vessel.', false, 'Any vessel using its engine is power-driven, even with sails up.'),
         tf('After earning Basic Cruising you can apply for the PCOC without another exam.', true, 'The Sail Canada standard says candidates awarded Basic Cruising may apply for a Pleasure Craft Operator Card without any additional examination.'),
@@ -364,6 +440,24 @@ export const regs: Section = {
         mc('Where must the licence number be displayed?', 'Both sides of the bow, above the waterline', ['On the transom, under the boat’s name', 'Both sides of the stern, above the waterline', 'On the cabin top, readable from the air'], 'On both sides of the bow, as far forward as practical, above the waterline and where it can easily be seen.'),
         fill('Where on the boat must the licence number be displayed?', ['both sides of the bow', 'on both sides of the bow', 'both sides of the bow above the waterline', 'on both sides of the bow above the waterline', 'bow', 'on the bow', 'each side of the bow', 'either side of the bow'], 'On both sides of the bow, as far forward as practical, above the waterline, in block characters at least 7.5 cm high that contrast with the hull.', 'Where'),
         tf('A sailboat over 6 m with no engine will never need a pleasure craft licence.', false, 'Amendments to the Small Vessel Regulations (SOR/2025-272) require a licence for wind-powered pleasure craft over 6 m from 31 December 2027, whatever their engine power.'),
+      ]),
+      // Section IV Part A deck slides 6–12 and quiz slide 24 Q2–Q3 (#196); the deck's 15 GT and CBSA points are flagged in #194
+      ...inLesson('registration', [
+        ...glossary(REG_TERMS, { noun: 'term', fillable: false }),
+        { ...tf('All vessels must be documented, especially dinghies or tenders that accompany a larger boat.', true, 'True (Section IV slides 7, 12 and quiz). A tender with its own engine of 10 hp (7.5 kW) or more needs a licence of its own, and missing papers can mean delays at US–Canada customs and a fine.'), key: 'deck4a:documented' },
+        {
+          ...fill('Vessels of 15 gross tons or more must be ____, which is a different process from licensing.', ['registered', 'register', 'registration', 'be registered', 'registered vessels'], 'Registered (Section IV slide 8 and quiz): entered in the Canadian Register of Vessels. That is the course answer. Under the Canada Shipping Act, 2001, registration is now optional for a pleasure craft of any tonnage.', 'One word'),
+          key: 'deck4a:registered',
+        },
+        {
+          ...fill('A vessel of 15 gross tons or more is identified by a ____ rather than a licence number.', ['name', 'its name', 'a name', 'vessel name', 'the vessel name', 'vessel’s name', 'registered name', 'boat name', 'the boat’s name', 'its registered name'], 'Its name (Section IV slide 8 and quiz). Today a registered vessel is marked with its name and its official number from the Canadian Register of Vessels.', 'One word'),
+          key: 'deck4a:name',
+        },
+        tf('A dinghy with a 15 hp outboard is covered by the licence of the larger boat it goes with.', false, 'False. A tender with its own engine of 10 hp (7.5 kW) or more must be licensed separately (Section IV slide 7).'),
+        mc('Who issues pleasure craft licences today?', 'Transport Canada', ['Canada Border Services Agency', 'Canadian Coast Guard', 'Your provincial government'], 'Transport Canada (Small Vessel Regulations s. 101). Your 2014 course slides name the Canada Border Services Agency, which handled licences before Transport Canada took them over.'),
+        num('After buying a licensed boat, for up to how many days may the new owner operate it with the transfer documents aboard?', 30, 'days', 'Up to 30 days, with documents showing the new owner’s name and address and the date of transfer aboard, while the licence is transferred (Small Vessel Regulations s. 103).', 0),
+        tf('You should keep your boat’s papers aboard.', true, 'True. Keep a copy of the licence (or the certificate of registry) with the boat (Section IV slide 9).'),
+        mc('Selling your licensed boat: what should you do with the licence?', 'Complete the transfer details and give them to the new owner', ['Cancel it and keep the number for your next boat', 'Nothing: the licence stays with the boat automatically', 'Return it to the Canada Border Services Agency'], 'Complete the transfer information and give it to the new owner, who applies to transfer the licence (Section IV slide 9).'),
       ]),
       ...inLesson('acts', [
         ...glossary(ACTS, { noun: 'act or regulation', fillable: false }),

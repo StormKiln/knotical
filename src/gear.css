@@ -575,6 +575,55 @@
   max-width: 560px;
 }
 
+/* ---------- the builder's code (MIC) on the labels and in the hull serial number (#199) ---------- */
+.cp-code,
+.cp-hin {
+  font-family: ui-monospace, Menlo, monospace;
+  font-weight: 700;
+  transition: fill 0.25s;
+}
+.cp-code {
+  fill: var(--navy);
+}
+.cp-hin {
+  font-size: 20px;
+  fill: #5b6b78;
+}
+.cp-code.on,
+.cp-hin.on {
+  fill: var(--magenta);
+}
+.cp-mic {
+  fill: rgba(176, 21, 122, 0.08);
+  stroke: var(--magenta);
+  stroke-width: 2;
+  pointer-events: none;
+}
+.cp-link path {
+  fill: none;
+  stroke: var(--magenta);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cp-link circle {
+  fill: var(--magenta);
+}
+.cap-tabs {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin-bottom: 10px;
+}
+.cap-intro {
+  margin: 0;
+  font-size: 15.5px;
+  color: var(--ink-2);
+}
+.label-stage[data-diagram='notice'] .cap-plate {
+  max-width: 560px;
+}
+
 /* ---------- flare heights and burn times (#169) ---------- */
 .flare-figure .flare-heights {
   display: block;

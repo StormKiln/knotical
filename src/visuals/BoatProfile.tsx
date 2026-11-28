@@ -86,6 +86,9 @@ export function BoatProfile({ active, onPick, anonymous, reveal, show, children,
       <rect x="452" y="388" width="8" height="16" rx="2" fill="#8b98a5" stroke={INK} strokeWidth="1" />
       <rect x="452.5" y="412" width="7" height="24" rx="1.5" fill="#5f6f7d" stroke={INK} strokeWidth="1" />
       <rect x="440" y="60" width="6" height="8" fill={INK} />
+      {/* shroud telltales: a pair of yarns (port and starboard shrouds) streaming aft */}
+      <path d="M465 309 q-5 -3 -9 1 t-9 1" fill="none" stroke="#d2232a" strokeWidth="2" strokeLinecap="round" />
+      <path d="M464 322 q-5 -3 -9 1 t-9 1" fill="none" stroke="#1f8a4c" strokeWidth="2" strokeLinecap="round" />
 
       {/* boom, gooseneck, vang, outhaul, mainsheet */}
       <line x1="438" y1="350" x2="212" y2="357" stroke={INK} strokeWidth="6" strokeLinecap="round" />
@@ -98,11 +101,13 @@ export function BoatProfile({ active, onPick, anonymous, reveal, show, children,
       <path d="M140 428 Q420 442 700 410 L690 470 Q600 502 420 502 Q250 500 152 480 Z" fill="#ffffff" stroke={INK} strokeWidth="2" />
       <path d="M150 470 Q420 486 692 458" fill="none" stroke="#0f3a5c" strokeWidth="5" opacity=".85" />
       <path d="M380 500 L470 501 L456 580 Q430 592 404 580 Z" fill="#33475b" stroke={INK} strokeWidth="1.6" />
+      {/* transom: the raked aft face of the hull, the rudder hangs on it */}
+      <path d="M140 428 L152 480 L161 478 L150 429 Z" fill="#e3ebf0" stroke={INK} strokeWidth="1.2" strokeLinejoin="round" />
       {/* rudder + tiller */}
-      <path d="M118 436 L147 436 L152 562 Q138 572 128 560 Z" fill="#33475b" stroke={INK} strokeWidth="1.6" />
-      <circle cx="148" cy="458" r="3" fill="#8b98a5" stroke={INK} />
-      <circle cx="150" cy="500" r="3" fill="#8b98a5" stroke={INK} />
-      <line x1="130" y1="432" x2="232" y2="414" stroke="#9b6b3c" strokeWidth="5" strokeLinecap="round" />
+      <path d="M112 436 L141 436 L146 562 Q132 572 122 560 Z" fill="#33475b" stroke={INK} strokeWidth="1.6" />
+      <circle cx="143" cy="458" r="3" fill="#8b98a5" stroke={INK} />
+      <circle cx="145" cy="500" r="3" fill="#8b98a5" stroke={INK} />
+      <line x1="124" y1="433" x2="232" y2="414" stroke="#9b6b3c" strokeWidth="5" strokeLinecap="round" />
 
       {/* cockpit, cabin, companionway */}
       <path d="M176 431 L300 432 L300 446 L176 445 Z" fill="#dfe8ee" stroke={INK} strokeWidth="1" />
@@ -111,6 +116,9 @@ export function BoatProfile({ active, onPick, anonymous, reveal, show, children,
       {[380, 420, 470, 510].map(x => (
         <rect key={x} x={x} y="405" width="22" height="8" rx="3" fill="#0f3a5c" opacity=".8" />
       ))}
+      {/* toe rail: a low aluminium rail along the hull-deck join, both sides */}
+      <path d="M143 425 Q420 439 699 407" fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round" />
+      <path d="M143 425 Q420 439 699 407" fill="none" stroke="#b8c3cc" strokeWidth="2.6" strokeLinecap="round" />
       {/* winch, cleats, fairlead */}
       <rect x="275" y="412" width="14" height="14" rx="3" fill="#8b98a5" stroke={INK} />
       <path d="M630 414 h20 M635 414 v-4 h10 v4" fill="none" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />

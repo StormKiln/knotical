@@ -30,17 +30,22 @@ const PART_ALIASES: Record<string, string[]> = {
   sheet: ['sheet', 'mainsheet', 'jib sheet'],
   fender: ['fender'],
   lifelines: ['lifeline', 'life line', 'guard rail', 'guardrail'],
-  telltales: ['telltale', 'tell tales', 'tell-tales'],
+  telltales: ['telltale', 'tell tales', 'tell-tales', 'sail telltales'],
+  shroudtelltales: ['telltales', 'telltale', 'tell tales', 'tell-tales', 'shroud telltale'],
+  toerail: ['toerail', 'toe-rail'],
+  foredeck: ['fore deck', 'fore-deck'],
   hanks: ['hank'],
   battens: ['batten'],
   shrouds: ['shroud'],
   genoa: ['genny', 'jenny', 'genoa jib'],
   companionway: ['companion way'],
   chainplate: ['chain plate'],
-  turnbuckle: ['rigging screw', 'bottlescrew', 'bottle screw'],
+  turnbuckle: ['rigging screw', 'bottlescrew', 'bottle screw', 'turn buckle'],
   toppinglift: ['topping-lift'],
   pulpit: ['bow pulpit'],
   pushpit: ['stern pulpit'],
+  gooseneck: ['goose neck'],
+  outhaul: ['out haul'],
   tiller: ['tiller'],
   hull: ['hull'],
 }
@@ -104,6 +109,22 @@ export function labelSail(): Label {
   const sails = PARTS.filter(p => p.group === 'sail')
   const placed = choosePins(sails as (Part & { x: number; y: number })[], between(8, 11), BOAT_BOUNDS)
   return build('sail', 'label:sail', 'Name each numbered part of the sails: corners, edges and fittings.', placed.map(partPin), BOAT_POOL, 'The three corners are the head (top), tack (lower front) and clew (lower back). The three edges are the luff (front), leech (back) and foot (bottom). The ones you missed are listed above.')
+}
+
+/**
+ * The course deck's structures diagram (Section I Part B, slides 6 and 23): the same eight pointers every time, so the
+ * deck's "label the diagram" quiz can be answered as a whole. Pointer 2 is the standing rigging, shown on the forestay.
+ */
+const RIG_SET = ['mast', 'standingrigging', 'gooseneck', 'toppinglift', 'outhaul', 'boom', 'vang', 'chainplate'] as const
+
+export function labelRig(): Label {
+  const forestay = PARTS.find(p => p.id === 'forestay')!
+  const stay: Part = { ...forestay, id: 'standingrigging', name: 'Standing rigging', def: 'The fixed wires that hold up the mast and the foresail: the forestay (shown here), the backstay and the shrouds.' }
+  const parts = RIG_SET.map(id => (id === 'standingrigging' ? stay : PARTS.find(p => p.id === id)!))
+  const placed = choosePins(parts as (Part & { x: number; y: number })[], parts.length, BOAT_BOUNDS)
+  const pins = placed.map(p => (p.id === 'standingrigging' ? { ...partPin(p), accept: ['Standing rigging', 'forestay', 'stay', 'stays', 'headstay', 'fore stay'] } : partPin(p)))
+  const pool = BOAT_POOL.filter(([t]) => !['Standing rigging', 'Forestay'].includes(t))
+  return build('rig', 'label:rig', 'Name the eight numbered structures of the rig: spars, standing rigging and the fittings that hold them.', pins, pool, 'The deck’s structures diagram: the mast and boom are spars; the standing rigging (forestay, backstay and shrouds) holds up the mast and the foresail; the gooseneck joins boom to mast; the topping lift holds up the end of the boom; the outhaul tensions the foot; the boom vang pulls the boom down; and the chainplates anchor the rigging to the hull. The ones you missed are listed above.')
 }
 
 const SYMBOL_NAMES: Record<ChartSym, string[]> = {

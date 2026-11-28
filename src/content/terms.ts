@@ -37,6 +37,14 @@ export const SAIL_TERMS: [string, string][] = [
   ['On a tack', 'Sailing with the wind on one side or the other; every sailing boat is on either port or starboard tack.'],
 ]
 
+/** Other names the typed glossary question accepts for a SAIL_TERMS entry (the deck and everyday sailors use all of these). */
+export const SAIL_ALIASES: Record<string, string[]> = {
+  Windward: ['upwind', 'to weather', 'weather side'],
+  Leeward: ['downwind', 'lee', 'lee side'],
+  'Heading up': ['head up', 'luff up', 'luffing up'],
+  'Bearing away': ['bear away', 'bearing off', 'bear off'],
+}
+
 /** sectionsA lesson “pfd” */
 export const PFD_CARE: [string, string][] = [
         ['Fit', 'Snug when fastened. Lift it by the shoulders: it shouldn’t ride up past your ears or chin.'],

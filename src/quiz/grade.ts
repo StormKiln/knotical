@@ -1,4 +1,4 @@
-import type { Fill, Label, Question } from './types'
+import type { Fill, Label, ListQ, Question } from './types'
 import { PARTS } from '../content/parts'
 
 /** Pure grading and answer-description functions, kept free of React so they can be tested directly. */
@@ -84,8 +84,47 @@ export function gradeLabel(q: Pick<Label, 'pins'>, typed: readonly string[]): La
   return { right, got, total: q.pins.length, credit: q.pins.length ? got / q.pins.length : 0 }
 }
 
+export interface ListGrade {
+  /** per typed blank, in the order typed: did it name a (so far unnamed) answer? */
+  right: boolean[]
+  /** per typed blank: the index of the answer it was matched to, or -1 */
+  matched: number[]
+  /** the answers nobody named, by index */
+  missed: number[]
+  got: number
+  total: number
+  credit: number
+}
+
+/**
+ * Grade a typed list in any order. Each blank is matched to a different answer (a maximum matching, so an alias that
+ * fits two answers never costs the student a point); a repeat of something already named scores nothing.
+ */
+export function gradeList(q: Pick<ListQ, 'answers'>, typed: readonly string[]): ListGrade {
+  const fits = typed.map(t => q.answers.map(a => gradeText(a, t)))
+  const owner = q.answers.map(() => -1) // answer index -> typed index
+  const place = (t: number, seen: Set<number>): boolean => {
+    for (let a = 0; a < q.answers.length; a++) {
+      if (!fits[t][a] || seen.has(a)) continue
+      seen.add(a)
+      if (owner[a] === -1 || place(owner[a], seen)) {
+        owner[a] = t
+        return true
+      }
+    }
+    return false
+  }
+  typed.forEach((_, t) => place(t, new Set()))
+  const matched = typed.map((_, t) => owner.indexOf(t))
+  const got = matched.filter(m => m !== -1).length
+  const total = q.answers.length
+  return { right: matched.map(m => m !== -1), matched, missed: owner.flatMap((o, a) => (o === -1 ? [a] : [])), got, total, credit: total ? got / total : 0 }
+}
+
 /** What counts as "correct" for the review history and the pass/miss colouring: enough of the pins right. */
 export const labelPassed = (credit: number) => credit >= LABEL_PASS
+/** A typed list counts as correct on the same footing as a label question: at least LABEL_PASS of the blanks. */
+export const listPassed = labelPassed
 
 /** Marks a question is worth: one, except a label-the-diagram question that carries more. */
 export const marksOf = (q: Question) => (q.kind === 'label' ? (q.marks ?? 1) : 1)
@@ -117,5 +156,7 @@ export function answerText(q: Question): string {
       return PARTS.find(p => p.id === q.target)?.name ?? q.target
     case 'label':
       return q.pins.map((p, i) => `${i + 1}. ${p.accept[0]}`).join('\n')
+    case 'list':
+      return q.answers.map(a => (a.length > 1 ? `${a[0]} (or ${a.slice(1).join(', ')})` : a[0])).join('\n')
   }
 }

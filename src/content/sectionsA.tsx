@@ -14,7 +14,8 @@ import { fill, glossary, list, mc, multiFrom, num, tf, inLesson } from '../quiz/
 import { labelBoat, labelPoints, labelRig, labelSail, labelWind } from '../quiz/labels'
 import { pick, sample, coin } from '../lib/random'
 import type { BankItem, Question } from '../quiz/types'
-import { POINTS, headingFor, norm, pointOfSail, tackOf, twa } from '../visuals/sailing'
+import { BANDS, POINTS, headingFor, norm, pointOfSail, tackOf, twa } from '../visuals/sailing'
+import { windName } from '../visuals/windGeometry'
 import { TopBoat } from '../visuals/TopBoat'
 import { HeadUpBearAwayFigure, LeewayFigure, PointsStrip, SailingCircleFigure, WindSidesFigure } from '../visuals/WindFigures'
 import type { RowBoat } from '../visuals/spec'
@@ -349,6 +350,66 @@ const leewardQ = (): Question => {
   )
 }
 
+
+/* ---- Section I Part D and E deck quizzes (#107, #116) ---- */
+
+const WIND_ADJ_ALT: Record<string, string[]> = {
+  N: ['north', 'northerly', 'N'],
+  NE: ['northeast', 'north east', 'north-east', 'northeasterly', 'north easterly', 'north-easterly', 'NE'],
+  E: ['east', 'easterly', 'E'],
+  SE: ['southeast', 'south east', 'south-east', 'southeasterly', 'south easterly', 'south-easterly', 'SE'],
+  S: ['south', 'southerly', 'S'],
+  SW: ['southwest', 'south west', 'south-west', 'southwesterly', 'south westerly', 'south-westerly', 'SW'],
+  W: ['west', 'westerly', 'W'],
+  NW: ['northwest', 'north west', 'north-west', 'northwesterly', 'north westerly', 'north-westerly', 'NW'],
+}
+
+/** Compass picture: name the wind (Part D quiz: wind is named for where it blows from). */
+const nameTheWindQ = (): Question => {
+  const from = pick([0, 45, 90, 135, 180, 225, 270, 315])
+  const n = windName(from)
+  const to = windName(from + 180)
+  return {
+    ...fill('The arrow shows the wind. What do sailors call this wind? (e.g. “a south wind”)', WIND_ADJ_ALT[n.short].flatMap(w => [w, `${w} wind`]), `It blows from the ${n.word} towards the ${to.word}, and wind is always named for where it comes from: a ${n.word} (${n.adj}) wind. Section I Part D.`, 'Type the wind’s name'),
+    key: 'name-the-wind',
+    visual: { type: 'windfrom', from },
+  }
+}
+
+/** Picture: is this boat heading up or bearing away? (Part D, slides 15–16). */
+const turnQ = (): Question => {
+  const up = coin()
+  const p = pick(['Close reach', 'Beam reach', 'Broad reach'] as const)
+  const heading = headingFor(p, coin() ? 'port' : 'starboard')
+  return {
+    ...fill('The wind blows from the top. The arrow shows the boat turning. Is it heading up or bearing away?', up ? ['heading up', 'head up', 'luffing up', 'luff up'] : ['bearing away', 'bear away', 'bearing off', 'bear off'], up ? 'Heading up: the bow turns towards the direction the wind is coming from (Section I Part D). Sheets are hardened as you go.' : 'Bearing away (bearing off): the bow turns away from the direction the wind is coming from (Section I Part D). Sheets are eased as you go.', 'Heading up or bearing away?'),
+    key: 'turn-up-or-away',
+    visual: { type: 'turn', heading, up },
+  }
+}
+
+/** Read the point of sail from an angle given in words, not a picture (Part E, slides 16–21). */
+const angleQ = (): Question => {
+  const p = pick(POINTS)
+  const a = { 'Close-hauled': 45, 'Close reach': pick([55, 60, 65, 70, 75]), 'Beam reach': 90, 'Broad reach': pick([110, 120, 130, 140, 150]), Running: pick([170, 175, 180]) }[p]
+  const name = pointOfSail(a)
+  return {
+    ...mc(`The wind is about ${a}° off the bow. Which point of sail is the boat on?`, name, ORDER.filter(o => o !== name), `${name}: ${BANDS.find(b => b.name === name)!.range} (Section I Part E). Close reach is about 50–80°, beam reach 80–100°, broad reach 100–160°, and a run 160–180°.`),
+    key: 'angle-to-point',
+  }
+}
+
+/** On a run the tack is named opposite the boom (Part E, slides 8, 21). */
+const runTackQ = (): Question => {
+  const boom = coin() ? 'starboard' : 'port'
+  const tack = boom === 'starboard' ? 'Port tack' : 'Starboard tack'
+  return {
+    ...mc(`A boat is on a run, wind dead astern, with the boom out to ${boom}. Which tack is it on?`, tack, [tack === 'Port tack' ? 'Starboard tack' : 'Port tack', 'Neither: a run has no tack']),
+    explain: `On a run the tack is named for the side opposite the boom: boom to ${boom}, so ${tack.toLowerCase()} (Section I Part E, the deck's secondary definition of tack).`,
+    key: 'run-tack-boom',
+  }
+}
+
 export const sailing: Section = {
   ...meta('sailing'),
   lessons: [
@@ -523,8 +584,49 @@ export const sailing: Section = {
       ...inLesson('directions', [
         ...glossary(DIRS, { noun: 'direction' }),
       ]),
-      ...inLesson('wind', [labelWind, fill('Name the term: the leeward motion of a boat caused by the wind.', ['leeway'], 'Leeway: the sideways drift to leeward caused by the wind. (Handout sample exam, Section A, question 2b.)')]),
+      ...inLesson('wind', [
+        labelWind,
+        fill('Name the term: the leeward motion of a boat caused by the wind.', ['leeway'], 'Leeway: the sideways drift to leeward caused by the wind. (Handout sample exam, Section A, question 2b.)'),
+        nameTheWindQ,
+        nameTheWindQ,
+        turnQ,
+        turnQ,
+        fill('Fill in the blank: wind direction is always stated as the direction the wind blows _____.', ['from', 'from where it comes', 'from where it comes from'], 'From: a wind is named for where it comes from, never where it is going (Section I Part D quiz).', 'Type the missing word'),
+        fill('Fill in the blank: a wind blowing from the north is called a _____ wind.', ['north', 'northerly'], 'A north (northerly) wind: it blows from the north, towards the south (Section I Part D quiz).', 'Type the missing word'),
+        fill('Name the condition: the wind pushes sideways on the sails and hull, and over time the boat moves sideways.', ['leeway', 'making leeway'], 'Leeway: the boat slides to leeward, so its course over ground is downwind of its heading (Section I Part D quiz).', 'Type the term'),
+        tf('Going more slowly through the water reduces leeway.', false, 'False: the slower a boat moves through the water, the more leeway it makes (Section I Part D).'),
+        fill('Define “heading up” by naming it: turning the boat towards the direction the wind is blowing from.', ['heading up', 'head up', 'luffing up', 'luff up'], 'Heading up: turning towards where the wind comes from (Section I Part D quiz). The opposite is bearing away (bearing off).', 'Type the term'),
+        fill('Name the term: turning the bow away from the direction the wind is coming from.', ['bearing off', 'bearing away', 'bear off', 'bear away'], 'Bearing off, also called bearing away (Section I Part D uses both).', 'Type the term'),
+        fill('The side of the boat nearest the wind is the _____ side.', ['windward', 'weather', 'upwind'], 'Windward (also called upwind or to weather). The side away from the wind is the leeward side (Section I Part D).', 'Type the side'),
+        fill('The side of the boat away from the wind is the _____ side.', ['leeward', 'lee', 'downwind'], 'Leeward, said “lew-ard” (also the lee or downwind side). The side nearest the wind is windward (Section I Part D).', 'Type the side'),
+        fill('Headed up as far as you can while the boat still makes way, you are _____.', ['close-hauled', 'close hauled', 'closehauled'], 'Close-hauled: as close to the wind as the boat will sail and still make way. Any closer and you are in irons (Section I Part D).', 'Type the point of sail'),
+        fill('Sheltered from big waves just downwind of an island, you are in the _____ of the shore.', ['lee'], 'In the lee of the shore: the land upwind shelters you. Don’t confuse it with a lee shore, which is downwind of you and dangerous (Section I Part D).', 'Type the missing word'),
+        fill('The shore upwind of you, which shelters you from big waves, is also called the _____ shore.', ['weather', 'windward'], 'The weather shore: the wind blows off it towards you, so you are in its lee (Section I Part D).', 'Type the missing word'),
+        mc('Which statement about wind direction is correct?', 'A westerly wind blows from the west towards the east', ['A westerly wind blows from the east towards the west', 'A westerly wind blows along the west shore', 'Wind is named for the direction it is heading'], 'Wind is always named for where it comes from: a westerly blows from the west (Section I Part D).'),
+      ]),
       ...inLesson('circle', [labelPoints]),
+      ...inLesson('circle', [
+        num('About how many degrees off the wind does a typical cruising boat sail when close-hauled?', 45, '°', 'About 40–45°: as close to the wind as it can sail, sails sheeted in near the centreline (Section I Part E quiz).', 5),
+        fill('Name the point of sail: as close to the wind as the boat can sail, with the sails sheeted in near the centreline.', ['close-hauled', 'close hauled', 'closehauled', 'beating'], 'Close-hauled: about 40–45° off the wind on a typical cruiser (Section I Part E quiz).', 'Type the point of sail'),
+        num('The no-sail zone (in irons) is roughly what fraction of the sailing circle, in degrees?', 90, '°', 'About a quarter of the circle, roughly 90°: about 45° either side of the wind (Section I Part E).', 10),
+        mc('A boat keeps heading up until the sails can no longer drive it. Where is it?', 'In irons, in the no-sail zone', ['Close-hauled', 'On a close reach', 'Sailing by the lee'], 'In irons: head to wind in the no-sail zone, where the sails just flap (Section I Part E quiz). Close-hauled is the last point where the sails still drive the boat.'),
+        fill('Describe it in two words: the boat is head to wind in the no-sail zone and the sails can’t drive it. It is _____.', ['in irons', 'irons'], 'In irons (Section I Part E quiz): about a quarter of the circle, roughly 45° either side of the wind.', 'Type the term'),
+        list('Name the five points of sail.', [['Close-hauled', 'close hauled', 'closehauled', 'beating'], ['Close reach'], ['Beam reach'], ['Broad reach'], ['Run', 'running']], 'From closest to the wind: close-hauled, close reach, beam reach, broad reach and run, the same five on each tack (Section I Part E quiz).', { noun: 'point of sail', key: 'five-points-of-sail' }),
+        tf('There are five points of sail on each tack.', true, 'True: close-hauled, close reach, beam reach, broad reach and run, mirrored on port and starboard tack (Section I Part E).'),
+        runTackQ,
+        runTackQ,
+        fill('Name the term: on a run, the foresail is set out on the opposite side from the mainsail.', ['wing on wing', 'wing and wing', 'goosewinged', 'goose winged', 'goosewinging', 'wing-on-wing'], 'Wing on wing (also wing and wing, or goosewinged). With the boom out to starboard that boat is on port tack (Section I Part E).', 'Type the term'),
+        multiFrom('Which points of sail count as sailing downwind? (Select all)', ['Broad reach', 'Run'], ['Close-hauled', 'Close reach', 'Beam reach'], 'Once the wind is aft of the beam you are sailing downwind: a broad reach and a run (Section I Part E).'),
+        angleQ,
+        angleQ,
+        angleQ,
+        {
+          kind: 'order',
+          prompt: 'A boat bears away from close-hauled to a run. Put the mainsail’s positions in order.',
+          items: ['Pulled in near the centreline', 'Eased a little', 'Eased about halfway out', 'Well out', 'Let right out, nearly square to the boat'],
+          explain: 'Bearing away you ease the sails point by point: in near the centreline close-hauled, eased a little on a close reach, about halfway on a beam reach, well out on a broad reach, and right out on a run. Heading up, you trim them back in (Section I Part E).',
+        },
+      ]),
       ...inLesson('circle', [
         ...Array.from({ length: 3 }, () => leewardQ),
         ...Array.from({ length: 4 }, () => (): Question => {

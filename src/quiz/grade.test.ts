@@ -38,6 +38,13 @@ describe('text answers', () => {
     expect(gradeText(['1430'], '1430')).toBe(true)
     expect(gradeText(['1430'], '1431')).toBe(false)
   })
+  it('folds accented letters instead of stripping them', () => {
+    expect(normalize('Sécurité')).toBe('securite')
+    expect(normalize('Sécurité')).not.toContain(' ')
+    expect(gradeText(['Sécurité'], 'securite')).toBe(true)
+    expect(gradeText(['Sécurité'], 'SÉCURITÉ')).toBe(true)
+    expect(gradeText(['Sécurité'], 'sécurité')).toBe(true)
+  })
   it('normalize is idempotent', () => {
     for (const s of ['The Bow’s edge!', 'A-B  c', '  ']) expect(normalize(normalize(s))).toBe(normalize(s))
   })

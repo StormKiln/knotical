@@ -5988,3 +5988,31 @@ strong.starboard {
 .rig-x-sub {
   margin-bottom: 4px;
 }
+
+/* ============ label:body, the heat-loss areas (#176) ============ */
+.label-body {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+}
+.label-body-fig {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+.label-body-fig .body-fig {
+  width: auto;
+  height: 100%;
+  max-height: none;
+  margin: 0 auto;
+}
+.label-body-pins {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* ============ end label:body ============ */

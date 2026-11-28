@@ -28,8 +28,8 @@ describe('mock exam (#104)', () => {
     }
     expect(seen.size).toBeGreaterThanOrEqual(10)
     const fair = DRAWS / seen.size
-    // the Section I diagrams are all in the pool, each near its fair share
-    for (const d of ['boat', 'deck', 'rig', 'rigfront', 'directions', 'wind', 'points', 'dock', 'symbols', 'sail']) {
+    // the Section I diagrams and the Section III body are all in the pool, each near its fair share
+    for (const d of ['boat', 'deck', 'rig', 'rigfront', 'directions', 'wind', 'points', 'dock', 'symbols', 'sail', 'body']) {
       expect(seen.get(d) ?? 0, d).toBeGreaterThan(fair * 0.6)
     }
   })

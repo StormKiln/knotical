@@ -86,3 +86,7 @@ export const LIGHT_LABEL_PINS: { id: 'port' | 'starboard' | 'stern' | 'masthead'
 ]
 
 export const LIGHTS_LABEL_BOUNDS: Bounds = { x0: -200, y0: -200, x1: 200, y1: 200 }
+
+/** The label stage for the body: the body figure (viewBox 240 × 420) drawn centred in this box, under BODY_TOP of headroom. */
+export const BODY_BOUNDS: Bounds = { x0: 0, y0: 0, x1: 480, y1: 480 }
+export const BODY_TOP = 40

@@ -155,3 +155,68 @@ describe('Section III Part B deck quiz (#171)', () => {
     expect(gradeFill(find('lights', 'What may a sailing vessel show at the top of its mast') as Fill, 'red over green')).toBe(true)
   })
 })
+
+describe('Section III Part A deck quiz (#176)', () => {
+  const byKey = (sec: string, key: string) => {
+    const q = fixed(sec).find(i => i.key === key)
+    if (!q) throw new Error(`no item ${key} in ${sec}`)
+    return q
+  }
+
+  it('Q1: blower minutes, as a number and as a typed blank, in the refuel lesson', () => {
+    const n = byKey('hazards', 'deck3A:blower-minutes') as Fill
+    expect(n.lesson).toBe('refuel')
+    for (const t of ['4', '4 minutes', 'at least 4']) expect(gradeFill(n, t), t).toBe(true)
+    const f = byKey('hazards', 'deck3A:blower-fill') as Fill
+    for (const t of ['4', 'four', 'at least 4', '4 min', 'Four minutes']) expect(gradeFill(f, t), t).toBe(true)
+    expect(gradeFill(f, '10')).toBe(false)
+  })
+
+  it('Q2: the four explosion hazards, with the usual names', () => {
+    const q = byKey('hazards', 'deck3A:explosion-four')
+    if (q.kind !== 'list') throw new Error('not a list')
+    expect(q.lesson).toBe('fire')
+    expect(q.answers).toHaveLength(4)
+    expect(gradeList(q, ['Hydrogen', 'methane', 'propane', 'gasoline']).credit).toBe(1)
+    expect(gradeList(q, ['battery charging', 'holding tank', 'LPG', 'diesel']).credit).toBe(1)
+    expect(gradeList(q, ['hydrogen', 'hydrogen', 'propane', 'gas']).got).toBe(3)
+  })
+
+  it('Q3: the 13 refuelling steps as a list, and two order items in deck order', () => {
+    const q = byKey('hazards', 'deck3A:refuel-list')
+    if (q.kind !== 'list') throw new Error('not a list')
+    expect(q.answers).toHaveLength(13)
+    expect(gradeList(q, q.answers.map(a => a[0])).credit).toBe(1)
+    const loose = ['tie up', 'engines off', 'everyone off', 'no flames', 'no smoking', 'battery switch off', 'close hatches', 'portable tanks ashore', 'nozzle against fill pipe', 'dont overfill', 'wipe spills', 'run the blower', 'sniff for fumes']
+    expect(gradeList(q, loose).credit).toBe(1)
+    const before = byKey('hazards', 'deck3A:refuel-order-before')
+    const after = byKey('hazards', 'deck3A:refuel-order-after')
+    expect(before.kind === 'order' && before.items).toHaveLength(8)
+    expect(after.kind === 'order' && after.items).toHaveLength(5)
+    expect(before.kind === 'order' && before.items.indexOf('Shut off all engines')).toBeLessThan(before.kind === 'order' ? before.items.indexOf('Passengers go ashore') : 0)
+  })
+
+  it('accepts both the handout’s and the deck’s answers where they differ', () => {
+    const heat = byKey('cold', 'deck3A:heat-loss')
+    if (heat.kind !== 'list') throw new Error('not a list')
+    expect(gradeList(heat, ['groin', 'armpits']).credit).toBe(1)
+    expect(gradeList(heat, ['head', 'sides of chest']).credit).toBe(1)
+    const donts = byKey('cold', 'deck3A:mild-donts')
+    if (donts.kind !== 'list') throw new Error('not a list')
+    expect(gradeList(donts, ['warm the arms and legs', 'alcohol', 'massage']).credit).toBe(1)
+    expect(gradeList(donts, ['jolt', 'rub the skin', 'coffee']).credit).toBe(1)
+    const temp = byKey('cold', 'deck3A:rewarm-temp') as Fill
+    for (const t of ['40', '42', '45', '40-45']) expect(gradeFill(temp, t), t).toBe(true)
+    expect(gradeFill(byKey('cold', 'deck3A:afterdrop') as Fill, 'after drop')).toBe(true)
+    expect(gradeFill(byKey('hazards', 'deck3A:alpha-regs') as Fill, 'Code flag A')).toBe(true)
+    expect(gradeFill(byKey('cold', 'deck3A:co-incomplete') as Fill, 'incomplete')).toBe(true)
+  })
+
+  it('keys every deck3A item once, in a lesson of its own section', () => {
+    const all = ['cold', 'hazards', 'distress'].flatMap(sec => fixed(sec).filter(i => i.key?.startsWith('deck3A:')).map(i => [sec, i] as const))
+    expect(all.length).toBeGreaterThanOrEqual(30)
+    const keys = all.map(([, i]) => i.key)
+    expect(new Set(keys).size).toBe(keys.length)
+    for (const [sec, i] of all) expect(sectionById(sec)!.lessons.some(l => l.id === i.lesson), `${sec} ${i.key}`).toBe(true)
+  })
+})

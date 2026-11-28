@@ -19,7 +19,11 @@ const KNOWN_FAILURES: string[] = []
 
 const REPEATS = 40
 
-function scan() {
+let scanned: ReturnType<typeof runScan> | undefined
+/** The full scan is slow (every generator × REPEATS); run it once and share it between tests. */
+const scan = () => (scanned ??= runScan())
+
+function runScan() {
   const found = new Map<string, number>()
   const kinds = new Set<string>()
   for (const s of SECTIONS) {
@@ -38,7 +42,8 @@ function scan() {
   return { found, kinds }
 }
 
-describe('every bank item in every section', () => {
+// The first test to call scan() pays for it; give CI runners room.
+describe('every bank item in every section', { timeout: 30_000 }, () => {
   it('covers all 20 sections and every question kind', () => {
     expect(SECTIONS).toHaveLength(20)
     expect(scan().kinds).toEqual(new Set(['mcq', 'tf', 'multi', 'match', 'order', 'fill', 'hotspot']))

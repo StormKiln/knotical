@@ -3642,6 +3642,8 @@ strong.starboard {
   .crewchart {
     grid-template-columns: repeat(5, 1fr);
   }
+}
+
 /* ---------- safety explainers (#42) ---------- */
 .hypo-grid {
   display: grid;

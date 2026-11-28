@@ -391,23 +391,33 @@ export function isHotspotItem(item: BankItem): boolean {
   return is
 }
 
+const diagramOf = new WeakMap<BankItem, string>()
 /** Every label item, grouped by the diagram it draws, so each diagram is equally likely whichever bank holds it. */
 function labelPool(banks: Bank[]) {
-  const byDiagram = new Map<string, { bank: Bank; item: BankItem }[]>()
+  const byDiagram = new Map<string, { bank: Bank; item: BankItem; diagram: string }[]>()
   for (const bank of banks)
     for (const item of bank.items.filter(isLabelItem)) {
-      const q = typeof item === 'function' ? item() : item
-      const d = q.kind === 'label' ? q.diagram : 'other'
-      byDiagram.set(d, [...(byDiagram.get(d) ?? []), { bank, item }])
+      let d = diagramOf.get(item)
+      if (d === undefined) {
+        const q = typeof item === 'function' ? item() : item
+        d = q.kind === 'label' ? q.diagram : 'other'
+        diagramOf.set(item, d)
+      }
+      byDiagram.set(d, [...(byDiagram.get(d) ?? []), { bank, item, diagram: d }])
     }
   return [...byDiagram.values()]
+}
+
+/** The bank item a mock exam's label question comes from: a diagram chosen uniformly, then one of its items. */
+export function pickExamLabel(banks: Bank[]): { bank: Bank; item: BankItem; diagram: string } | undefined {
+  const group = pick(labelPool(banks))
+  return group && pick(group)
 }
 
 export function buildExam(banks: Bank[], n: number): Question[] {
   const qs = drawBalanced(banks, n, item => isLabelItem(item) || isHotspotItem(item))
   if (n >= EXAM_LABEL_MIN) {
-    const group = pick(labelPool(banks))
-    const chosen = group && pick(group)
+    const chosen = pickExamLabel(banks)
     const label = chosen && drawDistinct([chosen.item], chosen.bank, new Set(qs.map(questionKey)))
     if (label && label.kind === 'label') {
       const from = qs.flatMap((q, i) => (q.source === chosen.bank ? [i] : []))

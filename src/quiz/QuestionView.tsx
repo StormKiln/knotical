@@ -263,7 +263,8 @@ function FillView({ q, locked, reveal, onAnswer }: { q: Fill } & Omit<Props, 'q'
       ok = !isNaN(n) && Math.abs(n - q.numeric.value) <= (q.numeric.tol ?? 0) + 1e-9
     } else {
       const g = normalize(v)
-      ok = (q.accept ?? []).some(a => normalize(a) === g || normalize(a).replace(/ /g, '') === g.replace(/ /g, ''))
+      const squash = (x: string) => x.replace(/ /g, '').replace(/s$/, '')
+      ok = (q.accept ?? []).some(a => normalize(a) === g || squash(normalize(a)) === squash(g))
     }
     onAnswer({ correct: ok, given: v || '(blank)' })
   }

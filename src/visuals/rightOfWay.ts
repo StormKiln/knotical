@@ -100,7 +100,7 @@ export function rowCase(kind: RowKind = pick(['opposite', 'opposite', 'same', 's
         scenario: { boats: [s, p] },
         answer: L[1] as 'A' | 'B',
         stem: 'A sailboat under sail and a motorboat are crossing. Who must keep clear?',
-        explain: `Boat ${L[1]} is power-driven. A power-driven vessel keeps clear of a sailing vessel (unless the sailboat is overtaking, or the power vessel is restricted to a channel or traffic lane).`,
+        explain: `Boat ${L[1]} is power-driven. A power-driven vessel keeps clear of a sailing vessel. The exceptions: an overtaking sailboat must keep clear, and a sailboat must not impede a vessel confined to a narrow channel or following a traffic lane.`,
       }
     }
   }

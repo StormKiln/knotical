@@ -45,7 +45,10 @@ export const tides: Section = {
               <strong>Actual depth = charted depth + height of tide.</strong> Chart shows 11 ft and the tide is 9.2 ft? You have 20.2 ft of water.
             </p>
           </Callout>
-          <p>Tables are printed in <strong>standard time</strong>. In summer, add one hour for daylight saving time. Scrub along the curve below: it’s the handout’s Point Perfection table for 14 July 2021.</p>
+          <p>Tables are printed in <strong>standard time</strong>. In summer, add one hour for daylight saving time. Scrub along the curve below: it’s the handout’s Point Perfection table for 14 July 2021, plotted in feet (the curve between highs and lows is a smooth approximation).</p>
+          <Callout tone="exam" title="Use the feet column">
+            <p>The handout’s practice table prints metres and feet side by side, but they don’t agree (3.1 m is not 9.2 ft, and 1.1 m is not 4.9 ft). The handout’s worked answers use feet, so this guide does too.</p>
+          </Callout>
           <TideExplorer />
           <Legend
             items={[
@@ -85,7 +88,7 @@ export const tides: Section = {
       ...Array.from({ length: 3 }, () => dstQ),
       ...Array.from({ length: 2 }, () => slackQ),
       fill('Using the Point Perfection table, what time (DST) is the lowest tide on 14 July 2021?', ['1509'], 'The low is at 1409 PST; add an hour for DST: 1509.', 'HHMM'),
-      num('Using the Point Perfection table, what is the height of the lowest tide on 14 July 2021?', 4.9, 'ft', '4.9 ft (1.1 m) above chart datum.'),
+      num('Using the Point Perfection table, what is the height of the lowest tide on 14 July 2021?', 4.9, 'ft', '4.9 ft above chart datum, the figure the answer key uses. (The practice table prints 1.1 m beside it, but its metre and foot columns don’t actually match.)'),
       num('At the 14 July low tide, the charted depth at your spot is 6 ft. How deep is the water?', 10.9, 'ft', '6.0 + 4.9 = 10.9 ft.'),
       num('What is the largest range between high and low tide on 14 July at Point Perfection?', 10.2, 'ft', '15.1 − 4.9 = 10.2 ft.'),
       fill('Using the Strong Water Pass table, what time (DST) is the maximum current on 20 July 2021?', ['0719', '719'], '0619 PST + 1 h = 0719 DST, +8.0 knots flood.', 'HHMM'),
@@ -220,14 +223,14 @@ export const knots: Section = {
         <>
           <Legend
             items={[
-              ['Perfect coil', 'Loops laid in the same direction so the line runs out without kinking.'],
-              ['Figure-eight coil', 'Loops laid in a figure eight (flaked), which avoids twisting.'],
-              ['Securing a coil', 'Temporary (hang it over a cleat), sea coil (wrap the end round the coil and hitch it), or pull-through (pass a bight through the coil and over the top, as with a halyard coil on a cleat).'],
+              ['Perfect coil', 'Loops laid the same way round, each the same size.'],
+              ['Figure-eight coil', 'Loops laid in a figure eight, which keeps twists from building up in the line.'],
+              ['Securing a coil', 'The standard asks for three ways: temporary, sea-coil and pull-through. They range from a quick hold to a coil wrapped and finished so it can’t shake loose at sea; your instructor will demonstrate each one.'],
             ]}
           />
           <p>Stow lines coiled and out of the way, and bring fenders aboard once you leave the dock. Dangling fenders look sloppy and fall off.</p>
           <Callout tone="warn" title="Winch safety">
-            <p>Winches handle loads strong enough to hurt you. Wrap clockwise, usually three turns, from the bottom up. Keep your hands flat and fingers well away from the drum, and never wrap the line around your hand. Keep tension on the tail to avoid an override (a turn trapped under another); to clear one, take the load off with another line (a rolling hitch to a second winch). Fit the handle after the line is loaded and take it out when you’re done so it can’t spin or fly off.</p>
+            <p>Winches handle loads strong enough to hurt you. Wrap clockwise (the way almost all winches turn), usually three or four turns, from the bottom up. Keep your hands flat and fingers well away from the drum, and never wrap the line around your hand. Keep tension on the tail to avoid an override (a turn trapped under another); to clear one, take the load off with another line (a rolling hitch to a second winch). Fit the handle after the line is loaded and take it out when you’re done so it can’t spin or fly off.</p>
           </Callout>
         </>
       ),
@@ -282,15 +285,15 @@ export const radio: Section = {
           <Legend
             items={[
               ['Channel 16', 'The international distress, safety and calling channel. Monitor it whenever you’re underway.'],
-              ['Weather channels', 'Continuous marine broadcasts (WX) from the Coast Guard: forecasts, warnings and conditions, repeating around the clock.'],
+              ['Weather channels', 'The Canadian Coast Guard’s continuous marine broadcast on the WX channels, where available: forecasts, warnings and conditions, repeating around the clock.'],
               ['Licence', 'In Canada you need a Restricted Operator Certificate (Maritime), the ROC(M), to operate a marine VHF.'],
-              ['DSC', 'Digital Selective Calling. Radios registered with an MMSI number can send a distress alert with your GPS position at the press of the red button.'],
+              ['DSC', 'Digital Selective Calling. A radio programmed with your MMSI number can send a distress alert at the press of its red button, including your position if it’s connected to GPS.'],
             ]}
           />
           <Legend
             items={[
               ['MAYDAY', 'Grave and imminent danger to a vessel or person; immediate help needed.'],
-              ['PAN-PAN', 'Urgent, but no immediate danger to life: a medical problem, disabled engine near hazards.'],
+              ['PAN-PAN', 'Urgent, but no immediate danger to life: for example a medical problem, or a disabled engine drifting towards hazards.'],
               ['SÉCURITÉ', 'Safety information for others, such as a navigation hazard or a weather warning.'],
             ]}
           />
@@ -318,12 +321,11 @@ export const radio: Section = {
       mc('Which call is for an urgent situation without immediate danger to life?', 'Pan-Pan', ['Mayday', 'Sécurité', 'Over']),
       mc('Which call is for safety information such as a navigation hazard?', 'Sécurité', ['Mayday', 'Pan-Pan', 'Seelonce']),
       { kind: 'match', prompt: 'Match each call to its meaning.', pairs: [['Mayday', 'Grave and imminent danger'], ['Pan-Pan', 'Urgency'], ['Sécurité', 'Safety message']] },
-      { kind: 'order', prompt: 'Put the parts of a Mayday call in order.', items: ['MAYDAY, MAYDAY, MAYDAY', 'This is (boat name ×3)', 'MAYDAY (boat name)', 'Position', 'Nature of the distress', 'Number of people aboard', 'Assistance required', 'Over'] },
+      { kind: 'order', prompt: 'Put the start of a Mayday call in order.', items: ['MAYDAY, MAYDAY, MAYDAY', 'This is (boat name ×3)', 'MAYDAY (boat name)', 'Position', 'Nature of the distress'], explain: 'Then add the assistance you need, the number of people aboard, a description of the boat and any other useful information, and end with “Over”.' },
       mc('What certificate do you need to operate a marine VHF in Canada?', 'ROC(M)', ['PCOC', 'Basic Cruising', 'A driver’s licence']),
       mc('How do you get the marine weather forecast on a VHF?', 'Tune to a weather (WX) channel for the continuous broadcast', ['Call the Coast Guard on 16 and ask', 'Press the DSC button', 'You can’t; use a phone']),
-      mc('What does the red DSC button do on a registered radio?', 'Sends a distress alert with your position', ['Turns on the weather channel', 'Switches to high power', 'Calls the marina']),
+      mc('What does the red DSC button do on a radio programmed with an MMSI?', 'Sends a digital distress alert (with your position, if connected to GPS)', ['Turns on the weather channel', 'Switches to high power', 'Calls the marina']),
       tf('Channel 16 should be monitored whenever you are underway.', true),
-      tf('Anyone aboard may use the VHF without a certificate as long as the skipper has one.', false, 'Each operator needs a ROC(M), except in a genuine emergency, when anyone may call for help.'),
       multiFrom('What goes in a Mayday call? (Select all that apply.)', ['Your boat’s name', 'Your position', 'The nature of the distress', 'Number of people aboard'], ['Your home address', 'Your licence expiry date', 'The weather forecast']),
       mc('In a Mayday call, how many times do you say “Mayday” at the start?', 'Three', ['Once', 'Twice', 'Five']),
       mc('After sending a Mayday, what should you do?', 'Release the button and listen for a reply, then repeat if needed', ['Turn the radio off to save power', 'Switch to channel 72', 'Keep transmitting without stopping']),
@@ -414,7 +416,7 @@ export const undersail: Section = {
         <>
           <Steps items={['Point head to wind (under power, at anchor or on a mooring).', 'Hoist the mainsail first, then the headsail.', 'Set luff tension with the halyard and cunningham: just enough to remove wrinkles along the luff.', 'Flake or coil the halyard tails so they run free.', 'Bear away and trim the sails for your point of sail.']} />
           <p>
-            <strong>Trim:</strong> ease the sheet until the sail just starts to luff, then bring it back in a little. Heading up means harden; bearing away means ease. Telltales streaming evenly on both sides of the sail mean it’s trimmed well.
+            <strong>Trim:</strong> ease the sheet until the sail just starts to luff, then bring it back in a little. Heading up means harden; bearing away means ease. Telltales streaming aft evenly on both sides of the sail mean the air is flowing smoothly.
           </p>
           <p>
             <strong>Heaving to:</strong> tack without releasing the jib sheet, so the jib is backed, then put the tiller to leeward and lash it. The boat sits almost stopped, drifting slowly. It’s a good way to pause, reef or deal with a problem.
@@ -435,7 +437,7 @@ export const undersail: Section = {
           <Recall title="Minimum actions" items={['Sound the alarm: “Crew overboard!”', 'Deploy a marker and buoyant objects', 'Appoint a lookout who points at the person and never looks away', 'Return using the triangle method (under sail)', 'Get the person back aboard']} />
           <Legend
             items={[
-              ['Getting them aboard', 'A swim or boarding ladder; a rescue sling (Lifesling) hauled up with a halyard on a winch; or parbuckling, rolling them up in a lowered sail.'],
+              ['Getting them aboard', 'A swim or boarding ladder; a rescue sling (such as a Lifesling) hauled up with a halyard on a winch; or parbuckling, rolling them up the side in a lowered sail.'],
               ['Recovery under power', 'Bring the boat into irons, start the engine, lower or furl the sails, and make sure every line is aboard so nothing fouls the prop. Approach slowly and put the engine in neutral before you reach them.'],
               ['Two-person crew', 'The person left aboard must keep sight of the victim, throw buoyancy, stop the boat (heave to or tack immediately), send a Mayday or DSC alert, and return under power or sail.'],
             ]}

@@ -112,7 +112,7 @@ export const crew: Section = {
 
 const EMERGENCIES: [string, string, string][] = [
   ['The boat runs aground', 'Determine whether the crew and boat are in danger', 'Check for leaks, then try to get off: reverse off the way you came, heel the boat, lighten it, or kedge off.'],
-  ['The propeller is fouled', 'Stop the engine', 'Sail if you can. Clear it only when it’s safe (never dive in cold, rough water).'],
+  ['The propeller is fouled', 'Stop the engine', 'Sail if you can. Only try to clear it when it’s safe to do so, with the engine off; don’t send anyone into cold or rough water.'],
   ['A shroud breaks', 'Tack', 'Tacking puts the broken side to leeward and takes the load off it. Then rig a halyard as a temporary shroud and reduce sail.'],
   ['The forestay breaks', 'Turn downwind', 'Bearing away puts the load on the backstay. Use the jib halyard as a temporary forestay.'],
   ['The anchor drags', 'Increase scope', 'If it still drags, re-set or re-anchor, start the engine, and consider a second anchor.'],
@@ -236,11 +236,11 @@ export const charts: Section = {
               ['Title block', 'Chart name and number, scale, projection, and the units used for depths, heights and clearances (feet, fathoms or metres). Metric charts also say “Metric” in magenta on the border.'],
               ['Chart datum', 'The reference level for depths: a low water level that the water seldom falls below. Depths are measured down from it.'],
               ['Colours', 'Buff/yellow is land. Blue is shallow water. White is deeper water. Green is the drying area between high and low water that covers and uncovers.'],
-              ['Aids to navigation', 'Buoys, beacons, lights and other marks that help you find your way. Beacons are fixed to the bottom or shore; buoys float.'],
+              ['Aids to navigation', 'Buoys, beacons, lights and other marks that help you find your way. Beacons (including daybeacons) are fixed to the bottom or shore; buoys float and are moored in place.'],
             ]}
           />
           <Callout tone="local" title="On the Ottawa River">
-            <p>Fresh water has no tide, but levels still change through the year. Charts of the river refer depths to a low-water datum, so in spring there’s usually more water than charted.</p>
+            <p>Fresh water has no tide, but levels change through the year. Inland charts refer depths to a low-water chart datum, so you’ll usually have more water than charted, especially during spring high water. Low-water years can still catch you out.</p>
           </Callout>
         </>
       ),
@@ -335,10 +335,10 @@ export const buoys: Section = {
           <BuoyGallery kinds={LATERAL} />
           <Legend
             items={[
-              ['Shapes', 'Starboard hand buoys have pointed tops (nuns); port hand buoys have flat tops (cans).'],
+              ['Shapes', 'Unlit starboard hand buoys have a pointed (conical) top; unlit port hand buoys have a flat top. Lit buoys of both kinds look alike, so go by colour and light.'],
               ['Numbers', 'Port buoys are odd, starboard buoys are even, increasing as you go upstream.'],
-              ['Bifurcation', 'Where a channel splits, the top band colour tells you how to treat it for the preferred (main) channel.'],
-              ['Daybeacons', 'Fixed signs on posts. A port-hand daybeacon is a green square; a starboard-hand daybeacon is a red triangle.'],
+              ['Bifurcation', 'Where a channel splits, you may pass on either side going upstream. The colour of the top band tells you how to treat it to stay in the main (preferred) channel.'],
+              ['Daybeacons', 'Fixed signs on posts or structures. A port hand daybeacon is square, with a green (or black) square centre on white; a starboard hand daybeacon is triangular, with a red triangle on white; a bifurcation daybeacon is diamond-shaped.'],
             ]}
           />
         </>
@@ -362,7 +362,7 @@ export const buoys: Section = {
       title: 'Special buoys',
       body: (
         <>
-          <p>Special buoys don’t mark a channel. They tell you about an area. Yellow ones show yellow lights if lit; white ones carry an orange symbol.</p>
+          <p>Special buoys don’t mark a channel. They tell you about an area. Their shape has no meaning, they carry letters rather than numbers, and if lit they all show a yellow light (Fl 4s). The white ones carry an orange symbol between two orange bands.</p>
           <BuoyGallery kinds={SPECIAL} />
         </>
       ),
@@ -377,16 +377,17 @@ export const buoys: Section = {
       mc('In the Canadian lateral system, what does “upstream” mean?', 'From seaward, towards the headwaters of a river, into a harbour, or with the flood tide', ['Against the current at all times', 'Always northbound', 'Away from the nearest marina']),
       fill('In North America the colour _____ is associated with port-hand aids.', ['green']),
       fill('In North America the colour _____ is associated with starboard-hand aids.', ['red']),
-      mc('How do the shapes of unlit starboard and port hand buoys differ?', 'Starboard hand buoys have pointed tops; port hand buoys have flat tops', ['Starboard are flat; port are pointed', 'Both are round', 'Port buoys are taller']),
+      mc('How do the shapes of unlit starboard and port hand buoys differ?', 'Starboard hand buoys have pointed (conical) tops; port hand buoys have flat tops', ['Starboard are flat; port are pointed', 'Both are round', 'Port buoys are taller']),
       mc('What colour is a cautionary buoy?', 'Yellow', ['Red and white', 'Black and red', 'Green']),
       mc('What is the topmark on an east cardinal buoy?', 'Two black cones pointing away from each other', ['Two cones pointing up', 'Two cones pointing towards each other', 'Two black balls']),
-      mc('Describe an isolated danger buoy.', 'Black with a red horizontal band and two black ball topmarks', ['Red and white vertical stripes with a red ball', 'Yellow with an X topmark', 'Green with a red band']),
+      mc('Describe an isolated danger buoy.', 'Black with one red horizontal band and two black sphere topmarks', ['Red and white vertical stripes with a red ball', 'Yellow with an X topmark', 'Green with a red band']),
       mc('Where is the safest, deepest water around a cardinal buoy?', 'On the named side of the buoy', ['On the opposite side', 'Right beside it', 'Anywhere within 10 m']),
       mc('What does a port bifurcation daybeacon have in the middle of its diamond?', 'A green square', ['A red triangle', 'An orange circle', 'A black cross']),
       { kind: 'match', prompt: 'Match each cardinal buoy to its topmark.', pairs: [['North', 'Both cones point up'], ['South', 'Both cones point down'], ['East', 'Cones point apart'], ['West', 'Cones point together']] },
       { kind: 'match', prompt: 'Match each special buoy to its orange symbol.', pairs: [['Information', 'Square'], ['Control', 'Circle'], ['Hazard', 'Diamond'], ['Keep out', 'Diamond with a cross']] },
       tf('Port hand buoys carry odd numbers.', true),
-      tf('A fairway buoy marks a danger with safe water all around it.', false, 'That’s an isolated danger buoy. A fairway buoy (red and white stripes) marks safe water.'),
+      tf('A fairway buoy marks a danger with safe water all around it.', false, 'That’s an isolated danger buoy. A fairway buoy (red and white vertical stripes) marks safe water; keep it to port in either direction.'),
+      mc('A fairway buoy may be passed on either side, but which side should you keep it on?', 'To port (on your left), whichever direction you’re going', ['To starboard going upstream', 'It doesn’t matter at all', 'To port going upstream, to starboard going downstream']),
     ],
   },
 }

@@ -45,13 +45,15 @@ export function multiFrom(prompt: string, truths: string[], falsehoods: string[]
  * Turn a glossary into many randomized question styles:
  * term → definition, definition → term, fill-in-the-term, matching, and true/false pairs.
  */
-export function glossary(entries: [string, string][], opts: { noun?: string; fillable?: boolean } = {}): BankItem[] {
+export function glossary(entries: [string, string][], opts: { noun?: string; fillable?: boolean; groups?: string[][] } = {}): BankItem[] {
   const noun = opts.noun ?? 'term'
   const defOf = (t: string) => entries.find(e => e[0] === t)![1]
+  /** terms that overlap in meaning are never used as each other's wrong answers */
+  const related = (a: string, b: string) => (opts.groups ?? []).some(g => g.includes(a) && g.includes(b))
   const items: BankItem[] = []
   for (const [term, def] of entries) {
     items.push(() => {
-      const others = entries.filter(e => e[0] !== term)
+      const others = entries.filter(e => e[0] !== term && !related(e[0], term))
       const style = Math.floor(Math.random() * (opts.fillable === false ? 3 : 4))
       if (style === 0) {
         return mc(`Which ${noun} matches this description?\n“${def}”`, term, sample(others, 3).map(e => e[0]))
@@ -71,7 +73,8 @@ export function glossary(entries: [string, string][], opts: { noun?: string; fil
   if (entries.length >= 4) {
     for (let i = 0; i < Math.ceil(entries.length / 6); i++) {
       items.push(() => {
-        const picks = sample(entries, 4)
+        let picks = sample(entries, 4)
+        for (let i = 0; i < 20 && picks.some((p, j) => picks.some((q, k) => k > j && related(p[0], q[0]))); i++) picks = sample(entries, 4)
         return { kind: 'match', prompt: `Match each ${noun} to its meaning.`, pairs: picks.map(([t]) => [t, defOf(t)] as [string, string]) }
       })
     }

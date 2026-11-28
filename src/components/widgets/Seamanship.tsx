@@ -163,7 +163,7 @@ export function DockLinesExplorer() {
             <p>{line.def}</p>
           </motion.div>
         </AnimatePresence>
-        <p className="widget-note">Fenders hang from the lifeline or stanchion base with a round turn and two half hitches, at the widest part of the hull, just clear of the water.</p>
+        <p className="widget-note">The handout says to tie fenders on with a round turn and two half hitches. Hang them where the hull will touch the dock, just clear of the water.</p>
       </div>
     </div>
   )
@@ -206,11 +206,11 @@ export function MaydayBuilder() {
         </p>
         <p>My position is {where}.</p>
         <p>We are {what}.</p>
+        <p>We require immediate assistance.</p>
         <p>
           {people} {people === 1 ? 'person' : 'people'} on board.
         </p>
-        <p>We require immediate assistance.</p>
-        <p>(Description of the boat, e.g. 8 m white sailboat.)</p>
+        <p>(Description of the boat, e.g. 8 m white sailboat, and any other useful information.)</p>
         <p>
           <strong>Over.</strong>
         </p>

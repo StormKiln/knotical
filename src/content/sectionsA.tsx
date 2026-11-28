@@ -71,7 +71,7 @@ export const parts: Section = {
       body: (
         <>
           <p>
-            <strong>Standing rigging</strong> holds the mast up and stays put: shrouds (side to side), and stays (forestay and backstay, fore and aft). It runs from a <strong>tang</strong> on the mast, over the <strong>spreaders</strong>, down to a <strong>turnbuckle</strong> for adjustment and a <strong>chainplate</strong> bolted to the hull.
+            <strong>Standing rigging</strong> holds the mast up and stays put: shrouds (side to side), and stays (forestay and backstay, fore and aft). Each wire is attached to the mast at a <strong>tang</strong> (the shrouds pass over the tips of the <strong>spreaders</strong>), and at its lower end to a <strong>turnbuckle</strong> for adjusting tension and a <strong>chainplate</strong> bolted to the hull.
           </p>
           <p>
             <strong>Running rigging</strong> is everything you pull on: <strong>halyards</strong> raise sails, <strong>sheets</strong> trim them, and control lines like the <strong>outhaul</strong>, <strong>cunningham</strong>, <strong>boom vang</strong> and <strong>topping lift</strong> shape the sail and hold the boom.
@@ -87,12 +87,25 @@ export const parts: Section = {
   bank: {
     items: [
       ...Array.from({ length: 24 }, () => hotspot),
-      ...glossary([...PARTS.map(p => [p.name.replace(' (corner)', ''), p.def] as [string, string]), ...MORE_TERMS], { noun: 'part' }),
+      ...glossary([...PARTS.map(p => [p.name.replace(' (corner)', ''), p.def] as [string, string]), ...MORE_TERMS], {
+        noun: 'part',
+        groups: [
+          ['Roller reefing', 'Roller furling', 'Jiffy (slab) reefing'],
+          ['Jib', 'Genoa', 'Storm jib'],
+          ['Shrouds', 'Forestay', 'Backstay', 'Standing rigging'],
+          ['Halyards', 'Sheets', 'Running rigging', 'Outhaul', 'Cunningham', 'Topping lift', 'Boom vang'],
+          ['Hanks', 'Slides'],
+          ['Cockpit', 'Self-bailing cockpit'],
+          ['Tiller', 'Wheel'],
+          ['Cringles', 'Reef points'],
+          ['Hull', 'Keel'],
+        ],
+      }),
       mc('Which of these is standing rigging?', 'Shrouds', ['Halyards', 'Sheets', 'Outhaul']),
       mc('Which of these is running rigging?', 'Halyards', ['Forestay', 'Shrouds', 'Backstay']),
       mc('Which corner of a sail does the halyard attach to?', 'Head', ['Tack', 'Clew', 'Luff']),
       mc('Battens are found along which edge of the sail?', 'Leech', ['Luff', 'Foot', 'Head']),
-      tf('Gudgeons are the pins on the rudder and pintles are the sockets on the transom.', false, 'It’s the other way round: pintles are the pins (on the rudder) and gudgeons are the sockets they drop into.'),
+      tf('Gudgeons are the pins and pintles are the sockets they drop into.', false, 'It’s the other way round: pintles are the pins and gudgeons are the sockets. Usually the pintles are on the rudder and the gudgeons on the transom.'),
       tf('A self-bailing cockpit drains water overboard on its own.', true),
     ],
   },
@@ -176,7 +189,7 @@ export const sailing: Section = {
       title: 'The sailing circle',
       body: (
         <>
-          <p>A boat can’t sail straight into the wind. The roughly 40° either side of the wind is the <strong>no-go zone</strong>; stop there and you’re <strong>in irons</strong>. From close-hauled all the way round to a run, each slice of the circle has a name, and you trim the sails further out the further you turn away from the wind.</p>
+          <p>A boat can’t sail straight into the wind. The area roughly 40–45° either side of the wind is the <strong>no-go zone</strong>; stop there and you’re <strong>in irons</strong>. From close-hauled all the way round to a run, each slice of the circle has a name, and you trim the sails further out the further you turn away from the wind.</p>
           <PointsOfSailDial />
           <p>
             Which <strong>tack</strong> you’re on depends on which side the wind comes over. Wind over the starboard side: <strong>starboard tack</strong>, with the boom out to port. Wind over the port side: <strong>port tack</strong>, boom out to starboard. On a run, the tack is named for the side opposite the boom.
@@ -231,7 +244,17 @@ export const sailing: Section = {
         prompt: 'Put the points of sail in order, starting closest to the wind.',
         items: ['Close-hauled', 'Close reach', 'Beam reach', 'Broad reach', 'Run'],
       },
-      ...glossary(SAIL_TERMS, { noun: 'term' }),
+      ...glossary(SAIL_TERMS, {
+        noun: 'term',
+        groups: [
+          ['Running', 'Sailing by the lee'],
+          ['Beating', 'Close-hauled', 'Tacking', 'On a tack'],
+          ['Port tack', 'Starboard tack', 'On a tack'],
+          ['Heading up', 'Luffing'],
+          ['Wash', 'Wake'],
+          ['In irons', 'No way'],
+        ],
+      }),
       ...glossary(DIRS, { noun: 'direction' }),
       fill('Name the term: away from the direction the wind is blowing from.', ['leeward', 'lee'], 'Leeward (pronounced “loo-ard”).'),
       fill('Name the term: under sail, head to wind, with no steerage.', ['in irons', 'irons']),
@@ -256,12 +279,12 @@ export const gear: Section = {
       title: 'Transport Canada requirements',
       body: (
         <>
-          <p>The Small Vessel Regulations set minimum safety equipment by boat type and length. You’re expected to list it from memory for the boat you sail. Basic Cruising boats are usually 6–9 m sailboats.</p>
+          <p>The Small Vessel Regulations set minimum safety equipment by boat type and length. You’re expected to list it from memory for the boat you sail. Basic Cruising boats are 6–10 m, so most students need the 6–9 m list; a boat over 9 m needs the 9–12 m list.</p>
           <EquipmentChecklist />
           <Callout tone="exam" title="Numbers that come up">
             <p>Flares are valid for <strong>4 years</strong> from the date of manufacture. Heaving lines are <strong>15 m</strong>. Anchor rode is <strong>15 m</strong> (6–9 m) or <strong>30 m</strong> (9–12 m). A reboarding device is needed when freeboard is over <strong>0.5 m</strong>.</p>
           </Callout>
-          <p>Fire extinguisher ratings: <strong>B</strong> is for flammable liquids and gases, <strong>C</strong> is for electrical fires. The number is its size: 5BC for 6–9 m boats, 10BC for 9–12 m.</p>
+          <p>Fire extinguisher ratings: <strong>B</strong> is for flammable liquids and gases, <strong>C</strong> is for electrical fires. The number is its rating: a 10BC can put out a larger fire than a 5BC. Boats 6–9 m need 5BC; 9–12 m need 10BC.</p>
         </>
       ),
     },
@@ -270,7 +293,7 @@ export const gear: Section = {
       title: 'Caring for and testing PFDs',
       body: (
         <>
-          <p>A PFD only works if it fits and floats. Check it at the start of every season and look it over every time you put it on.</p>
+          <p>A PFD only works if it fits and floats. Look it over every time you put it on, and test it in the water regularly, as the manufacturer recommends. Transport Canada doesn’t consider a ripped or badly worn device approved.</p>
           <Legend
             items={[
               ['Fit', 'Snug when fastened. Lift it by the shoulders: it shouldn’t ride up past your ears or chin.'],
@@ -281,7 +304,7 @@ export const gear: Section = {
             ]}
           />
           <Callout tone="note" title="Testing buoyancy">
-            <p>Wear the PFD into chest-deep water, bend your knees, tip your head back and relax. It should hold your chin clear of the water so you can breathe easily. Test inflatables the same way after manually inflating them, and follow the manufacturer’s checks.</p>
+            <p>With all straps fastened, wade into chest-deep water, bend your knees and float on your back. The PFD should keep your chin above the water so you can breathe easily. For an inflatable, also follow the manufacturer’s checks.</p>
           </Callout>
           <p>The same habit applies to all required gear: check expiry dates on flares, the gauge on extinguishers, the batteries in the flashlight, and that the heaving line isn’t tangled.</p>
         </>
@@ -313,15 +336,15 @@ export const gear: Section = {
     items: [
       num('Distress flares are valid for how many years from the date of manufacture?', 4, 'years', 'Four years from the date of manufacture.', 0),
       num('How long must the buoyant heaving line be?', 15, 'm', 'At least 15 m.', 0),
-      num('How many flares must a 6–9 m sailboat carry (where flares are required)?', 6, 'flares', 'Six flares, no more than two of them smoke flares.', 0),
-      num('How many flares must a 9–12 m sailboat carry (where flares are required)?', 12, 'flares', 'Twelve flares of type A, B or C, no more than six smoke (type D).', 0),
+      num('How many flares must a 6–9 m sailboat carry (where flares are required)?', 6, 'flares', 'Six flares of Type A, B, C or D, no more than two of them Type D (smoke).', 0),
+      num('How many flares must a 9–12 m sailboat carry (where flares are required)?', 12, 'flares', 'Twelve flares of Type A, B, C or D, no more than six of them Type D (smoke).', 0),
       num('A 9–12 m boat needs an anchor with at least how many metres of rode?', 30, 'm', 'At least 30 m of cable, rope or chain.', 0),
       mc('What size of fire extinguisher is required on a 6–9 m sailboat with an inboard engine?', '5BC', ['10BC', '2A', '20ABC']),
       mc('What do the letters B and C on a fire extinguisher mean?', 'B: flammable liquids and gas; C: electrical', ['B: burning wood; C: chemicals', 'B: boats; C: cabins', 'B: batteries; C: cooking fat']),
       mc('When is a reboarding device required?', 'When the freeboard is over 0.5 m', ['Always', 'Only on boats over 9 m', 'Only at night']),
       mc('When can a boat of 8 m or less skip carrying a magnetic compass?', 'When operating in sight of navigation marks', ['Never', 'When it has GPS', 'On rivers only']),
       mc('When are flares NOT required?', 'On a river, canal or lake where you can never be more than 1 nautical mile from shore', ['In daylight', 'On boats under 9 m', 'When you carry a VHF radio']),
-      mc('What is the recommended way to test a PFD’s buoyancy?', 'Wear it in chest-deep water, relax and tip your head back; it should keep your chin up', ['Hang a 10 kg weight from it in a pool', 'Squeeze it to check for air', 'Throw it in the water and see if it floats']),
+      mc('What is the recommended way to test a PFD’s buoyancy?', 'Wear it into chest-deep water, bend your knees and float on your back; it should keep your chin above water', ['Hang a 10 kg weight from it in a pool', 'Squeeze it to check for air', 'Throw it in the water and see if it floats']),
       mc('What is the purpose of soft wooden plugs, and where are they kept?', 'To plug a failed through-hull; tied to each through-hull fitting', ['To stop the anchor locker draining; in the anchor locker', 'To seal the fuel tank vent; in the engine box', 'Spare tiller pins; in the cockpit locker']),
       multiFrom('Which of these are good PFD care practices? (Select all that apply.)', ['Rinse it in fresh water after use', 'Air-dry it away from direct heat', 'Store it in a dry, ventilated place', 'Inspect it for rips and broken buckles'], ['Use it as a cockpit cushion', 'Dry-clean it once a season', 'Dry it on the engine or a heater', 'Use it as a fender in a pinch']),
       multiFrom('Why is gear kept stowed in assigned places? (Select all that apply.)', ['So anyone can find it fast in an emergency, even in the dark', 'So it doesn’t fly around when the boat heels or pitches', 'To keep walkways clear of trip hazards'], ['So the boat looks tidy for photos', 'Because Transport Canada inspects locker labels', 'To make the boat go faster']),

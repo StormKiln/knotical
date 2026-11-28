@@ -12,18 +12,22 @@ export const C = {
 
 /** Light rhythm per buoy, as CSS animation names defined in styles.css */
 export const LIGHT: Partial<Record<BuoyKind, { color: string; anim: string; label: string }>> = {
-  port: { color: '#3ee07a', anim: 'fl4', label: 'Fl G 4s' },
-  starboard: { color: '#ff4d4d', anim: 'fl4', label: 'Fl R 4s' },
-  'port-bif': { color: '#3ee07a', anim: 'fl2-1', label: 'Fl(2+1) G' },
-  'starboard-bif': { color: '#ff4d4d', anim: 'fl2-1', label: 'Fl(2+1) R' },
-  fairway: { color: '#fff7d6', anim: 'moa', label: 'Mo(A) W' },
-  isolated: { color: '#fff7d6', anim: 'fl2', label: 'Fl(2) W' },
-  N: { color: '#fff7d6', anim: 'q', label: 'Q W' },
-  E: { color: '#fff7d6', anim: 'q3', label: 'Q(3) W 10s' },
-  S: { color: '#fff7d6', anim: 'q6', label: 'Q(6)+LFl W 15s' },
-  W: { color: '#fff7d6', anim: 'q9', label: 'Q(9) W 15s' },
+  port: { color: '#3ee07a', anim: 'fl4', label: 'Fl G 4s (or Q G)' },
+  starboard: { color: '#ff4d4d', anim: 'fl4', label: 'Fl R 4s (or Q R)' },
+  'port-bif': { color: '#3ee07a', anim: 'fl2-1', label: 'Fl(2+1) G 6s or 10s' },
+  'starboard-bif': { color: '#ff4d4d', anim: 'fl2-1', label: 'Fl(2+1) R 6s or 10s' },
+  fairway: { color: '#fff7d6', anim: 'moa', label: 'Mo(A) W 6s (or LFl W 10s)' },
+  isolated: { color: '#fff7d6', anim: 'fl2', label: 'Fl(2) W 5s or 10s' },
+  N: { color: '#fff7d6', anim: 'q', label: 'Q W (or VQ W)' },
+  E: { color: '#fff7d6', anim: 'q3', label: 'Q(3) W 10s (or VQ(3) W 5s)' },
+  S: { color: '#fff7d6', anim: 'q6', label: 'Q(6)+LFl W 15s (or VQ(6)+LFl W 10s)' },
+  W: { color: '#fff7d6', anim: 'q9', label: 'Q(9) W 15s (or VQ(9) W 10s)' },
   cautionary: { color: '#ffd84a', anim: 'fl4', label: 'Fl Y 4s' },
   anchorage: { color: '#ffd84a', anim: 'fl4', label: 'Fl Y 4s' },
+  control: { color: '#ffd84a', anim: 'fl4', label: 'Fl Y 4s' },
+  hazard: { color: '#ffd84a', anim: 'fl4', label: 'Fl Y 4s' },
+  information: { color: '#ffd84a', anim: 'fl4', label: 'Fl Y 4s' },
+  keepout: { color: '#ffd84a', anim: 'fl4', label: 'Fl Y 4s' },
 }
 
 interface Props {

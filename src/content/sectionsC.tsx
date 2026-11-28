@@ -43,8 +43,9 @@ export const lights: Section = {
             items={[
               ['Sidelights', 'Red to port, green to starboard. Each covers 112.5°, from dead ahead to 22.5° abaft the beam.'],
               ['Sternlight', 'White, 135°, shining aft.'],
-              ['Masthead light', 'White, 225°, shining forward. Only for power-driven vessels (including a sailboat motoring).'],
-              ['Anchor light', 'White, all-round (360°).'],
+              ['Masthead light', 'White, 225°, shining forward. Only for power-driven vessels (including a sailboat motoring). Under 12 m, a power-driven vessel may show an all-round white light instead of the masthead light and sternlight.'],
+              ['Anchor light', 'White, all-round (360°), where it can best be seen.'],
+              ['Unpowered boat under 6 m', 'A small sailboat (under 7 m) or rowboat shows the sailing lights if practicable; if not, it must have a flashlight or lantern showing white light, ready to show in time to prevent a collision.'],
             ]}
           />
           <p>The sidelight and sternlight arcs add up to the full circle: 112.5 + 112.5 + 135 = 360. Move the observer around the boat and watch which lights appear.</p>
@@ -87,7 +88,7 @@ export const lights: Section = {
       multiFrom('Which lights does a sailboat show when sailing (engine off)? (Select all that apply.)', ['Red port sidelight', 'Green starboard sidelight', 'White sternlight'], ['White masthead light', 'All-round red light', 'Flashing yellow light']),
       multiFrom('Which lights does a sailboat show when motoring? (Select all that apply.)', ['Red port sidelight', 'Green starboard sidelight', 'White sternlight', 'White masthead light (225°)'], ['All-round green over white', 'Blue flashing light']),
       mc('What light does a boat show at anchor?', 'One white all-round light', ['Red and green sidelights', 'A white masthead light only', 'Two red lights']),
-      mc('A sailboat under 7 m (or a rowboat) that can’t show proper lights must have what ready?', 'A watertight flashlight to show in time to prevent a collision', ['A flare to fire every 2 minutes', 'Nothing; it may not go out at night', 'A radar reflector']),
+      mc('A sailboat under 7 m (or a rowboat) that can’t show the proper lights must have what ready?', 'A flashlight or lantern showing a white light, to show in time to prevent a collision', ['A flare to fire every 2 minutes', 'Nothing; it may not go out at night', 'A radar reflector']),
       tf('A tricolour light at the masthead may be used when motoring.', false, 'The tricolour replaces the sidelights and sternlight only while sailing. Under power you need the regular lights plus the masthead light.'),
       mc('You’re motoring at night. Off your starboard bow you see a red sidelight with a white light above it, and the bearing isn’t changing. What should you do?', 'Keep clear: you’re the give-way vessel', ['Hold course and speed: you’re stand-on', 'Turn to port across its bow', 'Speed up to pass ahead']),
     ],
@@ -105,10 +106,10 @@ const rowQ = (kind?: RowKind) => (): Question => {
 const RULE_TERMS: [string, string][] = [
   ['Rule 5: Lookout', 'Keep a proper lookout at all times, by sight and hearing and every other available means.'],
   ['Rule 6: Safe speed', 'Always go at a speed that lets you take proper action to avoid a collision and stop in time.'],
-  ['Rule 7: Risk of collision', 'If an approaching vessel’s compass bearing doesn’t change appreciably, risk of collision exists.'],
-  ['Rule 8: Action to avoid collision', 'Any action should be early, substantial and obvious to the other vessel.'],
-  ['Rule 9: Narrow channels', 'Keep to the starboard side, and don’t impede vessels that can only navigate within the channel.'],
-  ['Rule 10: Traffic separation schemes', 'Use the correct lane, cross at right angles if you must, and don’t impede traffic following the lane.'],
+  ['Rule 7: Risk of collision', 'If an approaching vessel’s compass bearing doesn’t change appreciably, risk of collision exists. It can exist even when the bearing is changing, especially with a large vessel, a tow, or at close range.'],
+  ['Rule 8: Action to avoid collision', 'Action should be positive, made in plenty of time, and large enough to be readily apparent to the other vessel: early, substantial and obvious.'],
+  ['Rule 9: Narrow channels', 'Keep as near to the starboard side of the channel as is safe. Vessels under 20 m and sailing vessels must not impede a vessel that can only navigate safely within the channel.'],
+  ['Rule 10: Traffic separation schemes', 'Go with the flow in the correct lane, avoid crossing lanes but cross as nearly as possible at right angles if you must, and (if under 20 m or under sail) don’t impede power-driven vessels following the lane.'],
 ]
 
 export const rules: Section = {
@@ -147,12 +148,12 @@ export const rules: Section = {
               ['Head-on, power (Rule 14)', 'Both alter course to starboard and pass port to port. There is no stand-on vessel.'],
               ['Crossing, power (Rule 15)', 'The vessel that has the other on its own starboard side keeps clear.'],
               ['Give-way vessel (Rule 16)', 'Take early and substantial action to keep well clear.'],
-              ['Stand-on vessel (Rule 17)', 'Keep your course and speed. Act if the give-way vessel clearly isn’t; you must act if collision can’t be avoided by its action alone.'],
-              ['Pecking order (Rule 18)', 'Power gives way to sail; sail gives way to fishing vessels, vessels restricted in their ability to manoeuvre, and vessels not under command.'],
+              ['Stand-on vessel (Rule 17)', 'Keep your course and speed. You may act once it’s clear the give-way vessel isn’t taking proper action, and you must act if collision can’t be avoided by its action alone. A power-driven stand-on vessel should not turn to port for a vessel on its own port side.'],
+              ['Pecking order (Rule 18)', 'Power gives way to sail; both give way to vessels engaged in fishing (with gear that restricts their manoeuvrability, not trolling lines), vessels restricted in their ability to manoeuvre, and vessels not under command, and should avoid impeding a vessel constrained by its draft. Rules 9, 10 and 13 (channels, traffic lanes and overtaking) come first.'],
             ]}
           />
           <Callout tone="warn" title="Sail doesn’t always win">
-            <p>A sailboat with its engine running is power-driven. A sailboat under 20 m must not impede a vessel that can only navigate inside a narrow channel. And size counts in practice: a freighter can’t stop or turn for you.</p>
+            <p>A sailboat with its engine running is power-driven. Any sailing vessel, and any vessel under 20 m, must not impede a vessel that can only navigate safely inside a narrow channel. And size counts in practice: a freighter can’t stop or turn for you.</p>
           </Callout>
           <p>Practise on random situations. Wind is from the top of the picture.</p>
           <RowTrainer />
@@ -172,8 +173,9 @@ export const rules: Section = {
             title="Actions to take in reduced visibility"
             items={['Determine and plot your position', 'Turn on navigation lights', 'Turn on the depth sounder', 'Slow down to a safe speed', 'Post a lookout (and listen)', 'Make the correct sound signals', 'Hoist the radar reflector', 'Avoid shipping traffic and charted hazards', 'Anchor if it’s feasible', 'Everyone in PFDs']}
           />
+          <p>Boats under 12 m don’t have to give the full fog signals, but if they don’t, they must make some other efficient sound signal at least every 2 minutes.</p>
           <p>
-            <strong>Commercial traffic lanes:</strong> keep out of them where you can. If you must cross, cross at right angles and as quickly as possible. Small boats and sailboats must not impede ships following the lane. Monitor the local traffic channel and channel 16, stay visible, and remember ships have a blind zone that can stretch hundreds of metres ahead of the bow.
+            <strong>Commercial traffic lanes:</strong> keep out of them where you can. If you must cross, cross at right angles and as quickly as possible. Vessels under 20 m and sailing vessels must not impede power-driven vessels following the lane. Monitor the local traffic channel and channel 16, stay visible, and remember ships have a blind zone that can stretch hundreds of metres ahead of the bow.
           </p>
         </>
       ),
@@ -192,7 +194,7 @@ export const rules: Section = {
       mc('Which is the preferred side when overtaking another vessel?', 'There is none; the overtaking vessel just has to keep clear', ['Always the port side', 'Always the starboard side', 'The windward side']),
       fill('There is no stand-on vessel when two _____ vessels meet head-on (on reciprocal or nearly reciprocal courses).', ['power driven', 'power', 'power-driven', 'motor', 'powered']),
       mc('How can you tell if risk of collision exists?', 'The other vessel’s compass bearing stays steady as the range closes', ['It is flying a flag', 'It sounds one short blast', 'Its bearing changes quickly']),
-      mc('Action to avoid collision should be…', 'Early, substantial and obvious', ['Late, small and subtle', 'Only taken by the stand-on vessel', 'Signalled by radio first']),
+      mc('Action to avoid collision should be…', 'Early, substantial and obvious (positive, in ample time, readily apparent)', ['Late, small and subtle', 'Only taken by the stand-on vessel', 'Signalled by radio first']),
       mc('In a narrow channel, which side should you keep to?', 'Starboard', ['Port', 'The middle', 'Whichever side is deeper']),
       multiFrom('Which are factors in deciding safe speed? (Select all that apply.)', ['Visibility', 'Traffic density', 'Your boat’s stopping distance and turning ability', 'Wind, waves and current', 'Background lights at night', 'Draft compared with available depth'], ['The colour of your hull', 'How many people are aboard', 'Whether you are late for dinner']),
       mc('One prolonged blast followed by two short blasts in fog means…', 'A sailing vessel underway (or restricted, fishing, towing)', ['A power vessel making way', 'A vessel at anchor', 'I am altering course to port']),
@@ -223,7 +225,7 @@ const VESSEL_TERMS: [string, string][] = [
   ['Power-driven vessel', 'Any vessel propelled by machinery, including a sailboat with its engine running.'],
   ['Sailing vessel', 'A vessel under sail, provided any machinery is not being used.'],
   ['Recommended gross load capacity', 'The maximum combined weight of people, engine, fuel and gear the boat should carry.'],
-  ['Capacity plate', 'A label (on boats up to 6 m) showing the maximum recommended load, number of people and engine power.'],
+  ['Capacity plate', 'A label on boats up to 6 m designed for a motor, showing the recommended maximum load, number of people and engine power.'],
   ['Compliance notice', 'A builder’s label stating that the boat met Canadian construction standards when built.'],
   ['Recommended safe limit of engine power', 'The largest engine the boat is designed to carry safely.'],
 ]
@@ -252,7 +254,7 @@ export const regs: Section = {
       title: 'Licensing',
       body: (
         <>
-          <p>A pleasure craft licence is needed for any pleasure craft powered by one or more engines totalling <strong>10 hp (7.5 kW) or more</strong>, which includes most auxiliary sailboats. It’s free, valid for 10 years, and you must carry proof aboard and update it if your details change. (A boat registered in the Canadian Register of Vessels is marked with its name and port instead.)</p>
+          <p>A pleasure craft licence is needed for any pleasure craft powered by one or more engines totalling <strong>10 hp (7.5 kW) or more</strong>, which includes many auxiliary sailboats. Since 31 December 2025, new, renewed and transferred licences are valid for <strong>5 years</strong> and cost a <strong>$24</strong> service fee (adjusted yearly for inflation); licences that had no expiry date have now been given one. Keep proof of the licence aboard and update it if your details change. (A boat registered in the Canadian Register of Vessels doesn’t need a licence; it follows the registry’s own marking rules instead.)</p>
           <Legend
             items={[
               ['Where', 'On both sides of the bow, as far forward as practical, above the waterline, where it can be easily seen.'],
@@ -268,8 +270,8 @@ export const regs: Section = {
       body: (
         <>
           <Legend items={ACTS.map(([a, b]) => [a, b])} />
-          <p>For a 10 m pleasure boat in unfamiliar waters, carry the current charts and publications you need to navigate safely:</p>
-          <Recall title="Nautical publications" items={['Largest-scale charts for the area', 'Sailing Directions', 'Tide and Current Tables', 'List of Lights, Buoys and Fog Signals', 'Radio Aids to Marine Navigation', 'Notices to Mariners', 'The Canadian Aids to Navigation System']} />
+          <p>The Navigation Safety Regulations, 2020 (which replaced the old Charts and Nautical Publications Regulations) set the charts and publications a vessel must carry. A boat under 100 gross tonnage is exempt only if the person navigating has enough local knowledge of the routes, lights, buoys, hazards, tides, currents and weather. In unfamiliar waters you don’t, so a 10 m boat needs the most recent:</p>
+          <Recall title="Charts and publications" items={['Charts for the area, at their largest scale (and the Canadian Hydrographic Service chart catalogue)', 'Annual edition of Notices to Mariners', 'Sailing Directions', 'Tide and Current Tables', 'List of Lights, Buoys and Fog Signals', 'Radio Aids to Marine Navigation (if the boat must carry a radio)']} />
         </>
       ),
     },
@@ -277,14 +279,15 @@ export const regs: Section = {
   bank: {
     items: [
       ...glossary(ACTS, { noun: 'act or regulation', fillable: false }),
-      ...glossary(VESSEL_TERMS, { noun: 'term', fillable: false }),
+      ...glossary(VESSEL_TERMS, { noun: 'term', fillable: false, groups: [['Capacity plate', 'Compliance notice', 'Recommended gross load capacity', 'Recommended safe limit of engine power']] }),
       num('A pleasure craft licence is required when the boat’s engine power is at least how many horsepower?', 10, 'hp', '10 hp (7.5 kW) or more.', 0),
       num('Licence numbers must be at least how many centimetres high?', 7.5, 'cm', undefined, 0.01),
+      num('Since 31 December 2025, how many years is a new or renewed pleasure craft licence valid for?', 5, 'years', 'New, renewed and transferred licences are valid for 5 years, with a $24 service fee.', 0),
       mc('Where must the licence number be displayed?', 'Both sides of the bow, above the waterline', ['On the transom only', 'On the mainsail', 'Inside the cabin']),
       mc('Which regulations set the safety equipment you must carry?', 'Small Vessel Regulations', ['Contraventions Act', 'Vessel Operation Restriction Regulations', 'Criminal Code']),
       mc('Impaired operation of a boat is an offence under…', 'The Criminal Code of Canada', ['The Small Vessel Regulations only', 'The Contraventions Act only', 'No law; it only applies to cars']),
       mc('Which act lets officers give you a ticket for a regulatory offence?', 'Contraventions Act', ['Canada Shipping Act, 2001', 'Collision Regulations', 'Competency of Operators of Pleasure Craft Regulations']),
-      multiFrom('Which publications should a 10 m boat carry in unfamiliar waters? (Select all that apply.)', ['Charts', 'Sailing Directions', 'Tide and Current Tables', 'List of Lights, Buoys and Fog Signals', 'Notices to Mariners'], ['The owner’s manual for the stereo', 'A road atlas', 'A cookbook']),
+      multiFrom('Which publications should a 10 m boat carry in unfamiliar waters? (Select all that apply.)', ['Charts at the largest scale', 'Sailing Directions', 'Tide and Current Tables', 'List of Lights, Buoys and Fog Signals', 'Annual edition of Notices to Mariners'], ['The owner’s manual for the stereo', 'A road atlas', 'A cookbook']),
       tf('A sailboat motoring with sails up but engine running is a sailing vessel.', false, 'Any vessel using its engine is power-driven.'),
       tf('After earning Basic Cruising you can apply for the PCOC without another exam.', true),
     ],
@@ -331,12 +334,14 @@ export const weather: Section = {
           <WindScale />
           <Legend
             items={[
-              ['Light', 'Under 12 knots.'],
-              ['Moderate', '12 to 19 knots.'],
-              ['Strong wind warning', '20 to 33 knots.'],
+              ['Light winds', 'Under 12 knots.'],
+              ['Moderate winds', '12 to 19 knots.'],
+              ['Strong winds', '20 to 33 knots.'],
+              ['Strong wind warning', '20 to 33 knots. Only issued for certain areas and seasons (on the Great Lakes, 1 May to 30 November).'],
               ['Gale warning', '34 to 47 knots.'],
               ['Storm warning', '48 to 63 knots.'],
               ['Hurricane force wind warning', '64 knots and over.'],
+              ['Note', 'Warning speeds exclude gusts.'],
             ]}
           />
           <Callout tone="exam" title="Heads up on the answer key">

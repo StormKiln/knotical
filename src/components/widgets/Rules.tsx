@@ -15,9 +15,9 @@ const VESSELS: { value: LightVessel; label: string }[] = [
 
 const VESSEL_NOTE: Record<LightVessel, string> = {
   sail: 'Red and green sidelights plus a white sternlight. A sailboat under 20 m may combine them in one tricolour at the masthead, but only while sailing.',
-  power: 'A sailboat with its engine running is a power-driven vessel: add the white masthead (steaming) light, shining forward over 225°.',
+  power: 'A sailboat with its engine running is a power-driven vessel: add the white masthead (steaming) light, shining forward over 225°. A power-driven vessel under 12 m may instead show sidelights plus one all-round white light.',
   anchor: 'One white all-round light (360°), where it can best be seen.',
-  small: 'A sailboat under 7 m, or a rowboat, may simply have a watertight flashlight ready to show in time to prevent a collision. Small Canadian boats under 6 m without a motor need at least that.',
+  small: 'A sailing vessel under 7 m, or a boat under oars, should show the sailing lights if practicable. If not, it must have a flashlight or lantern showing a white light ready to show in time to prevent a collision. That covers the unpowered boats under 6 m in the standard.',
 }
 
 export function LightsExplorer() {

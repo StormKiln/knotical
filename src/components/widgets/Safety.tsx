@@ -9,16 +9,16 @@ const EQUIP: Record<Size, { group: string; items: string[] }[]> = {
   small: [
     { group: 'Personal', items: ['A PFD or lifejacket of the right size for everyone aboard', 'A 15 m buoyant heaving line, or a lifebuoy on a 15 m buoyant line', 'A reboarding device, if the freeboard is over 0.5 m'] },
     { group: 'Boat', items: ['A manual propelling device, or an anchor with at least 15 m of rode', 'A bailer or manual bilge pump'] },
-    { group: 'Visual signals', items: ['A watertight flashlight', '6 flares (no more than 2 smoke), within 4 years of manufacture*'] },
+    { group: 'Visual signals', items: ['A watertight flashlight', '6 flares of Type A, B, C or D (no more than 2 Type D smoke), within 4 years of manufacture*'] },
     { group: 'Navigation', items: ['A sound-signalling device', 'Navigation lights (if out between sunset and sunrise or in poor visibility)', 'A magnetic compass (not needed if 8 m or less and in sight of nav marks)', 'A radar reflector (with exceptions for small boats, light traffic and good conditions)'] },
-    { group: 'Fire', items: ['A 5BC fire extinguisher if the boat has an engine', 'Another 5BC if it has a fuel-burning stove, heater or fridge'] },
+    { group: 'Fire', items: ['A 5BC fire extinguisher if the boat has a motor', 'Another 5BC if it has a fuel-burning stove, heater or fridge'] },
   ],
   large: [
     { group: 'Personal', items: ['A PFD or lifejacket of the right size for everyone aboard', 'A 15 m buoyant heaving line', 'A lifebuoy attached to a 15 m buoyant line', 'A reboarding device, if the freeboard is over 0.5 m'] },
-    { group: 'Boat', items: ['An anchor with at least 30 m of rode', 'A manual bilge pump'] },
-    { group: 'Visual signals', items: ['A watertight flashlight', '12 flares of type A, B or C (no more than 6 smoke), within 4 years of manufacture*'] },
+    { group: 'Boat', items: ['An anchor with at least 30 m of rode', 'A manual bilge pump or bilge-pumping arrangements'] },
+    { group: 'Visual signals', items: ['A watertight flashlight', '12 flares of Type A, B, C or D (no more than 6 Type D smoke), within 4 years of manufacture*'] },
     { group: 'Navigation', items: ['A sound-signalling device', 'Navigation lights', 'A magnetic compass', 'A radar reflector (same exceptions as smaller boats)'] },
-    { group: 'Fire', items: ['A 10BC fire extinguisher if the boat has an engine', 'Another 10BC if it has a fuel-burning stove, heater or fridge'] },
+    { group: 'Fire', items: ['A 10BC fire extinguisher if the boat has a motor', 'Another 10BC if it has a fuel-burning stove, heater or fridge'] },
   ],
 }
 
@@ -73,7 +73,7 @@ export function EquipmentChecklist() {
           </section>
         ))}
       </div>
-      <p className="widget-note">*Flares are not required on a river, canal or lake where you can never be more than 1 nautical mile from shore, or on a boat with no sleeping quarters in an official competition.</p>
+      <p className="widget-note">*Flares are not required on a river, canal or lake where you can never be more than 1 nautical mile from shore, or on a boat with no sleeping quarters that is in (or preparing for) an official competition. On boats over 6 m, the number can be reduced by up to half if the boat carries certain distress-alerting equipment, such as a two-way radio; check the Small Vessel Regulations for the details.</p>
     </div>
   )
 }
@@ -83,9 +83,9 @@ export function EquipmentChecklist() {
 export function ColdWaterTimeline() {
   const reduce = useReducedMotion()
   const phases = [
-    { t: '1 minute', title: 'Cold water shock', body: 'Gasping, rapid breathing, racing heart and blood pressure. Get your breathing under control. A PFD keeps your head up while you do.', w: 12, color: '#d2232a' },
+    { t: '1 minute', title: 'Cold water shock', body: 'A sudden gasp, then rapid breathing, a racing heart and high blood pressure. It passes in about a minute. Get your breathing under control; a PFD keeps your head up while you do.', w: 12, color: '#d2232a' },
     { t: '10 minutes', title: 'Cold incapacitation', body: 'Fingers, arms and legs stop working. Use these minutes for meaningful movement: get out, or onto something that floats.', w: 30, color: '#e8731a' },
-    { t: '1 hour', title: 'Hypothermia', body: 'Core temperature drops. It can take an hour or more before you lose consciousness, so stay still, keep clothes on, and adopt HELP or huddle.', w: 58, color: '#0f3a5c' },
+    { t: '1 hour', title: 'Hypothermia', body: 'Core temperature drops. Even in ice water it can take about an hour before you lose consciousness, so stay still, keep your clothes on, and adopt HELP or huddle.', w: 58, color: '#0f3a5c' },
   ]
   return (
     <div className="widget coldwater">

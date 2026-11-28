@@ -23,8 +23,8 @@ export const cold: Section = {
           <Legend
             items={[
               ['Signs of cold-water shock', 'Gasping, rapid breathing (hyperventilation), muscle spasms, raised heart rate and blood pressure, confusion, disorientation, and possibly loss of consciousness.'],
-              ['Why it’s deadly', 'An involuntary gasp underwater means inhaling water. The heart strain can trigger cardiac arrest. Most cold-water deaths happen in this first stage, long before hypothermia.'],
-              ['Cold incapacitation', 'Blood leaves the arms and legs to protect the core. Within about 10 minutes you can’t grip, swim or climb.'],
+              ['Why it’s deadly', 'An involuntary gasp underwater means inhaling water, and the strain on the heart can trigger cardiac arrest. More than half of cold-water deaths happen in the first two stages (cold shock and cold incapacitation), before hypothermia sets in.'],
+              ['Cold incapacitation', 'The muscles and nerves in the arms and legs cool until they stop working properly. Within about 10 minutes you may be unable to grip, swim or climb (swim failure).'],
             ]}
           />
           <Callout tone="warn" title="What actually improves survival">
@@ -50,16 +50,16 @@ export const cold: Section = {
             <strong>Prevention:</strong> dress in layers with a windproof, waterproof shell; wear a hat; stay dry; eat and drink; and wear a PFD (it insulates your core). Watch your crew: people rarely notice their own hypothermia.
           </p>
           <p>
-            <strong>Treating mild hypothermia:</strong> get them out of the wind, swap wet clothes for dry, wrap them up, and warm the core (heat packs or body contact at chest, armpits and groin). Warm sweet drinks are fine if they’re fully alert.
+            <strong>Treating mild hypothermia:</strong> get them out of the wind, swap wet clothes for dry, wrap them up, and warm the core (heat packs or body contact at chest, armpits and groin). Warm, sweet, non-alcoholic drinks are fine if they’re fully alert.
           </p>
           <p>
             <strong>Treating severe hypothermia:</strong> handle very gently and keep them lying flat. Insulate and warm only the core. Call for medical help immediately (Mayday or Pan-Pan). Be ready to start CPR.
           </p>
           <Callout tone="exam" title="Three things NOT to do">
-            <p>Don’t warm the arms and legs. Don’t give alcohol. Don’t massage or handle them roughly. All three can send cold blood rushing to the heart.</p>
+            <p>Don’t warm the arms and legs. Don’t give alcohol. Don’t massage or handle them roughly. Warming or rubbing the limbs sends cold blood from them back to the core, and alcohol opens up blood vessels in the skin so the body loses heat faster.</p>
           </Callout>
           <p>
-            <strong>In cold water with a PFD:</strong> stay as still as you can, keep your clothes on (they trap water that warms up), and adopt the <strong>HELP</strong> position (Heat Escape Lessening Posture: knees to chest, arms hugging them). With others, <strong>huddle</strong> together, chests touching, to share heat and be easier to spot.
+            <strong>In cold water with a PFD:</strong> stay as still as you can, keep your clothes on (they trap water that warms up), and adopt the <strong>HELP</strong> position (Heat Escape Lessening Posture: knees drawn up to your chest, legs together, arms crossed tightly over your chest). With others, <strong>huddle</strong> together, chests touching, to share heat and be easier to spot.
           </p>
         </>
       ),
@@ -69,7 +69,7 @@ export const cold: Section = {
       title: 'Carbon monoxide',
       body: (
         <>
-          <p>Carbon monoxide (CO) is a colourless, odourless, tasteless gas made by anything burning fuel: engines, generators, stoves and heaters. It replaces oxygen in your blood.</p>
+          <p>Carbon monoxide (CO) is a colourless, odourless, tasteless gas made by anything burning fuel: engines, generators, stoves and heaters. It binds to your blood far more readily than oxygen, so your body is starved of oxygen.</p>
           <Legend
             items={[
               ['Signs and symptoms', 'Headache, dizziness, nausea, fatigue, irritated eyes, confusion, then collapse. It is easily mistaken for seasickness.'],
@@ -91,7 +91,7 @@ export const cold: Section = {
       fill('The main heat-loss areas of the body are the groin and the _____ (and sides of the chest).', ['armpits', 'armpit', 'underarms']),
       mc('What does HELP stand for?', 'Heat Escape Lessening Posture', ['Help Everyone Leave the Pool', 'Hypothermia Emergency Life Procedure', 'Heat Energy Loss Prevention']),
       mc('Why should a severely hypothermic person be handled gently and kept flat?', 'Rough handling can trigger a dangerous heart rhythm', ['So they fall asleep and save energy', 'To stop them shivering', 'It makes them easier to carry']),
-      mc('Most cold-water drownings happen during which stage?', 'Cold-water shock in the first minute', ['Hypothermia after several hours', 'Rescue', 'Rewarming']),
+      mc('More than half of cold-water deaths happen when?', 'In the first stages, from cold shock and swim failure, before hypothermia sets in', ['After several hours, from hypothermia', 'During rewarming', 'Only in water below 0 °C']),
       tf('Carbon monoxide has a strong smell, so you’ll notice it before it harms you.', false, 'CO is colourless, odourless and tasteless. Only an alarm detects it.'),
       mc('CO poisoning is most easily mistaken for which condition?', 'Seasickness', ['Sunburn', 'A sprained ankle', 'Hiccups']),
       multiFrom('Which help prevent CO poisoning? (Select all that apply.)', ['A working marine CO alarm', 'Ventilating the cabin', 'Maintaining the exhaust system', 'Staying away from the transom while the engine runs'], ['Closing all hatches while motoring', 'Running a generator below decks', 'Using a camp stove in a closed cabin']),
@@ -252,18 +252,18 @@ export const distress: Section = {
         <>
           <Legend
             items={[
-              ['Type A', 'Rocket parachute flare: highest and longest-burning.'],
-              ['Type B', 'Multi-star flare: fires a couple of red stars.'],
+              ['Type A', 'Rocket parachute flare: climbs highest and can be seen from farthest away.'],
+              ['Type B', 'Multi-star flare: fires two or more red stars.'],
               ['Type C', 'Hand-held flare: shows your exact position to a nearby rescuer.'],
               ['Type D', 'Smoke flare: orange smoke, daytime only.'],
             ]}
           />
           <p>
-            <strong>Launching safely:</strong> read the instructions before you need them. Use flares only when a boat or aircraft is likely to see them. Hold them at arm’s length, downwind and over the leeward side, pointing away from yourself, the boat and the sails. Never point one at people or aircraft. Expired flares go back to a retailer or a disposal event, not in the garbage.
+            <strong>Launching safely:</strong> read the instructions before you need them. Use flares only when a boat or aircraft is likely to see them. Hold them at arm’s length, downwind and over the leeward side, pointing away from yourself, the boat and the sails. Never point one at people or aircraft. Don’t put expired flares in the garbage or the water; ask a retailer, your local fire department or police how to dispose of them.
           </p>
           <Recall
             title="Recognized distress signals: how many can you name?"
-            items={['Mayday by radio (VHF channel 16) or a DSC distress alert', 'Red flares (rocket, star or hand-held)', 'Orange smoke', 'Slowly raising and lowering outstretched arms', 'Continuous sounding of a horn or fog signal', 'SOS by light or sound (··· --- ···)', 'Flames on the vessel', 'Orange flag with a black square and ball', 'Square flag with a ball above or below it', 'EPIRB or PLB activation']}
+            items={['Mayday by radio (VHF channel 16) or a DSC distress alert', 'Red flares (rocket, star or hand-held)', 'Orange smoke', 'Slowly raising and lowering outstretched arms', 'Continuous sounding of a horn or fog signal', 'SOS by light or sound (··· --- ···)', 'Flames on the vessel', 'Orange flag or sheet with a black square and circle', 'Square flag with a ball above or below it', 'EPIRB or PLB activation']}
           />
         </>
       ),

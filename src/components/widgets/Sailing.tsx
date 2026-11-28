@@ -3,7 +3,8 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { BoatProfile } from '../../visuals/BoatProfile'
 import { PARTS, type Part } from '../../content/parts'
 import { TopBoat, WindArrow } from '../../visuals/TopBoat'
-import { BANDS, NO_GO, bandOf, norm, tackOf, twa } from '../../visuals/sailing'
+import { BANDS, NO_GO, bandOf, norm, tackOf, trim, twa } from '../../visuals/sailing'
+import { sailAngle } from '../../visuals/windGeometry'
 import { Segmented } from '../ui'
 
 const GROUPS: { value: Part['group'] | 'all'; label: string }[] = [
@@ -74,6 +75,7 @@ const DIAL_LABELS = BANDS.filter(b => b.from > 0).map(b => [b.short, b.name === 
 /** Drag the boat around the wind to explore points of sail and tacks. */
 export function PointsOfSailDial() {
   const [heading, setHeading] = useState(110)
+  const [wing, setWing] = useState(false)
   const ref = useRef<SVGSVGElement>(null)
   const drag = (e: React.PointerEvent) => {
     if (e.type === 'pointermove' && e.buttons !== 1) return
@@ -86,6 +88,9 @@ export function PointsOfSailDial() {
   const name = band.name
   const tack = tackOf(heading)
   const angle = Math.round(twa(heading))
+  const nearRun = angle >= 160
+  const wingOnWing = wing && nearRun
+  const sail = sailAngle(heading)
   const arc = (a: number, b: number, r: number) => {
     const p = (d: number) => [Math.sin((d * Math.PI) / 180) * r, -Math.cos((d * Math.PI) / 180) * r]
     const [x1, y1] = p(a)
@@ -94,7 +99,7 @@ export function PointsOfSailDial() {
   }
   return (
     <div className="widget dial">
-      <svg ref={ref} viewBox="-170 -170 340 340" className="dial-svg" onPointerDown={drag} onPointerMove={drag} role="slider" aria-label="Boat heading relative to the wind" aria-valuenow={heading} aria-valuemin={0} aria-valuemax={359} aria-valuetext={`${name}${tack === 'none' ? '' : `, ${tack} tack`}, heading ${heading} degrees`} tabIndex={0} onKeyDown={e => {
+      <svg ref={ref} viewBox="-170 -170 340 340" className="dial-svg" onPointerDown={drag} onPointerMove={drag} role="slider" aria-label="Boat heading relative to the wind" aria-valuenow={heading} aria-valuemin={0} aria-valuemax={359} aria-valuetext={`${name}${tack === 'none' ? '' : `, ${tack} tack`}, wind ${angle} degrees off the bow`} tabIndex={0} onKeyDown={e => {
         if (e.key === 'ArrowRight' || e.key === 'ArrowUp') setHeading(h => norm(h + 5))
         if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') setHeading(h => norm(h - 5))
       }}>
@@ -116,18 +121,30 @@ export function PointsOfSailDial() {
           No-go zone
         </text>
         <WindArrow x={-150} y={-168} len={42} />
+        <text x="-166" y="164" className="dial-label tack-half stbd-half">
+          Starboard tack
+        </text>
+        <text x="166" y="164" textAnchor="end" className="dial-label tack-half port-half">
+          Port tack
+        </text>
         <motion.g animate={{ rotate: 0 }}>
           <line x1="0" y1="0" x2={Math.sin((heading * Math.PI) / 180) * 150} y2={-Math.cos((heading * Math.PI) / 180) * 150} stroke="#b0157a" strokeWidth="2" strokeDasharray="4 5" />
           <circle cx={Math.sin((heading * Math.PI) / 180) * 150} cy={-Math.cos((heading * Math.PI) / 180) * 150} r="9" fill="#b0157a" stroke="#fff" strokeWidth="3" className="dial-handle" />
         </motion.g>
-        <TopBoat heading={heading} scale={2.4} />
+        <TopBoat heading={heading} scale={2.4} wingOnWing={wingOnWing} />
       </svg>
       <div className="dial-readout" aria-live="polite">
         <p className="dial-pos">{name}</p>
         <p className="dial-range">{band.range}</p>
         <p>
-          {tack === 'none' ? 'Head to wind or dead downwind' : <>On <strong className={tack}>{tack} tack</strong></>}, with the wind {angle}° off the bow
+          {tack === 'none' ? (angle === 0 ? 'Head to wind' : <>Dead downwind: the tack is named opposite the boom, so <strong className={trim(heading).side > 0 ? 'port' : 'starboard'}>{trim(heading).side > 0 ? 'port' : 'starboard'} tack</strong></>) : <>On <strong className={tack}>{tack} tack</strong></>}, with the wind {angle}° off the bow
         </p>
+        <p>{sail === 0 ? 'Sails flapping, no drive.' : <>Sails eased about {sail}° off the centreline{wingOnWing ? ', jib out on the other side: wing on wing' : ''}.</>}</p>
+        {nearRun && (
+          <label className="dial-wing">
+            <input type="checkbox" checked={wing} onChange={e => setWing(e.target.checked)} /> Wing on wing (jib on the opposite side)
+          </label>
+        )}
         <p className="hint">Drag the magenta handle around the circle, or use the arrow keys.</p>
         <div className="chips">
           {[

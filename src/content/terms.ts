@@ -30,10 +30,11 @@ export const SAIL_TERMS: [string, string][] = [
   ['Wake', 'The track of disturbed water left behind a moving boat.'],
   ['Underway', 'Not at anchor, not made fast to the shore, and not aground.'],
   ['No way', 'Not moving through the water.'],
-  ['In irons', 'Stopped head to wind with no steerage.'],
+  ['In irons', 'Stopped head to wind in the no-go zone, where the sails can’t drive the boat, with no steerage.'],
   ['Beating', 'Sailing towards the wind in a zigzag of tacks.'],
   ['Sailing by the lee', 'Running with the wind coming over the same side the boom is on, risking an accidental gybe.'],
   ['Running', 'Sailing with the wind from behind.'],
+  ['Wing on wing', 'On a run, the jib (foresail) set out on the opposite side from the mainsail.'],
   ['Luffing', 'A sail flapping along its front edge because it isn’t trimmed in enough, or the boat is too close to the wind.'],
   ['Heading up', 'Turning the bow towards the direction the wind is coming from.'],
   ['Bearing away', 'Turning the bow away from the direction the wind is coming from.'],
@@ -48,6 +49,7 @@ export const SAIL_ALIASES: Record<string, string[]> = {
   'Heading up': ['head up', 'luff up', 'luffing up'],
   'Bearing away': ['bear away', 'bearing off', 'bear off'],
   'Lee of shore': ['in the lee of shore', 'in the lee of the shore', 'lee of the shore', 'in the lee of the land', 'in the lee'],
+  'Wing on wing': ['wing and wing', 'goosewinged', 'goose winged', 'goosewinging', 'wing-on-wing'],
   'Course over ground': ['COG', 'ground track', 'track over the ground'],
 }
 

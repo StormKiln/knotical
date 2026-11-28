@@ -1,5 +1,6 @@
 import type { Section } from './types'
 import { meta } from './meta'
+import { CHART_MARKS, COMMANDS, COMMAND_WORDS, LIGHT_CHARACTERS } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { BuoyGallery, CardinalExplorer, SymbolGallery } from '../components/widgets/Navigation'
 import { fill, inLesson, mc, multiFrom, num, tf } from '../quiz/helpers'
@@ -69,14 +70,7 @@ export const crew: Section = {
               <span role="columnheader">Response</span>
               <span role="columnheader">Alert</span>
             </div>
-            {[
-              ['“Ready about”', '“Ready”', '“Helm’s a-lee”'],
-              ['“Ready to gybe”', '“Ready”', '“Gybe-ho”'],
-              ['“Head up”', '', ''],
-              ['“Bear away”', '', ''],
-              ['“Ease sheets”', '', ''],
-              ['“Harden sheets”', '', ''],
-            ].map(r => (
+            {COMMANDS.map(r => (
               <div className="cmd-row" role="row" key={r[0]}>
                 {r.map((c, i) => (
                   <span role="cell" key={i}>
@@ -86,14 +80,7 @@ export const crew: Section = {
               </div>
             ))}
           </div>
-          <Legend
-            items={[
-              ['Ease', 'Let a sheet out.'],
-              ['Harden', 'Pull a sheet in.'],
-              ['Helm’s a-lee', 'The tiller is being pushed to leeward and the boat is turning into the wind now.'],
-              ['Gybe-ho', 'The stern is crossing the wind and the boom is coming across. Heads down.'],
-            ]}
-          />
+          <Legend items={COMMAND_WORDS} />
         </>
       ),
     },
@@ -408,32 +395,12 @@ export const charts: Section = {
       title: 'Chart symbols',
       body: (
         <>
-          <Legend
-            items={[
-              ['A plain number', 'A sounding: depth below chart datum.'],
-              ['Underlined number', 'A drying height: how far something sticks up above chart datum.'],
-              ['Number in brackets', 'Out of position: it refers to a spot nearby.'],
-              ['Letters', 'The bottom: S sand, M mud, R rock, G gravel, Cy or Cl clay, Wd weed. Mixed bottoms combine them, like SM.'],
-              ['Feathered arrow', 'Flood current (feathers = flood). Plain arrow: ebb. The number is its rate in knots.'],
-              ['Shoal', 'An area of shallow water, a hazard to navigation. Look for blue tint, small soundings and often a dotted danger line round it.'],
-              ['Crib', 'A timber frame filled with stone, used for old docks, booms and breakwaters. Many on the Ottawa River and in Ontario harbours are now broken down and submerged, where they can hole a hull. Charts mark them (often “Crib” or “Ruins”); give them a wide berth.'],
-            ]}
-          />
+          <Legend items={CHART_MARKS} />
           <SymbolGallery syms={SYMS} />
           <p>
             <strong>Lights.</strong> A magenta teardrop (flare) marks a lit aid. The abbreviation beside it gives the light’s character: rhythm, then colour, then period.
           </p>
-          <Legend
-            items={[
-              ['F', 'Fixed: a steady light that doesn’t flash.'],
-              ['Fl', 'Flashing: one flash, then a longer dark period.'],
-              ['Q (and VQ)', 'Quick flashing, about 60 flashes a minute (very quick: about 120).'],
-              ['Fl(3) or GpFl(3)', 'Group flashing: a group of 3 flashes, then a pause.'],
-              ['LFl, Mo(A)', 'A long flash; Morse code “A” (short-long), used on fairway buoys.'],
-              ['R, G, W, Y', 'Colour: red, green, white, yellow. No letter usually means white.'],
-              ['4s', 'Period: one complete cycle of the pattern takes 4 seconds. “Fl G 4s” is one green flash every 4 seconds.'],
-            ]}
-          />
+          <Legend items={LIGHT_CHARACTERS} />
           <p>
             <strong>Leading lights</strong> (lights in line, or range lights) are two lights, one behind and above the other. Steer so they stay lined up, one directly above the other, and you’re on the safe course into a channel or harbour.
           </p>

@@ -11,6 +11,8 @@ const SectionPage = lazy(() => import('./pages-section'))
 const QuizPage = lazy(() => import('./pages-quiz').then(m => ({ default: m.QuizPage })))
 const ReviewPage = lazy(() => import('./pages-review'))
 const CrewPage = lazy(() => import('./pages-crew'))
+const FlashHome = lazy(() => import('./pages-flash'))
+const FlashDeckPage = lazy(() => import('./pages-flash').then(m => ({ default: m.FlashDeckPage })))
 const ExamPage = lazy(() => import('./pages-quiz').then(m => ({ default: m.ExamPage })))
 
 /** Every route change starts at the top. In-page lesson jumps don't change the route, so they are unaffected. */
@@ -50,6 +52,7 @@ function Header() {
             </span>
           )}
         </NavLink>
+        <NavLink to="/cards">Cards</NavLink>
         <NavLink to="/exam">Mock exam</NavLink>
         <span className="topscore" title="Sections passed">
           {passed}/{SECTIONS.length}
@@ -70,6 +73,8 @@ function RoutedPages() {
           <Route path="/s/:id" element={<SectionPage />} />
           <Route path="/s/:id/quiz" element={<QuizPage />} />
           <Route path="/review" element={<ReviewPage />} />
+          <Route path="/cards" element={<FlashHome />} />
+          <Route path="/cards/:id" element={<FlashDeckPage />} />
           <Route path="/exam" element={<ExamPage />} />
           <Route path="/crew" element={<CrewPage />} />
           <Route path="*" element={<NotFound />} />

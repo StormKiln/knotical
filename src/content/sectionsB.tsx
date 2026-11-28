@@ -1,5 +1,6 @@
 import type { Section } from './types'
 import { meta } from './meta'
+import { COLD_SHOCK, CO_POISONING, FIRE_SOURCES, FLARE_TYPES, HYPOTHERMIA } from './terms'
 import { Callout, Legend, Recall, Steps, Figure } from '../components/ui'
 import { ColdWaterTimeline } from '../components/widgets/Safety'
 import { ColdWaterPositions, HypothermiaBody } from '../components/widgets/Hypothermia'
@@ -19,13 +20,7 @@ export const cold: Section = {
         <>
           <p>Ottawa-area water is cold for much of the season, and falling in sets off a predictable sequence. The 1-10-1 principle is the easy way to remember it.</p>
           <ColdWaterTimeline />
-          <Legend
-            items={[
-              ['Signs of cold-water shock', 'Gasping, rapid breathing (hyperventilation), muscle spasms, raised heart rate and blood pressure, confusion, disorientation, and possibly loss of consciousness.'],
-              ['Why it’s deadly', 'An involuntary gasp underwater means inhaling water, and the strain on the heart can trigger cardiac arrest. Many cold-water deaths happen in the first two stages (cold shock and cold incapacitation), long before hypothermia has time to set in.'],
-              ['Cold incapacitation', 'The muscles and nerves in the arms and legs cool until they stop working properly. Within about 10 minutes you may be unable to grip, swim or climb (swim failure).'],
-            ]}
-          />
+          <Legend items={COLD_SHOCK} />
           <Callout tone="warn" title="What actually improves survival">
             <p>Wear your PFD: it holds you up through the gasp reflex. Then get your breathing under control, get out or onto something as fast as possible (even a capsized hull), and don’t swim unless rescue is very close. Swimming pumps cold water past your skin.</p>
           </Callout>
@@ -39,13 +34,7 @@ export const cold: Section = {
         <>
           <p>Hypothermia is the body’s core temperature dropping below normal. It can creep up on a long cold, wet sail as well as after a swim.</p>
           <HypothermiaBody />
-          <Legend
-            items={[
-              ['Mild', 'Shivering, numb hands and feet, clumsiness, pale cold skin.'],
-              ['Moderate to severe', 'Shivering slows or stops, confusion and slurred speech, drowsiness, weak slow pulse and breathing, unconsciousness.'],
-              ['Main areas of heat loss', 'The groin, and the armpits and sides of the chest (the handout’s exam answer). The head and neck also lose a lot of heat, so wear a hat.'],
-            ]}
-          />
+          <Legend items={HYPOTHERMIA} />
           <p>
             <strong>Prevention:</strong> dress in layers with a windproof, waterproof shell; wear a hat; stay dry; eat and drink; and wear a PFD (it insulates your core). Watch your crew: people rarely notice their own hypothermia.
           </p>
@@ -71,13 +60,7 @@ export const cold: Section = {
       body: (
         <>
           <p>Carbon monoxide (CO) is a colourless, odourless, tasteless gas made by anything burning fuel: engines, generators, stoves and heaters. It binds to your blood far more readily than oxygen, so your body is starved of oxygen.</p>
-          <Legend
-            items={[
-              ['Signs and symptoms', 'Headache, dizziness, nausea, fatigue, irritated eyes, confusion, then collapse. It is easily mistaken for seasickness.'],
-              ['Prevention', 'Fit and test a marine CO alarm. Ventilate the cabin. Maintain exhaust systems. Don’t let exhaust blow back into the cockpit (the “station wagon effect” when motoring), and keep away from the transom and other boats’ exhausts while engines or generators run.'],
-              ['Treatment', 'Get the person into fresh air, shut off the source, give oxygen if available, call for medical help, and start CPR if they aren’t breathing.'],
-            ]}
-          />
+          <Legend items={CO_POISONING} />
         </>
       ),
     },
@@ -150,16 +133,7 @@ export const hazards: Section = {
         <>
           <p>Fire needs fuel, heat and oxygen. On a boat there’s plenty of all three, and nowhere to walk away to.</p>
           <FireTriangleExplorer />
-          <Legend
-            items={[
-              ['Gasoline vapour', 'Heavier than air: it sinks into the bilge and waits for a spark.'],
-              ['Propane', 'Also heavier than air. Leaks collect low in the boat.'],
-              ['Galley stoves', 'Open flames, hot fat, and flare-ups when lighting alcohol stoves.'],
-              ['Electrical faults', 'Chafed wiring, loose connections and overloaded circuits.'],
-              ['Hydrogen', 'Given off by charging batteries. Often overlooked.'],
-              ['Methane', 'Given off by the head (toilet) and holding tank. Often overlooked.'],
-            ]}
-          />
+          <Legend items={FIRE_SOURCES} />
           <GasExplorer />
           <p>
             <strong>Prevention:</strong> sniff and ventilate the bilge before starting a gas engine; fit a propane solenoid and sniffer and turn the gas off at the tank after use; maintain wiring and fuel lines; never leave the stove unattended; keep extinguishers charged and reachable.
@@ -308,14 +282,7 @@ export const distress: Section = {
       title: 'Flares and distress signals',
       body: (
         <>
-          <Legend
-            items={[
-              ['Type A', 'Rocket parachute flare: climbs highest and can be seen from farthest away.'],
-              ['Type B', 'Multi-star flare: fires two or more red stars.'],
-              ['Type C', 'Hand-held flare: shows your exact position to a nearby rescuer.'],
-              ['Type D', 'Smoke flare: orange smoke, daytime only.'],
-            ]}
-          />
+          <Legend items={FLARE_TYPES} />
           <p>
             <strong>Launching safely:</strong> read the instructions before you need them. Use flares only when a boat or aircraft is likely to see them. Hold them at arm’s length, downwind and over the leeward side, pointing away from yourself, the boat and the sails. Never point one at people or aircraft. Don’t put expired flares in the garbage or the water; ask a retailer, your local fire department or police how to dispose of them.
           </p>

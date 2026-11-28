@@ -2,7 +2,7 @@ import { SECTIONS } from '../content'
 import { forgetItems } from '../lib/history'
 import type { DueItem } from '../lib/history'
 import { resolve, retryQuestions } from './helpers'
-import { questionIdIn } from './itemId'
+import { isCardId, questionIdIn } from './itemId'
 import type { BankItem, Question } from './types'
 import type { Section } from '../content/types'
 
@@ -56,6 +56,7 @@ const retryOne = (q: Question): Question => retryQuestions([{ ...q, origin: unde
 
 /** A fresh, askable version of the question with this id, or undefined if no bank item produces it any more. */
 export function questionForId(id: string): Question | undefined {
+  if (isCardId(id)) return undefined // flashcards share the history but are not questions
   const sec = SECTIONS.find(s => id.startsWith(`${s.id}:`))
   if (!sec) return undefined
   const hit = indexSection(sec).items.get(id)
@@ -85,6 +86,7 @@ export function buildReviewDeck(due: DueItem[], n: number): Deck {
   const retired: string[] = []
   for (const d of due) {
     if (questions.length >= n) break
+    if (isCardId(d.id)) continue // not askable here, but not retired either: it is still a live flashcard
     const q = questionForId(d.id)
     if (q) questions.push(q)
     else retired.push(d.id)

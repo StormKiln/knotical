@@ -1,5 +1,6 @@
 import type { Section } from './types'
 import { meta } from './meta'
+import { ACTS, GIVE_WAY, LIGHT_TERMS, READING_LIGHTS, RULE_TERMS, VESSEL_TERMS, WEATHER_HAZARDS, WIND_WORDS } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { LightsExplorer, RowTrainer, SoundSignals } from '../components/widgets/Rules'
 import { BalloonPuzzle } from '../components/widgets/Fleet'
@@ -39,15 +40,7 @@ export const lights: Section = {
       body: (
         <>
           <p>Lights are shown from <strong>sunset to sunrise</strong>, and in restricted visibility (fog, heavy rain). Each one shines over a fixed arc, so the lights you can see tell you which way another boat is pointing.</p>
-          <Legend
-            items={[
-              ['Sidelights', 'Red to port, green to starboard. Each covers 112.5°, from dead ahead to 22.5° abaft the beam.'],
-              ['Sternlight', 'White, 135°, shining aft.'],
-              ['Masthead light', 'White, 225°, shining forward. Only for power-driven vessels (including a sailboat motoring). Under 12 m, a power-driven vessel may show an all-round white light instead of the masthead light and sternlight.'],
-              ['Anchor light', 'White, all-round (360°), where it can best be seen.'],
-              ['Unpowered boat under 6 m', 'A small sailboat (under 7 m) or rowboat shows the sailing lights if practicable; if not, it must have a flashlight or lantern showing white light, ready to show in time to prevent a collision.'],
-            ]}
-          />
+          <Legend items={LIGHT_TERMS} />
           <p>The sidelight and sternlight arcs add up to the full circle: 112.5 + 112.5 + 135 = 360. Move the observer around the boat and watch which lights appear.</p>
           <LightsExplorer />
         </>
@@ -58,15 +51,7 @@ export const lights: Section = {
       title: 'Reading lights at night',
       body: (
         <>
-          <Legend
-            items={[
-              ['Red and green together', 'It’s pointing straight at you.'],
-              ['Green only', 'You’re on its starboard side. It’s crossing from your left to your right.'],
-              ['Red only', 'You’re on its port side. It’s crossing from your right to your left.'],
-              ['White above the coloured light', 'It’s power-driven.'],
-              ['Single white light', 'You’re astern of it, or it’s at anchor.'],
-            ]}
-          />
+          <Legend items={READING_LIGHTS} />
           <Callout tone="note" title="Red means you may need to act">
             <p>When two power-driven vessels cross, the one that sees the other’s <strong>red</strong> sidelight is the give-way vessel (the other is on its starboard side). Seeing <strong>green</strong> means you’re normally the stand-on vessel, but stay alert.</p>
           </Callout>
@@ -145,14 +130,6 @@ const standOnQ = (): Question => {
   }
 }
 
-const RULE_TERMS: [string, string][] = [
-  ['Rule 5: Lookout', 'Keep a proper lookout at all times, by sight and hearing and every other available means.'],
-  ['Rule 6: Safe speed', 'Always go at a speed that lets you take proper action to avoid a collision and stop in time.'],
-  ['Rule 7: Risk of collision', 'If an approaching vessel’s compass bearing doesn’t change appreciably, risk of collision exists. It can exist even when the bearing is changing, especially with a large vessel, a tow, or at close range.'],
-  ['Rule 8: Action to avoid collision', 'Action should be positive, made in plenty of time, and large enough to be readily apparent to the other vessel: early, substantial and obvious.'],
-  ['Rule 9: Narrow channels', 'Keep as near to the starboard side of the channel as is safe. Vessels under 20 m and sailing vessels must not impede a vessel that can only navigate safely within the channel.'],
-  ['Rule 10: Traffic separation schemes', 'Go with the flow in the correct lane, avoid crossing lanes but cross as nearly as possible at right angles if you must, and (if under 20 m or under sail) don’t impede power-driven vessels following the lane.'],
-]
 
 export const rules: Section = {
   ...meta('rules'),
@@ -181,18 +158,7 @@ export const rules: Section = {
           <p>
             <strong>Rule 11</strong> sets the scope: the give-way rules that follow (Rules 12 to 18: sailing vessels, overtaking, head-on, crossing, and the pecking order) apply to vessels <strong>in sight of one another</strong>. In fog, when you can’t see the other vessel, Rule 19 applies instead: safe speed, and avoid turning towards a vessel forward of your beam.
           </p>
-          <Legend
-            items={[
-              ['Sail, opposite tacks (Rule 12)', 'Port tack keeps clear of starboard tack.'],
-              ['Sail, same tack (Rule 12)', 'Windward boat keeps clear of leeward boat.'],
-              ['Overtaking (Rule 13)', 'The overtaking vessel keeps clear, whatever kind of vessel it is. You’re overtaking if you approach from more than 22.5° abaft the other’s beam.'],
-              ['Head-on, power (Rule 14)', 'Both alter course to starboard and pass port to port. There is no stand-on vessel.'],
-              ['Crossing, power (Rule 15)', 'The vessel that has the other on its own starboard side keeps clear.'],
-              ['Give-way vessel (Rule 16)', 'Take early and substantial action to keep well clear.'],
-              ['Stand-on vessel (Rule 17)', 'Keep your course and speed. You may act once it’s clear the give-way vessel isn’t taking proper action, and you must act if collision can’t be avoided by its action alone. A power-driven stand-on vessel should not turn to port for a vessel on its own port side.'],
-              ['Pecking order (Rule 18)', 'Power gives way to sail; both give way to vessels engaged in fishing (with gear that restricts their manoeuvrability, not trolling lines), vessels restricted in their ability to manoeuvre, and vessels not under command, and should avoid impeding a vessel constrained by its draft. Rules 9, 10 and 13 (channels, traffic lanes and overtaking) come first.'],
-            ]}
-          />
+          <Legend items={GIVE_WAY} />
           <Callout tone="warn" title="Sail doesn’t always win">
             <p>A sailboat with its engine running is power-driven. Any sailing vessel, and any vessel under 20 m, must not impede a vessel that can only navigate safely inside a narrow channel. And size counts in practice: a freighter can’t stop or turn for you.</p>
           </Callout>
@@ -278,25 +244,7 @@ export const rules: Section = {
 
 /* ============ 9. Canadian regulations ============ */
 
-const ACTS: [string, string][] = [
-  ['Canada Shipping Act, 2001', 'The main federal law for shipping and boating, under which most boating regulations are made. Includes the duty to help people in danger.'],
-  ['Small Vessel Regulations', 'Safety equipment, construction standards, capacity plates, licensing and safe operation of small boats.'],
-  ['Collision Regulations', 'The rules of the road: lights, sound signals, and who gives way.'],
-  ['Vessel Operation Restriction Regulations', 'Local restrictions on specific waters, such as speed limits, no-motor zones and rules on towing.'],
-  ['Competency of Operators of Pleasure Craft Regulations', 'Proof of competency (such as the PCOC) and age and horsepower limits for operators.'],
-  ['Contraventions Act', 'Lets officers issue tickets with fines for many regulatory offences instead of going to court.'],
-  ['Criminal Code of Canada', 'Serious offences such as impaired or dangerous operation, and failing to stop and help at an accident.'],
-]
 
-const VESSEL_TERMS: [string, string][] = [
-  ['Pleasure craft', 'A boat used for recreation or pleasure, not for commercial purposes.'],
-  ['Power-driven vessel', 'Any vessel propelled by machinery, including a sailboat with its engine running.'],
-  ['Sailing vessel', 'A vessel under sail, provided any machinery is not being used.'],
-  ['Recommended gross load capacity', 'The maximum combined weight of people, engine, fuel and gear the boat should carry.'],
-  ['Capacity plate', 'A label on boats up to 6 m designed for a motor, showing the recommended maximum load, number of people and engine power.'],
-  ['Compliance notice', 'A builder’s label stating that the boat met Canadian construction standards when built.'],
-  ['Recommended safe limit of engine power', 'The largest engine the boat is designed to carry safely.'],
-]
 
 export const regs: Section = {
   ...meta('regs'),
@@ -493,18 +441,7 @@ export const weather: Section = {
       body: (
         <>
           <WindScale />
-          <Legend
-            items={[
-              ['Light winds', 'Under 12 knots.'],
-              ['Moderate winds', '12 to 19 knots.'],
-              ['Strong winds', '20 to 33 knots (Environment Canada).'],
-              ['Strong wind warning', '22 to 33 knots: the handout’s answer key, so write this on the exam. Environment Canada’s current definition is 20 to 33 knots. Only issued for certain areas and seasons (on the Great Lakes, 1 May to 30 November).'],
-              ['Gale warning', '34 to 47 knots.'],
-              ['Storm warning', '48 to 63 knots.'],
-              ['Hurricane force wind warning', '64 knots and over.'],
-              ['Note', 'Warning speeds exclude gusts.'],
-            ]}
-          />
+          <Legend items={WIND_WORDS} />
           <Callout tone="exam" title="Strong wind warning: write 22–33 on the exam">
             <p>The course handout’s answer key gives a strong wind warning as <strong>22–33 knots</strong>, so that is the answer for this course’s written exam. Environment Canada’s current definition starts lower, at <strong>20–33 knots</strong>, so on the water treat a forecast of 20 knots as a strong-wind day. The gale (34–47) and storm (48–63) numbers match in both.</p>
           </Callout>
@@ -516,15 +453,7 @@ export const weather: Section = {
       title: 'Local weather hazards',
       body: (
         <>
-          <Legend
-            items={[
-              ['Thunderstorms', 'Towering cumulonimbus with an anvil top, distant thunder, lightning, static on AM radio. Warning time: from under an hour to a few hours. Hazards: violent gusty winds, squalls, lightning, heavy rain or hail, poor visibility, waterspouts.'],
-              ['Squall lines and gust fronts', 'A dark roll cloud and a line of whitecaps racing towards you. Warning time: minutes.'],
-              ['Fog', 'Warm moist air over cold water, or cold air over warmer water. Can form quickly.'],
-              ['Sea and lake breezes', 'Afternoon onshore winds that build on sunny days and die at evening.'],
-              ['Funnelling and gusts', 'Wind accelerating between hills, islands and buildings.'],
-            ]}
-          />
+          <Legend items={WEATHER_HAZARDS} />
           <Steps
             items={['Watch the sky and check forecasts and radar through the day.', 'Reef early, before the wind arrives.', 'Head for shelter or open water away from a lee shore.', 'Get everyone in PFDs, secure loose gear, close hatches.', 'In lightning, keep low and away from the mast and rigging.']}
           />

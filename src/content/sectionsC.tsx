@@ -5,6 +5,8 @@ import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { LightsExplorer, RowTrainer, SoundSignals } from '../components/widgets/Rules'
 import { BalloonPuzzle } from '../components/widgets/Fleet'
 import { WindScale, windCategory } from '../components/widgets/Safety'
+import { CapacityPlateFigure } from '../visuals/CapacityPlate'
+import { labelPlate } from '../quiz/labels'
 import { fill, glossary, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
 import { between, coin, pick, sample } from '../lib/random'
 import type { Question } from '../quiz/types'
@@ -255,6 +257,7 @@ export const regs: Section = {
       body: (
         <>
           <Legend items={VESSEL_TERMS.map(([a, b]) => [a, b])} />
+          <CapacityPlateFigure />
           <Callout tone="note" title="Basic Cruising and the PCOC">
             <p>Once you’re awarded the Basic Cruising standard, you can apply for a Pleasure Craft Operator Card without writing another exam.</p>
           </Callout>
@@ -294,6 +297,7 @@ export const regs: Section = {
   bank: {
     items: [
       ...inLesson('definitions', [
+        labelPlate,
         ...glossary(VESSEL_TERMS, { noun: 'term', fillable: false, groups: [['Capacity plate', 'Compliance notice', 'Recommended gross load capacity', 'Recommended safe limit of engine power']] }),
         tf('A sailboat motoring with sails up but engine running is a sailing vessel.', false, 'Any vessel using its engine is power-driven, even with sails up.'),
         tf('After earning Basic Cruising you can apply for the PCOC without another exam.', true, 'The Sail Canada standard says candidates awarded Basic Cruising may apply for a Pleasure Craft Operator Card without any additional examination.'),

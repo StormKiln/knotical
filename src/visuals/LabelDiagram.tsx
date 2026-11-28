@@ -11,6 +11,8 @@ import { PIN_LIFT, PIN_R } from './labelPins'
 import { SailDiagram } from './SailDiagrams'
 import { SAIL_DIAGRAMS } from './sailGeometry'
 import { WindScene } from './WindFigures'
+import { KitIcon, type KitId } from './SafetyKit'
+import { CapacityPlate } from './CapacityPlate'
 
 /** How a pin looks: waiting, answered, being filled in now, or (after checking) right or wrong. `done` is answered with the verdict hidden. */
 export type PinState = 'idle' | 'filled' | 'active' | 'right' | 'wrong' | 'done'
@@ -28,7 +30,7 @@ const STATE_WORD: Record<PinState, string> = { idle: 'empty', filled: 'filled in
 
 /** What a screen reader hears for the whole picture; the numbered list beside it is the way in. */
 export const diagramName = (q: Label) => {
-  const what = { boat: 'a sailboat', sail: 'the sails of a sailboat', rig: 'the rig of a sailboat', symbols: 'chart symbols', points: 'boats on different points of sail', directions: 'a boat seen from above with positions around it', dock: 'a boat lying alongside a dock with its lines and fenders', wind: 'a boat beam-on to the wind, with its heading and its course over ground', deck: 'a sailboat’s deck seen from above', rigfront: 'a sailboat’s rig seen from ahead', sailplan: SAIL_DIAGRAMS.sailplan.title, furler: SAIL_DIAGRAMS.furler.title, sheetlead: SAIL_DIAGRAMS.sheetlead.title, reef: SAIL_DIAGRAMS.reef.title, sailparts: SAIL_DIAGRAMS.sailparts.title }[q.diagram]
+  const what = { boat: 'a sailboat', sail: 'the sails of a sailboat', rig: 'the rig of a sailboat', symbols: 'chart symbols', points: 'boats on different points of sail', directions: 'a boat seen from above with positions around it', dock: 'a boat lying alongside a dock with its lines and fenders', wind: 'a boat beam-on to the wind, with its heading and its course over ground', deck: 'a sailboat’s deck seen from above', rigfront: 'a sailboat’s rig seen from ahead', sailplan: SAIL_DIAGRAMS.sailplan.title, furler: SAIL_DIAGRAMS.furler.title, sheetlead: SAIL_DIAGRAMS.sheetlead.title, reef: SAIL_DIAGRAMS.reef.title, sailparts: SAIL_DIAGRAMS.sailparts.title, kit: 'pictures of the required safety equipment for a 6–9 m sailboat', plate: 'a boat’s capacity plate and compliance notice, with the hull serial number on the transom below' }[q.diagram]
   return `Diagram of ${what} with ${q.pins.length} numbered pins. Name each one in the list below.`
 }
 
@@ -72,15 +74,15 @@ export function pointsLayout(pin: LabelPin) {
 export function LabelDiagram({ q, states, active, onPick }: Props) {
   const state = (i: number): PinState => (active === i && (states[i] === 'idle' || states[i] === 'filled') ? 'active' : (states[i] ?? 'idle'))
 
-  if (q.diagram === 'symbols') {
+  if (q.diagram === 'symbols' || q.diagram === 'kit') {
     return (
-      <div className="label-symbols" role="img" aria-label={diagramName(q)}>
+      <div className={`label-symbols${q.diagram === 'kit' ? ' label-kit' : ''}`} role="img" aria-label={diagramName(q)}>
         {q.pins.map((p, i) => {
           const s = state(i)
           return (
             <div key={p.id} className={`lsym lp-${s}`} style={{ '--d': `${i * 45}ms` } as CSSProperties} onClick={() => onPick?.(i)} aria-hidden="true">
               <span className="lsym-n">{i + 1}</span>
-              <ChartSymbol sym={p.id as ChartSym} size={88} />
+              {q.diagram === 'kit' ? <KitIcon id={p.id as KitId} size={88} /> : <ChartSymbol sym={p.id as ChartSym} size={88} />}
               {(s === 'right' || s === 'wrong') && <span className="lsym-badge">{s === 'right' ? '✓' : '✕'}</span>}
             </div>
           )
@@ -96,6 +98,16 @@ export function LabelDiagram({ q, states, active, onPick }: Props) {
           <Pin key={p.id} n={i + 1} x={p.x ?? 0} y={p.y ?? 0} dir={p.dir ?? -1} state={state(i)} delay={i * 55} onPick={() => onPick?.(i)} />
         ))}
       </SailDiagram>
+    )
+  }
+
+  if (q.diagram === 'plate') {
+    return (
+      <CapacityPlate label={diagramName(q)}>
+        {q.pins.map((p, i) => (
+          <Pin key={p.id} n={i + 1} x={p.x ?? 0} y={p.y ?? 0} dir={p.dir ?? -1} state={state(i)} delay={i * 60} onPick={() => onPick?.(i)} />
+        ))}
+      </CapacityPlate>
     )
   }
 

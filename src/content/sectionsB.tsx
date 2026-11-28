@@ -3,6 +3,7 @@ import { meta } from './meta'
 import { COLD_SHOCK, CO_POISONING, FIRE_SOURCES, FLARE_TYPES, HYPOTHERMIA } from './terms'
 import { Callout, Legend, Recall, Steps, Figure } from '../components/ui'
 import { ColdWaterTimeline } from '../components/widgets/Safety'
+import { FlareTypesFigure } from '../visuals/SafetyKit'
 import { ColdWaterPositions, HypothermiaBody } from '../components/widgets/Hypothermia'
 import { FireClassSorter, FireTriangleExplorer, GasExplorer, RefuelSequence } from '../components/widgets/Fire'
 import { Flag } from '../visuals/ChartSymbol'
@@ -290,6 +291,7 @@ export const distress: Section = {
       title: 'Flares and distress signals',
       body: (
         <>
+          <FlareTypesFigure />
           <Legend items={FLARE_TYPES} />
           <p>
             <strong>Launching safely:</strong> read the instructions before you need them. Use flares only when a boat or aircraft is likely to see them. Hold them at arm’s length, downwind and over the leeward side, pointing away from yourself, the boat and the sails. Never point one at people or aircraft. Don’t put expired flares in the garbage or the water; ask a retailer, your local fire department or police how to dispose of them.

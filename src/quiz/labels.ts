@@ -13,7 +13,7 @@ import { between, coin, sample, shuffle } from '../lib/random'
 import { sceneGeometry } from '../visuals/windGeometry'
 import { DIRS, SAIL_ALIASES, SAIL_TERMS } from '../content/terms'
 import { NUMBERED_KIT } from '../visuals/SafetyKit'
-import { PLATE_PARTS } from '../visuals/CapacityPlate'
+import { NOTICE_PARTS, PLATE_PARTS } from '../visuals/CapacityPlate'
 import { LIGHT_LABEL_PINS } from '../visuals/labelPins'
 import { region } from '../components/widgets/hypothermiaFacts'
 
@@ -382,6 +382,23 @@ const PLATE_POOL: Entry[] = [
 export function labelPlate(): Label {
   const pins: LabelPin[] = PLATE_PARTS.map(p => ({ id: p.id, accept: [p.name, ...p.aka], def: p.def, x: p.x, y: p.y, dir: p.dir }))
   return build('plate', 'label:plate', 'Name each numbered part of this boat’s label, and the number moulded into the transom below it.', pins, PLATE_POOL, 'The capacity plate gives the builder’s recommended safe limits: the maximum number of persons, the recommended gross load capacity (people, engine, fuel and gear together) and the recommended safe limit of engine power. Under them, the compliance notice declares the boat met Canada’s construction standards when built. The hull serial number is separate, on the transom. The ones you missed are listed above.', between(3, 4))
+}
+
+const NOTICE_POOL: Entry[] = [
+  ['Pleasure craft licence number', 'Shown on both sides of the bow; it is on the licence, not the builder’s label.'],
+  ['Maximum number of persons', 'On the capacity plate of a boat up to 6 m, not on a stand-alone notice.'],
+  ['Hull serial number', 'Moulded into the transom, not printed on the label. It starts with the same builder’s code.'],
+  ['Fuel tank capacity', 'How much fuel the tank holds. Not on the label.'],
+  ['Owner’s name', 'On the licence or registration, never on the builder’s label.'],
+]
+
+/**
+ * Name the five items on a stand-alone compliance notice, the course's "conformity label" (Section IV Part A deck,
+ * slides 14–15 and quiz Q1). The deck's five are the exam answer; today's list (SVR s. 802) is in the explanation.
+ */
+export function labelNotice(): Label {
+  const pins: LabelPin[] = NOTICE_PARTS.map(p => ({ id: p.id, accept: [p.name, ...p.aka], def: p.def, x: p.x, y: p.y, dir: p.dir }))
+  return build('notice', 'label:notice', 'This 9 m sailboat carries a compliance notice on its own (your course calls it a conformity label). Name each numbered item of information on it.', pins, NOTICE_POOL, 'Your course’s five items on a conformity label: the name of the manufacturer, the manufacturer’s identification code (MIC), the model, the label number and the statement of compliance. The MIC is also the three characters after CA- in the hull serial number. Today’s Small Vessel Regulations (s. 802) call it a compliance notice: the model, the builder’s or importer’s name and MIC, the compliance statement and the design limitations (plus the capacity details on boats 6 m or less); a label number is no longer required. The ones you missed are listed above.')
 }
 
 /** The four navigation lights of a power-driven vessel, by arc (Section III Part B deck, slide 32). */

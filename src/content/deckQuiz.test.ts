@@ -288,3 +288,35 @@ describe('Section IV Part A: conformity label and capacity label (#198)', () => 
     expect(which.kind === 'mcq' && which.options[which.answer]).toMatch(/6 m.*7\.5 kW/)
   })
 })
+
+describe('Section IV Part A deck quiz', () => {
+  const byKey = (key: string) => {
+    const q = fixed('regs').find(i => i.key === key)
+    if (!q) throw new Error(`no item ${key} in regs`)
+    return q
+  }
+
+  it('Q2: every vessel documented, especially tenders: true, in the registration lesson (#196)', () => {
+    const q = byKey('deck4a:documented')
+    expect(q.kind === 'tf' && q.answer).toBe(true)
+    expect(q.lesson).toBe('registration')
+  })
+
+  it('Q3: registered, and identified by a name, in the usual spellings (#196)', () => {
+    const reg = byKey('deck4a:registered') as Fill
+    const name = byKey('deck4a:name') as Fill
+    expect(reg.lesson).toBe('registration')
+    expect(name.lesson).toBe('registration')
+    for (const t of ['registered', 'Register', 'registration', 'be registered']) expect(gradeFill(reg, t), t).toBe(true)
+    expect(gradeFill(reg, 'licensed')).toBe(false)
+    for (const t of ['name', 'its name', 'vessel name', 'registered name', 'the boat’s name']) expect(gradeFill(name, t), t).toBe(true)
+    expect(gradeFill(name, 'number')).toBe(false)
+  })
+
+  it('teaches today’s licensing office and the 30-day transfer (#196)', () => {
+    const who = find('regs', 'Who issues pleasure craft licences today?')
+    expect(who.kind === 'mcq' && who.options[who.answer]).toBe('Transport Canada')
+    expect(gradeFill(find('regs', 'After buying a licensed boat') as Fill, '30')).toBe(true)
+    expect(find('regs', 'A dinghy with a 15 hp outboard').kind === 'tf').toBe(true)
+  })
+})

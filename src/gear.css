@@ -846,3 +846,226 @@
     max-width: 300px;
   }
 }
+
+/* ---------- can this boat take this load? (#200) ---------- */
+.load-wrap {
+  margin-top: 14px;
+}
+.load-open {
+  overflow: hidden;
+}
+.load {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-family: var(--ui);
+}
+.load .opt-label {
+  margin: 0 0 6px;
+}
+.load-crew {
+  border: 0;
+  margin: 10px 0 0;
+  padding: 0;
+  min-width: 0;
+}
+.load-crew ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.load-crew li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 74px;
+  padding: 8px 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.load-crew li svg {
+  width: 20px;
+  height: 28px;
+  fill: var(--navy);
+}
+.load-pw {
+  font-weight: 600;
+  font-size: 14px;
+}
+.load-pbtn {
+  display: flex;
+  gap: 4px;
+}
+.load-pbtn button,
+.load-step button {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--navy);
+  font: 600 18px/1 var(--ui);
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+.load-pbtn button:hover:not(:disabled),
+.load-step button:hover:not(:disabled) {
+  border-color: var(--navy);
+  background: var(--shallow);
+}
+.load-pbtn button:disabled,
+.load-step button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.load-pctl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.load-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px 18px;
+  margin: 16px 0;
+}
+.load-field {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+.load-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.load-step input {
+  width: 4.5em;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  font: 600 16px var(--ui);
+  color: var(--ink);
+  text-align: right;
+}
+.load-unit {
+  min-width: 1.2em;
+  color: var(--ink-2);
+}
+.load-note {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.load-bars {
+  display: grid;
+  gap: 10px;
+}
+.load-bar-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.load-bar-val {
+  font-weight: 700;
+  color: var(--navy);
+  white-space: nowrap;
+}
+.load-bar.over .load-bar-val {
+  color: var(--stbd);
+}
+.load-track {
+  position: relative;
+  display: flex;
+  height: 14px;
+  margin-top: 4px;
+  border-radius: 7px;
+  background: var(--shallow);
+  overflow: hidden;
+}
+.load-fill {
+  height: 100%;
+  background: var(--navy);
+  transition: background-color 0.25s;
+}
+.load-bar.over .load-fill:not(.load-people, .load-gear, .load-fuel, .load-engine) {
+  background: var(--stbd);
+}
+.load-limit {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 80%;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--ink);
+}
+.load-fill.load-people,
+.load-sw.load-people {
+  background: var(--navy);
+}
+.load-fill.load-gear,
+.load-sw.load-gear {
+  background: #c79a52;
+}
+.load-fill.load-fuel,
+.load-sw.load-fuel {
+  background: var(--magenta);
+}
+.load-fill.load-engine,
+.load-sw.load-engine {
+  background: #5b6b78;
+}
+.load-bar.over .load-track {
+  box-shadow: 0 0 0 2px var(--stbd);
+}
+.load-key {
+  list-style: none;
+  margin: -4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.load-sw {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+  border-radius: 2px;
+}
+.load-verdict {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  border-left: 5px solid var(--port-text);
+  background: #e8f4ec;
+}
+.load-verdict.over {
+  border-left-color: var(--stbd);
+  background: #fdecec;
+}
+.load-verdict p {
+  margin: 0 0 4px;
+  font-size: 15.5px;
+}
+.load-head {
+  font-weight: 700;
+  font-size: 18px !important;
+  color: var(--port-text);
+}
+.load-verdict.over .load-head {
+  color: #a3161c;
+}

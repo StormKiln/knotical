@@ -107,8 +107,8 @@ export function RowTrainer() {
 type Blast = 's' | 'p'
 const SIGNALS: { name: string; when: string; pattern: Blast[]; bell?: boolean }[] = [
   { name: 'One short', when: 'I am altering my course to starboard (power-driven, in sight of another vessel).', pattern: ['s'] },
-  { name: 'Two short', when: 'I am altering my course to port.', pattern: ['s', 's'] },
-  { name: 'Three short', when: 'I am operating astern propulsion (going in reverse).', pattern: ['s', 's', 's'] },
+  { name: 'Two short', when: 'I am altering my course to port (power-driven, in sight of another vessel).', pattern: ['s', 's'] },
+  { name: 'Three short', when: 'I am operating astern propulsion (power-driven, in sight of another vessel).', pattern: ['s', 's', 's'] },
   { name: 'Five or more short', when: 'Danger or doubt: I don’t understand your intentions.', pattern: ['s', 's', 's', 's', 's'] },
   { name: 'One prolonged', when: 'In fog: power-driven vessel making way. Repeat at least every 2 minutes. Also used approaching a blind bend.', pattern: ['p'] },
   { name: 'Two prolonged', when: 'In fog: power-driven vessel underway but stopped.', pattern: ['p', 'p'] },

@@ -2,7 +2,8 @@ import type { Section } from './types'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { LightsExplorer, RowTrainer, SoundSignals } from '../components/widgets/Rules'
 import { WindScale, windCategory } from '../components/widgets/Safety'
-import { fill, glossary, mc, multiFrom, num, tf } from '../quiz/helpers'
+import { fill, glossary, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
+import { explainGlossary } from './explain'
 import { between, pick, sample } from '../lib/random'
 import type { Question } from '../quiz/types'
 import type { LightVessel } from '../visuals/spec'
@@ -79,18 +80,26 @@ export const lights: Section = {
   ],
   bank: {
     items: [
-      ...Array.from({ length: 8 }, () => lightQ),
-      fill('Navigation lights are shown from sunset to _____ (and in restricted visibility).', ['sunrise', 'dawn']),
-      num('Through how many degrees does each sidelight shine?', 112.5, '°', 'Each sidelight covers 112.5°, from dead ahead to 22.5° abaft the beam.', 0.01),
-      num('Through how many degrees does the sternlight shine?', 135, '°', undefined, 0),
-      num('Through how many degrees does the masthead light shine?', 225, '°', undefined, 0),
-      mc('What colour is the port sidelight?', 'Red', ['Green', 'White', 'Yellow']),
-      multiFrom('Which lights does a sailboat show when sailing (engine off)? (Select all that apply.)', ['Red port sidelight', 'Green starboard sidelight', 'White sternlight'], ['White masthead light', 'All-round red light', 'Flashing yellow light']),
-      multiFrom('Which lights does a sailboat show when motoring? (Select all that apply.)', ['Red port sidelight', 'Green starboard sidelight', 'White sternlight', 'White masthead light (225°)'], ['All-round green over white', 'Blue flashing light']),
-      mc('What light does a boat show at anchor?', 'One white all-round light', ['Red and green sidelights', 'A white masthead light only', 'Two red lights']),
-      mc('A sailboat under 7 m (or a rowboat) that can’t show the proper lights must have what ready?', 'A flashlight or lantern showing a white light, to show in time to prevent a collision', ['A flare to fire every 2 minutes', 'Nothing; it may not go out at night', 'A radar reflector']),
-      tf('A tricolour light at the masthead may be used when motoring.', false, 'The tricolour replaces the sidelights and sternlight only while sailing. Under power you need the regular lights plus the masthead light.'),
-      mc('You’re motoring at night. Off your starboard bow you see a red sidelight with a white light above it, and the bearing isn’t changing. What should you do?', 'Keep clear: you’re the give-way vessel', ['Hold course and speed: you’re stand-on', 'Turn to port across its bow', 'Speed up to pass ahead']),
+      ...inLesson('arcs', [
+        fill('Navigation lights are shown from sunset to _____ (and in restricted visibility).', ['sunrise', 'dawn'], 'Handout answer: from sunset to sunrise, and in restricted visibility such as fog or heavy rain.'),
+        num('Through how many degrees does each sidelight shine?', 112.5, '°', 'Each sidelight covers 112.5°, from dead ahead to 22.5° abaft the beam.', 0.01),
+        num('Through how many degrees does the sternlight shine?', 135, '°', 'The white sternlight covers the 135° astern that the two sidelights don’t: 112.5 + 112.5 + 135 = 360.', 0),
+        num('Through how many degrees does the masthead light shine?', 225, '°', 'The white masthead light shines forward over 225°, the same arc as both sidelights together (2 × 112.5°).', 0),
+        mc('What colour is the port sidelight?', 'Red', ['Green', 'White', 'Yellow'], 'Port is red, starboard is green. “Port wine is red” and port and left both have four letters.'),
+        mc('Each sidelight shines from dead ahead to how far aft?', '22.5° abaft the beam', ['Exactly abeam', 'Dead astern', '45° abaft the beam'], '90° to the beam plus 22.5° beyond it gives the 112.5° arc. Approaching from more than 22.5° abaft the beam you see only the sternlight, which is also the test for overtaking.'),
+        multiFrom('Which lights does a sailboat show when sailing (engine off)? (Select all that apply.)', ['Red port sidelight', 'Green starboard sidelight', 'White sternlight'], ['White masthead light', 'All-round red light', 'Flashing yellow light'], 'Handout answer: port sidelight (red, 112.5°), starboard sidelight (green, 112.5°) and sternlight (white, 135°). No masthead light while sailing.'),
+        multiFrom('Which lights does a sailboat show when motoring? (Select all that apply.)', ['Red port sidelight', 'Green starboard sidelight', 'White sternlight', 'White masthead light (225°)'], ['All-round green over white', 'Blue flashing light'], 'Handout answer: as for sail, plus the masthead light (white, 225°). With the engine running it’s a power-driven vessel, even with sails up.'),
+        mc('What light does a boat show at anchor?', 'One white all-round light', ['Red and green sidelights', 'A white masthead light only', 'Two red lights'], 'One white all-round (360°) light where it can best be seen. Sidelights and sternlight go off at anchor.'),
+        mc('A sailboat under 7 m (or a rowboat) that can’t show the proper lights must have what ready?', 'A flashlight or lantern showing a white light, to show in time to prevent a collision', ['A flare to fire every 2 minutes', 'Nothing; it may not go out at night', 'A radar reflector'], 'It should show sidelights and a sternlight if practicable. If not, it must have a white flashlight or lantern ready to show in time to prevent a collision. This covers the unpowered boat under 6 m in the standard.'),
+        tf('A tricolour light at the masthead may be used when motoring.', false, 'The tricolour replaces the sidelights and sternlight only while sailing. Under power you need the regular lights plus the masthead light.'),
+        tf('A sailing vessel under 20 m may combine its sidelights and sternlight into one tricolour lantern at the masthead.', true, 'Rule 25 allows it for sailing vessels under 20 m, while under sail only. Being high up, it’s easier to see over waves.'),
+        mc('A power-driven vessel under 12 m may replace its masthead light and sternlight with what?', 'One all-round white light (with its sidelights)', ['Nothing; it needs no white light', 'A flashing yellow light', 'A second pair of sidelights'], 'Rule 23: a power-driven vessel under 12 m may show sidelights plus a single all-round white light instead of the masthead light and sternlight.'),
+      ]),
+      ...inLesson('reading', [
+        ...Array.from({ length: 8 }, () => lightQ),
+        mc('You’re motoring at night. Off your starboard bow you see a red sidelight with a white light above it, and the bearing isn’t changing. What should you do?', 'Keep clear: you’re the give-way vessel', ['Hold course and speed: you’re stand-on', 'Turn to port across its bow', 'Speed up to pass ahead'], 'Red with a white masthead light is a power-driven vessel showing you its port side, and it’s on your starboard side on a steady bearing: risk of collision. Two power-driven vessels crossing: the one with the other on its starboard side gives way. Turn to starboard and pass astern of it.'),
+        mc('At night you see a single green light, with no white light above it, moving across your bow. What is it?', 'A sailboat under sail showing you its starboard side', ['A power-driven vessel heading straight at you', 'A vessel at anchor', 'A sailboat seen from astern'], 'Green only means you see its starboard side; with no masthead light above it, it’s under sail.'),
+      ]),
     ],
   },
 }
@@ -183,27 +192,40 @@ export const rules: Section = {
   ],
   bank: {
     items: [
-      ...Array.from({ length: 3 }, () => rowQ('opposite')),
-      ...Array.from({ length: 2 }, () => rowQ('same')),
-      rowQ('overtaking'),
-      rowQ('headon'),
-      rowQ('crossing'),
-      rowQ('crossing'),
-      rowQ('powersail'),
-      ...glossary(RULE_TERMS, { noun: 'rule', fillable: false }),
-      mc('Which is the preferred side when overtaking another vessel?', 'There is none; the overtaking vessel just has to keep clear', ['Always the port side', 'Always the starboard side', 'The windward side']),
-      fill('There is no stand-on vessel when two _____ vessels meet head-on (on reciprocal or nearly reciprocal courses).', ['power driven', 'power', 'power-driven', 'motor', 'powered']),
-      mc('How can you tell if risk of collision exists?', 'The other vessel’s compass bearing stays steady as the range closes', ['It is flying a flag', 'It sounds one short blast', 'Its bearing changes quickly']),
-      mc('Action to avoid collision should be…', 'Early, substantial and obvious (positive, in ample time, readily apparent)', ['Late, small and subtle', 'Only taken by the stand-on vessel', 'Signalled by radio first']),
-      mc('In a narrow channel, which side should you keep to?', 'Starboard', ['Port', 'The middle', 'Whichever side is deeper']),
-      multiFrom('Which are factors in deciding safe speed? (Select all that apply.)', ['Visibility', 'Traffic density', 'Your boat’s stopping distance and turning ability', 'Wind, waves and current', 'Background lights at night', 'Draft compared with available depth'], ['The colour of your hull', 'How many people are aboard', 'Whether you are late for dinner']),
-      mc('One prolonged blast followed by two short blasts in fog means…', 'A sailing vessel underway (or restricted, fishing, towing)', ['A power vessel making way', 'A vessel at anchor', 'I am altering course to port']),
-      mc('A power-driven vessel making way in fog sounds…', 'One prolonged blast at least every 2 minutes', ['Two short blasts every minute', 'A rapid bell for 5 seconds', 'Five short blasts']),
-      { kind: 'match', prompt: 'Match the manoeuvring signal to its meaning.', pairs: [['One short blast', 'Altering course to starboard'], ['Two short blasts', 'Altering course to port'], ['Three short blasts', 'Operating astern propulsion'], ['Five or more short', 'Doubt or danger']] },
-      mc('You must cross a shipping lane. How?', 'At right angles, as quickly as possible', ['Diagonally to spend less time turning', 'Along the lane until you find a gap', 'Slowly, so ships can see you']),
-      multiFrom('Actions in reduced visibility include… (Select all that apply.)', ['Plot your position', 'Turn on navigation lights', 'Slow down', 'Post a lookout', 'Make sound signals', 'Hoist the radar reflector'], ['Turn off the depth sounder to save power', 'Speed up to get home sooner', 'Go below to keep warm']),
-      tf('A sailboat motoring with its sails down is a power-driven vessel under the rules.', true),
-      tf('An overtaking sailboat has right of way over the slower motorboat it is passing.', false, 'An overtaking vessel always keeps clear, sail or power.'),
+      ...inLesson('conduct', [
+        ...explainGlossary(glossary(RULE_TERMS, { noun: 'rule', fillable: false }), RULE_TERMS),
+        mc('How can you tell if risk of collision exists?', 'The other vessel’s compass bearing stays steady as the range closes', ['It is flying a flag', 'It sounds one short blast', 'Its bearing changes quickly'], 'Rule 7: a steady bearing with decreasing range means risk of collision. Even a changing bearing can be risky with a big ship, a tow, or at close range.'),
+        mc('Action to avoid collision should be…', 'Early, substantial and obvious (positive, in ample time, readily apparent)', ['Late, small and subtle', 'Only taken by the stand-on vessel', 'Signalled by radio first'], 'Rule 8: positive, made in ample time and large enough to be readily apparent to the other vessel. Small, late changes of course are hard to see and confuse the other skipper.'),
+        mc('In a narrow channel, which side should you keep to?', 'Starboard', ['Port', 'The middle', 'Whichever side is deeper'], 'Rule 9: keep as near to the starboard side of the channel as is safe and practicable, so oncoming traffic passes port to port.'),
+        multiFrom('Which are factors in deciding safe speed? (Select all that apply.)', ['Visibility', 'Traffic density', 'Your boat’s stopping distance and turning ability', 'Wind, waves and current', 'Background lights at night', 'Draft compared with available depth'], ['The colour of your hull', 'How many people are aboard', 'Whether you are late for dinner'], 'Rule 6: visibility, traffic, how your boat stops and turns, background lights, wind, sea, current and hazards, and draft versus depth.'),
+      ]),
+      ...inLesson('giveway', [
+        ...Array.from({ length: 3 }, () => rowQ('opposite')),
+        ...Array.from({ length: 2 }, () => rowQ('same')),
+        rowQ('overtaking'),
+        rowQ('headon'),
+        rowQ('crossing'),
+        rowQ('crossing'),
+        rowQ('powersail'),
+        mc('Which is the preferred side when overtaking another vessel?', 'There is none; the overtaking vessel just has to keep clear', ['Always the port side', 'Always the starboard side', 'The windward side'], 'Handout answer: there is none, you just need to keep clear. Rule 13 makes the overtaking vessel responsible until it is past and clear, whichever side it passes.'),
+        fill('There is no stand-on vessel when two _____ vessels meet head-on (on reciprocal or nearly reciprocal courses).', ['power driven', 'power', 'power-driven', 'motor', 'powered'], 'Handout answer: power-driven vessels on reciprocal or nearly reciprocal courses. Both alter course to starboard and pass port to port (Rule 14).'),
+        mc('When are you overtaking another vessel?', 'When you come up on it from more than 22.5° abaft its beam', ['Whenever you are faster', 'Only when you pass on its port side', 'When you are within 100 m of it'], 'Rule 13: approaching from more than 22.5° abaft the beam, where at night you would see only its sternlight. Once overtaking, you keep clear until past and clear.'),
+        mc('You are the stand-on vessel. What must you do?', 'Keep your course and speed, but act if the give-way vessel isn’t taking proper action', ['Alter course early to make room', 'Speed up to get clear', 'Always turn to port'], 'Rule 17: hold course and speed so the give-way vessel can predict you. You may act once it’s clear the other vessel isn’t, and must act if collision can’t be avoided by its action alone.'),
+        mc('You are on port tack and can’t tell whether a boat to windward is on port or starboard tack. What do you do?', 'Keep clear of it', ['Hold your course; it must keep clear', 'Hail it and wait', 'Tack immediately onto starboard'], 'Rule 12: if a port-tack vessel sees a vessel to windward and can’t determine which tack it’s on, it keeps out of the way.'),
+        mc('A sailboat under sail meets a vessel engaged in fishing with nets. Who keeps clear?', 'The sailboat', ['The fishing vessel', 'Both alter to starboard', 'Whoever is faster'], 'Rule 18: a sailing vessel keeps out of the way of vessels not under command, restricted in their ability to manoeuvre, and engaged in fishing (with gear that restricts manoeuvrability; trolling lines don’t count).'),
+        tf('A sailboat motoring with its sails down is a power-driven vessel under the rules.', true, 'Any vessel propelled by machinery is power-driven, so it follows the power-driven rules and shows a masthead light.'),
+        tf('An overtaking sailboat has right of way over the slower motorboat it is passing.', false, 'An overtaking vessel always keeps clear, sail or power. Rule 13 comes before the power-gives-way-to-sail rule.'),
+      ]),
+      ...inLesson('sound', [
+        mc('One prolonged blast followed by two short blasts in fog means…', 'A sailing vessel underway (or restricted, fishing, towing)', ['A power vessel making way', 'A vessel at anchor', 'I am altering course to port'], 'Rule 35: one prolonged and two short at least every 2 minutes is sounded by sailing vessels, and by vessels not under command, restricted, constrained by draft, fishing or towing.'),
+        mc('A power-driven vessel making way in fog sounds…', 'One prolonged blast at least every 2 minutes', ['Two short blasts every minute', 'A rapid bell for 5 seconds', 'Five short blasts'], 'Rule 35: one prolonged blast (4 to 6 seconds) at intervals of not more than 2 minutes. Two prolonged means underway but stopped.'),
+        mc('In fog you hear a bell rung rapidly for about 5 seconds, once a minute. What is it?', 'A vessel at anchor', ['A sailing vessel underway', 'A power vessel making way', 'A vessel in distress'], 'Rule 35: a vessel at anchor rings a bell rapidly for about 5 seconds at intervals of not more than 1 minute.'),
+        tf('A boat under 12 m doesn’t have to make the full fog signals, but must make some other efficient sound signal at least every 2 minutes.', true, 'Rule 35 lets vessels under 12 m skip the prescribed signals, provided they make some other efficient sound signal at intervals of not more than 2 minutes.'),
+        { kind: 'match', prompt: 'Match the manoeuvring signal to its meaning.', pairs: [['One short blast', 'Altering course to starboard'], ['Two short blasts', 'Altering course to port'], ['Three short blasts', 'Operating astern propulsion'], ['Five or more short', 'Doubt or danger']], explain: 'Rule 34, power-driven vessels in sight of one another: one short, altering to starboard; two short, altering to port; three short, operating astern propulsion. Five or more short and rapid blasts: I doubt your intentions.' },
+        mc('You must cross a shipping lane. How?', 'At right angles, as quickly as possible', ['Diagonally to spend less time turning', 'Along the lane until you find a gap', 'Slowly, so ships can see you'], 'Rule 10: avoid crossing lanes, but if you must, cross on a heading as nearly as practicable at right angles to the traffic flow, and get across without delay.'),
+        multiFrom('What are your responsibilities near a commercial traffic lane? (Select all that apply.)', ['Don’t impede power-driven vessels following the lane', 'Cross at right angles if you must cross', 'Monitor channel 16 and the local traffic channel', 'Remember ships have a large blind zone ahead'], ['Ships must keep clear of sailboats in the lane', 'Sail along the middle of the lane for the best wind', 'Cross diagonally to save time'], 'Vessels under 20 m and sailing vessels must not impede vessels following the lane (Rule 10). Keep out where you can, cross at right angles, listen on the radio and stay visible.'),
+        multiFrom('Actions in reduced visibility include… (Select all that apply.)', ['Plot your position', 'Turn on navigation lights', 'Slow down', 'Post a lookout', 'Make sound signals', 'Hoist the radar reflector', 'Turn on the depth sounder', 'Anchor if feasible'], ['Turn off the depth sounder to save power', 'Speed up to get home sooner', 'Go below to keep warm'], 'Handout answer: determine and plot your position, turn on navigation lights and the depth sounder, slow down, post a lookout, make sound signals, hoist the radar reflector, avoid traffic and charted hazards, and anchor if feasible.'),
+      ]),
     ],
   },
 }
@@ -254,7 +276,7 @@ export const regs: Section = {
       title: 'Licensing',
       body: (
         <>
-          <p>A pleasure craft licence is needed for any pleasure craft powered by one or more engines totalling <strong>10 hp (7.5 kW) or more</strong>, which includes many auxiliary sailboats. Since 31 December 2025, new, renewed and transferred licences are valid for <strong>5 years</strong> and cost a <strong>$24</strong> service fee (adjusted yearly for inflation); licences that had no expiry date have now been given one. Keep proof of the licence aboard and update it if your details change. (A boat registered in the Canadian Register of Vessels doesn’t need a licence; it follows the registry’s own marking rules instead.)</p>
+          <p>A pleasure craft licence is needed for any pleasure craft powered by one or more engines totalling <strong>10 hp (7.5 kW) or more</strong>, which includes many auxiliary sailboats. Since 31 December 2025, new, renewed and transferred licences are valid for <strong>5 years</strong> and cost a <strong>$24</strong> service fee (adjusted yearly for inflation); licences that had no expiry date have now been given one. Keep proof of the licence aboard and update it if your details change. From <strong>31 December 2027</strong>, sailboats (wind-powered pleasure craft) <strong>over 6 m</strong> will also need a licence, whatever their engine power. (A boat registered in the Canadian Register of Vessels doesn’t need a licence; it follows the registry’s own marking rules instead.)</p>
           <Legend
             items={[
               ['Where', 'On both sides of the bow, as far forward as practical, above the waterline, where it can be easily seen.'],
@@ -278,18 +300,27 @@ export const regs: Section = {
   ],
   bank: {
     items: [
-      ...glossary(ACTS, { noun: 'act or regulation', fillable: false }),
-      ...glossary(VESSEL_TERMS, { noun: 'term', fillable: false, groups: [['Capacity plate', 'Compliance notice', 'Recommended gross load capacity', 'Recommended safe limit of engine power']] }),
-      num('A pleasure craft licence is required when the boat’s engine power is at least how many horsepower?', 10, 'hp', '10 hp (7.5 kW) or more.', 0),
-      num('Licence numbers must be at least how many centimetres high?', 7.5, 'cm', undefined, 0.01),
-      num('Since 31 December 2025, how many years is a new or renewed pleasure craft licence valid for?', 5, 'years', 'New, renewed and transferred licences are valid for 5 years, with a $24 service fee.', 0),
-      mc('Where must the licence number be displayed?', 'Both sides of the bow, above the waterline', ['On the transom only', 'On the mainsail', 'Inside the cabin']),
-      mc('Which regulations set the safety equipment you must carry?', 'Small Vessel Regulations', ['Contraventions Act', 'Vessel Operation Restriction Regulations', 'Criminal Code']),
-      mc('Impaired operation of a boat is an offence under…', 'The Criminal Code of Canada', ['The Small Vessel Regulations only', 'The Contraventions Act only', 'No law; it only applies to cars']),
-      mc('Which act lets officers give you a ticket for a regulatory offence?', 'Contraventions Act', ['Canada Shipping Act, 2001', 'Collision Regulations', 'Competency of Operators of Pleasure Craft Regulations']),
-      multiFrom('Which publications should a 10 m boat carry in unfamiliar waters? (Select all that apply.)', ['Charts at the largest scale', 'Sailing Directions', 'Tide and Current Tables', 'List of Lights, Buoys and Fog Signals', 'Annual edition of Notices to Mariners'], ['The owner’s manual for the stereo', 'A road atlas', 'A cookbook']),
-      tf('A sailboat motoring with sails up but engine running is a sailing vessel.', false, 'Any vessel using its engine is power-driven.'),
-      tf('After earning Basic Cruising you can apply for the PCOC without another exam.', true),
+      ...inLesson('definitions', [
+        ...explainGlossary(glossary(VESSEL_TERMS, { noun: 'term', fillable: false, groups: [['Capacity plate', 'Compliance notice', 'Recommended gross load capacity', 'Recommended safe limit of engine power']] }), VESSEL_TERMS),
+        tf('A sailboat motoring with sails up but engine running is a sailing vessel.', false, 'Any vessel using its engine is power-driven, even with sails up.'),
+        tf('After earning Basic Cruising you can apply for the PCOC without another exam.', true, 'The Sail Canada standard says candidates awarded Basic Cruising may apply for a Pleasure Craft Operator Card without any additional examination.'),
+      ]),
+      ...inLesson('licensing', [
+        num('A pleasure craft licence is required when the boat’s engine power is at least how many horsepower?', 10, 'hp', '10 hp (7.5 kW) or more in total, which includes many auxiliary sailboats. From 31 December 2027, sailboats over 6 m will need a licence whatever their engine.', 0),
+        num('Licence numbers must be at least how many centimetres high?', 7.5, 'cm', 'Block characters at least 7.5 cm (3 in) high, in a colour that contrasts with the hull.', 0.01),
+        num('Since 31 December 2025, how many years is a new or renewed pleasure craft licence valid for?', 5, 'years', 'New, renewed and transferred licences are valid for 5 years, with a $24 fee (indexed to inflation each April).', 0),
+        mc('Where must the licence number be displayed?', 'Both sides of the bow, above the waterline', ['On the transom only', 'On the mainsail', 'Inside the cabin'], 'On both sides of the bow, as far forward as practical, above the waterline and where it can easily be seen.'),
+        tf('A sailboat over 6 m with no engine will never need a pleasure craft licence.', false, 'Amendments to the Small Vessel Regulations (SOR/2025-272) require a licence for wind-powered pleasure craft over 6 m from 31 December 2027, whatever their engine power.'),
+      ]),
+      ...inLesson('acts', [
+        ...explainGlossary(glossary(ACTS, { noun: 'act or regulation', fillable: false }), ACTS),
+        mc('Which regulations set the safety equipment you must carry?', 'Small Vessel Regulations', ['Contraventions Act', 'Vessel Operation Restriction Regulations', 'Criminal Code'], 'The Small Vessel Regulations (under the Canada Shipping Act, 2001) list the required safety equipment by boat type and length.'),
+        mc('Impaired operation of a boat is an offence under…', 'The Criminal Code of Canada', ['The Small Vessel Regulations only', 'The Contraventions Act only', 'No law; it only applies to cars'], 'Impaired or dangerous operation of a vessel is a Criminal Code offence, with the same penalties as driving a car.'),
+        mc('Which act lets officers give you a ticket for a regulatory offence?', 'Contraventions Act', ['Canada Shipping Act, 2001', 'Collision Regulations', 'Competency of Operators of Pleasure Craft Regulations'], 'The Contraventions Act lets many regulatory offences be handled with a ticket and fine instead of going to court.'),
+        mc('Speed limits and no-motor zones on a particular lake come from which regulations?', 'Vessel Operation Restriction Regulations', ['Collision Regulations', 'Small Vessel Regulations', 'Competency of Operators of Pleasure Craft Regulations'], 'The Vessel Operation Restriction Regulations set local restrictions on specific waters: speed limits, no-motor or no-power zones, and towing rules.'),
+        multiFrom('Which publications should a 10 m boat carry in unfamiliar waters? (Select all that apply.)', ['Charts at the largest scale', 'Sailing Directions', 'Tide and Current Tables', 'List of Lights, Buoys and Fog Signals', 'Annual edition of Notices to Mariners'], ['The owner’s manual for the stereo', 'A road atlas', 'A cookbook'], 'Without local knowledge, the Navigation Safety Regulations, 2020 require the most recent charts at the largest scale, Sailing Directions, Tide and Current Tables, the List of Lights, Buoys and Fog Signals, the annual Notices to Mariners and Radio Aids to Marine Navigation.'),
+        tf('A small boat is exempt from carrying charts and publications only if the person navigating has enough local knowledge of the waters.', true, 'Vessels under 100 gross tonnage are exempt only when the person navigating knows the local routes, lights, buoys, hazards, tides, currents and weather well enough. In unfamiliar waters, you don’t.'),
+      ]),
     ],
   },
 }
@@ -300,7 +331,8 @@ const windQ = (): Question => {
   const kn = pick([8, 10, 14, 16, 18, 24, 28, 30, 38, 42, 52, 58])
   const cat = windCategory(kn)
   const all = ['Light winds', 'Moderate winds', 'Strong winds: strong wind warning', 'Gale warning', 'Storm warning']
-  return mc(`The forecast calls for winds of ${kn} knots. Which category is that?`, cat.name, all.filter(a => a !== cat.name).slice(0, 3), `${cat.name}: ${cat.range}.`)
+  const note = cat.name.startsWith('Strong') ? ' (Environment Canada’s range; the handout answer key says 22–33 for a strong wind warning)' : ''
+  return mc(`The forecast calls for winds of ${kn} knots. Which category is that?`, cat.name, sample(all.filter(a => a !== cat.name), 3), `${kn} knots falls in the ${cat.range} band${note}: ${cat.name.toLowerCase()}.${kn >= 15 ? ' That is beyond the Basic Cruising scope of under 15 knots.' : ''}`)
 }
 
 export const weather: Section = {
@@ -337,7 +369,7 @@ export const weather: Section = {
               ['Light winds', 'Under 12 knots.'],
               ['Moderate winds', '12 to 19 knots.'],
               ['Strong winds', '20 to 33 knots.'],
-              ['Strong wind warning', '20 to 33 knots. Only issued for certain areas and seasons (on the Great Lakes, 1 May to 30 November).'],
+              ['Strong wind warning', '20 to 33 knots. Only issued for certain areas and seasons (on the Great Lakes, 1 May to 30 November). The handout’s answer key says 22–33.'],
               ['Gale warning', '34 to 47 knots.'],
               ['Storm warning', '48 to 63 knots.'],
               ['Hurricane force wind warning', '64 knots and over.'],
@@ -374,19 +406,33 @@ export const weather: Section = {
   ],
   bank: {
     items: [
-      ...Array.from({ length: 5 }, () => windQ),
-      { kind: 'match', prompt: 'Match each warning to its wind speed.', pairs: [['Strong wind warning', '20–33 knots'], ['Gale warning', '34–47 knots'], ['Storm warning', '48–63 knots'], ['Hurricane force warning', '64+ knots']] },
-      mc('What wind speed defines a gale warning?', '34 to 47 knots', ['20 to 33 knots', '48 to 63 knots', '12 to 19 knots']),
-      mc('What wind speed defines a storm warning?', '48 to 63 knots', ['34 to 47 knots', '64 knots and over', '20 to 33 knots']),
-      mc('What is the wind range for moderate winds?', '12 to 19 knots', ['Under 12 knots', '20 to 33 knots', '5 to 10 knots']),
-      multiFrom('Which are reliable sources of marine weather? (Select all that apply.)', ['VHF weather broadcast', 'Environment Canada website', 'Commercial radio', 'Airport weather office', 'Windy or PredictWind'], ['A horoscope', 'The colour of the water at the dock']),
-      multiFrom('Which hazards are associated with thunderstorms? (Select all that apply.)', ['Violent gusty winds', 'Lightning', 'Heavy rain or hail', 'Decreased visibility', 'Waterspouts'], ['Fog that lasts for days', 'Ice on the deck in summer', 'Very calm, steady winds']),
-      multiFrom('Which are signs of deteriorating weather? (Select all that apply.)', ['Cirrus clouds thickening', 'A halo around the sun or moon', 'A backing wind', 'A falling barometer'], ['A rising barometer', 'Clear, cloudless skies all day', 'Seagulls sitting on the dock']),
-      mc('Windy and PredictWind are examples of…', 'Dynamic visualization forecasts', ['Static text forecasts', 'Tide tables', 'Notices to Mariners']),
-      mc('The Basic Cruising standard covers sailing in winds of about…', 'Under 15 knots', ['Under 25 knots', 'Under 35 knots', 'Any wind']),
-      mc('How much warning do you usually get from a squall line?', 'Minutes', ['Days', 'About a week', 'None ever']),
-      tf('When checking a forecast you should think about what will change over the next six hours.', true),
-      tf('Fog only forms in the early morning.', false),
+      ...inLesson('sources', [
+        multiFrom('Which are reliable sources of marine weather? (Select all that apply.)', ['VHF weather broadcast', 'Environment Canada website', 'Commercial radio', 'Airport weather office', 'Windy or PredictWind'], ['A horoscope', 'The colour of the water at the dock'], 'Handout answer: VHF radio, commercial radio stations, the airport weather office, weather websites and the Environment Canada website. Windy and PredictWind are the dynamic visualizations named in the standard.'),
+        mc('Windy and PredictWind are examples of…', 'Dynamic visualization forecasts', ['Static text forecasts', 'Tide tables', 'Notices to Mariners'], 'They animate forecast models on a map so you can see the wind change hour by hour. Environment Canada’s text forecasts are static forecasts.'),
+        mc('When reading the forecast before you go, which time window does the standard ask you to think about?', 'The next six hours', ['The next 15 minutes', 'The next week', 'Only the current conditions'], 'Decide whether it’s safe to set sail now, then what will change over the next six hours and what that means for the day’s plan.'),
+        mc('The forecast says “winds light, increasing to 20 knots this afternoon”. What is the best plan for a Basic Cruising crew?', 'Plan to be back, or reefed and near shelter, before the wind arrives', ['Go out in the afternoon when the wind is better', 'Ignore it; forecasts are often wrong', 'Wait for the gale warning before deciding'], '20 knots is beyond the Basic Cruising scope of under 15 knots. Use the forecast to time the day so you’re home before conditions build.'),
+        tf('When checking a forecast you should think about what will change over the next six hours.', true, 'The standard asks you to decide what changes are forecast over the next six hours and how they affect the day’s plans.'),
+      ]),
+      ...inLesson('wind', [
+        ...Array.from({ length: 5 }, () => windQ),
+        { kind: 'match', prompt: 'Match each Environment Canada warning to its wind speed.', pairs: [['Strong wind warning', '20–33 knots'], ['Gale warning', '34–47 knots'], ['Storm warning', '48–63 knots'], ['Hurricane force warning', '64+ knots']], explain: 'Environment Canada: strong wind 20–33 knots, gale 34–47, storm 48–63, hurricane force 64 and over (sustained winds, not gusts). The handout’s answer key gives 22–33 for a strong wind warning; the gale and storm ranges match.' },
+        mc('What wind speed defines a gale warning?', '34 to 47 knots', ['20 to 33 knots', '48 to 63 knots', '12 to 19 knots'], 'Gale warning: 34 to 47 knots (handout and Environment Canada agree).'),
+        mc('What wind speed defines a storm warning?', '48 to 63 knots', ['34 to 47 knots', '64 knots and over', '20 to 33 knots'], 'Storm warning: 48 to 63 knots. 64 and over is a hurricane force wind warning.'),
+        mc('Environment Canada issues a strong wind warning for sustained winds of…', '20 to 33 knots', ['12 to 19 knots', '34 to 47 knots', '48 to 63 knots'], 'Environment Canada’s range is 20 to 33 knots. The handout’s sample answer says 22–33; ask your instructor which they’ll mark.'),
+        mc('What is the wind range for moderate winds?', '12 to 19 knots', ['Under 12 knots', '20 to 33 knots', '5 to 10 knots'], 'Light is under 12 knots, moderate 12 to 19, strong 20 to 33.'),
+        mc('What wind speed does Environment Canada call “light”?', 'Under 12 knots', ['12 to 19 knots', '20 to 33 knots', 'Under 5 knots only'], 'Light winds are under 12 knots; moderate is 12 to 19.'),
+        tf('Warning wind speeds include gusts.', false, 'Warning ranges are for sustained winds and exclude gusts, which can be much stronger.'),
+        tf('On the Great Lakes, strong wind warnings are issued only during the boating season (1 May to 30 November).', true, 'Strong wind warnings are only issued in some areas and seasons; for the Great Lakes, from 1 May to 30 November.'),
+        mc('The Basic Cruising standard covers sailing in winds of about…', 'Under 15 knots', ['Under 25 knots', 'Under 35 knots', 'Any wind'], 'The handout’s pathway chart: Basic Cruising is skipper or crew on a 6–10 m boat, by day in familiar waters, in under 15 knots. Intermediate Cruising goes to 25.'),
+      ]),
+      ...inLesson('local', [
+        multiFrom('Which hazards are associated with thunderstorms? (Select all that apply.)', ['Violent gusty winds', 'Lightning', 'Heavy rain or hail', 'Decreased visibility', 'Waterspouts', 'Squalls'], ['Fog that lasts for days', 'Ice on the deck in summer', 'Very calm, steady winds'], 'Handout answer: violent gusty winds, squalls, lightning, heavy rain or hail, decreased visibility and waterspouts.'),
+        multiFrom('How can you spot an approaching thunderstorm? (Select all that apply.)', ['Towering cumulonimbus cloud with an anvil top', 'Distant thunder or lightning', 'Static crashes on AM radio'], ['A rising barometer and clearing sky', 'Fair-weather cumulus that stay small', 'A steady light breeze'], 'Watch for towering cumulonimbus with an anvil top, thunder and lightning, and static on AM radio. Warning time ranges from under an hour to a few hours.'),
+        multiFrom('Which are signs of deteriorating weather? (Select all that apply.)', ['Cirrus clouds thickening', 'A halo around the sun or moon', 'A backing wind', 'A falling barometer'], ['A rising barometer', 'Clear, cloudless skies all day', 'Seagulls sitting on the dock'], 'Handout answer: cirrus cloud, a halo around the sun or moon, and a backing wind. A falling barometer also signals an approaching low.'),
+        mc('How much warning do you usually get from a squall line?', 'Minutes', ['Days', 'About a week', 'None ever'], 'A dark roll cloud and a line of whitecaps racing towards you give only minutes of warning. Reef and prepare as soon as you see it.'),
+        multiFrom('A thunderstorm is approaching. Which actions should you take? (Select all that apply.)', ['Reef early, before the wind arrives', 'Get everyone into PFDs', 'Secure loose gear and close hatches', 'Keep low and away from the mast and rigging'], ['Hoist more sail to outrun it', 'Head for a lee shore for shelter', 'Stand at the mast to keep watch'], 'Reef early, get PFDs on, secure the boat, head for shelter or open water away from a lee shore, and in lightning keep low and away from the mast and rigging.'),
+        tf('Fog only forms in the early morning.', false, 'Fog can form any time warm, moist air passes over colder water (or cold air over warmer water), and it can roll in quickly.'),
+      ]),
     ],
   },
 }

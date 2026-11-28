@@ -10,7 +10,7 @@ const EQUIP: Record<Size, { group: string; items: string[] }[]> = {
     { group: 'Personal', items: ['A PFD or lifejacket of the right size for everyone aboard', 'A 15 m buoyant heaving line, or a lifebuoy on a 15 m buoyant line', 'A reboarding device, if the freeboard is over 0.5 m'] },
     { group: 'Boat', items: ['A manual propelling device, or an anchor with at least 15 m of rode', 'A bailer or manual bilge pump'] },
     { group: 'Visual signals', items: ['A watertight flashlight', '6 flares of Type A, B, C or D (no more than 2 Type D smoke), within 4 years of manufacture*'] },
-    { group: 'Navigation', items: ['A sound-signalling device', 'Navigation lights (if out between sunset and sunrise or in poor visibility)', 'A magnetic compass (not needed if 8 m or less and in sight of nav marks)', 'A radar reflector (with exceptions for small boats, light traffic and good conditions)'] },
+    { group: 'Navigation', items: ['A sound-signalling device', 'Navigation lights (if out between sunset and sunrise or in poor visibility)', 'A magnetic compass (not needed if 8 m or less and within sight of navigation marks)', 'A radar reflector (with exceptions for small boats, light traffic and good conditions)'] },
     { group: 'Fire', items: ['A 5BC fire extinguisher if the boat has a motor', 'Another 5BC if it has a fuel-burning stove, heater or fridge'] },
   ],
   large: [
@@ -73,7 +73,7 @@ export function EquipmentChecklist() {
           </section>
         ))}
       </div>
-      <p className="widget-note">*Flares are not required on a river, canal or lake where you can never be more than 1 nautical mile from shore, or on a boat with no sleeping quarters that is in (or preparing for) an official competition. On boats over 6 m, the number can be reduced by up to half if the boat carries certain distress-alerting equipment, such as a two-way radio; check the Small Vessel Regulations for the details.</p>
+      <p className="widget-note">*Flares are not required on a river, canal or lake where you can never be more than 1 nautical mile from shore, or on a boat with no sleeping quarters that is in (or preparing for) an official competition. On boats over 6 m, the number of flares can be reduced by up to half (keeping smoke flares to no more than half of the permitted number) if the boat carries a means of two-way radio communication, a 406 MHz EPIRB, or a 406 MHz personal locator beacon worn by the operator (Small Vessel Regulations, s. 213).</p>
     </div>
   )
 }

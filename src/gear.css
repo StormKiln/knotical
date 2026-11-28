@@ -574,3 +574,57 @@
 .label-stage[data-diagram='plate'] .cap-plate {
   max-width: 560px;
 }
+
+/* ---------- flare heights and burn times (#169) ---------- */
+.flare-figure .flare-heights {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  margin-top: 14px;
+  border-radius: 12px;
+}
+.flare-burn {
+  max-width: 640px;
+  margin-top: 10px;
+}
+.flare-burn-title {
+  margin: 0 0 6px;
+  font: 600 15px/1.3 var(--ui);
+  color: var(--navy);
+}
+.flare-burn ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.flare-burn li {
+  display: grid;
+  grid-template-columns: 64px 1fr 104px;
+  align-items: center;
+  gap: 8px;
+  font: 400 15px/1.2 var(--ui);
+  color: var(--ink-2);
+}
+.flare-burn-name {
+  color: var(--navy);
+  font-weight: 600;
+}
+.flare-burn-track {
+  height: 14px;
+  border-radius: 99px;
+  background: var(--shallow);
+  overflow: hidden;
+}
+.flare-burn-fill {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #a51b20, #d2232a);
+}
+.flare-burn-fill.t-D {
+  background: linear-gradient(90deg, #d9640f, #ff8a1c);
+}
+/* ---------- end flare heights ---------- */

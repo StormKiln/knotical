@@ -421,12 +421,157 @@ export function FlareTypes() {
   )
 }
 
-/** The flare figure for the distress lesson. */
+/**
+ * Heights and burn times of the four types (Section III Part B deck, slides 17 to 20). The lesson text and this
+ * figure both read these numbers.
+ */
+export const FLARE_SPECS: { type: 'A' | 'B' | 'C' | 'D'; name: string; height: string; heightM: number; burn: string; burnS: number; note: string }[] = [
+  { type: 'A', name: 'Rocket parachute', height: 'about 300 m', heightM: 300, burn: 'at least 40 s', burnS: 40, note: 'One red star that drifts down slowly under its parachute.' },
+  { type: 'B', name: 'Multi-star', height: 'about 100 m', heightM: 100, burn: '4 to 5 s', burnS: 5, note: 'Two red stars. A single-star type B must be fired in pairs, within 15 s, so carry double.' },
+  { type: 'C', name: 'Hand-held', height: 'at the surface', heightM: 0, burn: 'at least 1 min', burnS: 60, note: 'Limited range on the water; best for pinpointing you to an aircraft. Hold it clear, downwind, and don’t look at it.' },
+  { type: 'D', name: 'Smoke', height: 'at the surface', heightM: 0, burn: '3 min', burnS: 180, note: 'Dense orange smoke, by day only (some pleasure-craft ones last 1 min and come in threes). Set it downwind.' },
+]
+
+const H0 = 250
+const PX_PER_M = 0.68
+const hy = (m: number) => H0 - m * PX_PER_M
+const COL: Record<'A' | 'B' | 'C' | 'D', number> = { A: 180, B: 310, C: 440, D: 560 }
+
+/** Side view: how high each type goes. */
+export function FlareHeights() {
+  const reduce = useReducedMotion() ?? false
+  const go = !reduce
+  const label = { fontFamily: 'IBM Plex Sans Condensed, sans-serif' } as const
+  const inView = { once: true, amount: 0.4 } as const
+  return (
+    <svg viewBox="0 0 640 290" className="flare-heights" role="img" aria-label={`Side view of the four flare types: ${FLARE_SPECS.map(f => `type ${f.type}, ${f.height}`).join('; ')}.`}>
+      <defs>
+        <linearGradient id="fh-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#0f2740" />
+          <stop offset=".75" stopColor="#2e5f88" />
+          <stop offset="1" stopColor="#7fa9c9" />
+        </linearGradient>
+        <radialGradient id="fh-glow">
+          <stop offset="0" stopColor="#ff5a4f" stopOpacity=".9" />
+          <stop offset="1" stopColor="#ff5a4f" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="640" height="290" rx="12" fill="url(#fh-sky)" />
+      {/* height scale */}
+      {[100, 200, 300].map(m => (
+        <g key={m} {...label} fontSize="13" fill="#dbe8f2">
+          <line x1="64" y1={hy(m)} x2="626" y2={hy(m)} stroke="#dbe8f2" strokeOpacity={m ? 0.25 : 0} strokeDasharray="4 6" />
+          <text x="56" y={hy(m) + 4} textAnchor="end">
+            {m} m
+          </text>
+        </g>
+      ))}
+      {/* sea and the boat firing them */}
+      <rect y={H0} width="640" height={290 - H0} fill="#16466b" />
+      <path d={`M0 ${H0} q20 -5 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V${H0 + 4} H0 Z`} fill="#7fa9c9" opacity=".5" />
+      <g transform={`translate(96 ${H0})`}>
+        <path d="M-30 -2 L34 -2 L26 10 L-24 10 Z" fill="#f7fafb" stroke={INK} strokeWidth="1.5" />
+        <line x1="0" y1="-2" x2="0" y2="-52" stroke="#dbe8f2" strokeWidth="2" />
+        <path d="M2 -50 L2 -6 L26 -6 Z" fill="#dbe8f2" opacity=".8" />
+      </g>
+
+      {/* A: rocket to ~300 m, then the star drifts down under its parachute */}
+      <motion.path d={`M110 ${H0 - 10} Q150 ${hy(170)} ${COL.A} ${hy(300)}`} fill="none" stroke="#c9d6df" strokeWidth="2" strokeDasharray="3 5" initial={go ? { pathLength: 0 } : false} whileInView={{ pathLength: 1 }} viewport={inView} transition={{ duration: 1.2 }} />
+      <motion.g initial={go ? { opacity: 0, y: 0 } : false} whileInView={go ? { opacity: [0, 1, 1], y: [0, 0, 46] } : { opacity: 1, y: 0 }} viewport={inView} transition={{ duration: 6, times: [0, 0.2, 1], delay: 1, ease: 'linear' }}>
+        <g transform={`translate(${COL.A} ${hy(300)})`}>
+          <path d="M-14 -14 Q0 -32 14 -14 Z" fill="#f7fafb" stroke={INK} strokeWidth="1.2" />
+          <path d="M-13 -14 L0 -2 L13 -14" fill="none" stroke="#dbe8f2" strokeWidth=".9" />
+          <circle r="16" fill="url(#fh-glow)" />
+          <circle r="5" fill={RED} stroke="#ffd2cc" strokeWidth="1" />
+        </g>
+      </motion.g>
+
+      {/* B: two stars at ~100 m */}
+      <motion.path d={`M116 ${H0 - 10} Q220 ${hy(80)} ${COL.B - 12} ${hy(100)}`} fill="none" stroke="#c9d6df" strokeWidth="2" strokeDasharray="3 5" initial={go ? { pathLength: 0 } : false} whileInView={{ pathLength: 1 }} viewport={inView} transition={{ duration: 0.9, delay: 0.3 }} />
+      {[-12, 12].map((dx, i) => (
+        <motion.g key={dx} initial={go ? { opacity: 0 } : false} whileInView={{ opacity: 1 }} viewport={inView} transition={{ duration: 0.5, delay: go ? 1.2 + i * 0.15 : 0 }}>
+          <circle cx={COL.B + dx} cy={hy(100) + (i ? -4 : 2)} r="14" fill="url(#fh-glow)" />
+          <circle cx={COL.B + dx} cy={hy(100) + (i ? -4 : 2)} r="5" fill={RED} stroke="#ffd2cc" strokeWidth="1" />
+        </motion.g>
+      ))}
+
+      {/* C: hand-held at the surface, on a raft */}
+      <g transform={`translate(${COL.C} ${H0})`}>
+        <path d="M-26 0 Q-26 -10 -14 -10 H14 Q26 -10 26 0 Z" fill="#f26b1d" stroke={INK} strokeWidth="1.5" />
+        <line x1="4" y1="-10" x2="10" y2="-30" stroke={INK} strokeWidth="4" strokeLinecap="round" />
+        <circle cx="11" cy="-38" r="20" fill="url(#fh-glow)" />
+        <motion.path d="M11 -30 C3 -33 4 -44 10 -50 C11 -43 16 -43 15 -38 C18 -40 18 -45 18 -47 C22 -40 19 -31 11 -30 Z" fill="#ff7a1c" animate={go ? { scaleY: [1, 1.15, 0.95, 1] } : undefined} transition={{ duration: 0.9, repeat: Infinity }} style={{ originX: '11px', originY: '-30px' }} />
+      </g>
+
+      {/* D: orange smoke at the surface, drifting downwind */}
+      <g transform={`translate(${COL.D} ${H0})`}>
+        <rect x="-7" y="-10" width="14" height="12" rx="3" fill="#f26b1d" stroke={INK} strokeWidth="1.4" />
+        {[0, 1, 2, 3, 4].map(i => (
+          <motion.circle
+            key={i}
+            cx={6 + i * 9}
+            cy={-18 - i * 9}
+            r={8 + i * 3}
+            fill="#ff8a1c"
+            opacity={0.75 - i * 0.12}
+            animate={go ? { cx: [6 + i * 9, 10 + i * 10], cy: [-18 - i * 9, -22 - i * 10] } : undefined}
+            transition={{ duration: 3, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut', delay: i * 0.2 }}
+          />
+        ))}
+      </g>
+
+      {/* labels */}
+      {FLARE_SPECS.map(f => (
+        <g key={f.type} {...label} textAnchor="middle">
+          <text x={f.heightM ? COL[f.type] + 74 : COL[f.type]} y={f.heightM ? hy(f.heightM) - 2 : H0 - 102} fontSize="16" fontWeight="700" fill="#fff">
+            Type {f.type}
+          </text>
+          <text x={f.heightM ? COL[f.type] + 74 : COL[f.type]} y={f.heightM ? hy(f.heightM) + 15 : H0 - 85} fontSize="13" fill="#dbe8f2">
+            {f.height}
+          </text>
+        </g>
+      ))}
+      <text x={COL.D} y={H0 + 28} textAnchor="middle" fontSize="12" fill="#dbe8f2" {...label}>
+        day only
+      </text>
+    </svg>
+  )
+}
+
+/** Burn times on one scale, as an accessible list of bars. */
+export function FlareBurnTimes() {
+  const reduce = useReducedMotion() ?? false
+  const max = Math.max(...FLARE_SPECS.map(f => f.burnS))
+  return (
+    <div className="flare-burn">
+      <p className="flare-burn-title" id="flare-burn-title">
+        How long each one burns
+      </p>
+      <ul aria-labelledby="flare-burn-title">
+        {FLARE_SPECS.map((f, i) => (
+          <li key={f.type}>
+            <span className="flare-burn-name">Type {f.type}</span>
+            <span className="flare-burn-track">
+              <motion.span className={`flare-burn-fill t-${f.type}`} initial={reduce ? false : { width: 0 }} whileInView={{ width: `${Math.max(2, (f.burnS / max) * 100)}%` }} viewport={{ once: true }} transition={{ duration: reduce ? 0 : 0.8, delay: reduce ? 0 : 0.2 + i * 0.15 }} style={reduce ? { width: `${Math.max(2, (f.burnS / max) * 100)}%` } : undefined} />
+            </span>
+            <span className="flare-burn-val">{f.burn}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/** The flare figure for the distress lesson: the four types, how high they go and how long they burn. */
 export function FlareTypesFigure() {
   return (
-    <figure className="figure">
+    <figure className="figure flare-figure">
       <FlareTypes />
-      <figcaption>Types A, B and C are red and work day or night; Type D is orange smoke, for daytime only.</figcaption>
+      <FlareHeights />
+      <FlareBurnTimes />
+      <figcaption>
+        Types A, B and C are red and work day or night; Type D is orange smoke, for daytime only. Heights and burn times from the course deck. Aerial flares climb high to be seen from far off; the hand-held and smoke flares stay at the surface to pinpoint you. A single-star type B must be fired in pairs, within 15 seconds.
+      </figcaption>
     </figure>
   )
 }

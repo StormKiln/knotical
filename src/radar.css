@@ -1,0 +1,64 @@
+/* Radar reflector: mounting and the ship's narrow beam (#169) */
+
+.radar-fig .radar-mount,
+.radar-fig .radar-side {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+.radar-beam {
+  margin-top: 14px;
+}
+.radar-beam-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  gap: 14px;
+  align-items: center;
+}
+.radar-screen-wrap {
+  text-align: center;
+}
+.radar-fig .radar-screen {
+  display: block;
+  width: 100%;
+  max-width: 150px;
+  height: auto;
+  margin: 0 auto;
+}
+.radar-screen-cap {
+  margin: 4px 0 0;
+  font: 600 14px/1.2 var(--ui);
+  color: var(--navy);
+}
+.radar-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.radar-verdict {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border-left: 5px solid;
+  font: 400 15px/1.4 var(--ui);
+}
+.radar-verdict.ok {
+  border-left-color: var(--port);
+  background: #f2f8f1;
+  color: var(--port-text);
+}
+.radar-verdict.warn {
+  border-left-color: var(--stbd);
+  background: #fff1f0;
+  color: #8a1418;
+}
+@media (max-width: 560px) {
+  .radar-beam-row {
+    grid-template-columns: 1fr;
+  }
+  .radar-fig .radar-screen {
+    max-width: 120px;
+  }
+}
+/* ---- end radar reflector ---- */

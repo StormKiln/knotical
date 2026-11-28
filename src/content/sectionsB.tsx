@@ -3,7 +3,7 @@ import { meta } from './meta'
 import { COLD_SHOCK, COLD_SURVIVAL, CO_POISONING, EXPLOSION_HAZARDS, FIRE_SOURCES, FLARE_TYPES, HYPOTHERMIA, LOCAL_HAZARDS, SAFE_RULES } from './terms'
 import { Callout, Legend, Recall, Steps, Figure } from '../components/ui'
 import { ColdWaterTimeline } from '../components/widgets/Safety'
-import { FlareTypesFigure } from '../visuals/SafetyKit'
+import { FLARE_SPECS, FlareTypesFigure } from '../visuals/SafetyKit'
 import { ColdWaterPositions, HypothermiaBody } from '../components/widgets/Hypothermia'
 import { FireClassSorter, FireTriangleExplorer, GasExplorer, RefuelSequence } from '../components/widgets/Fire'
 import { Flag } from '../visuals/ChartSymbol'
@@ -11,6 +11,26 @@ import { RadarReflector } from '../visuals/RadarReflector'
 import { DiverFlags } from '../components/widgets/DiverFlags'
 import { fill, list, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
 import { labelBody } from '../quiz/labels'
+
+/**
+ * Typed answers for each LOCAL_HAZARDS entry (Section III Part B slides 6–13), keyed by its name so the deck quiz's
+ * “name five hazards” and the lesson can't drift apart. Tides and currents are two answers on the exam.
+ */
+export const LOCAL_HAZARD_ANSWERS: Record<string, string[][]> = {
+  'Overhead obstacles and bridges': [['overhead obstacles', 'overhead obstacle', 'overhead hazards', 'overhead clearance', 'bridges', 'bridge', 'low bridges', 'overhead obstructions']],
+  'Overhead power lines': [['power lines', 'overhead power lines', 'power line', 'powerlines', 'hydro lines', 'overhead wires', 'electrical lines']],
+  'Underwater cables': [['underwater cables', 'underwater cable', 'submarine cables', 'cables', 'submerged cables']],
+  'Shoals and shoaling waves': [['shoals', 'shoal', 'shoaling', 'shoaling waves', 'shallow water', 'shallows', 'large waves', 'rapid wave build up', 'waves that build quickly', 'breaking waves', 'sandbars']],
+  'Tides and currents': [
+    ['tides', 'tide', 'tidal changes', 'tidal streams'],
+    ['currents', 'current', 'strong currents'],
+  ],
+  'Sudden winds, such as outflow winds': [['sudden winds', 'sudden wind', 'outflow winds', 'outflow wind', 'local winds', 'gusts', 'squalls', 'katabatic winds', 'downslope winds']],
+  'Swimming areas': [['swimming areas', 'swimming area', 'swimmers', 'swimming beaches', 'beaches']],
+  'Being too close to shore': [['too close to shore', 'being too close to shore', 'close to shore', 'shoreline', 'boating close to shore', 'rocks near shore']],
+  'Low-head dams': [['low head dams', 'low-head dam', 'low head dam', 'dams', 'dam', 'weirs', 'weir']],
+  'Rapids and white water': [['rapids', 'white water', 'whitewater', 'rapid', 'fast water']],
+}
 
 /* ============ 4. Cold water, hypothermia & CO ============ */
 
@@ -445,6 +465,13 @@ export const hazards: Section = {
         },
       ]),
       ...inLesson('local', [
+        // Section III Part B deck quiz (slide 41): any five of the slide 6–13 hazards (#166 item 8: Part A's hazards not counted)
+        list(
+          'Name five hazards to look out for, or consider, when sailing.',
+          LOCAL_HAZARDS.flatMap(([name]) => LOCAL_HAZARD_ANSWERS[name] ?? []),
+          'Course deck slides 6–13: overhead obstacles and bridges, power lines, underwater cables, shoals and shoaling waves, tides, currents, sudden or outflow winds, swimming areas, being too close to shore, low-head dams, and rapids or white water. Any five count.',
+          { noun: 'hazard', key: 'deck3B:hazards-five', pick: 5 },
+        ),
         mc('What makes a low-head dam so dangerous?', 'The current recirculating below it can trap a boat or a swimmer', ['Its tall concrete wall is hard to see in fog', 'It drains the water so fast the river runs dry below it', 'It blocks VHF signals along that stretch of river'], 'From upstream it can look like a harmless step in the water, but the current circulating back below it can hold a boat or swimmer. Find out where they are and keep well clear.'),
         fill('Which publication gives the times of high, low and slack water for a port?', ['tide tables', 'tide table', 'canadian tide and current tables', 'tide and current tables', 'tables'], 'Tide tables give water levels and the times of high and low water; current atlases show the direction and strength of the flow. Read the chart together with the Sailing Directions.', 'Publication'),
         mc('You’re heading into an area with no marine chart. Who can best tell you about low-head dams, rapids and local winds?', 'Local residents who know the water', ['The nearest Coast Guard radio station', 'The marina where you launched, far downstream', 'Nobody: uncharted water has no hazards worth knowing'], 'Where there’s no chart, people who know the water can point out low-head dams, rapids and white water, local winds and currents, and places where waves build quickly.'),
@@ -452,6 +479,11 @@ export const hazards: Section = {
         fill('Name one local hazard to plan around before you head out.', ['overhead obstacles', 'overhead hazards', 'bridges', 'low bridges', 'power lines', 'overhead power lines', 'underwater cables', 'submarine cables', 'cables', 'shoals', 'shoaling', 'shoaling waves', 'large waves', 'tides', 'currents', 'tides and currents', 'sudden winds', 'outflow winds', 'local winds', 'swimming areas', 'swimmers', 'too close to shore', 'boating too close to shore', 'low head dams', 'low head dam', 'dams', 'weirs', 'rapids', 'white water', 'whitewater', 'rapids and white water'], 'Your Section III slides list: overhead obstacles and bridges, power lines, underwater cables, shoals and shoaling waves, tides and currents, sudden and outflow winds, swimming areas, being too close to shore, low-head dams, and rapids and white water.', 'One hazard'),
       ]),
       ...inLesson('compass', [
+        // Section III Part B slides 21–25
+        multiFrom('Which are precautions or limitations to remember with a radar reflector? (Select all that apply.)', ['A wet sail in front of it can block it', 'Mount it high, at least 4 m up', 'Mount it in the catch-rain position', 'Rough seas or a badly tuned radar can give a poor image or none'], ['It works best mounted low near the waterline', 'It makes a lookout unnecessary in fog', 'Mount it balanced on one point'], 'Course deck slide 22: wet sails block it; at least 4 m up (the deck says off the water, Section II says above the deck: #166); catch-rain position; rough seas, heavy weather or a badly tuned radar may show a poor echo or none.'),
+        mc('Which radar reflector does the course deck say is more effective?', 'Octahedral', ['Tubular', 'They are the same', 'Neither: radar can’t see small boats'], 'Course deck slide 23: an octahedral reflector, mounted in the catch-rain position, beats a tubular one. (Section II recommends a sectional panel type for small boats.)'),
+        mc('Why might a big ship very close by not see you on its radar?', 'Its radar beam is narrow vertically and passes over you', ['Radar can’t see anything within a mile', 'Ships switch radar off near small boats', 'Your radar reflector only works far away'], 'Course deck slide 24: a ship’s radar beam is very narrow vertically, so close in it can “look over” a small boat. Keep well clear of big ships.'),
+        tf('If a ship has radar, it has seen you.', false, 'False (course deck slide 25): no one may be watching the screen, the set may be off or badly tuned. A reflector never replaces a proper lookout and early, substantial action.'),
         multiFrom('Which should be kept away from the compass? (Select all that apply.)', ['Mobile phones', 'Steel tools and knives', 'Speakers', 'Drink cans'], ['A paper chart', 'A wooden pencil', 'A plastic water bottle'], 'Anything magnetic, metallic (steel) or electrical deflects the compass. Paper, wood and plastic are fine.'),
         fill('What is the chief danger to the crew when a mast comes into contact with a power line?', ['electrocution', 'electrocuted', 'being electrocuted', 'electric shock', 'electrical shock', 'shock'], 'Handout answer: electrocution. The current can travel down the mast and rigging to anyone touching the boat or standing in the water.', 'The danger'),
         tf('Electricity from a power line can arc to a mast that isn’t touching it.', true, 'High-voltage lines can arc across a gap, so keep well clear. Know your mast height (including antennas) and the charted clearance.'),
@@ -584,6 +616,19 @@ export const distress: Section = {
         multiFrom('How should a safety harness be looked after? (Select all that apply.)', ['Adjust it to fit the person wearing it', 'Store it away from fuel and bilge water', 'Keep it out of the sun when not in use'], ['Store it in the bilge so it’s out of the way', 'Leave it on deck so it’s ready to grab', 'Buy it loose so anyone aboard can wear it'], 'It must fit, and fuel, bilge water and UV all weaken the webbing, so store it dry and out of the sun.'),
       ]),
       ...inLesson('flares', [
+        // Section III Part B slides 14–20; numbers from FLARE_SPECS, the data the flare figure draws
+        multiFrom('How should flares be stored aboard? (Select all that apply.)', ['In a cool, dry place', 'In a watertight container', 'Where you can reach them quickly'], ['In the bilge, where it stays cool', 'Locked away below, out of reach of the crew', 'Next to the engine, where they stay dry'], 'Course deck slide 14: cool, dry, in a watertight container, and readily accessible. They’re valid for 4 years from the date of manufacture.'),
+        multiFrom('Who can advise you on disposing of expired flares? (Select all that apply.)', ['Your local fire department', 'The police', 'A Transport Canada Centre'], ['The marina’s garbage collection', 'Any recycling depot', 'Nobody: fire them off on the next holiday'], 'Course deck slide 15: ask the fire department, the police or a Transport Canada Centre (the retailer may take them back too), and handle them with care. Never put them in the garbage or the water.'),
+        tf('Firing a distress flare when you are not in distress is prohibited.', true, 'True (course deck slide 16; Collision Regulations). Distress signals are only for distress: a false alarm sends rescuers out and makes real signals less trusted.'),
+        num('About how high does a Type A (rocket parachute) flare climb?', FLARE_SPECS[0].heightM, 'm', `Type A: ${FLARE_SPECS[0].height}, then one red star drifts down under its parachute, burning ${FLARE_SPECS[0].burn} (course deck slide 17).`, 0),
+        num('A Type A (parachute) flare burns for at least how many seconds?', FLARE_SPECS[0].burnS, 's', `${FLARE_SPECS[0].burn} (course deck slide 17), the longest of the aerial flares, falling slowly under its parachute from ${FLARE_SPECS[0].height}.`, 0),
+        num('About how high do the stars of a Type B (multi-star) flare go?', FLARE_SPECS[1].heightM, 'm', `Type B: two red stars at ${FLARE_SPECS[1].height}, each burning ${FLARE_SPECS[1].burn} (course deck slide 18).`, 0),
+        // #166 item 7: the 2014 deck's single-star rule, kept pending the instructor
+        num('With a single-star Type B launcher, you fire two cartridges within how many seconds?', 15, 's', 'Within 15 seconds (course deck slide 18), so a single-star launcher needs double the number of cartridges to count as the required Type B flares.', 0),
+        mc('What is a Type C (hand-held) flare best used for?', 'Pinpointing your position for an air search', ['Attracting attention from far over the horizon', 'Signalling by day only, as smoke', 'Lighting up the water to find a person overboard'], 'Course deck slide 19: a hand-held flare has limited visibility on the water but is best for pinpointing you for an aircraft or a nearby rescuer. Hold it clear, downwind, and don’t look at it.'),
+        num('A Type C (hand-held) flare burns for at least how many minutes?', FLARE_SPECS[2].burnS / 60, 'min', `${FLARE_SPECS[2].burn} (course deck slide 19).`, 0),
+        num('About how many minutes does a Type D (smoke) signal give off orange smoke?', FLARE_SPECS[3].burnS / 60, 'min', `${FLARE_SPECS[3].burn} of dense orange smoke, by day only (course deck slide 20). Some pleasure-craft ones last 1 minute and come in threes.`, 0),
+        mc('On which side of the boat should you set off a Type D smoke signal?', 'Downwind (leeward)', ['Upwind (windward)', 'Whichever side is nearest the rescuer', 'In the cockpit, sheltered from the wind'], 'Downwind (course deck slide 20), so the smoke blows away from the boat and the crew instead of over you.'),
         num('How many types of approved pyrotechnic distress signal (flare) are there?', 4, 'types', 'Four: Type A (rocket parachute), B (multi-star), C (hand-held) and D (smoke).', 0),
         { kind: 'match', prompt: 'Match each flare type to its description.', pairs: [['Type A', 'Rocket parachute'], ['Type B', 'Multi-star'], ['Type C', 'Hand-held'], ['Type D', 'Smoke (daytime)']], explain: 'A: rocket parachute (highest, seen farthest). B: multi-star (two or more red stars). C: hand-held (pinpoints your position). D: orange smoke, daytime only.' },
         mc('Which flare type is meant for daytime use only?', 'Type D (smoke)', ['Type A (parachute)', 'Type B (multi-star)', 'Type C (hand-held)'], 'Type D is orange smoke, which can’t be seen at night. Types A, B and C are red flares visible day or night.'),

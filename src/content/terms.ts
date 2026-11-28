@@ -157,8 +157,13 @@ export const LIGHT_TERMS: [string, string][] = [
         ['Sidelights', 'Red to port, green to starboard. Each covers 112.5°, from dead ahead to 22.5° abaft the beam.'],
         ['Sternlight', 'White, 135°, shining aft.'],
         ['Masthead light', 'White, 225°, shining forward. Only for power-driven vessels (including a sailboat motoring). Under 12 m, a power-driven vessel may show an all-round white light instead of the masthead light and sternlight.'],
+        // Rule 25(b); course deck slides 35–36
+        ['Tricolour', 'Red, green and white sectors in one lantern at the top of the mast, with the same arcs as the sidelights and sternlight. A sailing vessel under 20 m may show it instead of the hull sidelights and sternlight, never as well as them, and never with a masthead light. Under sail only: turn it off when the engine goes in gear.'],
+        // Rule 25(c); course deck slide 34. Slide 36 says these may stay on under power; the regulation says sailing only (#166).
+        ['All-round red over green', 'Two all-round (360°) lights at or near the masthead, red above green. Optional for a sailing vessel, in addition to its sidelights and sternlight; never with the tricolour. Sailing vessels only, so they go off under power.'],
         ['Anchor light', 'White, all-round (360°), where it can best be seen.'],
-        ['Unpowered boat under 6 m', 'A small sailboat (under 7 m) or rowboat shows the sailing lights if practicable; if not, it must have a flashlight or lantern showing white light, ready to show in time to prevent a collision.'],
+        // Rule 25(d). Course deck slides 28–29 word this as “a white light visible all round” (#166).
+        ['Unpowered boat under 6 m', 'Canoes, kayaks, rowboats and rowing shells (the course deck says under 6 m), and sailboats under 7 m. They show the sailing lights if practicable; if not, they must have a flashlight or lantern showing white light, ready to show in time to prevent a collision. The course deck’s wording: a white light that shines all round (360°).'],
 ]
 
 /** sectionsC lesson “reading” */

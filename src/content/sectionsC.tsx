@@ -11,8 +11,8 @@ import { fill, glossary, list, mc, multiFrom, num, tf, inLesson } from '../quiz/
 import { coin, pick, sample } from '../lib/random'
 import type { Question } from '../quiz/types'
 import { LIGHT_CASES, lightWrongs } from '../visuals/lightCases'
-import { rowCase, type RowKind } from '../visuals/rightOfWay'
-import { BALLOON, explainBoat, giveWayList, randomFleet, standOnOverAll } from '../visuals/fleet'
+import { DECK4B_CASES, rowCase, type RowCase, type RowKind } from '../visuals/rightOfWay'
+import { BALLOON, explainBoat, FOUR_POWER, giveWayList, randomFleet, standOnOverAll } from '../visuals/fleet'
 import type { FleetScenario } from '../visuals/spec'
 
 /* ============ 7. Navigation lights ============ */
@@ -147,17 +147,26 @@ export const lights: Section = {
 
 /* ============ 8. Rules of the road ============ */
 
+const rowOptions = (c: RowCase) =>
+  c.kind === 'headon'
+    ? ['Both alter course to starboard', 'Both alter course to port', 'Boat A keeps clear; B stands on', 'Boat B keeps clear; A stands on']
+    : [`Boat ${c.answer} keeps clear`, `Boat ${c.answer === 'A' ? 'B' : 'A'} keeps clear`, 'Both alter course to starboard']
+
 const rowQ = (kind?: RowKind) => (): Question => {
   const c = rowCase(kind)
-  const options =
-    c.kind === 'headon'
-      ? ['Both alter course to starboard', 'Both alter course to port', 'Boat A keeps clear; B stands on', 'Boat B keeps clear; A stands on']
-      : [`Boat ${c.answer} keeps clear`, `Boat ${c.answer === 'A' ? 'B' : 'A'} keeps clear`, 'Both alter course to starboard']
-  return { kind: 'mcq', prompt: c.stem, options, answer: 0, explain: c.explain, visual: { type: 'row', scenario: c.scenario } }
+  return { kind: 'mcq', prompt: c.stem, options: rowOptions(c), answer: 0, explain: c.explain, visual: { type: 'row', scenario: c.scenario } }
 }
 
+/** One of the course slides' right-of-way figures (Section IV Part B, slides 11–13) as a fixed question. */
+const deckRowQ = (id: string): Question => {
+  const c = DECK4B_CASES.find(x => x.id === id)!
+  return { kind: 'mcq', key: id, prompt: `${c.source}: ${c.stem}`, options: rowOptions(c), answer: 0, explain: c.explain, visual: { type: 'row', scenario: c.scenario } }
+}
+
+const BALLOON_SETTING = 'All the boats are heading for the balloon at about the same speed; wind from the top. Cream hulls are power-driven (sails down: motoring).'
+
 /** "Boat X gives way to which boats?" on the handout's balloon figure or a random fleet; "No one" is an option for every boat. */
-const fleetQ = (scene: () => FleetScenario, source: string) => (): Question => {
+const fleetQ = (scene: () => FleetScenario, source: string, setting = BALLOON_SETTING, key?: string) => (): Question => {
   const s = scene()
   const b = s.boats[Math.floor(Math.random() * s.boats.length)]
   const gw = giveWayList(b, s.boats)
@@ -166,7 +175,8 @@ const fleetQ = (scene: () => FleetScenario, source: string) => (): Question => {
   const wrong = [...others.filter(o => !correct.includes(o)), ...(gw.length ? ['No one'] : [])]
   return {
     kind: 'multi',
-    prompt: `${source} All the boats are heading for the balloon at about the same speed; wind from the top. Cream hulls are power-driven (sails down: motoring). Boat ${b.label} gives way to which boats? (Select all that apply.)`,
+    key,
+    prompt: `${source} ${setting} Boat ${b.label} gives way to which boats? (Select all that apply.)`,
     options: [...correct, ...wrong],
     answers: correct.map((_, i) => i),
     explain: explainBoat(b, s.boats),
@@ -219,12 +229,15 @@ export const rules: Section = {
           <Callout tone="warn" title="Sail doesn’t always win">
             <p>A sailboat with its engine running is power-driven. Any sailing vessel, and any vessel under 20 m, must not impede a vessel that can only navigate safely inside a narrow channel. And size counts in practice: a freighter can’t stop or turn for you.</p>
           </Callout>
-          <p>Practise on random situations. Wind is from the top of the picture.</p>
+          <p>Practise on the course slides’ figures (slides 11 to 13), then on random situations. Wind is from the top of the picture. After you answer, watch the avoiding action: the give-way boat alters course early and by a lot, and passes astern of the stand-on boat, which holds its course and speed.</p>
           <RowTrainer />
           <p>
             <strong>Several boats at once.</strong> The handout’s exam has a puzzle (Section B, question 1): a scientific balloon lands in the water and eight boats race for it. For each boat, list every boat it must give way to. Work it pair by pair: power-driven gives way to sail (Rule 18); between sailboats, port tack gives way to starboard tack, and on the same tack the windward (upwind) boat gives way (Rule 12); two power-driven boats crossing: the one with the other on its starboard side gives way (Rule 15).
           </p>
           <BalloonPuzzle />
+          <Callout tone="note" title="Course slide 12: a loop">
+            <p>The four power-driven boats on slide 12 have pairwise answers (A gives way to B, B to D, C to A and B, D to A and C), but A, B and D keep clear of each other in a circle. No boat is stand-on over all the others. With three or more boats, don’t count on anyone holding course: act early, make your intentions obvious, and keep a sharp lookout.</p>
+          </Callout>
         </>
       ),
     },
@@ -270,6 +283,33 @@ export const rules: Section = {
         fill('In the handout’s balloon puzzle (8 boats converging on a balloon), which boat is the stand-on vessel over all the others and picks up the balloon first? (Type its letter.)', ['c', 'boat c'], 'Handout answer key: Boat C. It is on starboard tack and the most leeward of the starboard-tack boats, so every sailboat either is on port tack or is to windward of it, and the power-driven boats D and G keep clear of all sail.', 'Boat letter'),
         ...Array.from({ length: 2 }, () => fleetQ(randomFleet, 'A new scene, built the same way as the handout’s balloon puzzle.')),
         standOnQ,
+        deckRowQ('deck4B:s11-headon'),
+        deckRowQ('deck4B:s11-crossing'),
+        deckRowQ('deck4B:s11-overtaking'),
+        deckRowQ('deck4B:s12-powersail'),
+        deckRowQ('deck4B:s13b'),
+        fleetQ(() => FOUR_POWER, 'Course slide 12.', 'Four power-driven boats at about the same speed: C is coming up from dead astern of A on the same course, B and D are crossing ahead.', 'deck4B:s12-four'),
+        {
+          ...mc(
+            'Course slide 12 shows four power-driven boats: A gives way to B, B to D, C to A and B, D to A and C. Which boat is the stand-on vessel over all the others?',
+            'None: A, B and D form a loop, so every boat has someone to keep clear of',
+            ['Boat B, since A and C both give way to it', 'Boat A, since it is in the middle of the group', 'Boat C, since the boats ahead of it must keep clear'],
+            'Pair by pair the answers come from Rule 15 (crossing: keep clear of a boat on your starboard side) and Rule 13 (C is overtaking A). But A keeps clear of B, B of D and D of A: a loop, so no boat can simply hold its course. With several boats, everyone acts early and substantially (Rule 8) and keeps a sharp lookout, ready to act under Rules 2 and 17.',
+            { type: 'fleet', scenario: FOUR_POWER },
+          ),
+          key: 'deck4B:s12-loop',
+        },
+        {
+          ...fill('Course slide 12: which boat must keep clear of both A and B? (Type its letter.)', ['c', 'boat c'], 'Boat C. It is coming up from dead astern of A on the same course, so it is overtaking A and keeps clear (Rule 13); B is on its starboard bow, so it keeps clear of B as well (Rule 15).', 'Boat letter'),
+          key: 'deck4B:s12-c',
+          visual: { type: 'fleet', scenario: FOUR_POWER, focus: 'C' },
+        },
+        { ...fill('Course slide 12: Boat C is coming up from dead astern of Boat A. Under which rule (number) does C keep clear?', ['13', 'rule 13', 'overtaking', 'rule 13 overtaking'], 'Rule 13, overtaking: a vessel coming up from more than 22.5° abaft the other’s beam keeps clear until it is past and clear. It is not a crossing (Rule 15): C sees A dead ahead.', 'Rule number'), key: 'deck4B:s12-rule13' },
+        {
+          ...fill('Course slide 13 (right): wind from the top, both sailboats on starboard tack, B upwind of A. Which boat gives way? (Type its letter.)', ['b', 'boat b'], 'Boat B. On the same tack the windward boat keeps clear of the leeward boat (Rule 12(a)(ii)), and B is the windward one.', 'Boat letter'),
+          key: 'deck4B:s13b-letter',
+          visual: { type: 'row', scenario: DECK4B_CASES.find(c => c.id === 'deck4B:s13b')!.scenario },
+        },
         tf('The give-way rules for crossing, overtaking and sailing vessels (Rules 12 to 18) apply only when vessels are in sight of one another.', true, 'Rule 11: the Section II rules apply to vessels in sight of one another. In restricted visibility, when you can’t see each other, Rule 19 applies instead.'),
         fill('On opposite tacks, the boat on _____ tack keeps clear.', ['port', 'port tack'], 'Rule 12: when two sailing vessels are on opposite tacks, the port-tack boat keeps clear of the starboard-tack boat.'),
         fill('Two sailboats on the same tack are converging. Which one keeps clear: the windward or the leeward boat?', ['windward', 'windward boat', 'the windward boat', 'upwind', 'upwind boat'], 'Rule 12: on the same tack, the windward boat keeps clear of the leeward boat.'),

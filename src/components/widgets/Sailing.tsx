@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { BoatProfile } from '../../visuals/BoatProfile'
 import { PARTS, type Part } from '../../content/parts'
 import { TopBoat, WindArrow } from '../../visuals/TopBoat'
-import { BANDS, NO_GO, bandOf, norm, pointOfSail, tackOf, twa } from '../../visuals/sailing'
+import { BANDS, NO_GO, bandOf, norm, tackOf, twa } from '../../visuals/sailing'
 import { Segmented } from '../ui'
 
 const GROUPS: { value: Part['group'] | 'all'; label: string }[] = [

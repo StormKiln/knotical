@@ -142,6 +142,7 @@ export function LabelView({ q, locked, reveal, onAnswer, initial }: Props) {
                       inputs.current[i] = el
                     }}
                     value={values[i]}
+                    title={values[i] || undefined}
                     disabled={locked}
                     placeholder={locked ? '(blank)' : 'Name'}
                     autoComplete="off"

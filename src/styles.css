@@ -5498,3 +5498,18 @@ strong.starboard {
   margin: 0 auto;
   display: block;
 }
+
+/* ---- Section I parts: directions label diagram (#101) ---- */
+.label-directions {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  margin: 0 auto;
+}
+.ldir-bow {
+  font-family: var(--ui);
+  font-size: 13px;
+  fill: #0f3a5c;
+}
+/* ---- end directions label ---- */

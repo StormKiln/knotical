@@ -2,9 +2,10 @@ import type { Label, LabelPin } from './types'
 import { normalize } from './grade'
 import { pickDistractors } from './helpers'
 import { PARTS, MORE_TERMS, type Part } from '../content/parts'
+import { DIRS, SAIL_TERMS } from '../content/terms'
 import { SYMBOL_INFO } from '../visuals/ChartSymbol'
 import type { ChartSym } from '../visuals/spec'
-import { BOAT_BOUNDS, choosePins } from '../visuals/labelPins'
+import { BOAT_BOUNDS, DIRECTIONS_BOUNDS, choosePins, clash, fits } from '../visuals/labelPins'
 import { POINTS, headingFor } from '../visuals/sailing'
 import { DOCK_LINES, FENDER_DEF } from '../visuals/DockLines'
 import { between, coin, sample, shuffle } from '../lib/random'
@@ -216,3 +217,27 @@ export function labelDock(): Label {
   ]
   return build('dock', 'label:dock', 'Name each numbered line or fitting on the boat lying alongside the dock. (Bow is on the left.)', pins, pool, 'Breast lines run roughly square (about 90°) to the boat and hold it in against the dock. Spring lines run at an angle and cross, stopping the boat moving forward and back along the dock. Fenders are inflated cushions between hull and dock. The ones you missed are listed above.', 3)
 }
+
+/**
+ * Where the six positions sit around the top-view boat of the directions diagram (bow up, boat centred on 0,0,
+ * hull from y = -96 to 96), and which way each pin hangs. Part A slide 9: ahead, forward, amidships, aft, astern,
+ * abeam.
+ */
+export const DIRECTION_PINS: { id: string; accept: string[]; x: number; y: number; dir: 1 | -1 }[] = [
+  { id: 'ahead', accept: ['Ahead', 'dead ahead'], x: 0, y: -172, dir: -1 },
+  { id: 'forward', accept: ['Forward', 'forwards', 'forrard', 'for’ard'], x: 8, y: -58, dir: -1 },
+  { id: 'amidships', accept: ['Amidships', 'midships', 'amidship'], x: -10, y: -2, dir: 1 },
+  { id: 'aft', accept: ['Aft'], x: 10, y: 64, dir: 1 },
+  { id: 'astern', accept: ['Astern', 'dead astern'], x: 0, y: 172, dir: 1 },
+  { id: 'abeam', accept: ['Abeam', 'on the beam', 'abeam to starboard'], x: 140, y: 0, dir: -1 },
+]
+
+/** Label the six positions around the boat (Section I Part A slide 9). Always the same six; the numbering varies. */
+export function labelDirections(): Label {
+  const pins: LabelPin[] = DIRECTION_PINS.map(p => ({ ...p, def: DIRS.find(d => d[0] === p.accept[0])![1] }))
+  const pool: Entry[] = [...SAIL_TERMS.filter(([t]) => ['Port', 'Starboard', 'Windward', 'Leeward'].includes(t)), ['Bow', 'The front (forward) part of the hull.'], ['Stern', 'The back (aft) part of the hull.']]
+  return build('directions', 'label:directions', 'Name each numbered position relative to the boat (seen from above, bow at the top).', pins, pool, 'In the water: ahead (in front), astern (behind) and abeam (out to the side at right angles). On board: forward (towards the bow), amidships (the middle, by the mast and shrouds) and aft (towards the stern). The ones you missed are listed above.', 3)
+}
+
+/** The fixed directions pins must never collide or leave their diagram (checked in tests, used by the diagram). */
+export const directionPinsFit = () => DIRECTION_PINS.every((a, i) => fits(a, a.dir, DIRECTIONS_BOUNDS) && DIRECTION_PINS.slice(i + 1).every(b => !clash(a, b)))

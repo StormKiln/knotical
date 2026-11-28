@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { SECTIONS } from '../content'
-import { labelBoat, labelDeck, labelDock, labelPoints, labelRig, labelRigFront, labelSail, labelSymbols } from './labels'
+import { labelBoat, labelDeck, labelDock, labelPoints, labelRig, labelRigFront, labelSail, labelSymbols, labelWind } from './labels'
+import { SCENE } from '../visuals/windGeometry'
 import { EXAM_LABEL_MARKS, buildExam, buildLessonCheck, isLabelItem, resolve } from './helpers'
 import { LABEL_PASS, answerText, earnedMarks, gradeLabel, isPerfect, labelPassed, marksOf } from './grade'
 import { questionIdIn } from './itemId'
@@ -14,7 +15,7 @@ beforeEach(() => {
   seedRandom()
 })
 
-const gens = { boat: labelBoat, sail: labelSail, rig: labelRig, deck: labelDeck, rigfront: labelRigFront, symbols: labelSymbols, points: labelPoints, dock: labelDock }
+const gens = { boat: labelBoat, sail: labelSail, rig: labelRig, deck: labelDeck, rigfront: labelRigFront, symbols: labelSymbols, points: labelPoints, dock: labelDock, wind: labelWind }
 
 describe('label generators', () => {
   for (const [name, gen] of Object.entries(gens)) {
@@ -22,7 +23,7 @@ describe('label generators', () => {
       for (let i = 0; i < 150; i++) {
         const q = gen()
         expect(problems(q), name).toEqual([])
-        expect(q.pins.length).toBeGreaterThanOrEqual(name === 'points' ? 6 : name === 'dock' ? 5 : 8)
+        expect(q.pins.length).toBeGreaterThanOrEqual(name === 'points' ? 6 : name === 'dock' || name === 'wind' ? 5 : 8)
         expect(q.pins.length).toBeLessThanOrEqual(12)
         const extras = q.bank.length - q.pins.length
         expect(extras).toBeGreaterThanOrEqual(3)
@@ -41,6 +42,15 @@ describe('label generators', () => {
         })
       }
     }
+  })
+
+  it('wind pins never overlap each other and stay inside the picture', () => {
+    const bounds = { x0: 0, y0: 0, x1: SCENE.w, y1: SCENE.h }
+    const placed = labelWind().pins.map(p => ({ x: p.x!, y: p.y!, dir: p.dir! }))
+    placed.forEach((a, j) => {
+      expect(fits(a, a.dir, bounds), JSON.stringify(a)).toBe(true)
+      for (const b of placed.slice(j + 1)) expect(clash(a, b), `${JSON.stringify(a)} vs ${JSON.stringify(b)}`).toBe(false)
+    })
   })
 
   it('boat pins sit where the part is, and sail pins are only sail parts', () => {
@@ -164,7 +174,7 @@ describe('gradeLabel', () => {
 describe('label questions in the course', () => {
   const labelItems = SECTIONS.flatMap(s => s.bank.items.filter(isLabelItem).map(item => ({ s, item })))
   it('every diagram is in a bank, tagged with a lesson that exists', () => {
-    expect(labelItems.map(x => (resolve(x.item) as Label).diagram).sort()).toEqual(['boat', 'deck', 'dock', 'points', 'rig', 'rigfront', 'sail', 'symbols'])
+    expect(labelItems.map(x => (resolve(x.item) as Label).diagram).sort()).toEqual(['boat', 'deck', 'dock', 'points', 'rig', 'rigfront', 'sail', 'symbols', 'wind'])
     for (const { s, item } of labelItems) {
       const q = resolve(item)
       expect(s.lessons.some(l => l.id === q.lesson), `${s.id}/${q.lesson}`).toBe(true)
@@ -188,7 +198,7 @@ describe('label questions in the course', () => {
   it('every variant turns up in exams', () => {
     const seen = new Set<string>()
     for (let i = 0; i < 80; i++) for (const q of buildExam(banks, 40)) if (q.kind === 'label') seen.add(q.diagram)
-    expect(seen).toEqual(new Set(['boat', 'sail', 'rig', 'deck', 'rigfront', 'symbols', 'points', 'dock']))
+    expect(seen).toEqual(new Set(['boat', 'sail', 'rig', 'deck', 'rigfront', 'symbols', 'points', 'dock', 'wind']))
   })
 })
 

@@ -124,7 +124,7 @@ export interface ReviewSummary {
 }
 
 /** The current time, refreshed when the tab regains focus (so a tab left open overnight shows the new day). */
-function useNow(): number {
+export function useNow(): number {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const tick = () => setNow(n => (dayOf(n) === dayOf(Date.now()) ? n : Date.now()))

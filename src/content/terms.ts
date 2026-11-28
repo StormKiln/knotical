@@ -59,9 +59,29 @@ export const SAIL_ALIASES: Record<string, string[]> = {
 export const PFD_CARE: [string, string][] = [
         ['Fit', 'Snug when fastened. Lift it by the shoulders: it shouldn’t ride up past your ears or chin.'],
         ['Inspect', 'Look for rips, tears, broken zips or buckles, and waterlogged or hardened foam. Inflatables: check the cylinder and indicator.'],
-        ['Clean and dry', 'Rinse in fresh water, air-dry away from direct heat, and store somewhere dry and ventilated.'],
+        ['Straps and fastenings', 'Keep straps, buckles and zips clean and working. Tug each strap to check it’s firmly attached and shows no wear.'],
+        ['Clean and dry', 'Wash with mild soap and running water (never dry-clean it), rinse in fresh water, and air-dry it in the open, away from direct heat.'],
+        ['Store', 'Somewhere dry, well ventilated and easy to reach, not buried at the bottom of a locker.'],
         ['Don’t', 'Use it as a fender, cushion or kneeling pad; dry-clean it; or leave it baking in the sun.'],
         ['Replace', 'Anything damaged, altered or that no longer floats you properly.'],
+]
+
+/** sectionsA lesson “tc”: the Transport Canada required items (6–9 m list, with the 9–12 m differences) */
+export const REQUIRED_GEAR: [string, string][] = [
+        ['PFD or lifejacket', 'One approved and of the right size for each person aboard. A ripped or badly worn one no longer counts as approved.'],
+        ['Buoyant heaving line', 'At least 15 m long, to throw to someone in the water. 6–9 m: this or a lifebuoy; 9–12 m: both.'],
+        ['Lifebuoy', 'A life ring attached to a 15 m buoyant line. 6–9 m: this or a heaving line; 9–12 m: both.'],
+        ['Reboarding device', 'A ladder or similar, needed when the freeboard (the climb from the water to the deck) is over 0.5 m.'],
+        ['Manual propelling device', 'A paddle or oars. A 6–9 m boat can carry one instead of the anchor; a 9–12 m boat can’t.'],
+        ['Anchor and rode', 'At least 15 m of rode (6–9 m, or a paddle instead) or 30 m (9–12 m), of rope, chain or cable in any combination.'],
+        ['Bailer or manual bilge pump', 'To get water out without power. Not needed if the boat can’t hold enough water to capsize, or its watertight compartments are sealed and not readily accessible.'],
+        ['Watertight flashlight', 'If the electrics fail, it may be your only way to signal for help.'],
+        ['Flares', 'Six (6–9 m) or twelve (9–12 m) of Type A, B, C or D, no more than 2 (6–9 m) or 6 (9–12 m) of them smoke, within 4 years of manufacture.'],
+        ['Sound-signalling device', 'A horn or whistle, to signal in fog, give manoeuvring signals and call for help.'],
+        ['Navigation lights', 'Required on a 6–9 m boat if it’s out between sunset and sunrise or in poor visibility; always on a 9–12 m boat.'],
+        ['Magnetic compass', 'Not needed on a boat of 8 m or less operating within sight of navigation marks (the handout says navigation lights).'],
+        ['Radar reflector', 'Not needed if the boat is too small or far from radar navigation for one to be practical, or it sails in light traffic, by day and in good conditions.'],
+        ['5BC or 10BC extinguisher', 'One if the boat has a motor, another if it has a fuel-burning stove, heater or fridge: 5BC for 6–9 m, 10BC for 9–12 m.'],
 ]
 
 /** sectionsB lesson “shock” */

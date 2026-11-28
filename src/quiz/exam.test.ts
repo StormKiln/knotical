@@ -34,6 +34,16 @@ describe('mock exam (#104)', () => {
     }
   })
 
+  it('puts the stand-alone compliance notice (label:notice) in the pool at its fair share (#199)', () => {
+    const seen = new Map<string, number>()
+    const DRAWS = 2000
+    for (let i = 0; i < DRAWS; i++) {
+      const d = pickExamLabel(banks)?.diagram
+      if (d) seen.set(d, (seen.get(d) ?? 0) + 1)
+    }
+    expect(seen.get('notice') ?? 0).toBeGreaterThan((DRAWS / seen.size) * 0.6)
+  })
+
   it('puts exactly one label question in a 40-question exam', () => {
     for (let i = 0; i < 8; i++) expect(buildExam(banks, 40).filter(q => q.kind === 'label')).toHaveLength(1)
   })

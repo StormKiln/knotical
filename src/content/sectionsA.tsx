@@ -7,6 +7,8 @@ import { RigExplorer } from '../components/widgets/RigExplorer'
 import { ManoeuvreSteps, TackGybe } from '../components/widgets/TackGybe'
 import { Link } from 'react-router-dom'
 import { EquipmentChecklist } from '../components/widgets/Safety'
+import { KitBuilder } from '../components/widgets/KitBuilder'
+import { PfdCheck } from '../components/widgets/PfdCheck'
 import { PortStarboardDrill, PositionsDrill, TillerDemo } from '../components/widgets/Positions'
 import { FurlerExplorer, FurlExplainer, HeadsailWind, ReefExplorer, SailPartsExplorer, SailPlanExplorer, SheetLeadExplorer } from '../components/widgets/Explainers'
 import { WindExplorer } from '../components/widgets/WindExplorer'
@@ -841,6 +843,7 @@ export const gear: Section = {
         <>
           <p>The Small Vessel Regulations set minimum safety equipment by boat type and length. You’re expected to list it from memory for the boat you sail. Basic Cruising boats are 6–10 m, so most students need the 6–9 m list; a boat over 9 m needs the 9–12 m list.</p>
           <EquipmentChecklist />
+          <KitBuilder />
           <p>Several items on the 6–9 m list come with conditions. <strong>Navigation lights</strong> are only required if you operate between sunset and sunrise or in reduced visibility. A <strong>radar reflector</strong> is for boats under 20 m or built mostly of non-metallic materials, which covers almost every Basic Cruising boat; it can be left off if the boat is too small to fit or use one, or operates away from radar navigation, or sails only in limited traffic, by day and in good conditions, where a reflector isn’t essential to its safety. A <strong>bailer or manual bilge pump</strong> isn’t needed on a boat that can’t hold enough water to capsize, or whose watertight compartments are sealed and not readily accessible.</p>
           <p>
             <strong>Why the watertight flashlight matters:</strong> almost every boat must carry one or flares, and if the electrics fail it may be your only way to signal for help at night. There are four types of approved flare, A to D; the{' '}
@@ -886,6 +889,7 @@ export const gear: Section = {
         <>
           <p>A PFD only works if it fits and floats. Look it over every time you put it on, and test it in the water regularly, as the manufacturer recommends. Transport Canada doesn’t consider a ripped or badly worn device approved.</p>
           <Legend items={PFD_CARE} />
+          <PfdCheck />
           <Callout tone="note" title="Testing buoyancy">
             <p>Check it regularly in a pool, or by wading out from shore. With all straps fastened, wade into chest-deep water, bend your knees and float on your back. The PFD should keep your chin above the water so you can breathe easily. For an inflatable, also follow the manufacturer’s checks.</p>
             <p>Your Section II slides say waist-deep water rather than chest-deep; the idea is the same: bend your knees and see how well it floats you.</p>

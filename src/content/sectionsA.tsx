@@ -239,7 +239,7 @@ export const sailing: Section = {
       title: 'The sailing circle',
       body: (
         <>
-          <p>A boat can’t sail straight into the wind. The area roughly 40–45° either side of the wind is the <strong>no-go zone</strong>; stop there and you’re <strong>in irons</strong>. From close-hauled all the way round to a run, each slice of the circle has a name, and you trim the sails further out the further you turn away from the wind.</p>
+          <p>A boat can’t sail straight into the wind. The area about 45° either side of the wind, roughly a quarter of the circle (about 90° in all), is the <strong>no-go zone</strong>; stop there and you’re <strong>in irons</strong>. Sailing as close to the edge of it as you can, about 40–45° off the wind on a typical cruising boat, is <strong>close-hauled</strong>. From close-hauled all the way round to a run, each slice of the circle has a name, and you trim the sails further out the further you turn away from the wind.</p>
           <PointsOfSailDial />
           <p>
             Which <strong>tack</strong> you’re on depends on which side the wind comes over. Wind over the starboard side: <strong>starboard tack</strong>, with the boom out to port. Wind over the port side: <strong>port tack</strong>, boom out to starboard. On a run, the tack is named for the side opposite the boom.

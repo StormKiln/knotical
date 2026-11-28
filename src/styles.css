@@ -5412,6 +5412,15 @@ strong.starboard {
   }
 }
 
+/* ===== sec1 wind: points of sail dial range (#105) ===== */
+.dial-range {
+  font-family: var(--ui);
+  font-weight: 600;
+  color: var(--ink-2);
+  margin-bottom: 6px;
+}
+/* ===== end sec1 wind (#105) ===== */
+
 /* ---- typed-list question (name the N …) ---- */
 .list-missed {
   margin: 10px 0 0;

@@ -137,7 +137,7 @@ export function labelSymbols(): Label {
 }
 
 const POINT_INFO: Record<string, { names: string[]; def: string }> = {
-  'In irons': { names: ['In irons', 'in irons (no-go zone)', 'no-go zone', 'irons', 'head to wind', 'head to the wind'], def: 'Pointing straight into the wind: the sails flap and there is no drive. About 45° either side of the wind is the no-go zone.' },
+  'In irons': { names: ['In irons', 'in irons (no-go zone)', 'no-go zone', 'irons', 'head to wind', 'head to the wind'], def: 'Pointing straight into the wind: the sails flap and there is no drive. About 45° either side of the wind (roughly a quarter of the circle, 90° in all) is the no-go zone.' },
   'Close-hauled': { names: ['Close-hauled', 'close hauled', 'beating', 'on the wind'], def: 'As close to the wind as the boat will sail, with the sails pulled in hard.' },
   'Close reach': { names: ['Close reach'], def: 'Between close-hauled and a beam reach, with the sails eased a little.' },
   'Beam reach': { names: ['Beam reach'], def: 'The wind comes from straight abeam, at right angles to the boat.' },

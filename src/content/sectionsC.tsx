@@ -6,7 +6,10 @@ import { LightsExplorer, NightIdDrill, RowTrainer, SetYourLights, SoundSignals }
 import { BalloonPuzzle } from '../components/widgets/Fleet'
 import { WindScale, windCategory } from '../components/widgets/Safety'
 import { CapacityPlateFigure } from '../visuals/CapacityPlate'
+import { LicenceCheckFigure } from '../visuals/LicenceCheck'
+import { licenceQ } from './licenceQ'
 import { labelLights, labelNotice, labelPlate } from '../quiz/labels'
+import { capacityQ } from './capacityQ'
 import { fill, glossary, list, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
 import { coin, pick, sample } from '../lib/random'
 import type { Question } from '../quiz/types'
@@ -394,6 +397,7 @@ export const regs: Section = {
               ['How', 'Block characters at least 7.5 cm (3 in) high, in a colour that contrasts with the hull.'],
             ]}
           />
+          <LicenceCheckFigure />
         </>
       ),
     },
@@ -452,6 +456,7 @@ export const regs: Section = {
       ...inLesson('definitions', [
         labelPlate,
         labelNotice,
+        capacityQ,
         ...glossary(VESSEL_TERMS, { noun: 'term', fillable: false, groups: [['Capacity plate', 'Compliance notice', 'Conformity label', 'Recommended gross load capacity', 'Recommended safe limit of engine power']] }),
         // Section IV Part A slides 13–20 and quiz slide 24 Q1 (#198); deck-vs-SVR differences are #194 items 4–7
         list(
@@ -476,6 +481,7 @@ export const regs: Section = {
         tf('After earning Basic Cruising you can apply for the PCOC without another exam.', true, 'The Sail Canada standard says candidates awarded Basic Cruising may apply for a Pleasure Craft Operator Card without any additional examination.'),
       ]),
       ...inLesson('licensing', [
+        licenceQ,
         num('A pleasure craft licence is required when the boat’s engine power is at least how many horsepower?', 10, 'hp', '10 hp (7.5 kW) or more in total, which includes many auxiliary sailboats. From 31 December 2027, sailboats over 6 m will need a licence whatever their engine.', 0),
         num('Licence numbers must be at least how many centimetres high?', 7.5, 'cm', 'Block characters at least 7.5 cm (3 in) high, in a colour that contrasts with the hull.', 0.01),
         num('Since 31 December 2025, how many years is a new or renewed pleasure craft licence valid for?', 5, 'years', 'New, renewed and transferred licences are valid for 5 years, with a $24 fee (indexed to inflation each April).', 0),

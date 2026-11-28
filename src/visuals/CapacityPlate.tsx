@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Segmented } from '../components/ui'
+import { LoadCheck } from './LoadCheck'
 
 /**
  * Two builder's labels, each with the hull serial number stamped on the transom below:
@@ -345,6 +346,7 @@ export function CapacityPlateExplorer() {
   const reduce = useReducedMotion() ?? false
   const [kind, setKind] = useState<PlateKind>('capacity')
   const [focusOf, setFocusOf] = useState<Record<PlateKind, PlateField>>({ capacity: 'plate', notice: 'builder' })
+  const [loading, setLoading] = useState(false)
   const parts = FIGURE_PARTS[kind]
   const focus = focusOf[kind]
   const setFocus = (f: PlateField) => setFocusOf(o => ({ ...o, [kind]: f }))
@@ -376,6 +378,20 @@ export function CapacityPlateExplorer() {
       <motion.p key={`${kind}-${focus}`} className="cap-def" aria-live="polite" initial={reduce ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}>
         <strong>{part.name}.</strong> {part.def}
       </motion.p>
+      {kind === 'capacity' && (
+        <div className="load-wrap">
+          <button type="button" className={`btn load-toggle${loading ? ' on' : ''}`} aria-expanded={loading} onClick={() => setLoading(o => !o)}>
+            {loading ? 'Hide the load check' : 'Load it: can this boat take this load?'}
+          </button>
+          <AnimatePresence initial={false}>
+            {loading && (
+              <motion.div key="load" className="load-open" initial={reduce ? false : { opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={reduce ? undefined : { opacity: 0, height: 0 }} transition={{ duration: 0.3 }}>
+                <LoadCheck onField={f => setFocusOf(o => ({ ...o, capacity: f }))} />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
     </div>
   )
 }

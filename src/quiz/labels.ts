@@ -3,8 +3,8 @@ import { gradeText, normalize } from './grade'
 import { pickDistractors } from './helpers'
 import { DECK_PARTS, PARTS, MORE_TERMS, RIG_FRONT_PARTS, type Part } from '../content/parts'
 import { SYMBOL_INFO } from '../visuals/ChartSymbol'
-import type { ChartSym } from '../visuals/spec'
-import { BOAT_BOUNDS, choosePins, clash, DECK_BOUNDS, DIRECTIONS_BOUNDS, fits, RIG_FRONT_BOUNDS } from '../visuals/labelPins'
+import type { BodyRegion, ChartSym } from '../visuals/spec'
+import { BOAT_BOUNDS, BODY_BOUNDS, BODY_TOP, choosePins, clash, DECK_BOUNDS, DIRECTIONS_BOUNDS, fits, RIG_FRONT_BOUNDS } from '../visuals/labelPins'
 import { SAIL_DIAGRAMS, diagramBounds, type SailDiagramId } from '../visuals/sailGeometry'
 import { FURLER_PARTS, SAIL_PART_TERMS, SHEET_LEAD } from '../content/sails'
 import { POINTS, headingFor } from '../visuals/sailing'
@@ -15,6 +15,7 @@ import { DIRS, SAIL_ALIASES, SAIL_TERMS } from '../content/terms'
 import { NUMBERED_KIT } from '../visuals/SafetyKit'
 import { PLATE_PARTS } from '../visuals/CapacityPlate'
 import { LIGHT_LABEL_PINS } from '../visuals/labelPins'
+import { region } from '../components/widgets/hypothermiaFacts'
 
 /**
  * Generators for label-the-diagram questions, in the handout's exam format (Section A Q1 boat parts, A4 points of
@@ -403,4 +404,37 @@ const LIGHTS_POOL: Entry[] = [
 export function labelLights(): Label {
   const pins: LabelPin[] = LIGHT_LABEL_PINS.map(p => ({ id: p.id, accept: LIGHT_LABEL_NAMES[p.id].accept, def: LIGHT_LABEL_NAMES[p.id].def, x: p.x, y: p.y, dir: p.dir }))
   return build('lights', 'label:lights', 'This power-driven vessel is seen from above. Name the light that shines over each numbered arc.', pins, LIGHTS_POOL, 'Port sidelight (red, 112.5°), starboard sidelight (green, 112.5°), sternlight (white, 135°) and masthead light (white, 225°, forward). Sidelights and sternlight make the full circle; the masthead light covers the same arc as both sidelights together.', 3)
+}
+
+/* ---------- Section III Part A: the heat-loss areas on the body figure (#176) ---------- */
+
+/** How the body figure's units map into the stage: it is drawn 440 high (420 units), centred across. */
+export const BODY_SCALE = (BODY_BOUNDS.y1 - BODY_TOP) / 420
+export const bodyToStage = (x: number, y: number) => ({ x: Math.round((BODY_BOUNDS.x1 - 240 * BODY_SCALE) / 2 + x * BODY_SCALE), y: Math.round(BODY_TOP + y * BODY_SCALE) })
+
+/** Six areas, each pinned at a fixed spot on the figure: the three main heat-loss areas, the core, and the limbs. */
+const BODY_PINS: { id: BodyRegion; at: [number, number]; dir: 1 | -1; accept: string[] }[] = [
+  { id: 'head', at: [120, 40], dir: -1, accept: ['Head', 'head and neck', 'neck', 'the head'] },
+  { id: 'armpits', at: [151, 126], dir: -1, accept: ['Armpits and sides of chest', 'armpits', 'armpit', 'underarms', 'underarm', 'sides of chest', 'sides of the chest', 'armpits and sides of the chest', 'side of chest'] },
+  { id: 'chest', at: [120, 150], dir: 1, accept: ['Chest', 'centre of the chest', 'center of the chest', 'core', 'torso', 'heart'] },
+  { id: 'groin', at: [120, 238], dir: 1, accept: ['Groin', 'groin area', 'crotch'] },
+  { id: 'arms', at: [56, 228], dir: -1, accept: ['Arms and hands', 'arms', 'arm', 'hands', 'forearm', 'forearms', 'lower arm'] },
+  { id: 'legs', at: [97, 372], dir: -1, accept: ['Legs and feet', 'legs', 'leg', 'feet', 'lower leg', 'lower legs', 'shins'] },
+]
+
+const BODY_POOL: Entry[] = [
+  ['Back', 'The back of the torso.'],
+  ['Shoulders', 'Where the arms join the torso.'],
+  ['Stomach', 'The belly, below the chest.'],
+  ['Knees', 'The joints in the middle of the legs.'],
+  ['Wrists', 'Where the hands join the arms.'],
+]
+
+/** Where the body pins sit on the label stage. */
+export const bodyPinsPlaced = () => BODY_PINS.map(p => ({ id: p.id, ...bodyToStage(...p.at), dir: p.dir }))
+
+/** Name the six numbered areas of the body: the heat-loss areas, the core and the limbs (Section III Part A slide 7). */
+export function labelBody(): Label {
+  const pins: LabelPin[] = BODY_PINS.map(p => ({ id: p.id, accept: p.accept, def: region(p.id).explore, ...bodyToStage(...p.at), dir: p.dir }))
+  return build('body', 'label:body', 'Name each numbered area of the body. Three of them are the main areas of heat loss in your course materials.', pins, BODY_POOL, 'The main areas of heat loss: the groin and the armpits and sides of the chest (the handout’s exam answer), and the head (your Section III slides). The chest is the core you protect and rewarm; the arms and legs cool first but are never where you put heat. The ones you missed are listed above.', 3)
 }

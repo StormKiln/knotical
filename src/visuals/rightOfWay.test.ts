@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { DECK4B_CASES, DECK4B_SLIDE13A, rowCase, type RowCase, type RowKind } from './rightOfWay'
+import { DECK4B_CASES, DECK4B_SLIDE13A, HELM_CASES, rowCase, type RowCase, type RowKind } from './rightOfWay'
+import { bearingChange, bearingSeries } from './bearing'
 import { avoidingAction, closest, crossesAstern, relativeBearing } from './avoid'
 import { NO_GO, tackOf, twa } from './sailing'
 
@@ -113,5 +114,48 @@ describe('avoiding action (the trainer’s give-way track)', () => {
     const c = DECK4B_CASES.find(x => x.id === 'deck4B:s11-crossing')!
     const g = avoidingAction(c).tracks.A
     expect(g[12].heading - g[0].heading).toBeGreaterThan(20)
+  })
+})
+
+describe('helm cases (course slides 14–16)', () => {
+  const helm = (id: string) => HELM_CASES.find(c => c.id === id)!
+  const pair = (id: string) => {
+    const c = helm(id)
+    const you = c.scenario.boats.find(b => b.label === c.scenario.you)!
+    const other = c.scenario.boats.find(b => b !== you)!
+    return { c, you, other }
+  }
+
+  it('every helm case is on a steady bearing with the range closing, the other boat forward of your beam', () => {
+    for (const c of HELM_CASES) {
+      const [you, other] = [c.scenario.boats.find(b => b.label === c.scenario.you)!, c.scenario.boats.find(b => b.label !== c.scenario.you)!]
+      const s = bearingSeries({ ...you, speed: 1 }, { ...other, speed: 1 }, 90, 10)
+      for (const x of s) expect(Math.abs(bearingChange(s[0].bearing, x.bearing)), c.id).toBeLessThan(1)
+      expect(s[s.length - 1].range).toBeLessThan(s[0].range / 2)
+      expect(s[0].relative < 112.5 || s[0].relative > 247.5, c.id).toBe(true)
+      for (const b of c.scenario.boats) expect(twa(b.heading)).toBeGreaterThanOrEqual(NO_GO)
+    }
+  })
+
+  it('slide 14: same tack, you to windward: give way', () => {
+    const { c, you, other } = pair('deck4B:helm-windward')
+    expect(tackOf(you.heading)).toBe(tackOf(other.heading))
+    expect(you.y).toBeLessThan(other.y - 40)
+    expect(c.answer).toBe('give way')
+  })
+
+  it('slide 15: you on starboard tack, the other on port tack: stand on', () => {
+    const { c, you, other } = pair('deck4B:helm-starboard')
+    expect(tackOf(you.heading)).toBe('starboard')
+    expect(tackOf(other.heading)).toBe('port')
+    expect(c.answer).toBe('stand on')
+  })
+
+  it('slide 16: you on port tack, the other to windward with its tack hidden: keep clear (Rule 12(a)(iii))', () => {
+    const { c, you, other } = pair('deck4B:helm-unsure')
+    expect(tackOf(you.heading)).toBe('port')
+    expect(other.y).toBeLessThan(you.y - 40)
+    expect(c.scenario.unsure).toBe(other.label)
+    expect(c.answer).toBe('give way')
   })
 })

@@ -3,6 +3,7 @@ import { meta } from './meta'
 import { ACTS, GIVE_WAY, LIGHT_TERMS, READING_LIGHTS, REG_TERMS, RULE_TERMS, VESSEL_TERMS, WEATHER_HAZARDS, WIND_WORDS } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { LightsExplorer, NightIdDrill, RowTrainer, SetYourLights, SoundSignals } from '../components/widgets/Rules'
+import { SteadyBearing } from '../components/widgets/Bearing'
 import { BalloonPuzzle } from '../components/widgets/Fleet'
 import { WindScale, windCategory } from '../components/widgets/Safety'
 import { CapacityPlateFigure } from '../visuals/CapacityPlate'
@@ -11,7 +12,7 @@ import { fill, glossary, list, mc, multiFrom, num, tf, inLesson } from '../quiz/
 import { coin, pick, sample } from '../lib/random'
 import type { Question } from '../quiz/types'
 import { LIGHT_CASES, lightWrongs } from '../visuals/lightCases'
-import { DECK4B_CASES, rowCase, type RowCase, type RowKind } from '../visuals/rightOfWay'
+import { DECK4B_CASES, HELM_CASES, rowCase, type HelmCase, type RowCase, type RowKind } from '../visuals/rightOfWay'
 import { BALLOON, explainBoat, FOUR_POWER, giveWayList, randomFleet, standOnOverAll } from '../visuals/fleet'
 import type { FleetScenario } from '../visuals/spec'
 
@@ -163,6 +164,34 @@ const deckRowQ = (id: string): Question => {
   return { kind: 'mcq', key: id, prompt: `${c.source}: ${c.stem}`, options: rowOptions(c), answer: 0, explain: c.explain, visual: { type: 'row', scenario: c.scenario } }
 }
 
+/** "You are at the helm" (course slides 14–16): stand on or give way, and which rule, in one choice. */
+const HELM_Q: Record<string, { correct: string; wrong: string[]; explain: string; extra?: string }> = {
+  'deck4B:helm-windward': {
+    correct: 'Give way: on the same tack, the windward boat keeps clear (Rule 12)',
+    wrong: ['Stand on: on the same tack, the windward boat holds its course (Rule 12)', 'Stand on: B is on port tack, so B keeps clear (Rule 12)', 'Give way: you are on port tack (Rule 12)'],
+    explain: 'Give way. Both boats have the wind over their starboard side (same tack) and you are upwind of B, so you are the windward boat and keep clear (Rule 12(a)(ii)). The steady bearing means risk of collision exists (Rule 7): act early and obviously, for example bear away and pass astern of B.',
+  },
+  'deck4B:helm-starboard': {
+    correct: 'Stand on: B is on port tack, so B keeps clear (Rule 12)',
+    wrong: ['Give way: B is to leeward of you, so you keep clear (Rule 12)', 'Give way: on a steady bearing both boats alter to starboard (Rule 14)', 'Stand on: you are to windward of B (Rule 12)'],
+    explain: 'Stand on. You are on starboard tack and B is on port tack, so B keeps clear (Rule 12(a)(i)). As the stand-on vessel you hold your course and speed (Rule 17): you may act once it is clear B isn’t keeping clear, and you must act if a collision can no longer be avoided by B alone.',
+  },
+  'deck4B:helm-unsure': {
+    extra: ' You can’t tell which tack B is on.',
+    correct: 'Give way: on port tack, keep clear of a boat to windward whose tack you can’t tell (Rule 12)',
+    wrong: ['Stand on: B is downwind of you, so it keeps clear (Rule 12)', 'Stand on: a boat running before the wind always keeps clear (Rule 12)', 'Both alter course to starboard and pass port to port (Rule 14)'],
+    explain: 'Give way. You are on port tack and B is to windward; when a port-tack boat can’t tell which tack a boat to windward is on, it keeps out of the way (Rule 12(a)(iii)). In doubt, assume risk of collision exists (Rule 7(a)). Note: course slide 16 says to hold course and speed until you can tell the other boat’s tack. That is only safe when you are on starboard tack (then B keeps clear whichever tack it is on); on port tack, the Collision Regulations say keep clear.',
+  },
+}
+
+const helmQ = (c: HelmCase): Question => {
+  const q = HELM_Q[c.id]
+  return {
+    ...mc(`${c.source}: you are at the helm of Boat A (outlined). Boat B is approaching on a steady bearing; wind from the top.${q.extra ?? ''} Are you the stand-on or the give-way vessel, and why?`, q.correct, q.wrong, q.explain, { type: 'row', scenario: c.scenario }),
+    key: c.id,
+  }
+}
+
 const BALLOON_SETTING = 'All the boats are heading for the balloon at about the same speed; wind from the top. Cream hulls are power-driven (sails down: motoring).'
 
 /** "Boat X gives way to which boats?" on the handout's balloon figure or a random fleet; "No one" is an option for every boat. */
@@ -211,6 +240,13 @@ export const rules: Section = {
           <Callout tone="note" title="Checking risk of collision">
             <p>Line the other boat up against a stanchion or a fixed point on your boat (or take a compass bearing). If it stays put while the range closes, you’re on a collision course. Big ships close fast: take action early.</p>
           </Callout>
+          <p>
+            <strong>Lookout (Rules 5 and 7):</strong> keep a proper lookout at all times, by sight and hearing and by every other means available, including radar if you have it and it works. Watch the bearing below: on a collision course the other boat stays put against your stanchion and just gets bigger.
+          </p>
+          <SteadyBearing />
+          <p>
+            <strong>Big ships.</strong> The course slides say small craft are responsible for keeping clear of large commercial vessels. The Collision Regulations put it more precisely: a sailing vessel, or any vessel under 20 m, must not <em>impede</em> a vessel that can only navigate safely inside a narrow channel or that is following a traffic lane (Rules 9 and 10). In open water the usual rules apply (power gives way to sail), but a ship can’t stop or turn quickly, may not see you, and good seamanship (Rule 2) says keep well clear early.
+          </p>
           <p>
             <strong>Safe speed</strong> depends on: visibility; traffic density; how quickly your boat can stop and turn; background lights at night; wind, waves, current and nearby hazards; and your draft compared with the depth available.
           </p>
@@ -283,6 +319,7 @@ export const rules: Section = {
         fill('In the handout’s balloon puzzle (8 boats converging on a balloon), which boat is the stand-on vessel over all the others and picks up the balloon first? (Type its letter.)', ['c', 'boat c'], 'Handout answer key: Boat C. It is on starboard tack and the most leeward of the starboard-tack boats, so every sailboat either is on port tack or is to windward of it, and the power-driven boats D and G keep clear of all sail.', 'Boat letter'),
         ...Array.from({ length: 2 }, () => fleetQ(randomFleet, 'A new scene, built the same way as the handout’s balloon puzzle.')),
         standOnQ,
+        ...HELM_CASES.map(helmQ),
         deckRowQ('deck4B:s11-headon'),
         deckRowQ('deck4B:s11-crossing'),
         deckRowQ('deck4B:s11-overtaking'),

@@ -7,7 +7,7 @@ import { EquipmentChecklist } from '../components/widgets/Safety'
 import { PARTS, MORE_TERMS } from './parts'
 import { FURLER_PARTS, HANKED_VS_FURLING, HEADSAILS, MAINSAIL_FITTINGS, REEF_DEFINITION, REEF_TIGHTNESS, RIGS, SAIL_CATEGORIES, SAIL_CATEGORY_ANSWERS, SAIL_PART_ALIASES, SAIL_PART_GROUPS, SAIL_PART_LESSON, SAIL_PART_TERMS, SHEET_LEAD } from './sails'
 import { fill, glossary, list, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
-import { labelBoat, labelPoints, labelSail } from '../quiz/labels'
+import { labelBoat, labelPoints, labelRig, labelSail } from '../quiz/labels'
 import { pick, sample, coin } from '../lib/random'
 import type { BankItem, Question } from '../quiz/types'
 import { POINTS, headingFor, norm, pointOfSail, tackOf, twa } from '../visuals/sailing'
@@ -177,6 +177,7 @@ export const parts: Section = {
       ...inLesson('explore', Array.from({ length: 24 }, () => hotspot)),
       ...inLesson('explore', [labelBoat]),
       ...inLesson('sails', [labelSail]),
+      ...inLesson('rigging', [labelRig]),
       ...(() => {
         const items = glossary(PART_TERMS, {
           noun: 'part',
@@ -192,6 +193,9 @@ export const parts: Section = {
             ['Hull', 'Keel'],
             ['Pintle', 'Gudgeon'],
             ...SAIL_PART_GROUPS,
+            ['Telltales', 'Shroud telltales'],
+            ['Stern', 'Transom'],
+            ['Deck', 'Foredeck', 'Toe rail'],
           ],
           aliases: SAIL_PART_ALIASES,
         })

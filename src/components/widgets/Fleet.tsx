@@ -1,15 +1,19 @@
 import { useState } from 'react'
 import { FleetView } from '../../visuals/FleetView'
-import { BALLOON, explainBoat, giveWayList, randomFleet } from '../../visuals/fleet'
+import { BALLOON, explainBoat, FOUR_POWER, giveWayList, randomFleet } from '../../visuals/fleet'
 import type { FleetScenario } from '../../visuals/spec'
 import { Segmented } from '../ui'
 
+type FleetMode = 'handout' | 'deck12' | 'random'
+const SCENE: Record<FleetMode, () => FleetScenario> = { handout: () => BALLOON, deck12: () => FOUR_POWER, random: randomFleet }
+
 /**
  * The handout's balloon puzzle (Section B Q1) as an exercise: pick a boat, tick every boat it must give way to,
- * then check. "Random" swaps in a fresh 4–5 boat scene.
+ * then check. "Course slide 12" is the Section IV Part B deck's four power-driven boats; "Random" swaps in a fresh
+ * 4–5 boat scene.
  */
 export function BalloonPuzzle() {
-  const [mode, setMode] = useState<'handout' | 'random'>('handout')
+  const [mode, setMode] = useState<FleetMode>('handout')
   const [scene, setScene] = useState<FleetScenario>(BALLOON)
   const [boat, setBoat] = useState(BALLOON.boats[0].label)
   const [ticked, setTicked] = useState<Set<string>>(new Set())
@@ -42,15 +46,20 @@ export function BalloonPuzzle() {
           value={mode}
           onChange={v => {
             setMode(v)
-            reset(v === 'handout' ? BALLOON : randomFleet())
+            reset(SCENE[v]())
           }}
           options={[
             { value: 'handout', label: 'Handout figure (8 boats)' },
+            { value: 'deck12', label: 'Course slide 12' },
             { value: 'random', label: 'Random scene' },
           ]}
         />
       </div>
-      <p className="widget-sub">All the boats are heading for the balloon at about the same speed. Wind is from the top. Cream hulls are power-driven: D-style powerboats, and sailboats with their engine running (sails down).</p>
+      {mode === 'deck12' ? (
+        <p className="widget-sub">Four power-driven boats at about the same speed. A and C are heading the same way, C coming up from dead astern of A. B and D are ahead of them, crossing.</p>
+      ) : (
+        <p className="widget-sub">All the boats are heading for the balloon at about the same speed. Wind is from the top. Cream hulls are power-driven: D-style powerboats, and sailboats with their engine running (sails down).</p>
+      )}
       <FleetView scenario={scene} focus={boat} />
       <p className="widget-sub">You are the skipper of:</p>
       <div className="chips" role="group" aria-label="Choose your boat">
@@ -88,6 +97,11 @@ export function BalloonPuzzle() {
         </div>
       )}
       {mode === 'handout' && checked && <p className="widget-note">Handout answer key (p. 39): Boat C gives way to no one. It is the stand-on vessel over all the others and gets to the balloon first.</p>}
+      {mode === 'deck12' && checked && (
+        <p className="widget-note">
+          Course answers (slide 12): A gives way to B, B to D, C to A and B, D to A and C. Look at A, B and D: A keeps clear of B, B of D, and D of A. It is a loop, so no boat is stand-on over all the others. Each pair still follows Rules 13 and 15, but with three or more boats everyone acts early and keeps a sharp lookout (Rules 2, 8 and 17).
+        </p>
+      )}
     </div>
   )
 }

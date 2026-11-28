@@ -65,6 +65,8 @@ export interface FleetBoat {
 }
 export interface FleetScenario {
   boats: FleetBoat[]
+  /** what the boats converge on: the handout's balloon (default) or nothing (the deck's four-boat figure) */
+  centre?: 'balloon' | 'none'
 }
 
 export type VisualSpec =

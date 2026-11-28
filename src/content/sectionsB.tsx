@@ -1,6 +1,6 @@
 import type { Section } from './types'
 import { meta } from './meta'
-import { COLD_SHOCK, CO_POISONING, FIRE_SOURCES, FLARE_TYPES, HYPOTHERMIA } from './terms'
+import { COLD_SHOCK, COLD_SURVIVAL, CO_POISONING, FIRE_SOURCES, FLARE_TYPES, HYPOTHERMIA } from './terms'
 import { Callout, Legend, Recall, Steps, Figure } from '../components/ui'
 import { ColdWaterTimeline } from '../components/widgets/Safety'
 import { FlareTypesFigure } from '../visuals/SafetyKit'
@@ -25,6 +25,20 @@ export const cold: Section = {
           <Callout tone="warn" title="What actually improves survival">
             <p>Wear your PFD: it holds you up through the gasp reflex. Then get your breathing under control, get out or onto something as fast as possible (even a capsized hull), and don’t swim unless rescue is very close. Swimming pumps cold water past your skin.</p>
           </Callout>
+          <p>
+            <strong>Why water is so dangerous:</strong> water draws heat out of your body far faster than air at the same temperature, so a lake at 15 °C cools you much faster than a 15 °C day. How long you last depends on your clothing, how much you move, your body size and body fat, your age and health, any injury, and your will to live.
+          </p>
+          <p>
+            <strong>Control your breathing:</strong> the first shock usually makes you over-breathe (hyperventilate). You can breathe in water, and over-breathing blows off so much carbon dioxide that you can faint, and then drown. It passes within about a minute, so keep calm, keep your face out of the water and slow your breathing down deliberately.
+          </p>
+          <Recall
+            title="Seven steps to survive in cold water (Section III slides)"
+            items={['Keep calm and control your breathing. Don’t panic.', 'Keep your clothes, hat and shoes on.', 'Stay as still as you can. Don’t swim.', 'Float in the HELP position.', 'Get out of the water if you can, even partly.', 'No PFD? Tread water.', 'Small boat capsized? Stay with the boat.']}
+          />
+          <Legend items={COLD_SURVIVAL} />
+          <Callout tone="note" title="Treading water: the slides and current advice">
+            <p>Your Section III slides say that without a PFD the best you can do is tread water; that’s the course answer. The same slides point out it cools you about 35% faster than holding still in a PFD, so current Lifesaving Society advice is to grab anything that floats, or float still on your back, and move as little as you can. Either way, the real lesson is to wear the PFD.</p>
+          </Callout>
         </>
       ),
     },
@@ -33,23 +47,42 @@ export const cold: Section = {
       title: 'Hypothermia',
       body: (
         <>
-          <p>Hypothermia is the body’s core temperature dropping below normal. It can creep up on a long cold, wet sail as well as after a swim.</p>
+          <p>Hypothermia is the body’s core temperature dropping below normal. It’s a very real hazard on Canadian waters, and you don’t have to fall in to get it: being damp from rain or spray, or sweating from hard work and then sitting still in the wind, can do it on a long cold sail. A good skipper watches for it and prevents it rather than reacting once it’s happened.</p>
           <HypothermiaBody />
           <Legend items={HYPOTHERMIA} />
           <p>
             <strong>Prevention:</strong> dress in layers with a windproof, waterproof shell; wear a hat; stay dry; eat and drink; and wear a PFD (it insulates your core). Watch your crew: people rarely notice their own hypothermia.
           </p>
+          <Recall
+            title="Six ways to prevent hypothermia (Section III slides)"
+            items={['Carry enough spare clothing for the worst conditions you expect.', 'Keep dry: wet clothing loses heat much faster.', 'Eat well and have hot drinks, never alcohol.', 'Watch yourself and your crew for the early signs.', 'Wear your safety harness when working on deck is hazardous.', 'Wear your PFD: it keeps you warmer, and higher in the water if you go in.']}
+          />
+          <h3>Mild hypothermia</h3>
           <p>
-            <strong>Treating mild hypothermia:</strong> get them out of the wind, swap wet clothes for dry, wrap them up, and warm the core (heat packs or body contact at chest, armpits and groin). Warm, sweet, non-alcoholic drinks are fine if they’re fully alert.
+            <strong>Signs:</strong> uncontrollable shivering and an intense feeling of cold, numb hands and feet, clumsiness and loss of coordination, fatigue and weakness, and judgement that may be impaired (so they may insist they’re fine).
           </p>
           <p>
-            <strong>Treating severe hypothermia:</strong> handle very gently and keep them lying flat. Insulate and warm only the core. Call for medical help immediately (Mayday or Pan-Pan). Be ready to start CPR.
+            <strong>Treatment</strong> (they’re conscious and talking clearly): get them out of the wind, gently, into the cabin if you have one. Take off the wet clothes, handling them gently, and put on dry layers, with a hat and scarf to cover the head and neck. Wrap them up and warm the core: heat packs or lukewarm objects (your slides give <strong>40–45 °C</strong>, 110–120 °F) at the chest, armpits and groin, or body contact. Give a warm, sweet, non-alcoholic drink, such as milk or soup, and a sweet, high-energy snack once they’re fully alert.
           </p>
           <Callout tone="exam" title="Three things NOT to do">
             <p>Don’t warm the arms and legs. Don’t give alcohol. Don’t massage or handle them roughly. Warming or rubbing the limbs sends cold blood from them back to the core, and alcohol opens up blood vessels in the skin so the body loses heat faster.</p>
+            <p>Your Section III slides put the don’ts as: <strong>don’t jolt</strong> them (it can upset the heart), <strong>don’t rub the skin</strong> (it causes <strong>afterdrop</strong> and can damage the skin and nerves), <strong>no hot caffeinated drinks</strong> (coffee, tea or cocoa), and <strong>no alcohol</strong>. Either set is a good answer; the handout’s three are the exam key.</p>
           </Callout>
           <p>
-            <strong>In cold water with a PFD:</strong> stay as still as you can, keep your clothes on (they trap water that warms up), and adopt the <strong>HELP</strong> position (Heat Escape Lessening Posture: knees drawn up to your chest, legs together, arms crossed tightly over your chest). With others, <strong>huddle</strong> together, chests touching, to share heat and be easier to spot.
+            <strong>Afterdrop</strong> is the core temperature carrying on falling after the person is out of the water, as cold blood from the skin and limbs flows back to the core. Rubbing the skin or warming the limbs makes it worse, which is why you warm only the core.
+          </p>
+          <h3>Severe hypothermia</h3>
+          <p>
+            Severe hypothermia is life-threatening and has to be dealt with quickly. <strong>Signs:</strong> shivering slows or stops; the person becomes stiff, apathetic, exhausted and drowsy, with slurred speech and clouded consciousness, then unconscious. They may <strong>appear dead</strong>: little or no breathing, dilated pupils, cold, waxy skin. Don’t give up on them; start care anyway.
+          </p>
+          <p>
+            <strong>Treatment:</strong> handle very gently and keep them lying flat. Remove wet clothing gently and wrap the torso in a sleeping bag or blankets (a hypothermia wrap), then warm only the core with warm objects (40–45 °C) at the chest, armpits and groin. Call the Coast Guard on the VHF (Mayday or Pan-Pan) and head for the nearest medical aid. Give rescue breathing if they aren’t breathing, and CPR if the heart has stopped.
+          </p>
+          <Callout tone="note" title="Two older methods in your slides">
+            <p>Your Section III slides (from 2014) also suggest wrapping the casualty, unclothed, together with another unclothed person, and directing steam from a kettle under a makeshift hood over the head. Current Lifesaving Society and Red Cross advice no longer recommends steam (it can scald) and treats body-to-body warming as a fallback when there’s nothing better. Current advice is also simply warm, sweet, non-alcoholic drinks for a fully alert person, without a caffeine rule. Know the slides’ points for the course, and use the current methods on the water.</p>
+          </Callout>
+          <p>
+            <strong>In cold water with a PFD:</strong> stay as still as you can, keep your clothes on (they insulate, the water trapped next to your skin warms up, and air trapped in them helps you float; do your PFD up snugly), and adopt the <strong>HELP</strong> position (Heat Escape Lessening Posture: knees drawn up to your chest, legs together, arms crossed tightly over your chest). Your slides add the detail: elbows tight to your sides, thighs together, lower legs crossed, and your head out of the water. With others, <strong>huddle</strong> together, chests touching, to share heat and be easier to spot.
           </p>
           <ColdWaterPositions />
         </>

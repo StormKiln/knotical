@@ -1,7 +1,8 @@
 /**
  * Facts behind the hypothermia widgets. Sources: the course handout's exam key (heat-loss areas: groin,
  * armpits and sides of the chest; what not to do; how to increase survival time in cold water) and
- * Transport Canada / Lifesaving Society guidance (HELP, huddle, core-only rewarming).
+ * Transport Canada / Lifesaving Society guidance (HELP, huddle, core-only rewarming). Points marked “Course deck” come from
+ * the Section III Part A slides (7–12) and are not in the handout key.
  */
 import type { BodyRegion, Posture } from '../../visuals/spec'
 export type { Posture }
@@ -123,25 +124,25 @@ export const STAGES: Record<Stage, { name: string; signs: string[]; care: { titl
     says: 'Lovely breeze!',
     care: {
       title: 'Prevent it',
-      steps: ['Dress in layers under a windproof, waterproof shell', 'Wear a hat', 'Stay dry, eat and drink', 'Wear your PFD: it insulates your core', 'Watch your crew: people rarely notice their own hypothermia'],
+      steps: ['Dress in layers under a windproof, waterproof shell, and carry spare clothing', 'Wear a hat', 'Stay dry, eat well, have hot non-alcoholic drinks', 'Wear your PFD: it insulates your core', 'Clip on your harness when deck work is hazardous', 'Watch your crew: people rarely notice their own hypothermia'],
     },
   },
   mild: {
     name: 'Mild hypothermia',
-    signs: ['Shivering', 'Numb hands and feet', 'Clumsiness', 'Pale, cold skin'],
+    signs: ['Shivering', 'Numb hands and feet', 'Clumsiness', 'Pale, cold skin', 'Course deck: intense cold, impaired judgement, fatigue and weakness'],
     says: 'I’m f-fine, my h-hands are just numb…',
     care: {
       title: 'Treat mild hypothermia',
-      steps: ['Get them out of the wind', 'Swap wet clothes for dry, and wrap them up', 'Warm the core: chest, armpits and groin', 'Warm, sweet, non-alcoholic drinks if fully alert', 'Don’t warm the arms and legs, give alcohol, or massage or handle roughly'],
+      steps: ['Get them out of the wind, gently', 'Swap wet clothes for dry, add a hat and scarf, and wrap them up', 'Warm the core: chest, armpits and groin (lukewarm objects, 40–45 °C)', 'Warm, sweet, non-alcoholic drinks and a high-energy snack if fully alert', 'Don’t warm the arms and legs, give alcohol, or massage or handle roughly'],
     },
   },
   severe: {
     name: 'Moderate to severe hypothermia',
-    signs: ['Shivering slows or stops', 'Confusion and slurred speech', 'Drowsiness', 'Weak, slow pulse and breathing', 'Then unconsciousness'],
+    signs: ['Shivering slows or stops', 'Confusion and slurred speech', 'Drowsiness, apathy, exhaustion', 'Weak, slow pulse and breathing', 'Then unconsciousness', 'Course deck: may appear dead (dilated pupils, cold waxy skin)'],
     says: 'wh…whr’re we…',
     care: {
       title: 'Treat severe hypothermia',
-      steps: ['Handle very gently and keep them lying flat', 'Insulate, and warm only the core', 'Call for medical help now (Mayday or Pan-Pan)', 'Be ready to start CPR'],
+      steps: ['Handle very gently and keep them lying flat', 'Insulate, and warm only the core', 'Call the Coast Guard on the VHF now (Mayday or Pan-Pan)', 'Head for the nearest medical aid', 'Give rescue breathing if they aren’t breathing', 'Be ready to start CPR'],
     },
   },
 }

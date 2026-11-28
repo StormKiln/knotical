@@ -970,7 +970,7 @@ strong.starboard {
   position: absolute;
   left: 12px;
   top: 12px;
-  max-width: min(330px, 60%);
+  max-width: min(330px, 46%);
   background: rgba(255, 255, 255, 0.95);
   border: 1px solid var(--line);
   border-left: 4px solid var(--magenta);
@@ -978,6 +978,16 @@ strong.starboard {
   padding: 10px 14px;
   font-size: 16px;
   box-shadow: 0 6px 20px rgba(15, 58, 92, 0.12);
+}
+.anatomy-card[data-corner='tr'],
+.anatomy-card[data-corner='br'] {
+  left: auto;
+  right: 12px;
+}
+.anatomy-card[data-corner='bl'],
+.anatomy-card[data-corner='br'] {
+  top: auto;
+  bottom: 12px;
 }
 .anatomy-card p {
   margin: 0;
@@ -2266,5 +2276,30 @@ strong.starboard {
   }
   .buoy-light {
     opacity: 1 !important;
+  }
+}
+
+/* route loading fallback */
+.route-loading {
+  display: grid;
+  place-items: center;
+  min-height: 50vh;
+}
+.route-loading span {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid var(--line);
+  border-top-color: var(--magenta);
+  animation: route-spin 0.8s linear infinite;
+}
+@keyframes route-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-loading span {
+    animation-duration: 3s;
   }
 }

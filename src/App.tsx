@@ -1,7 +1,21 @@
-import { HashRouter, Link, NavLink, Route, Routes } from 'react-router-dom'
-import { ExamPage, Home, NotFound, QuizPage, SectionPage } from './pages'
-import { SECTIONS } from './content'
+import { Suspense, lazy, useLayoutEffect } from 'react'
+import { HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { Home, NotFound } from './pages'
+import { SECTION_META as SECTIONS } from './content/meta'
 import { PASS, useProgress } from './lib/progress'
+
+const SectionPage = lazy(() => import('./pages-section'))
+const QuizPage = lazy(() => import('./pages-quiz').then(m => ({ default: m.QuizPage })))
+const ExamPage = lazy(() => import('./pages-quiz').then(m => ({ default: m.ExamPage })))
+
+/** Every route change starts at the top. In-page lesson jumps don't change the route, so they are unaffected. */
+function ScrollToTop() {
+  const { pathname } = useLocation()
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [pathname])
+  return null
+}
 
 function Header() {
   const p = useProgress()
@@ -39,8 +53,10 @@ export default function App() {
       }}>
         Skip to content
       </a>
+      <ScrollToTop />
       <Header />
       <main id="main" tabIndex={-1}>
+        <Suspense fallback={<div className="route-loading" role="status" aria-label="Loading"><span /></div>}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/s/:id" element={<SectionPage />} />
@@ -48,6 +64,7 @@ export default function App() {
           <Route path="/exam" element={<ExamPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </Suspense>
       </main>
     </HashRouter>
   )

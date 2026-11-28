@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { SECTIONS } from '../content'
+import { SECTION_META as SECTIONS } from '../content/meta'
 import { PASS, useProgress } from '../lib/progress'
 import { Buoy } from '../visuals/Buoy'
 

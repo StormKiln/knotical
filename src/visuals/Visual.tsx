@@ -46,7 +46,7 @@ export function Visual({ spec }: { spec: VisualSpec }) {
     case 'flag':
       return <Flag flag={spec.flag} size={170} />
     case 'docklines':
-      return <DockLines highlight={spec.highlight} />
+      return <DockLines highlight={spec.highlight} layout={spec.layout} />
     case 'tidegraph':
       return <TideGraph />
     case 'currentgraph':

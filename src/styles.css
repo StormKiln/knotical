@@ -5424,3 +5424,58 @@ strong.starboard {
 .list-missed .label-fix {
   margin: 2px 0;
 }
+
+/* ===== alongside docking (Section I Part B) ===== */
+.docking.docking-wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+.docking-wide .dock-lines {
+  max-width: 560px;
+  margin: 0 auto;
+  display: block;
+}
+.docking-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.dockline.off {
+  cursor: pointer;
+}
+.dock-fender-hit {
+  cursor: pointer;
+}
+.dock-scrape {
+  animation: dock-scrape 0.7s ease-in-out infinite alternate;
+}
+@keyframes dock-scrape {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.dock-push {
+  animation: dock-push 1s ease-in-out infinite alternate;
+}
+@keyframes dock-push {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.dock-now {
+  font-weight: 600;
+}
+.q-visual .dock-lines.dock-alongside {
+  max-width: 420px;
+}
+.label-stage[data-diagram='dock'] .dock-lines {
+  max-width: 560px;
+  margin: 0 auto;
+  display: block;
+}

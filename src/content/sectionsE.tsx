@@ -5,8 +5,9 @@ import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { CurrentExplorer, TideExplorer } from '../components/widgets/Navigation'
 import { AnchorSequence, TelltaleTrim, UnderPower } from '../components/widgets/Explainers'
 import { COBTriangle, DockLinesExplorer, EngineChecklist, KnotTimer, KNOTS, MaydayBuilder, ScopeCalculator } from '../components/widgets/Seamanship'
-import { DOCK_LINES } from '../visuals/DockLines'
-import { fill, inLesson, mc, multi, multiFrom, num, tf } from '../quiz/helpers'
+import { DOCK_LINES, FENDER_DEF } from '../visuals/DockLines'
+import { labelDock } from '../quiz/labels'
+import { fill, inLesson, list, mc, multi, multiFrom, num, tf } from '../quiz/helpers'
 import { between, pick, sample } from '../lib/random'
 import type { Question } from '../quiz/types'
 import { CURRENT_TABLE, fmt, TIDE_TABLE, toMin } from '../visuals/tides'
@@ -427,6 +428,12 @@ export const knots: Section = {
           <p>Use enough lines to stop the boat moving forward, back and away from the dock, and put fenders out at the widest part of the hull. Tap a line to see what it does.</p>
           <DockLinesExplorer />
           <p>
+            Lying <strong>alongside</strong>, three things do the work. <strong>Breast lines</strong> run roughly square to the boat, about 90° to its centreline, one at the bow and one at the stern, and hold it in against the dock. <strong>Spring lines</strong> run at an angle and cross near the middle of the boat: they stop it moving forward and back along the dock. <strong>Fenders</strong> are inflated cushions between hull and dock. Switch the picture to “Cast off a line” to see which movement each one stops.
+          </p>
+          <Callout tone="note" title="Spelling and naming">
+            <p>Your course slides spell the first one “brest line”; the usual spelling is “breast line”, and the app accepts both. A spring is often named by which way it leads, and schools differ on whether a forward spring is the one that leads forward or the one made fast forward, so learn each by what it stops.</p>
+          </Callout>
+          <p>
             <strong>Leaving the boat for the night</strong> (afloat item 22): stop the engine (neutral, idle, kill switch), close the fuel vent, disconnect the fuel line on an outboard and tilt it up, switch off electrics, coil and stow lines, furl or cover sails, close hatches, and double-check the dock lines and fenders.
           </p>
         </>
@@ -444,7 +451,20 @@ export const knots: Section = {
         }),
       ]),
       ...inLesson('docking', [
-        ...DOCK_LINES.map(l => (): Question => mc('Which dock line is highlighted?', l.name, sample(DOCK_LINES.filter(x => x.id !== l.id), 3).map(x => x.name), `${l.def} (${l.note}.)`, { type: 'docklines', highlight: l.id })),
+        ...DOCK_LINES.map(l => (): Question => {
+          const same = DOCK_LINES.filter(x => x.layout === l.layout && x.id !== l.id)
+          return mc('Which dock line is highlighted?', l.name, sample(same, Math.min(3, same.length)).map(x => x.name), `${l.def} (${l.note}.)`, { type: 'docklines', highlight: l.id, layout: l.layout })
+        }),
+        fill('What do you call a dock line that runs at about 90° to the boat’s centreline and holds it in against the dock?', ['breast line', 'breast', 'brest line', 'brest', 'breast lines', 'brest lines'], 'Breast lines run square across from the boat to the dock, one at the bow and one at the stern. They hold the boat in; they do not stop it sliding forward or back.', 'Type the line'),
+        fill('What do you call the dock lines that run at an angle and stop the boat moving forward and back along the dock?', ['spring line', 'spring', 'spring lines', 'springs'], 'Spring lines lead at an angle and cross near the middle of the boat, so one stops it moving forward and the other stops it drifting back.', 'Type the line'),
+        fill('What do you call the inflated cushions between the hull and the dock?', ['fender', 'fenders', 'bumper', 'bumpers'], FENDER_DEF, 'Type the name'),
+        list('Name the three things that hold a boat alongside a dock and protect it.', [['breast line', 'breast', 'brest line', 'brest', 'breast lines', 'brest lines'], ['spring line', 'spring', 'spring lines', 'springs'], ['fender', 'fenders']], 'Breast lines hold the boat in against the dock, spring lines stop it moving forward and back, and fenders cushion the hull.', { noun: 'line or fitting', key: 'dock:three' }),
+        mc('Which lines stop a boat lying alongside from moving forward and back along the dock?', 'Spring lines', ['Breast lines', 'Fenders', 'The travelling stern line'], 'Springs lead at an angle along the dock, so they take the strain when the boat tries to move fore and aft. Breast lines hold it in; fenders only cushion.'),
+        mc('Which lines hold a boat alongside in against the dock, stopping it swinging away?', 'Breast lines', ['Spring lines', 'Fenders', 'The primary bow line'], 'Breast lines run roughly square to the boat, so they resist the boat moving away from the dock.'),
+        mc('A boat lies alongside with its breast lines on, but the line leading aft to the dock has been cast off. What can the wind do?', 'Push the boat forward along the dock', ['Swing the bow away from the dock', 'Push the boat sideways off the dock', 'Nothing: the breast lines hold it in every direction'], 'A line leading aft from the boat to the dock is the one that tightens when the boat surges forward. Without it only the breast lines remain, and they do not stop fore-and-aft movement.'),
+        mc('Which movement does the stern breast line stop?', 'The stern swinging away from the dock', ['The boat surging forward along the dock', 'The boat drifting back along the dock', 'The hull touching the dock'], 'A breast line runs square across to the dock, so it holds that end of the boat in. Fore-and-aft movement is for the springs, and the hull touching the dock is what fenders are for.'),
+        tf('True or false: fenders are what stop a boat moving forward and back along the dock.', false, 'Fenders only cushion the hull against the dock. Spring lines stop fore-and-aft movement and breast lines stop the boat swinging off.'),
+        labelDock,
       ]),
       ...inLesson('knots', [
         { kind: 'match', prompt: 'Match each knot to its use.', pairs: [['Figure eight', 'Stopper knot'], ['Bowline', 'Temporary loop'], ['Double sheet bend', 'Join lines of different size'], ['Reef knot', 'Tie in a reef']], explain: 'From the handout’s Knots to Know page: figure eight stops a line running out, bowline makes a loop that won’t slip, sheet bend joins different diameters, reef knot ties two ends of the same line when reefing.' },

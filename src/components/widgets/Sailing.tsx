@@ -146,10 +146,7 @@ export function TackGybeDemo() {
   useEffect(() => {
     const start = mode === 'tack' ? 45 : 140
     const end = mode === 'tack' ? -45 : 220
-    if (reduce) {
-      setH(start)
-      return
-    }
+    if (reduce) return
     let raf = 0
     let t0 = 0
     const dur = 4200
@@ -164,6 +161,7 @@ export function TackGybeDemo() {
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
   }, [mode, reduce])
+  const heading = reduce ? (mode === 'tack' ? 45 : 140) : h
   return (
     <div className="widget tackgybe">
       <Segmented
@@ -178,9 +176,9 @@ export function TackGybeDemo() {
       <svg viewBox="-140 -120 280 240" className="tg-svg" role="img" aria-label={mode === 'tack' ? 'A boat tacking: bow turns through the wind' : 'A boat gybing: stern turns through the wind'}>
         <rect x="-140" y="-120" width="280" height="240" rx="12" fill="#cfe6f3" />
         <WindArrow x={-120} y={-110} len={46} />
-        <TopBoat heading={norm(h)} scale={2.6} />
+        <TopBoat heading={norm(heading)} scale={2.6} />
         <text x="0" y="108" textAnchor="middle" className="dial-label">
-          {pointOfSail(norm(h)) === 'In irons (no-go zone)' ? 'Bow passing through the wind' : `${tackOf(norm(h))} tack`}
+          {pointOfSail(norm(heading)) === 'In irons (no-go zone)' ? 'Bow passing through the wind' : `${tackOf(norm(heading))} tack`}
         </text>
       </svg>
       <p className="hint">

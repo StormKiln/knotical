@@ -24,13 +24,15 @@ Progress is saved in your browser only (localStorage). There's no backend.
 
 ## Develop
 
+Node 26 (see `.nvmrc`).
+
 ```bash
-npm install
-npm run dev      # local dev server
-npm run build    # production build into dist/
+make install   # npm ci
+make dev       # local dev server
+make ci        # lint, typecheck, test, build (what CI runs)
 ```
 
-Pushing to `main` builds and deploys to GitHub Pages through `.github/workflows/pages.yml`.
+Every pull request runs `make ci` through `.github/workflows/ci.yml`. Pushing to `main` runs the same checks, then deploys to GitHub Pages through `.github/workflows/pages.yml`.
 
 ## Where things live
 

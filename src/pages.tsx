@@ -171,6 +171,8 @@ export function QuizPage() {
   const s = sectionById(id)
   const nav = useNavigate()
   const [round, setRound] = useState(0)
+  // `round` is a deliberate dependency: bumping it draws a fresh set of questions.
+  // oxlint-disable-next-line react-hooks/exhaustive-deps
   const questions = useMemo(() => (s ? buildQuiz([s.bank], 10) : []), [s, round])
   useEffect(() => {
     if (s) document.title = `${s.short} quiz: Knotical`
@@ -197,6 +199,8 @@ export function ExamPage() {
   const [defer, setDefer] = useState<'end' | 'each'>('end')
   const [round, setRound] = useState(0)
   const [started, setStarted] = useState(false)
+  // `round` is a deliberate dependency: bumping it draws a fresh set of questions.
+  // oxlint-disable-next-line react-hooks/exhaustive-deps
   const questions = useMemo(() => buildExam(SECTIONS.map(s => s.bank), +len), [len, round])
   useEffect(() => {
     document.title = 'Mock exam: Knotical'

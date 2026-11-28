@@ -45,13 +45,51 @@ export const BALLOON_KEY: Record<string, string[]> = {
   H: ['A', 'B', 'C', 'E', 'F'],
 }
 
+/**
+ * Section IV Part B deck, slide 12 (top): four power-driven boats, no balloon. A heads east with C dead astern on the
+ * same course; B is ahead to starboard heading north-west and D ahead to port heading south-west.
+ */
+export const FOUR_POWER: FleetScenario = {
+  centre: 'none',
+  boats: [
+    { label: 'A', type: 'power', heading: 90, x: 175, y: 175 },
+    { label: 'B', type: 'power', heading: 315, x: 325, y: 280 },
+    { label: 'C', type: 'power', heading: 90, x: 62, y: 175 },
+    { label: 'D', type: 'power', heading: 225, x: 325, y: 70 },
+  ],
+}
+
+/**
+ * The deck's pairwise answers for slide 12. A, B and D form a loop (A keeps clear of B, B of D, D of A), so no boat is
+ * stand-on over all the others: everyone acts early (Rule 8) and the stand-on duties of Rule 17 apply pair by pair.
+ */
+export const FOUR_POWER_KEY: Record<string, string[]> = {
+  A: ['B'],
+  B: ['D'],
+  C: ['A', 'B'],
+  D: ['A', 'C'],
+}
+
 const underSail = (b: FleetBoat) => b.type === 'sail'
 
 /** Relative bearing of `to` from `from`'s bow, degrees clockwise. SVG y grows downwards. */
 const relBearing = (from: FleetBoat, to: FleetBoat) => norm((Math.atan2(to.x - from.x, -(to.y - from.y)) * 180) / Math.PI - from.heading)
 
+/**
+ * Is `a` overtaking `b` (Rule 13)? `a` is coming up on `b` from more than 22.5° abaft its beam (relative bearing
+ * from `b`'s bow between 112.5° and 247.5°, where at night `a` would see only its sternlight) and is heading towards
+ * it (`b` forward of `a`'s beam). The scenes are static, so "coming up" means pointed at it, not measured speed.
+ */
+export function overtaking(a: FleetBoat, b: FleetBoat): boolean {
+  const abaft = relBearing(b, a)
+  const ahead = relBearing(a, b)
+  return abaft > 112.5 && abaft < 247.5 && (ahead < 90 || ahead > 270)
+}
+
 /** Does `a` have to keep clear of `b`? */
 export function givesWay(a: FleetBoat, b: FleetBoat): boolean {
+  if (overtaking(a, b)) return true // Rule 13 comes first, whatever the types
+  if (overtaking(b, a)) return false
   if (!underSail(a) && underSail(b)) return true // Rule 18: power-driven keeps clear of sail
   if (underSail(a) && !underSail(b)) return false
   if (!underSail(a)) {
@@ -81,8 +119,12 @@ const list = (xs: string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1
 
 /** Why `boat` gives way to exactly the boats it does. */
 export function explainBoat(boat: FleetBoat, boats: FleetBoat[]): string {
-  const others = boats.filter(o => o !== boat)
   const parts: string[] = [`${describe(boat)}.`]
+  const passing = boats.filter(o => o !== boat && overtaking(boat, o)).map(o => o.label).sort()
+  const passedBy = boats.filter(o => o !== boat && overtaking(o, boat)).map(o => o.label).sort()
+  if (passing.length) parts.push(`It is coming up on ${list(passing)} from more than 22.5° abaft the beam, so it is overtaking and keeps clear (Rule 13), whatever the type of vessel.`)
+  if (passedBy.length) parts.push(`${list(passedBy)} ${passedBy.length > 1 ? 'are' : 'is'} coming up from astern, overtaking ${boat.label}, so ${passedBy.length > 1 ? 'they keep' : 'it keeps'} clear (Rule 13).`)
+  const others = boats.filter(o => o !== boat && !passing.includes(o.label) && !passedBy.includes(o.label))
   const sails = others.filter(underSail)
   const powers = others.filter(o => !underSail(o))
   if (underSail(boat)) {

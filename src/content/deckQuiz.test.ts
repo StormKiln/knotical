@@ -3,6 +3,7 @@ import { sectionById } from '.'
 import { gradeFill, gradeList } from '../quiz/grade'
 import type { Fill, Question } from '../quiz/types'
 import { LOCAL_HAZARDS } from './terms'
+import { tackOf } from '../visuals/sailing'
 import { LOCAL_HAZARD_ANSWERS } from './sectionsB'
 
 /** The fixed (non-generator) items of a section's bank. */
@@ -254,6 +255,130 @@ describe('Section III Part B: five hazards and the slide 14–25 recall (#171)',
     expect(gradeFill(find('distress', 'About how many minutes does a Type D') as Fill, '3')).toBe(true)
     expect(find('hazards', 'If a ship has radar, it has seen you.').kind).toBe('tf')
     expect(find('hazards', 'Which radar reflector does the course deck say').kind).toBe('mcq')
+  })
+})
+
+describe('Section IV Part A: conformity label and capacity label (#198)', () => {
+  const five = () => {
+    const q = fixed('regs').find(i => i.key === 'deck4a:conformity')
+    if (!q || q.kind !== 'list') throw new Error('no deck4a:conformity list')
+    return q
+  }
+  it('Q1: the five items, in the definitions lesson', () => {
+    expect(five().lesson).toBe('definitions')
+    expect(five().answers).toHaveLength(5)
+    expect(gradeList(five(), five().answers.map(a => a[0])).credit).toBe(1)
+  })
+  it('accepts the usual spellings in any order', () => {
+    for (const typed of [
+      ['statement of compliance', 'label number', 'model', 'MIC', 'manufacturer’s name'],
+      ['builder', 'manufacturer identification code', 'model number', 'label no', 'compliance statement'],
+      ['name of manufacturer', 'identification code', 'model type', 'label number', 'certification'],
+    ])
+      expect(gradeList(five(), typed).credit, typed.join(', ')).toBe(1)
+    expect(gradeList(five(), ['maximum persons', 'gross load', 'engine power', 'HIN', 'licence number']).got).toBe(0)
+  })
+  it('has the foreign-plate, 6 m, 1999 and PWC items', () => {
+    const us = find('regs', 'A capacity plate issued in the United States')
+    expect(us.kind === 'tf' && us.answer).toBe(false)
+    const old = find('regs', 'A 5.5 m boat’s capacity plate issued in 1998')
+    expect(old.kind === 'tf' && old.answer).toBe(true)
+    const pwc = find('regs', 'Personal watercraft built on or after')
+    expect(pwc.kind === 'mcq' && pwc.options[pwc.answer]).toBe('1 January 1997')
+    const which = find('regs', 'Which new pleasure craft must carry a capacity label?')
+    expect(which.kind === 'mcq' && which.options[which.answer]).toMatch(/6 m.*7\.5 kW/)
+  })
+})
+
+describe('Section IV Part A deck quiz', () => {
+  const byKey = (key: string) => {
+    const q = fixed('regs').find(i => i.key === key)
+    if (!q) throw new Error(`no item ${key} in regs`)
+    return q
+  }
+
+  it('Q2: every vessel documented, especially tenders: true, in the registration lesson (#196)', () => {
+    const q = byKey('deck4a:documented')
+    expect(q.kind === 'tf' && q.answer).toBe(true)
+    expect(q.lesson).toBe('registration')
+  })
+
+  it('Q3: registered, and identified by a name, in the usual spellings (#196)', () => {
+    const reg = byKey('deck4a:registered') as Fill
+    const name = byKey('deck4a:name') as Fill
+    expect(reg.lesson).toBe('registration')
+    expect(name.lesson).toBe('registration')
+    for (const t of ['registered', 'Register', 'registration', 'be registered']) expect(gradeFill(reg, t), t).toBe(true)
+    expect(gradeFill(reg, 'licensed')).toBe(false)
+    for (const t of ['name', 'its name', 'vessel name', 'registered name', 'the boat’s name']) expect(gradeFill(name, t), t).toBe(true)
+    expect(gradeFill(name, 'number')).toBe(false)
+  })
+
+  it('teaches today’s licensing office and the 30-day transfer (#196)', () => {
+    const who = find('regs', 'Who issues pleasure craft licences today?')
+    expect(who.kind === 'mcq' && who.options[who.answer]).toBe('Transport Canada')
+    expect(gradeFill(find('regs', 'After buying a licensed boat') as Fill, '30')).toBe(true)
+    expect(find('regs', 'A dinghy with a 15 hp outboard').kind === 'tf').toBe(true)
+  })
+})
+
+describe('Section IV Part B deck quiz (#192)', () => {
+  const keyed = (key: string) => {
+    const q = fixed('rules').find(i => i.key === key)
+    if (!q) throw new Error(`no ${key} in rules`)
+    return q
+  }
+
+  it('Q1: the slide 13 figure, B stands on and A gives way, with A on port tack and B on starboard', () => {
+    const q = keyed('deck4B:quiz-tacks')
+    expect(q.lesson).toBe('giveway')
+    if (q.kind !== 'mcq') throw new Error('not an mcq')
+    expect(q.options[q.answer]).toBe('B stands on, A gives way')
+    if (q.visual?.type !== 'row') throw new Error('no row figure')
+    const tacks = Object.fromEntries(q.visual.scenario.boats.map(b => [b.label, tackOf(b.heading)]))
+    expect(tacks).toEqual({ A: 'port', B: 'starboard' })
+    const letter = keyed('deck4B:quiz-tacks-letter') as Fill
+    for (const a of ['a', 'A', 'Boat A']) expect(gradeFill(letter, a), a).toBe(true)
+    expect(gradeFill(letter, 'b')).toBe(false)
+  })
+
+  it('Q2: the deck’s five safe-speed factors, and the lesson’s Rule 6 wording, both score full marks', () => {
+    const q = keyed('deck4B:safe-speed-five')
+    expect(q.lesson).toBe('conduct')
+    if (q.kind !== 'list') throw new Error('not a list')
+    expect(q.pick).toBe(5)
+    expect(gradeList(q, ['state of visibility', 'traffic density', 'state of wind', 'sea and current', 'proximity of navigational hazards']).credit).toBe(1)
+    expect(gradeList(q, ['visibility', 'boat traffic', 'wind', 'waves', 'hazards']).credit).toBe(1)
+    expect(gradeList(q, ['visibility', 'traffic density', 'stopping distance and turning ability', 'wind, waves and current', 'background lights at night']).credit).toBe(1)
+    expect(gradeList(q, ['visibility', 'traffic', 'draft compared with depth', 'manoeuvrability', 'tide']).credit).toBe(1)
+    // a repeat scores once; something off the list scores nothing
+    expect(gradeList(q, ['fog', 'visibility', 'hull colour', 'wind', 'rocks']).got).toBe(3)
+  })
+
+  it('recall items for slides 5–11 take the usual spellings', () => {
+    const checks: [string, string[], string][] = [
+      ['deck4B:stand-on', ['stand-on', 'standon', 'Stand on'], 'give way'],
+      ['deck4B:give-way', ['give-way', 'giveway', 'give way'], 'stand on'],
+      ['deck4B:power-driven', ['machinery', 'an engine', 'a motor'], 'sails'],
+      ['deck4B:headon-turn', ['starboard', 'right', 'to starboard'], 'port'],
+      ['deck4B:pass-astern', ['astern', 'behind', 'aft'], 'ahead'],
+    ]
+    for (const [key, good, bad] of checks) {
+      const q = keyed(key) as Fill
+      for (const a of good) expect(gradeFill(q, a), `${key}: ${a}`).toBe(true)
+      expect(gradeFill(q, bad), `${key}: ${bad}`).toBe(false)
+    }
+  })
+
+  it('slide 5 and 8 items: Rule 17 wording, lookout, radar, don’t impede', () => {
+    const r17 = keyed('deck4B:rule17')
+    expect(r17.kind === 'mcq' && r17.options[r17.answer]).toBe('Hold course and speed, but act if the give-way vessel doesn’t')
+    expect(r17.explain).toContain('slide 5')
+    expect(keyed('deck4B:radar')).toMatchObject({ kind: 'tf', answer: true })
+    expect(keyed('deck4B:lookout')).toMatchObject({ kind: 'tf', answer: false })
+    expect(keyed('deck4B:no-impede')).toMatchObject({ kind: 'tf', answer: true })
+    const acc = keyed('deck4B:accident')
+    expect(acc.kind === 'mcq' && acc.options[acc.answer]).toMatch(/^Offer assistance/)
   })
 })
 

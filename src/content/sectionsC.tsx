@@ -1,20 +1,25 @@
 import type { Section } from './types'
+import { Link } from 'react-router-dom'
 import { meta } from './meta'
-import { ACTS, GIVE_WAY, LIGHT_TERMS, READING_LIGHTS, RULE_TERMS, SPEED_TERMS, VESSEL_TERMS, WEATHER_HAZARDS, WIND_WORDS } from './terms'
+import { ACTS, GIVE_WAY, LIGHT_TERMS, READING_LIGHTS, REG_TERMS, RULE_TERMS, SPEED_TERMS, VESSEL_TERMS, WEATHER_HAZARDS, WIND_WORDS } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { LightsExplorer, NightIdDrill, RowTrainer, SetYourLights, SoundSignals } from '../components/widgets/Rules'
+import { SteadyBearing } from '../components/widgets/Bearing'
 import { BalloonPuzzle } from '../components/widgets/Fleet'
 import { WindScale, windCategory } from '../components/widgets/Safety'
 import { CapacityPlateFigure } from '../visuals/CapacityPlate'
 import { SpeedZone } from '../visuals/SpeedZone'
 import { SHORE_KMH, SHORE_M, SHORE_RULE_WATERS, WATERS, shoreLegal, shoreVerdict } from '../visuals/speedRule'
-import { labelLights, labelPlate } from '../quiz/labels'
+import { LicenceCheckFigure } from '../visuals/LicenceCheck'
+import { licenceQ } from './licenceQ'
+import { labelLights, labelNotice, labelPlate } from '../quiz/labels'
+import { capacityQ } from './capacityQ'
 import { fill, glossary, list, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
 import { coin, pick, sample } from '../lib/random'
 import type { Question } from '../quiz/types'
 import { LIGHT_CASES, lightWrongs } from '../visuals/lightCases'
-import { rowCase, type RowKind } from '../visuals/rightOfWay'
-import { BALLOON, explainBoat, giveWayList, randomFleet, standOnOverAll } from '../visuals/fleet'
+import { DECK4B_CASES, DECK4B_SLIDE13A, HELM_CASES, rowCase, type HelmCase, type RowCase, type RowKind } from '../visuals/rightOfWay'
+import { BALLOON, explainBoat, FOUR_POWER, giveWayList, randomFleet, standOnOverAll } from '../visuals/fleet'
 import type { FleetScenario } from '../visuals/spec'
 
 /* ============ 7. Navigation lights ============ */
@@ -149,17 +154,54 @@ export const lights: Section = {
 
 /* ============ 8. Rules of the road ============ */
 
+const rowOptions = (c: RowCase) =>
+  c.kind === 'headon'
+    ? ['Both alter course to starboard', 'Both alter course to port', 'Boat A keeps clear; B stands on', 'Boat B keeps clear; A stands on']
+    : [`Boat ${c.answer} keeps clear`, `Boat ${c.answer === 'A' ? 'B' : 'A'} keeps clear`, 'Both alter course to starboard']
+
 const rowQ = (kind?: RowKind) => (): Question => {
   const c = rowCase(kind)
-  const options =
-    c.kind === 'headon'
-      ? ['Both alter course to starboard', 'Both alter course to port', 'Boat A keeps clear; B stands on', 'Boat B keeps clear; A stands on']
-      : [`Boat ${c.answer} keeps clear`, `Boat ${c.answer === 'A' ? 'B' : 'A'} keeps clear`, 'Both alter course to starboard']
-  return { kind: 'mcq', prompt: c.stem, options, answer: 0, explain: c.explain, visual: { type: 'row', scenario: c.scenario } }
+  return { kind: 'mcq', prompt: c.stem, options: rowOptions(c), answer: 0, explain: c.explain, visual: { type: 'row', scenario: c.scenario } }
 }
 
+/** One of the course slides' right-of-way figures (Section IV Part B, slides 11–13) as a fixed question. */
+const deckRowQ = (id: string): Question => {
+  const c = DECK4B_CASES.find(x => x.id === id)!
+  return { kind: 'mcq', key: id, prompt: `${c.source}: ${c.stem}`, options: rowOptions(c), answer: 0, explain: c.explain, visual: { type: 'row', scenario: c.scenario } }
+}
+
+/** "You are at the helm" (course slides 14–16): stand on or give way, and which rule, in one choice. */
+const HELM_Q: Record<string, { correct: string; wrong: string[]; explain: string; extra?: string }> = {
+  'deck4B:helm-windward': {
+    correct: 'Give way: on the same tack, the windward boat keeps clear (Rule 12)',
+    wrong: ['Stand on: on the same tack, the windward boat holds its course (Rule 12)', 'Stand on: B is on port tack, so B keeps clear (Rule 12)', 'Give way: you are on port tack (Rule 12)'],
+    explain: 'Give way. Both boats have the wind over their starboard side (same tack) and you are upwind of B, so you are the windward boat and keep clear (Rule 12(a)(ii)). The steady bearing means risk of collision exists (Rule 7): act early and obviously, for example bear away and pass astern of B.',
+  },
+  'deck4B:helm-starboard': {
+    correct: 'Stand on: B is on port tack, so B keeps clear (Rule 12)',
+    wrong: ['Give way: B is to leeward of you, so you keep clear (Rule 12)', 'Give way: on a steady bearing both boats alter to starboard (Rule 14)', 'Stand on: you are to windward of B (Rule 12)'],
+    explain: 'Stand on. You are on starboard tack and B is on port tack, so B keeps clear (Rule 12(a)(i)). As the stand-on vessel you hold your course and speed (Rule 17): you may act once it is clear B isn’t keeping clear, and you must act if a collision can no longer be avoided by B alone.',
+  },
+  'deck4B:helm-unsure': {
+    extra: ' You can’t tell which tack B is on.',
+    correct: 'Give way: on port tack, keep clear of a boat to windward whose tack you can’t tell (Rule 12)',
+    wrong: ['Stand on: B is downwind of you, so it keeps clear (Rule 12)', 'Stand on: a boat running before the wind always keeps clear (Rule 12)', 'Both alter course to starboard and pass port to port (Rule 14)'],
+    explain: 'Give way. You are on port tack and B is to windward; when a port-tack boat can’t tell which tack a boat to windward is on, it keeps out of the way (Rule 12(a)(iii)). In doubt, assume risk of collision exists (Rule 7(a)). Note: course slide 16 says to hold course and speed until you can tell the other boat’s tack. That is only safe when you are on starboard tack (then B keeps clear whichever tack it is on); on port tack, the Collision Regulations say keep clear.',
+  },
+}
+
+const helmQ = (c: HelmCase): Question => {
+  const q = HELM_Q[c.id]
+  return {
+    ...mc(`${c.source}: you are at the helm of Boat A (outlined). Boat B is approaching on a steady bearing; wind from the top.${q.extra ?? ''} Are you the stand-on or the give-way vessel, and why?`, q.correct, q.wrong, q.explain, { type: 'row', scenario: c.scenario }),
+    key: c.id,
+  }
+}
+
+const BALLOON_SETTING = 'All the boats are heading for the balloon at about the same speed; wind from the top. Cream hulls are power-driven (sails down: motoring).'
+
 /** "Boat X gives way to which boats?" on the handout's balloon figure or a random fleet; "No one" is an option for every boat. */
-const fleetQ = (scene: () => FleetScenario, source: string) => (): Question => {
+const fleetQ = (scene: () => FleetScenario, source: string, setting = BALLOON_SETTING, key?: string) => (): Question => {
   const s = scene()
   const b = s.boats[Math.floor(Math.random() * s.boats.length)]
   const gw = giveWayList(b, s.boats)
@@ -168,7 +210,8 @@ const fleetQ = (scene: () => FleetScenario, source: string) => (): Question => {
   const wrong = [...others.filter(o => !correct.includes(o)), ...(gw.length ? ['No one'] : [])]
   return {
     kind: 'multi',
-    prompt: `${source} All the boats are heading for the balloon at about the same speed; wind from the top. Cream hulls are power-driven (sails down: motoring). Boat ${b.label} gives way to which boats? (Select all that apply.)`,
+    key,
+    prompt: `${source} ${setting} Boat ${b.label} gives way to which boats? (Select all that apply.)`,
     options: [...correct, ...wrong],
     answers: correct.map((_, i) => i),
     explain: explainBoat(b, s.boats),
@@ -204,7 +247,17 @@ export const rules: Section = {
             <p>Line the other boat up against a stanchion or a fixed point on your boat (or take a compass bearing). If it stays put while the range closes, you’re on a collision course. Big ships close fast: take action early.</p>
           </Callout>
           <p>
-            <strong>Safe speed</strong> depends on: visibility; traffic density; how quickly your boat can stop and turn; background lights at night; wind, waves, current and nearby hazards; and your draft compared with the depth available.
+            <strong>Lookout (Rules 5 and 7):</strong> keep a proper lookout at all times, by sight and hearing and by every other means available, including radar if you have it and it works. Watch the bearing below: on a collision course the other boat stays put against your stanchion and just gets bigger.
+          </p>
+          <SteadyBearing />
+          <p>
+            <strong>Big ships.</strong> The course slides say small craft are responsible for keeping clear of large commercial vessels. The Collision Regulations put it more precisely: a sailing vessel, or any vessel under 20 m, must not <em>impede</em> a vessel that can only navigate safely inside a narrow channel or that is following a traffic lane (Rules 9 and 10). In open water the usual rules apply (power gives way to sail), but a ship can’t stop or turn quickly, may not see you, and good seamanship (Rule 2) says keep well clear early.
+          </p>
+          <p>
+            <strong>Skipper and crew.</strong> The skipper is responsible for the safety of the boat and crew; the crew obey the skipper and help sail the boat safely (see <Link to={{ pathname: '/s/crew', search: '?lesson=duties' }}>Responsibilities</Link>). After a collision, offer help to the people on the other boat straight away, as long as it doesn’t endanger your own.
+          </p>
+          <p>
+            <strong>Safe speed.</strong> The course gives five factors (slide 9): visibility; traffic density; wind; sea and current; and nearby navigational hazards. Rule 6 itself is a little longer: visibility; traffic density; how quickly your boat can stop and turn; background lights at night; wind, waves, current and nearby hazards; and your draft compared with the depth available.
           </p>
         </>
       ),
@@ -221,12 +274,15 @@ export const rules: Section = {
           <Callout tone="warn" title="Sail doesn’t always win">
             <p>A sailboat with its engine running is power-driven. Any sailing vessel, and any vessel under 20 m, must not impede a vessel that can only navigate safely inside a narrow channel. And size counts in practice: a freighter can’t stop or turn for you.</p>
           </Callout>
-          <p>Practise on random situations. Wind is from the top of the picture.</p>
+          <p>Practise on the course slides’ figures (slides 11 to 13), then on random situations. Wind is from the top of the picture. After you answer, watch the avoiding action: the give-way boat alters course early and by a lot, and passes astern of the stand-on boat, which holds its course and speed.</p>
           <RowTrainer />
           <p>
             <strong>Several boats at once.</strong> The handout’s exam has a puzzle (Section B, question 1): a scientific balloon lands in the water and eight boats race for it. For each boat, list every boat it must give way to. Work it pair by pair: power-driven gives way to sail (Rule 18); between sailboats, port tack gives way to starboard tack, and on the same tack the windward (upwind) boat gives way (Rule 12); two power-driven boats crossing: the one with the other on its starboard side gives way (Rule 15).
           </p>
           <BalloonPuzzle />
+          <Callout tone="note" title="Course slide 12: a loop">
+            <p>The four power-driven boats on slide 12 have pairwise answers (A gives way to B, B to D, C to A and B, D to A and C), but A, B and D keep clear of each other in a circle. No boat is stand-on over all the others. With three or more boats, don’t count on anyone holding course: act early, make your intentions obvious, and keep a sharp lookout.</p>
+          </Callout>
         </>
       ),
     },
@@ -258,6 +314,32 @@ export const rules: Section = {
         mc('How can you tell if risk of collision exists?', 'Its compass bearing stays steady as the range closes', ['Its compass bearing changes steadily as it closes', 'It sounds one short blast as it approaches', 'It is moving faster than you through the water'], 'Rule 7: a steady bearing with decreasing range means risk of collision. Even a changing bearing can be risky with a big ship, a tow, or at close range.'),
         mc('Action to avoid collision should be…', 'Early, large and obvious to the other vessel', ['Small and gradual, so as not to confuse anyone', 'Taken by the stand-on vessel at the last moment', 'Announced on VHF channel 16 before you turn'], 'Rule 8: positive, made in ample time and large enough to be readily apparent to the other vessel. Small, late changes of course are hard to see and confuse the other skipper.'),
         mc('In a narrow channel, which side should you keep to?', 'Starboard', ['Port', 'The middle', 'Whichever side is deeper'], 'Rule 9: keep as near to the starboard side of the channel as is safe and practicable, so oncoming traffic passes port to port.'),
+        list(
+          'Name the five factors the course gives for deciding a safe speed (Rule 6).',
+          [
+            ['visibility', 'state of visibility', 'the state of visibility', 'fog', 'poor visibility', 'restricted visibility'],
+            ['traffic', 'traffic density', 'boat traffic', 'amount of traffic', 'amount of boat traffic', 'other vessels', 'fishing vessels', 'concentrations of fishing vessels', 'density of traffic'],
+            ['wind', 'state of wind', 'the state of wind', 'wind conditions', 'wind strength'],
+            ['sea and current', 'sea', 'sea state', 'state of the sea', 'waves', 'current', 'currents', 'tide', 'tides', 'sea conditions', 'wind waves and current', 'waves and current', 'wind and sea'],
+            ['proximity of navigational hazards', 'navigational hazards', 'hazards', 'proximity of hazards', 'nearby hazards', 'hazards to navigation', 'shoals', 'rocks'],
+            ['manoeuvrability', 'maneuverability', 'stopping distance', 'turning ability', 'stopping distance and turning ability', 'how quickly your boat can stop and turn', 'stopping and turning'],
+            ['background lights', 'background lights at night', 'background light', 'shore lights', 'lights on shore'],
+            ['draft', 'draught', 'depth', 'draft compared with depth', 'draft and depth', 'draft vs depth', 'depth of water', 'draught and depth'],
+          ],
+          'The course (slide 9) gives five: the state of visibility; traffic density, including concentrations of fishing or other vessels; the state of wind; sea and current; and the proximity of navigational hazards. Rule 6 lists more, and they count here too: how your boat stops and turns, background lights at night, and your draft compared with the depth available.',
+          { noun: 'factor', key: 'deck4B:safe-speed-five', pick: 5 },
+        ),
+        { ...fill('Fill in the blank: a power-driven vessel is any vessel propelled by _____.', ['machinery', 'an engine', 'engine', 'engines', 'a motor', 'motor', 'motors', 'an engine or motor'], 'Machinery (course slide 7, Rule 3): any vessel propelled by machinery, including a sailboat with its engine running, is power-driven.', 'One word'), key: 'deck4B:power-driven' },
+        {
+          ...mc('You are involved in a collision with another boat. What must you do first?', 'Offer assistance to the people on the other boat, as far as you can without endangering your own', ['Leave the scene to report the collision to the police', 'Exchange insurance details before anything else', 'Return to your marina and photograph the damage'], 'Course slide 7: offer assistance to the occupants of the other vessel straight away, provided it doesn’t put the people on your own boat in danger. The Canada Shipping Act, 2001 requires it, and failing to stop and help after an accident is an offence under the Criminal Code.'),
+          key: 'deck4B:accident',
+        },
+        { ...tf('If your boat has working radar, the Collision Regulations expect you to use it to help avoid collisions.', true, 'True (course slide 8; Rules 5 and 7(b)): keep a lookout by all available means, and use radar properly if it is fitted and working.'), key: 'deck4B:radar' },
+        { ...tf('A proper lookout is only needed at night or in fog.', false, 'False (course slide 8; Rule 5): every vessel keeps a proper lookout by sight and hearing, and by all available means, at all times.'), key: 'deck4B:lookout' },
+        {
+          ...tf('A sailboat or any vessel under 20 m must not impede a large vessel that can navigate safely only within a narrow channel.', true, 'True (Rule 9(b); Rule 10(j) says the same for a vessel following a traffic lane). Course slide 8 puts it as recreational craft keeping clear of large commercial vessels; the regulation’s word is “not impede”, and in open water the ordinary rules apply, though good seamanship says give ships a wide berth.'),
+          key: 'deck4B:no-impede',
+        },
         multiFrom('Which are factors in deciding safe speed? (Select all that apply.)', ['Visibility', 'Traffic density', 'Your boat’s stopping distance and turning ability', 'Wind, waves and current', 'Background lights at night', 'Draft compared with available depth'], ['The colour of your hull', 'How many people are aboard', 'The age of your boat'], 'Rule 6: visibility, traffic, how your boat stops and turns, background lights, wind, sea, current and hazards, and draft versus depth.'),
       ]),
       ...inLesson('giveway', [
@@ -272,13 +354,63 @@ export const rules: Section = {
         fill('In the handout’s balloon puzzle (8 boats converging on a balloon), which boat is the stand-on vessel over all the others and picks up the balloon first? (Type its letter.)', ['c', 'boat c'], 'Handout answer key: Boat C. It is on starboard tack and the most leeward of the starboard-tack boats, so every sailboat either is on port tack or is to windward of it, and the power-driven boats D and G keep clear of all sail.', 'Boat letter'),
         ...Array.from({ length: 2 }, () => fleetQ(randomFleet, 'A new scene, built the same way as the handout’s balloon puzzle.')),
         standOnQ,
+        ...HELM_CASES.map(helmQ),
+        deckRowQ('deck4B:s11-headon'),
+        deckRowQ('deck4B:s11-crossing'),
+        deckRowQ('deck4B:s11-overtaking'),
+        deckRowQ('deck4B:s12-powersail'),
+        deckRowQ('deck4B:s13b'),
+        fleetQ(() => FOUR_POWER, 'Course slide 12.', 'Four power-driven boats at about the same speed: C is coming up from dead astern of A on the same course, B and D are crossing ahead.', 'deck4B:s12-four'),
+        {
+          ...mc(
+            'Course slide 12 shows four power-driven boats: A gives way to B, B to D, C to A and B, D to A and C. Which boat is the stand-on vessel over all the others?',
+            'None: A, B and D form a loop, so every boat has someone to keep clear of',
+            ['Boat B, since A and C both give way to it', 'Boat A, since it is in the middle of the group', 'Boat C, since the boats ahead of it must keep clear'],
+            'Pair by pair the answers come from Rule 15 (crossing: keep clear of a boat on your starboard side) and Rule 13 (C is overtaking A). But A keeps clear of B, B of D and D of A: a loop, so no boat can simply hold its course. With several boats, everyone acts early and substantially (Rule 8) and keeps a sharp lookout, ready to act under Rules 2 and 17.',
+            { type: 'fleet', scenario: FOUR_POWER },
+          ),
+          key: 'deck4B:s12-loop',
+        },
+        {
+          ...fill('Course slide 12: which boat must keep clear of both A and B? (Type its letter.)', ['c', 'boat c'], 'Boat C. It is coming up from dead astern of A on the same course, so it is overtaking A and keeps clear (Rule 13); B is on its starboard bow, so it keeps clear of B as well (Rule 15).', 'Boat letter'),
+          key: 'deck4B:s12-c',
+          visual: { type: 'fleet', scenario: FOUR_POWER, focus: 'C' },
+        },
+        { ...fill('Course slide 12: Boat C is coming up from dead astern of Boat A. Under which rule (number) does C keep clear?', ['13', 'rule 13', 'overtaking', 'rule 13 overtaking'], 'Rule 13, overtaking: a vessel coming up from more than 22.5° abaft the other’s beam keeps clear until it is past and clear. It is not a crossing (Rule 15): C sees A dead ahead.', 'Rule number'), key: 'deck4B:s12-rule13' },
+        {
+          ...fill('Course slide 13 (right): wind from the top, both sailboats on starboard tack, B upwind of A. Which boat gives way? (Type its letter.)', ['b', 'boat b'], 'Boat B. On the same tack the windward boat keeps clear of the leeward boat (Rule 12(a)(ii)), and B is the windward one.', 'Boat letter'),
+          key: 'deck4B:s13b-letter',
+          visual: { type: 'row', scenario: DECK4B_CASES.find(c => c.id === 'deck4B:s13b')!.scenario },
+        },
         tf('The give-way rules for crossing, overtaking and sailing vessels (Rules 12 to 18) apply only when vessels are in sight of one another.', true, 'Rule 11: the Section II rules apply to vessels in sight of one another. In restricted visibility, when you can’t see each other, Rule 19 applies instead.'),
         fill('On opposite tacks, the boat on _____ tack keeps clear.', ['port', 'port tack'], 'Rule 12: when two sailing vessels are on opposite tacks, the port-tack boat keeps clear of the starboard-tack boat.'),
         fill('Two sailboats on the same tack are converging. Which one keeps clear: the windward or the leeward boat?', ['windward', 'windward boat', 'the windward boat', 'upwind', 'upwind boat'], 'Rule 12: on the same tack, the windward boat keeps clear of the leeward boat.'),
         mc('Which is the preferred side when overtaking another vessel?', 'Neither; the overtaking vessel just keeps clear', ['The port side, leaving the other boat to starboard', 'The starboard side, leaving the other boat to port', 'The windward side, so you stay out of its wind shadow'], 'Handout answer: there is none, you just need to keep clear. Rule 13 makes the overtaking vessel responsible until it is past and clear, whichever side it passes.'),
         fill('There is no stand-on vessel when two _____ vessels meet head-on (on reciprocal or nearly reciprocal courses).', ['power driven', 'power', 'power-driven', 'motor', 'powered'], 'Handout answer: power-driven vessels on reciprocal or nearly reciprocal courses. Both alter course to starboard and pass port to port (Rule 14).'),
         mc('When are you overtaking another vessel?', 'When you come up on it from more than 22.5° abaft its beam', ['When you come up on it from anywhere aft of its beam', 'Whenever you are faster and within about 100 m of it', 'When you approach from less than 22.5° abaft its beam'], 'Rule 13: approaching from more than 22.5° abaft the beam, where at night you would see only its sternlight. Once overtaking, you keep clear until past and clear.'),
-        mc('You are the stand-on vessel. What must you do?', 'Hold course and speed, but act if the give-way vessel doesn’t', ['Alter course early and boldly to make room for the other', 'Slow right down and let the give-way vessel decide', 'Turn to port, away from the give-way vessel, in good time'], 'Rule 17: hold course and speed so the give-way vessel can predict you. You may act once it’s clear the other vessel isn’t, and must act if collision can’t be avoided by its action alone.'),
+        {
+          ...mc('You are the stand-on vessel. What must you do?', 'Hold course and speed, but act if the give-way vessel doesn’t', ['Alter course early and boldly to make room for the other', 'Slow right down and let the give-way vessel decide', 'Turn to port, away from the give-way vessel, in good time'], 'Rule 17: hold course and speed so the give-way vessel can predict you. You may act once it’s clear the other vessel isn’t, and must act if collision can’t be avoided by its action alone. (Course slide 5 says the stand-on vessel is obliged to act as soon as the give-way vessel isn’t keeping clear; the regulation makes that a may, becoming a must only when the give-way vessel alone can no longer avoid a collision.)'),
+          key: 'deck4B:rule17',
+        },
+        {
+          ...mc(
+            'Course slide 13 (left), the deck quiz figure: wind from the top; A is heading up to the right with the wind over its port side, B up to the left with the wind over its starboard side. Which is stand-on and which give-way?',
+            'B stands on, A gives way',
+            ['A stands on, B gives way', 'Both alter course to starboard', 'Neither: no rule applies between two sailboats'],
+            'B is on starboard tack and A on port tack. On opposite tacks the port-tack boat keeps clear (Rule 12(a)(i)), so A is the give-way vessel and B the stand-on vessel. A alters early, here by bearing away, and passes astern of B.',
+            { type: 'row', scenario: DECK4B_SLIDE13A.scenario },
+          ),
+          key: 'deck4B:quiz-tacks',
+        },
+        {
+          ...fill('In the course slide 13 (left) figure, which boat is the give-way vessel? (Type its letter.)', ['a', 'boat a'], 'Boat A: it is on port tack (wind over its port side) and B is on starboard tack, so A keeps clear (Rule 12(a)(i)).', 'Boat letter'),
+          key: 'deck4B:quiz-tacks-letter',
+          visual: { type: 'row', scenario: DECK4B_SLIDE13A.scenario },
+        },
+        { ...fill('Which vessel must keep its course and speed: the stand-on or the give-way vessel?', ['stand-on', 'standon', 'stand on', 'stand-on vessel', 'stand on vessel', 'the stand-on vessel'], 'The stand-on vessel keeps its course and speed (Rule 17), so the give-way vessel can predict what it will do (course slide 5).', 'Stand-on or give-way'), key: 'deck4B:stand-on' },
+        { ...fill('Which vessel must take early and substantial action to keep well clear: the stand-on or the give-way vessel?', ['give-way', 'giveway', 'give way', 'give-way vessel', 'give way vessel', 'the give-way vessel'], 'The give-way vessel, so far as possible, takes early and substantial action to keep well clear (Rule 16, course slide 5).', 'Stand-on or give-way'), key: 'deck4B:give-way' },
+        { ...fill('Two power-driven vessels meet head-on. Both alter course to _____.', ['starboard', 'right', 'to starboard', 'the right', 'starboard side'], 'Starboard: each alters course to starboard so they pass port to port (Rule 14, course slide 11). Neither is the stand-on vessel.', 'Port or starboard'), key: 'deck4B:headon-turn' },
+        { ...fill('When crossing, the give-way vessel should avoid crossing ahead and pass _____ the stand-on vessel.', ['astern', 'astern of', 'behind', 'aft', 'astern of it', 'behind it', 'astern of the stand-on vessel'], 'Astern (behind) the stand-on vessel: Rule 15 says the give-way vessel should, if the circumstances allow, avoid crossing ahead. Course slides 11 to 13 show the give-way boat altering course and passing behind.', 'Where'), key: 'deck4B:pass-astern' },
         mc('You are on port tack and can’t tell whether a boat to windward is on port or starboard tack. What do you do?', 'Keep clear of it', ['Hold your course; it must keep clear', 'Hail it and wait', 'Tack immediately onto starboard'], 'Rule 12: if a port-tack vessel sees a vessel to windward and can’t determine which tack it’s on, it keeps out of the way.'),
         mc('A sailboat under sail meets a vessel engaged in fishing with nets. Who keeps clear?', 'The sailboat', ['The fishing vessel', 'Both alter to starboard', 'Whichever is to windward'], 'Rule 18: a sailing vessel keeps out of the way of vessels not under command, restricted in their ability to manoeuvre, and engaged in fishing (with gear that restricts manoeuvrability; trolling lines don’t count).'),
         tf('A sailboat motoring with its sails down is a power-driven vessel under the rules.', true, 'Any vessel propelled by machinery is power-driven, so it follows the power-driven rules and shows a masthead light.'),
@@ -323,6 +455,29 @@ export const regs: Section = {
         <>
           <Legend items={VESSEL_TERMS.map(([a, b]) => [a, b])} />
           <CapacityPlateFigure />
+          <h3>Two labels</h3>
+          <p>Transport Canada’s labelling system exists to keep the small boats sold in Canada safe: a label tells the owner what the boat was built for. Your course slides describe two:</p>
+          <Legend
+            items={[
+              ['Capacity label (plate)', <>On new pleasure craft <strong>up to 6 m</strong> that can take an engine of <strong>7.5 kW (10 hp)</strong> or more. It gives the maximum engine power, the maximum number of people, and the maximum load (people, gear, fuel, supplies and motor), and confirms the boat was built to the Construction Standards for Small Vessels.</>],
+              ['Conformity label', <>On every new or imported pleasure craft fitted with, or able to take, an engine that <strong>doesn’t need a capacity label</strong>: bigger boats like the 6–10 m keelboats you’ll sail on this course. It certifies the boat was built to the Construction Standards for Small Vessels (TP 1332), without the capacity limits.</>],
+              ['Personal watercraft', <>A PWC built on or after <strong>1 January 1997</strong> needs a conformity label, plus the builder’s warning label about <strong>ventilating the engine compartment</strong>, where it can be easily seen.</>],
+            ]}
+          />
+          <Callout tone="exam" title="The five items on a conformity label">
+            <ol>
+              <li>Manufacturer’s name</li>
+              <li>Manufacturer’s identification code (MIC)</li>
+              <li>Model type or number (or both)</li>
+              <li>Label number</li>
+              <li>Statement of compliance</li>
+            </ol>
+            <p>That’s the course answer. Today’s Small Vessel Regulations use one name, the <strong>compliance notice</strong>, for both labels. It shows the model, the builder’s or importer’s name and MIC, a compliance statement and the boat’s design limitations, plus the capacity details on boats of 6 m or less. A label number is no longer required.</p>
+          </Callout>
+          <Callout tone="warn" title="Canadian labels only">
+            <p>A plate or label issued in another country (a US capacity plate, say) is <strong>not valid</strong> on a boat licensed or registered in Canada. Your slides say the label must come from the Canadian government; today the builder or importer fits it to Canadian standards.</p>
+          </Callout>
+          <p>The capacity label rule once stopped at 5 m. On <strong>1 April 1999</strong> it was extended to boats up to <strong>6 m</strong>; plates issued before then are still valid.</p>
           <Callout tone="note" title="Basic Cruising and the PCOC">
             <p>Once you’re awarded the Basic Cruising standard, you can apply for a Pleasure Craft Operator Card without writing another exam.</p>
           </Callout>
@@ -339,6 +494,42 @@ export const regs: Section = {
             items={[
               ['Where', 'On both sides of the bow, as far forward as practical, above the waterline, where it can be easily seen.'],
               ['How', 'Block characters at least 7.5 cm (3 in) high, in a colour that contrasts with the hull.'],
+            ]}
+          />
+          <LicenceCheckFigure />
+        </>
+      ),
+    },
+    {
+      id: 'registration',
+      title: 'Licence or registration?',
+      body: (
+        <>
+          <p>Every boat should have its paperwork in order. Your course slides divide boats into two groups: those that are <strong>licensed</strong> and those that are <strong>registered</strong>. They are different processes and give the boat a different kind of identity.</p>
+          <Legend
+            items={[
+              ['Licence', <>Course slides: a boat <strong>under 15 gross tons</strong> with engines of <strong>10 hp (7.5 kW)</strong> or more (it may be registered instead if the owner prefers). Issued by <strong>Transport Canada</strong>. Identified by its <strong>licence number</strong> on both sides of the bow.</>],
+              ['Registration', <>Course slides: a boat of <strong>15 gross tons or more</strong> must be registered. Kept in the <strong>Canadian Register of Vessels</strong> (Transport Canada, Marine Safety). Identified by its <strong>name</strong> rather than a licence number, and its official number.</>],
+            ]}
+          />
+          <Callout tone="exam" title="On the course exam">
+            <p>A boat of <strong>15 gross tons or more</strong> is <strong>registered</strong>, a different process from licensing, and is identified by its <strong>name</strong> rather than a licence number. Every boat should be documented, <strong>especially a dinghy or tender</strong> that goes with a larger boat.</p>
+          </Callout>
+          <Callout tone="note" title="What the rules say today">
+            <p>
+              The 15-ton line comes from the old Canada Shipping Act. Under the Canada Shipping Act, 2001, registration is <strong>optional for a pleasure craft of any size</strong>, and a registered boat is marked with its name and its <strong>official number</strong>. Your 2014 slides also name the Canada Border Services Agency as the licensing office; licences are now issued by <strong>Transport Canada</strong>. Use the course answers on the exam; this is the rule you’ll meet when you buy a boat.
+            </p>
+          </Callout>
+          {/* the licence and registration rows of REG_TERMS are covered by the comparison above */}
+          <Legend items={REG_TERMS.filter(([t]) => !['Pleasure craft licence', 'Registration'].includes(t)).map(([a, b]) => [a, b])} />
+          <Recall
+            title="Papers and tenders"
+            items={[
+              'A tender with its own engine of 10 hp or more needs its own licence: the mother boat’s licence doesn’t cover it.',
+              'Missing papers can mean delays clearing US–Canada customs, and a fine.',
+              'Keep the boat’s papers (a copy of the licence, or the certificate of registry) aboard.',
+              'Selling? Fill in the transfer details and give them to the new owner. They may operate the boat for up to 30 days with those documents aboard while the licence is transferred.',
+              'Moved or changed your name? Tell Transport Canada within 30 days.',
             ]}
           />
         </>
@@ -401,17 +592,57 @@ export const regs: Section = {
     items: [
       ...inLesson('definitions', [
         labelPlate,
-        ...glossary(VESSEL_TERMS, { noun: 'term', fillable: false, groups: [['Capacity plate', 'Compliance notice', 'Recommended gross load capacity', 'Recommended safe limit of engine power']] }),
+        labelNotice,
+        capacityQ,
+        ...glossary(VESSEL_TERMS, { noun: 'term', fillable: false, groups: [['Capacity plate', 'Compliance notice', 'Conformity label', 'Recommended gross load capacity', 'Recommended safe limit of engine power']] }),
+        // Section IV Part A slides 13–20 and quiz slide 24 Q1 (#198); deck-vs-SVR differences are #194 items 4–7
+        list(
+          'Name the 5 pieces of information on a conformity label.',
+          [
+            ['Manufacturer’s name', 'manufacturers name', 'manufacturer name', 'name of manufacturer', 'name of the manufacturer', 'manufacturer', 'builder', 'builders name', 'builder name', 'name of builder', 'maker', 'makers name'],
+            ['Manufacturer’s identification code (MIC)', 'MIC', 'manufacturers identification code', 'manufacturer identification code', 'manufacturers id code', 'manufacturer id code', 'manufacturer code', 'identification code', 'manufacturers identification code mic'],
+            ['Model type or number', 'model', 'model number', 'model type', 'model name', 'model type or number', 'model type and number', 'model type or number or both'],
+            ['Label number', 'label no', 'label serial number', 'serial number of the label', 'label id', 'label identification number'],
+            ['Statement of compliance', 'compliance statement', 'statement of conformity', 'certification', 'compliance', 'certificate of compliance', 'declaration of compliance', 'statement of compliance with construction standards'],
+          ],
+          'The course answer (Section IV slide 15): manufacturer’s name, manufacturer’s identification code (MIC), model type or number, label number, and statement of compliance. Today’s Small Vessel Regulations (s. 802) call it a compliance notice and list the model, the builder’s or importer’s name and MIC, a compliance statement and design limitations (plus capacity details on boats 6 m or less).',
+          { noun: 'item', key: 'deck4a:conformity' },
+        ),
+        tf('A capacity plate issued in the United States is valid on a Canadian-licensed boat.', false, 'False. Plates and labels from another country aren’t valid on a boat licensed or registered in Canada (Section IV slides 14 and 18).'),
+        mc('Which new pleasure craft must carry a capacity label?', 'Up to 6 m and able to take a 7.5 kW (10 hp) engine', ['Every sailboat, whatever its length or engine', 'Only boats over 6 m that can take an engine', 'Any boat with a motor, whatever its length'], 'Boats up to 6 m that can be fitted with an engine of 7.5 kW (10 hp) or more (Section IV slide 19). Bigger boats get a conformity label instead.'),
+        tf('A 5.5 m boat’s capacity plate issued in 1998, before the rule changed from 5 m to 6 m, is still valid.', true, 'True. The requirement moved from 5 m to 6 m on 1 April 1999, and plates issued before that date remain valid (Section IV slide 19).'),
+        mc('Personal watercraft built on or after which date must have a conformity label?', '1 January 1997', ['1 April 1999', '1 January 2000', '1 April 2010'], 'From 1 January 1997, along with the builder’s warning label about ventilating the engine compartment (Section IV slide 17). 1 April 1999 is when the capacity label rule went from 5 m to 6 m.'),
+        multiFrom('A capacity label’s maximum load includes… (Select all that apply.)', ['People', 'Equipment', 'Fuel', 'Supplies', 'The motor'], ['The boat’s own hull weight', 'Water the boat is floating in', 'The trailer'], 'Everything aboard: people, equipment, fuel, supplies and the motor (Section IV slide 20). The hull itself and the trailer aren’t load.'),
+        fill('A personal watercraft must also display the builder’s warning label about ventilating which part of the craft?', ['engine compartment', 'the engine compartment', 'engine', 'engine bay', 'engine room', 'motor compartment', 'engine space'], 'The engine compartment: fuel vapour can collect there (Section IV slide 17).', 'Which part'),
         tf('A sailboat motoring with sails up but engine running is a sailing vessel.', false, 'Any vessel using its engine is power-driven, even with sails up.'),
         tf('After earning Basic Cruising you can apply for the PCOC without another exam.', true, 'The Sail Canada standard says candidates awarded Basic Cruising may apply for a Pleasure Craft Operator Card without any additional examination.'),
       ]),
       ...inLesson('licensing', [
+        licenceQ,
         num('A pleasure craft licence is required when the boat’s engine power is at least how many horsepower?', 10, 'hp', '10 hp (7.5 kW) or more in total, which includes many auxiliary sailboats. From 31 December 2027, sailboats over 6 m will need a licence whatever their engine.', 0),
         num('Licence numbers must be at least how many centimetres high?', 7.5, 'cm', 'Block characters at least 7.5 cm (3 in) high, in a colour that contrasts with the hull.', 0.01),
         num('Since 31 December 2025, how many years is a new or renewed pleasure craft licence valid for?', 5, 'years', 'New, renewed and transferred licences are valid for 5 years, with a $24 fee (indexed to inflation each April).', 0),
         mc('Where must the licence number be displayed?', 'Both sides of the bow, above the waterline', ['On the transom, under the boat’s name', 'Both sides of the stern, above the waterline', 'On the cabin top, readable from the air'], 'On both sides of the bow, as far forward as practical, above the waterline and where it can easily be seen.'),
         fill('Where on the boat must the licence number be displayed?', ['both sides of the bow', 'on both sides of the bow', 'both sides of the bow above the waterline', 'on both sides of the bow above the waterline', 'bow', 'on the bow', 'each side of the bow', 'either side of the bow'], 'On both sides of the bow, as far forward as practical, above the waterline, in block characters at least 7.5 cm high that contrast with the hull.', 'Where'),
         tf('A sailboat over 6 m with no engine will never need a pleasure craft licence.', false, 'Amendments to the Small Vessel Regulations (SOR/2025-272) require a licence for wind-powered pleasure craft over 6 m from 31 December 2027, whatever their engine power.'),
+      ]),
+      // Section IV Part A deck slides 6–12 and quiz slide 24 Q2–Q3 (#196); the deck's 15 GT and CBSA points are flagged in #194
+      ...inLesson('registration', [
+        ...glossary(REG_TERMS, { noun: 'term', fillable: false }),
+        { ...tf('All vessels must be documented, especially dinghies or tenders that accompany a larger boat.', true, 'True (Section IV slides 7, 12 and quiz). A tender with its own engine of 10 hp (7.5 kW) or more needs a licence of its own, and missing papers can mean delays at US–Canada customs and a fine.'), key: 'deck4a:documented' },
+        {
+          ...fill('Vessels of 15 gross tons or more must be ____, which is a different process from licensing.', ['registered', 'register', 'registration', 'be registered', 'registered vessels'], 'Registered (Section IV slide 8 and quiz): entered in the Canadian Register of Vessels. That is the course answer. Under the Canada Shipping Act, 2001, registration is now optional for a pleasure craft of any tonnage.', 'One word'),
+          key: 'deck4a:registered',
+        },
+        {
+          ...fill('A vessel of 15 gross tons or more is identified by a ____ rather than a licence number.', ['name', 'its name', 'a name', 'vessel name', 'the vessel name', 'vessel’s name', 'registered name', 'boat name', 'the boat’s name', 'its registered name'], 'Its name (Section IV slide 8 and quiz). Today a registered vessel is marked with its name and its official number from the Canadian Register of Vessels.', 'One word'),
+          key: 'deck4a:name',
+        },
+        tf('A dinghy with a 15 hp outboard is covered by the licence of the larger boat it goes with.', false, 'False. A tender with its own engine of 10 hp (7.5 kW) or more must be licensed separately (Section IV slide 7).'),
+        mc('Who issues pleasure craft licences today?', 'Transport Canada', ['Canada Border Services Agency', 'Canadian Coast Guard', 'Your provincial government'], 'Transport Canada (Small Vessel Regulations s. 101). Your 2014 course slides name the Canada Border Services Agency, which handled licences before Transport Canada took them over.'),
+        num('After buying a licensed boat, for up to how many days may the new owner operate it with the transfer documents aboard?', 30, 'days', 'Up to 30 days, with documents showing the new owner’s name and address and the date of transfer aboard, while the licence is transferred (Small Vessel Regulations s. 103).', 0),
+        tf('You should keep your boat’s papers aboard.', true, 'True. Keep a copy of the licence (or the certificate of registry) with the boat (Section IV slide 9).'),
+        mc('Selling your licensed boat: what should you do with the licence?', 'Complete the transfer details and give them to the new owner', ['Cancel it and keep the number for your next boat', 'Nothing: the licence stays with the boat automatically', 'Return it to the Canada Border Services Agency'], 'Complete the transfer information and give it to the new owner, who applies to transfer the licence (Section IV slide 9).'),
       ]),
       // Section IV Part B slides 9–10 (#197); the deck's "Boating Restriction Regulations" name is #194 item B5
       ...inLesson('speed', [

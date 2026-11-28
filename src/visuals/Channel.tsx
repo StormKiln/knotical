@@ -10,8 +10,8 @@ export const ROUTE_PATHS: Record<ChannelRoute, [number, number][]> = {
 
 const ROUTE_COLOURS = ['#0f3a5c', '#b0157a', '#6b4fa0']
 
-const Can = ({ x, y }: { x: number; y: number }) => <rect x={x - 6} y={y - 7} width="12" height="14" fill={C.green} stroke={C.ink} strokeWidth="1" />
-const Nun = ({ x, y }: { x: number; y: number }) => <path d={`M${x - 6} ${y + 7} L${x - 6} ${y - 1} L${x} ${y - 9} L${x + 6} ${y - 1} L${x + 6} ${y + 7} Z`} fill={C.red} stroke={C.ink} strokeWidth="1" />
+export const Can = ({ x, y }: { x: number; y: number }) => <rect x={x - 6} y={y - 7} width="12" height="14" fill={C.green} stroke={C.ink} strokeWidth="1" />
+export const Nun = ({ x, y }: { x: number; y: number }) => <path d={`M${x - 6} ${y + 7} L${x - 6} ${y - 1} L${x} ${y - 9} L${x + 6} ${y - 1} L${x + 6} ${y + 7} Z`} fill={C.red} stroke={C.ink} strokeWidth="1" />
 const DaySquare = ({ x, y }: { x: number; y: number }) => (
   <g>
     <line x1={x} y1={y + 2} x2={x} y2={y + 10} stroke={C.ink} strokeWidth="1.5" />

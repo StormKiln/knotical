@@ -6017,6 +6017,75 @@ strong.starboard {
 }
 /* ============ end label:body ============ */
 
+/* ---- right-of-way trainer: course slides and avoiding tracks (#193) ---- */
+.row-trainer > .segmented {
+  margin-bottom: 10px;
+}
+.row-source {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--magenta);
+  margin-bottom: 2px;
+}
+.row-trainer .feedback .row-opts {
+  margin-top: 8px;
+}
+
+/* ---- steady bearing and narrow channel scenes (#195) ---- */
+.steady-bearing > .segmented {
+  margin-bottom: 10px;
+}
+.bearing-figure {
+  margin: 8px 0 0;
+}
+.helm-view {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+}
+.helm-stills {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.channel-steps {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.channel-steps button {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  font-size: 0.92rem;
+  color: var(--ink);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 8px 10px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.channel-steps li.on button {
+  border-left-color: var(--magenta);
+  background: #fbf2f8;
+}
+.channel-steps button[aria-pressed='true'] {
+  border-color: var(--magenta);
+}
+@media (prefers-reduced-motion: reduce) {
+  .channel-steps button {
+    transition: none;
+  }
+}
+
 /* ---------- speed near shore and your wake (#197) ---------- */
 .sz-svg {
   display: block;

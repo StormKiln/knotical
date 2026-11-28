@@ -227,6 +227,21 @@ export const VESSEL_TERMS: [string, string][] = [
   ['Capacity plate', 'A label on boats up to 6 m designed for a motor, showing the recommended maximum load, number of people and engine power.'],
   ['Compliance notice', 'A builder’s label stating that the boat met Canadian construction standards when built.'],
   ['Recommended safe limit of engine power', 'The largest engine the boat is designed to carry safely.'],
+  // Section IV Part A slides 14–17 (#198): the deck's name for the label on boats that don't carry a capacity plate
+  ['Conformity label', 'The course deck’s name for the label certifying that a new or imported boat able to take an engine was built to Canadian construction standards (TP 1332), where no capacity label is required.'],
+  ['Manufacturer’s identification code (MIC)', 'The code Transport Canada assigns to a boat builder or importer, shown on the boat’s label and built into its hull serial number.'],
+]
+
+/**
+ * sectionsC lesson “registration” (Section IV Part A deck slides 6–12, #196). The deck's 15-gross-ton line is the
+ * course answer; today registration is optional for a pleasure craft of any tonnage (Canada Shipping Act, 2001 s. 46–47, #194).
+ */
+export const REG_TERMS: [string, string][] = [
+  ['Pleasure craft licence', 'The document Transport Canada issues for a pleasure craft with engines of 10 hp (7.5 kW) or more. Its number goes on both sides of the bow.'],
+  ['Registration', 'Entry in the Canadian Register of Vessels: a title document that proves ownership, a different process from licensing. The course deck requires it at 15 gross tons or more.'],
+  ['Gross tonnage', 'A measure of a vessel’s total enclosed volume, not its weight. The course deck puts the line between a licence and registration at 15.'],
+  ['Official number', 'The number the Canadian Register of Vessels gives a vessel, marked on it with the vessel’s name.'],
+  ['Tender', 'A dinghy that goes with a larger boat. With its own engine of 10 hp or more, it needs a licence of its own.'],
 ]
 
 /** sectionsC lesson “speed” (Section IV Part B slide 10, #197). Figures pinned by speedRule.test.ts against src/visuals/speedRule.ts. */

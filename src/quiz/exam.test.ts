@@ -34,6 +34,16 @@ describe('mock exam (#104)', () => {
     }
   })
 
+  it('puts the stand-alone compliance notice (label:notice) in the pool at its fair share (#199)', () => {
+    const seen = new Map<string, number>()
+    const DRAWS = 2000
+    for (let i = 0; i < DRAWS; i++) {
+      const d = pickExamLabel(banks)?.diagram
+      if (d) seen.set(d, (seen.get(d) ?? 0) + 1)
+    }
+    expect(seen.get('notice') ?? 0).toBeGreaterThan((DRAWS / seen.size) * 0.6)
+  })
+
   it('puts exactly one label question in a 40-question exam', () => {
     for (let i = 0; i < 8; i++) expect(buildExam(banks, 40).filter(q => q.kind === 'label')).toHaveLength(1)
   })
@@ -52,6 +62,18 @@ describe('mock exam (#104)', () => {
     expect(seen.has('lights')).toBe(true)
     let exams = 0
     for (let i = 0; i < EXAMS; i++) if (buildExam(banks, 50).some(q => q.key?.startsWith('deck3B:'))) exams++
+    expect(exams).toBeGreaterThan(0)
+  })
+})
+
+describe('Section IV Part B in the mock exam (#192)', () => {
+  it('the deck4B items are exam-eligible and get drawn', () => {
+    const rules = SECTIONS.find(s => s.id === 'rules')!
+    const items = rules.bank.items.filter(i => typeof i !== 'function' && i.key?.startsWith('deck4B:'))
+    expect(items.length).toBeGreaterThanOrEqual(20)
+    for (const i of items) expect(isLabelItem(i) || isHotspotItem(i), typeof i === 'function' ? '' : i.key).toBe(false)
+    let exams = 0
+    for (let i = 0; i < EXAMS; i++) if (buildExam(banks, 50).some(q => q.key?.startsWith('deck4B:'))) exams++
     expect(exams).toBeGreaterThan(0)
   })
 })
@@ -82,6 +104,30 @@ describe('Section III Part A in the mock exam (#177)', () => {
       const qs = s.bank.items.map(i => (typeof i === 'function' ? i() : i))
       expect(qs.filter(q => q.kind === 'list').length / qs.length, s.id).toBeLessThanOrEqual(0.2)
     }
+  })
+})
+
+describe('Section IV Part A in the mock exam (#198)', () => {
+  const regs = SECTIONS.find(s => s.id === 'regs')!
+  it('the conformity label list is exam-eligible and drawn into mock exams', () => {
+    const q = regs.bank.items.find(i => typeof i !== 'function' && i.key === 'deck4a:conformity')
+    expect(q).toBeDefined()
+    expect(isLabelItem(q!) || isHotspotItem(q!)).toBe(false)
+    let exams = 0
+    for (let i = 0; i < EXAMS * 2; i++) if (buildExam(banks, 60).some(x => x.key === 'deck4a:conformity')) exams++
+    expect(exams).toBeGreaterThan(0)
+  })
+  it('keeps typed lists a minority of the regs bank', () => {
+    const qs = regs.bank.items.map(i => (typeof i === 'function' ? i() : i))
+    expect(qs.filter(q => q.kind === 'list').length / qs.length).toBeLessThanOrEqual(0.2)
+  })
+})
+
+describe('Section IV Part A in the mock exam', () => {
+  it('draws deck4a items into mock exams (#196)', () => {
+    let exams = 0
+    for (let i = 0; i < EXAMS; i++) if (buildExam(banks, 50).some(q => q.key?.startsWith('deck4a:'))) exams++
+    expect(exams).toBeGreaterThan(0)
   })
 })
 

@@ -53,6 +53,10 @@ export interface RowBoat {
 }
 export interface RowScenario {
   boats: RowBoat[]
+  /** label of the boat you are at the helm of: outlined and marked "You" */
+  you?: string
+  /** label of a sailboat whose tack you can't make out: drawn without sails, with a question mark */
+  unsure?: string
 }
 
 /** A boat in a multi-boat right-of-way scene; 'motoring' is a sailboat with its engine running (power-driven). */
@@ -65,6 +69,8 @@ export interface FleetBoat {
 }
 export interface FleetScenario {
   boats: FleetBoat[]
+  /** what the boats converge on: the handout's balloon (default) or nothing (the deck's four-boat figure) */
+  centre?: 'balloon' | 'none'
 }
 
 export type VisualSpec =

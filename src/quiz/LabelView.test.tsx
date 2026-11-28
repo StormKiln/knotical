@@ -6,6 +6,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { QuizRunner } from './QuizRunner'
 import { SECTIONS } from '../content'
 import type { Label, Question } from './types'
+import { labelDeck, labelRig, labelRigFront } from './labels'
 
 vi.mock('canvas-confetti', () => ({ default: vi.fn() }))
 
@@ -116,5 +117,20 @@ describe('label-the-diagram question', () => {
     expect(document.activeElement).toBe(screen.getAllByRole('textbox')[0])
     await user.tab()
     expect(document.activeElement).toBe(screen.getAllByRole('textbox')[1])
+  })
+})
+
+describe('deck plan and bow-on rig label diagrams (#101, #119)', () => {
+  it.each([
+    ['deck', labelDeck],
+    ['rigfront', labelRigFront],
+    ['rig', labelRig],
+  ] as const)('%s: draws one numbered pin per name on its own picture', (diagram, gen) => {
+    const g = gen()
+    setup([{ ...g, source: SECTIONS[0].bank }])
+    const pic = screen.getByRole('group', { name: new RegExp(`with ${g.pins.length} numbered pins`) })
+    expect(pic.querySelectorAll('.lp')).toHaveLength(g.pins.length)
+    expect(g.diagram).toBe(diagram)
+    expect(screen.getAllByRole('textbox')).toHaveLength(g.pins.length)
   })
 })

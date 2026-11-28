@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from 'react'
 import { TopBoat, WindArrow } from './TopBoat'
-import { CIRCLE_BOATS, SCENE, SHORT, STRIP, polar, sailAngle, sceneGeometry } from './windGeometry'
+import { CIRCLE_BOATS, SCENE, SHORT, STRIP, polar, sailAngle, sceneGeometry, turn, windName } from './windGeometry'
+import { norm } from './sailing'
 
 /* Section I Parts D and E figures, drawn in the app's own style (TopBoat, WindArrow). */
 
@@ -217,5 +218,46 @@ export function PointsStrip() {
         )
       })}
     </ol>
+  )
+}
+
+/** Quiz picture: a boat with a curved arrow turning it towards or away from the wind (from the top). */
+export function TurnView({ heading, up, size = 260 }: { heading: number; up: boolean; size?: number }) {
+  const to = norm(turn(heading, 0, up ? 'up' : 'away', 35))
+  // a curved arrow from just ahead of the bow round towards the new heading
+  const r = 92
+  const a = polar(heading, r)
+  const b = polar(to, r)
+  const sweep = norm(to - heading) < 180 ? 1 : 0
+  return (
+    <svg viewBox="-130 -130 260 260" width={size} height={size} className="pos-view" role="img" aria-label={`A boat seen from above with the wind from the top, and an arrow turning its bow ${up ? 'towards' : 'away from'} the wind`}>
+      <circle r="124" fill="#cfe6f3" />
+      <WindArrow x={-108} y={-122} len={46} />
+      <TopBoat heading={heading} scale={2} />
+      <path d={`M${a.x} ${a.y} A${r} ${r} 0 0 ${sweep} ${b.x} ${b.y}`} fill="none" stroke="#b0157a" strokeWidth="4" strokeLinecap="round" />
+      <path d="M-8 -10 L0 0 L8 -10" transform={`translate(${b.x} ${b.y}) rotate(${to + (sweep ? 90 : -90) + 180})`} fill="none" stroke="#b0157a" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+/** Quiz picture: a compass rose with the wind blowing in from one of the eight points. */
+export function WindFromView({ from, size = 240 }: { from: number; size?: number }) {
+  const hand = polar(from, 106)
+  const tail = polar(from, 30)
+  return (
+    <svg viewBox="-125 -125 250 250" width={size} height={size} className="pos-view wind-fig" role="img" aria-label={`A compass rose with an arrow showing the wind blowing in from the ${windName(from).word}`}>
+      <circle r="120" fill="#cfe6f3" stroke="#7fb3d5" />
+      {[0, 45, 90, 135, 180, 225, 270, 315].map(b => {
+        const p = polar(b, 100)
+        return (
+          <text key={b} x={p.x} y={p.y + 5} textAnchor="middle" className="wf-note">
+            {windName(b).short}
+          </text>
+        )
+      })}
+      <line x1={polar(from, 82).x} y1={polar(from, 82).y} x2={tail.x} y2={tail.y} stroke="#0f3a5c" strokeWidth="5" strokeLinecap="round" />
+      <path d="M-11 -10 L0 6 L11 -10" transform={`translate(${tail.x} ${tail.y}) rotate(${from})`} fill="none" stroke="#0f3a5c" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx={hand.x * 0.77} cy={hand.y * 0.77} r="5" fill="#0f3a5c" />
+    </svg>
   )
 }

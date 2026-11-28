@@ -74,7 +74,7 @@ export type VisualSpec =
   | { type: 'fleet'; scenario: FleetScenario; focus?: string }
   | { type: 'symbol'; sym: ChartSym }
   | { type: 'flag'; flag: 'diver' | 'alpha' }
-  | { type: 'docklines'; highlight: string }
+  | { type: 'docklines'; highlight: string; layout?: 'bowin' | 'alongside' }
   | { type: 'tidegraph'; mark?: string }
   | { type: 'currentgraph' }
   | { type: 'channel'; channel: ChannelSpec }

@@ -15,14 +15,17 @@ export const DIRS: [string, string][] = [
 export const SAIL_TERMS: [string, string][] = [
   ['Port', 'The left side of the boat as you face the bow. At night it shows a red sidelight.'],
   ['Starboard', 'The right side of the boat as you face the bow. At night it shows a green sidelight.'],
-  ['Windward', 'Towards the direction the wind is blowing from.'],
-  ['Leeward', 'Away from the direction the wind is blowing from.'],
+  ['Windward', 'Towards the direction the wind is blowing from; also called upwind or to weather. On board, the side nearest the wind.'],
+  ['Leeward', 'Away from the direction the wind is blowing from; also called downwind or lee. On board, the side away from the wind.'],
   ['Tacking', 'Turning the bow through the wind to change from one tack to the other.'],
   ['Gybing', 'Turning the stern through the wind to change tacks.'],
-  ['Close-hauled', 'Sailing as close to the wind as the boat will go, sails pulled in tight.'],
+  ['Close-hauled', 'Headed up as close to the wind as the boat will go while still making way (about 40–45° off it), sails pulled in tight.'],
   ['Port tack', 'Sailing with the wind coming over the port side (boom out to starboard).'],
   ['Starboard tack', 'Sailing with the wind coming over the starboard side (boom out to port).'],
-  ['Leeway', 'The sideways drift of a boat to leeward caused by the wind.'],
+  ['Leeway', 'The sideways drift of a boat to leeward, caused by the wind pushing on its sails and hull. The slower it moves through the water, the more it drifts.'],
+  ['Heading', 'The direction the bow is pointing: the course you mean to steer.'],
+  ['Course over ground', 'The track the boat actually makes over the bottom. With leeway it slides off downwind of where the bow points.'],
+  ['Lee of shore', 'Sheltered water just downwind of land, protected from big waves (the land is then a weather shore). The wind may be lighter, but can bend round or over the land.'],
   ['Wash', 'The waves a moving boat sends out to the sides.'],
   ['Wake', 'The track of disturbed water left behind a moving boat.'],
   ['Underway', 'Not at anchor, not made fast to the shore, and not aground.'],
@@ -32,8 +35,8 @@ export const SAIL_TERMS: [string, string][] = [
   ['Sailing by the lee', 'Running with the wind coming over the same side the boom is on, risking an accidental gybe.'],
   ['Running', 'Sailing with the wind from behind.'],
   ['Luffing', 'A sail flapping along its front edge because it isn’t trimmed in enough, or the boat is too close to the wind.'],
-  ['Heading up', 'Turning towards the wind.'],
-  ['Bearing away', 'Turning away from the wind.'],
+  ['Heading up', 'Turning the bow towards the direction the wind is coming from.'],
+  ['Bearing away', 'Turning the bow away from the direction the wind is coming from.'],
   ['Reaching', 'Sailing with the wind roughly across the boat, between close-hauled and a run: a close, beam or broad reach.'],
   ['On a tack', 'Sailing with the wind on one side or the other; every sailing boat is on either port or starboard tack.'],
 ]
@@ -44,6 +47,8 @@ export const SAIL_ALIASES: Record<string, string[]> = {
   Leeward: ['downwind', 'lee', 'lee side'],
   'Heading up': ['head up', 'luff up', 'luffing up'],
   'Bearing away': ['bear away', 'bearing off', 'bear off'],
+  'Lee of shore': ['in the lee of shore', 'in the lee of the shore', 'lee of the shore', 'in the lee of the land', 'in the lee'],
+  'Course over ground': ['COG', 'ground track', 'track over the ground'],
 }
 
 /** sectionsA lesson “pfd” */

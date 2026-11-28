@@ -33,7 +33,7 @@ export const PARTS: Part[] = [
   { id: 'pushpit', name: 'Pushpit', def: 'The stainless-steel guard rail around the stern, built like the pulpit, where the lifelines end. On bigger boats it may include a boarding ladder.', x: 148, y: 400, group: 'deck' },
   { id: 'stanchion', name: 'Stanchions', def: 'Stainless-steel upright posts fixed along the edge of the deck that hold up the lifelines between the pulpit and the pushpit.', x: 607, y: 396, group: 'deck' },
   { id: 'lifelines', name: 'Lifelines', def: 'Wires (usually plastic-coated stainless steel) run from the pushpit to the pulpit, held up every few feet by the stanchions, to help keep the crew aboard.', x: 540, y: 388, group: 'deck' },
-  { id: 'fender', name: 'Fenders', def: 'Cushions hung over the side to protect the hull from the dock or another boat.', x: 590, y: 458, group: 'deck' },
+  { id: 'fender', name: 'Fenders', def: 'Inflated cushions hung over the side, at the widest part of the boat (the beam) where the hull meets the dock, to protect the hull from the dock or another boat.', x: 590, y: 458, group: 'deck' },
   { id: 'mast', name: 'Mast', def: 'The tall vertical spar that holds up the sails.', x: 438, y: 180, group: 'rig' },
   { id: 'boom', name: 'Boom', def: 'The horizontal spar along the bottom (foot) of the mainsail. It lets you swing the sail from side to side and hold it down or let it rise, to set its position and shape.', x: 290, y: 355, group: 'rig' },
   { id: 'spreader', name: 'Spreader', def: 'A horizontal strut from the mast to the shrouds that holds the shrouds out from the mast, which makes the rig stronger.', x: 484, y: 221, group: 'rig' },

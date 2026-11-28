@@ -6,6 +6,7 @@ import { SYMBOL_INFO } from '../visuals/ChartSymbol'
 import type { ChartSym } from '../visuals/spec'
 import { BOAT_BOUNDS, choosePins } from '../visuals/labelPins'
 import { POINTS, headingFor } from '../visuals/sailing'
+import { DOCK_LINES, FENDER_DEF } from '../visuals/DockLines'
 import { between, coin, sample, shuffle } from '../lib/random'
 
 /**
@@ -157,7 +158,7 @@ export function labelSymbols(): Label {
 }
 
 const POINT_INFO: Record<string, { names: string[]; def: string }> = {
-  'In irons': { names: ['In irons', 'in irons (no-go zone)', 'no-go zone', 'irons', 'head to wind', 'head to the wind'], def: 'Pointing straight into the wind: the sails flap and there is no drive. About 45° either side of the wind is the no-go zone.' },
+  'In irons': { names: ['In irons', 'in irons (no-go zone)', 'no-go zone', 'irons', 'head to wind', 'head to the wind'], def: 'Pointing straight into the wind: the sails flap and there is no drive. About 45° either side of the wind (roughly a quarter of the circle, 90° in all) is the no-go zone.' },
   'Close-hauled': { names: ['Close-hauled', 'close hauled', 'beating', 'on the wind'], def: 'As close to the wind as the boat will sail, with the sails pulled in hard.' },
   'Close reach': { names: ['Close reach'], def: 'Between close-hauled and a beam reach, with the sails eased a little.' },
   'Beam reach': { names: ['Beam reach'], def: 'The wind comes from straight abeam, at right angles to the boat.' },
@@ -190,4 +191,28 @@ export function labelPoints(): Label {
     ['Heaving to', 'Parking the boat with the jib backed and the helm over.'],
   ]
   return build('points', 'label:points', 'Name the point of sail of each numbered boat. The wind blows from the top of the page.', pins, pool, 'A boat can’t sail straight into the wind (the no-go zone, about 45° either side), so it zig-zags close-hauled. As the wind moves aft the sails are let out: close reach, beam reach, broad reach, then running. The ones you missed are listed above.', 3)
+}
+
+const BREAST = ['breast line', 'breast', 'brest line', 'brest', 'breast lines', 'brest lines']
+const SPRING = ['spring line', 'spring', 'spring lines']
+const dock = (id: string) => DOCK_LINES.find(l => l.id === id)!
+
+/** Label the lines and a fender on the alongside docking picture (Part B, "Docking terms"). */
+export function labelDock(): Label {
+  const f = sample([120, 205, 296], 1)[0]
+  const pins: LabelPin[] = [
+    { id: 'breastbow', accept: ['Bow breast line', 'Bow breast', 'Bow brest line', ...BREAST], def: dock('breastbow').def, x: 80, y: 64, dir: -1 },
+    { id: 'breaststern', accept: ['Stern breast line', 'Stern breast', 'Stern brest line', ...BREAST], def: dock('breaststern').def, x: 338, y: 64, dir: -1 },
+    { id: 'forwardspring', accept: ['Forward spring line', 'Forward spring', ...SPRING], def: dock('forwardspring').def, x: 170, y: 46, dir: -1 },
+    { id: 'aftspring', accept: ['Aft spring line', 'Aft spring', ...SPRING], def: dock('aftspring').def, x: 232, y: 46, dir: -1 },
+    { id: 'fender', accept: ['Fender', 'Fenders'], def: FENDER_DEF, x: f, y: 66, dir: 1 },
+  ]
+  const pool: Entry[] = [
+    ['Primary bow line', 'The bow-in line to the dock ahead on the finger side.'],
+    ['Secondary bow line', 'The bow-in line to the dock ahead on the other side, left on the dock.'],
+    ['Travelling stern line', 'A coiled stern line carried aboard.'],
+    ['Cleat', 'A fitting a line is made fast to.'],
+    ['Bumper board', 'A plank along the dock face.'],
+  ]
+  return build('dock', 'label:dock', 'Name each numbered line or fitting on the boat lying alongside the dock. (Bow is on the left.)', pins, pool, 'Breast lines run roughly square (about 90°) to the boat and hold it in against the dock. Spring lines run at an angle and cross, stopping the boat moving forward and back along the dock. Fenders are inflated cushions between hull and dock. The ones you missed are listed above.', 3)
 }

@@ -267,25 +267,46 @@ export function BodyView({ marks, pack }: { marks?: { label: string; region: Bod
 const SKIN = '#efc6a1'
 const PFD = '#e8731a'
 const PFD_DARK = '#9a4a10'
+const INK = '#1c2733'
+const HAT = '#c8323a'
+const HAT_BAND = '#f3ede2'
 
-function Person({ posture, clothes, armPhase }: { posture: Exclude<Posture, 'huddle'>; clothes: boolean; armPhase?: boolean }) {
+/** A knitted toque over a head of radius r centred at (cx, cy). */
+function Hat({ cx, cy, r, tilt = 0 }: { cx: number; cy: number; r: number; tilt?: number }) {
+  return (
+    <g transform={`rotate(${tilt} ${cx} ${cy})`}>
+      <path d={`M${cx - r - 1} ${cy - r * 0.3} Q${cx - r} ${cy - r * 1.2} ${cx} ${cy - r * 1.18} Q${cx + r} ${cy - r * 1.2} ${cx + r + 1} ${cy - r * 0.3} Z`} fill={HAT} stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
+      <rect x={cx - r - 1.5} y={cy - r * 0.55} width={2 * r + 3} height={r * 0.42} rx="2" fill={HAT_BAND} stroke={INK} strokeWidth="1.4" />
+      <circle cx={cx} cy={cy - r * 1.18} r={r * 0.24} fill={HAT_BAND} stroke={INK} strokeWidth="1.3" />
+    </g>
+  )
+}
+
+/** Hair or a hat on a head of radius r at (cx, cy). */
+function Top({ cx, cy, r, hat, hair = '#7a4a2a', tilt = 0 }: { cx: number; cy: number; r: number; hat: boolean; hair?: string; tilt?: number }) {
+  return hat ? <Hat cx={cx} cy={cy} r={r} tilt={tilt} /> : <path d={`M${cx - r + 1} ${cy - r * 0.25} q${r - 1} ${-r * 1.1} ${2 * r - 2} 0`} fill={hair} transform={`rotate(${tilt} ${cx} ${cy})`} />
+}
+
+type Solo = 'swim' | 'help'
+
+function Person({ posture, clothes, hat, armPhase }: { posture: Solo; clothes: boolean; hat: boolean; armPhase?: boolean }) {
   const limb = clothes ? '#34465a' : SKIN
   const sleeve = clothes ? '#2f63c8' : SKIN
   if (posture === 'help') {
     return (
       <g>
         {/* shins and thighs drawn up to the chest */}
-        <path d="M2 20 L22 4 L14 32" fill="none" stroke="#1c2733" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M2 20 L22 4 L14 32" fill="none" stroke={INK} strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" />
         <path d="M2 20 L22 4 L14 32" fill="none" stroke={limb} strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
         <rect x="-16" y="-16" width="30" height="36" rx="10" fill={PFD} stroke={PFD_DARK} strokeWidth="2" />
         <path d="M-10 -6 h20 M-10 4 h20" stroke={PFD_DARK} strokeWidth="1.5" opacity=".6" />
         {/* arms crossed over the chest */}
-        <path d="M-12 -8 L12 2 M-12 2 L10 -8" stroke="#1c2733" strokeWidth="9" strokeLinecap="round" />
+        <path d="M-12 -8 L12 2 M-12 2 L10 -8" stroke={INK} strokeWidth="9" strokeLinecap="round" />
         <path d="M-12 -8 L12 2 M-12 2 L10 -8" stroke={sleeve} strokeWidth="6" strokeLinecap="round" />
-        <circle cx="0" cy="-29" r="13" fill={SKIN} stroke="#1c2733" strokeWidth="2" />
-        <path d="M-12 -32 q12 -14 24 0" fill="#7a4a2a" />
-        <circle cx="7" cy="-28" r="1.6" fill="#1c2733" />
-        <path d="M6 -21 q3 1 5 -1" fill="none" stroke="#1c2733" strokeWidth="1.2" strokeLinecap="round" />
+        <circle cx="0" cy="-29" r="13" fill={SKIN} stroke={INK} strokeWidth="2" />
+        <Top cx={0} cy={-29} r={13} hat={hat} />
+        <circle cx="7" cy="-28" r="1.6" fill={INK} />
+        <path d="M6 -21 q3 1 5 -1" fill="none" stroke={INK} strokeWidth="1.2" strokeLinecap="round" />
       </g>
     )
   }
@@ -297,49 +318,198 @@ function Person({ posture, clothes, armPhase }: { posture: Exclude<Posture, 'hud
       <motion.g style={{ originX: '14px', originY: '0px' }} animate={armPhase ? { rotate: [0, 360] } : undefined} transition={{ duration: 1.4, repeat: Infinity, ease: 'linear' }}>
         <path d="M14 0 L34 -16 L50 -12" fill="none" stroke={sleeve} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
       </motion.g>
-      <circle cx="30" cy="-8" r="12" fill={SKIN} stroke="#1c2733" strokeWidth="2" />
-      <path d="M20 -14 q10 -10 22 -2" fill="#7a4a2a" />
-      <circle cx="36" cy="-8" r="1.6" fill="#1c2733" />
-      <path d="M34 -1 q3 -2 6 0" fill="none" stroke="#1c2733" strokeWidth="1.2" strokeLinecap="round" />
+      <circle cx="30" cy="-8" r="12" fill={SKIN} stroke={INK} strokeWidth="2" />
+      <Top cx={30} cy={-8} r={12} hat={hat} tilt={18} />
+      <circle cx="36" cy="-8" r="1.6" fill={INK} />
+      <path d="M34 -1 q3 -2 6 0" fill="none" stroke={INK} strokeWidth="1.2" strokeLinecap="round" />
     </g>
   )
 }
 
-function Huddle({ clothes }: { clothes: boolean }) {
+/** No PFD: upright, head out, hands sculling and a slow kick. */
+function Treader({ clothes, hat, move }: { clothes: boolean; hat: boolean; move: boolean }) {
+  const limb = clothes ? '#34465a' : SKIN
+  const shirt = clothes ? '#2f63c8' : SKIN
+  const scull = (a: string, b: string) => (move ? { d: [a, b, a] } : undefined)
+  const t = { duration: 1.6, repeat: Infinity, ease: 'easeInOut' as const }
+  const legL = ['M-5 30 L-13 42 L-7 54', 'M-5 30 L-9 43 L-14 52']
+  const legR = ['M5 30 L13 42 L7 54', 'M5 30 L9 43 L14 52']
+  const armL = ['M-10 3 L-24 10 L-38 7', 'M-10 3 L-23 12 L-34 15']
+  const armR = ['M10 3 L24 10 L38 7', 'M10 3 L23 12 L34 15']
+  return (
+    <g>
+      {[legL, legR].map((l, i) => (
+        <g key={i}>
+          <motion.path d={l[0]} fill="none" stroke={INK} strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" initial={false} animate={scull(l[0], l[1])} transition={{ ...t, delay: i * 0.8 }} />
+          <motion.path d={l[0]} fill="none" stroke={limb} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" initial={false} animate={scull(l[0], l[1])} transition={{ ...t, delay: i * 0.8 }} />
+        </g>
+      ))}
+      <rect x="-12" y="-4" width="24" height="37" rx="9" fill={shirt} stroke={INK} strokeWidth="2" />
+      {[armL, armR].map((a, i) => (
+        <g key={i}>
+          <motion.path d={a[0]} fill="none" stroke={INK} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" initial={false} animate={scull(a[0], a[1])} transition={t} />
+          <motion.path d={a[0]} fill="none" stroke={shirt} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" initial={false} animate={scull(a[0], a[1])} transition={t} />
+        </g>
+      ))}
+      <rect x="-5" y="-6" width="10" height="8" fill={SKIN} stroke={INK} strokeWidth="1.6" />
+      <circle cx="0" cy="-16" r="12" fill={SKIN} stroke={INK} strokeWidth="2" />
+      <Top cx={0} cy={-16} r={12} hat={hat} />
+      <circle cx="-4" cy="-16" r="1.5" fill={INK} />
+      <circle cx="4" cy="-16" r="1.5" fill={INK} />
+      <path d="M-3 -9 q3 -1.5 6 0" fill="none" stroke={INK} strokeWidth="1.2" strokeLinecap="round" />
+    </g>
+  )
+}
+
+/** No PFD, face down: the head lifts every 10 to 15 seconds to breathe. */
+function Drownproofer({ clothes, hat, move }: { clothes: boolean; hat: boolean; move: boolean }) {
+  const limb = clothes ? '#34465a' : SKIN
+  const shirt = clothes ? '#2f63c8' : SKIN
+  const head = (
+    <>
+      <path d="M8 10 L16 8" stroke={SKIN} strokeWidth="9" strokeLinecap="round" />
+      <circle cx="24" cy="7" r="11" fill={SKIN} stroke={INK} strokeWidth="2" />
+      <Top cx={24} cy={7} r={11} hat={hat} tilt={95} />
+    </>
+  )
+  return (
+    <g>
+      {/* legs hang down and back */}
+      <path d="M-28 16 L-52 30 L-64 46" fill="none" stroke={INK} strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M-28 16 L-52 30 L-64 46" fill="none" stroke={limb} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+      {/* the back just under the surface */}
+      <rect x="-32" y="5" width="44" height="20" rx="9" fill={shirt} stroke={INK} strokeWidth="2" />
+      {/* arms dangle, pressing down when the head lifts */}
+      <motion.path d="M6 18 L12 32 L10 46" fill="none" stroke={INK} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" initial={false} animate={move ? { d: ['M6 18 L12 32 L10 46', 'M6 18 L12 32 L10 46', 'M6 18 L18 28 L26 34', 'M6 18 L18 28 L26 34', 'M6 18 L12 32 L10 46'] } : undefined} transition={{ duration: 6, times: [0, 0.6, 0.7, 0.85, 1], repeat: Infinity }} />
+      <motion.path d="M6 18 L12 32 L10 46" fill="none" stroke={shirt} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" initial={false} animate={move ? { d: ['M6 18 L12 32 L10 46', 'M6 18 L12 32 L10 46', 'M6 18 L18 28 L26 34', 'M6 18 L18 28 L26 34', 'M6 18 L12 32 L10 46'] } : undefined} transition={{ duration: 6, times: [0, 0.6, 0.7, 0.85, 1], repeat: Infinity }} />
+      {move ? (
+        <motion.g style={{ originX: '8px', originY: '10px' }} initial={false} animate={{ rotate: [0, 0, -62, -62, 0] }} transition={{ duration: 6, times: [0, 0.6, 0.7, 0.85, 1], repeat: Infinity }}>
+          {head}
+        </motion.g>
+      ) : (
+        <>
+          {/* the lift to breathe, as a ghost */}
+          <g opacity=".35" transform="rotate(-62 8 10)">
+            {head}
+          </g>
+          <path d="M34 2 q6 -10 0 -22" fill="none" stroke={INK} strokeWidth="1.4" strokeDasharray="3 3" />
+          {head}
+        </>
+      )}
+    </g>
+  )
+}
+
+function Huddle({ clothes, hat }: { clothes: boolean; hat: boolean }) {
   const sleeve = clothes ? '#2f63c8' : SKIN
   return (
     <g>
       {[-30, 30, 0].map(x => (
         <g key={x} transform={`translate(${x} ${x === 0 ? -3 : 0})`}>
           <rect x="-15" y="-14" width="30" height="34" rx="10" fill={PFD} stroke={PFD_DARK} strokeWidth="2" />
-          <circle cx="0" cy="-27" r="12" fill={SKIN} stroke="#1c2733" strokeWidth="2" />
-          <path d="M-11 -30 q11 -13 22 0" fill={x === 0 ? '#2b2b2b' : x < 0 ? '#7a4a2a' : '#c9963d'} />
-          <circle cx="-4" cy="-26" r="1.5" fill="#1c2733" />
-          <circle cx="4" cy="-26" r="1.5" fill="#1c2733" />
-          <path d="M-3 -20 q3 2 6 0" fill="none" stroke="#1c2733" strokeWidth="1.2" strokeLinecap="round" />
+          <circle cx="0" cy="-27" r="12" fill={SKIN} stroke={INK} strokeWidth="2" />
+          <Top cx={0} cy={-27} r={12} hat={hat} hair={x === 0 ? '#2b2b2b' : x < 0 ? '#7a4a2a' : '#c9963d'} />
+          <circle cx="-4" cy="-26" r="1.5" fill={INK} />
+          <circle cx="4" cy="-26" r="1.5" fill={INK} />
+          <path d="M-3 -20 q3 2 6 0" fill="none" stroke={INK} strokeWidth="1.2" strokeLinecap="round" />
         </g>
       ))}
       {/* arms around each other */}
-      <path d="M-42 -4 Q0 -16 42 -4" fill="none" stroke="#1c2733" strokeWidth="8" strokeLinecap="round" />
+      <path d="M-42 -4 Q0 -16 42 -4" fill="none" stroke={INK} strokeWidth="8" strokeLinecap="round" />
       <path d="M-42 -4 Q0 -16 42 -4" fill="none" stroke={sleeve} strokeWidth="5" strokeLinecap="round" />
     </g>
   )
 }
 
-const WISP_SOURCES: Record<Posture, [number, number][]> = {
+/** Climbed partly out: chest across an upturned dinghy, legs still in the water. */
+function OnHull({ clothes, hat, pfd, group }: { clothes: boolean; hat: boolean; pfd: boolean; group: boolean }) {
+  const limb = clothes ? '#34465a' : SKIN
+  const shirt = clothes ? '#2f63c8' : SKIN
+  return (
+    <g>
+      {/* the capsized hull: bottom up, centreboard slot along the keel */}
+      <path d="M-82 6 Q-80 -14 -50 -17 L56 -17 Q80 -14 84 6 Z" fill="#f4f1ea" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+      <path d="M-70 -6 Q0 -12 72 -6" fill="none" stroke="#b9b2a4" strokeWidth="1.5" />
+      <rect x="-14" y="-20" width="24" height="4" rx="2" fill="#8a8273" />
+      {group &&
+        [-74, 76].map(x => (
+          <g key={x}>
+            <rect x={x - 12} y="-12" width="24" height="22" rx="8" fill={pfd ? PFD : shirt} stroke={pfd ? PFD_DARK : INK} strokeWidth="2" />
+            <circle cx={x} cy="-24" r="10" fill={SKIN} stroke={INK} strokeWidth="2" />
+            <Top cx={x} cy={-24} r={10} hat={hat} hair={x < 0 ? '#c9963d' : '#2b2b2b'} />
+            <path d={`M${x + (x < 0 ? 8 : -8)} -8 L${x + (x < 0 ? 22 : -22)} -16`} stroke={shirt} strokeWidth="6" strokeLinecap="round" />
+          </g>
+        ))}
+      {/* legs trail into the water */}
+      <path d="M-18 -24 L-30 -4 L-26 20" fill="none" stroke={INK} strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M-18 -24 L-30 -4 L-26 20" fill="none" stroke={limb} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="-24" y="-34" width="46" height="18" rx="8" fill={pfd ? PFD : shirt} stroke={pfd ? PFD_DARK : INK} strokeWidth="2" />
+      {pfd && <path d="M-12 -34 v18 M4 -34 v18" stroke={PFD_DARK} strokeWidth="1.5" opacity=".6" />}
+      {/* arms reach over the keel */}
+      <path d="M14 -24 L34 -18 L44 -8" fill="none" stroke={INK} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M14 -24 L34 -18 L44 -8" fill="none" stroke={shirt} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="32" cy="-36" r="11" fill={SKIN} stroke={INK} strokeWidth="2" />
+      <Top cx={32} cy={-36} r={11} hat={hat} tilt={20} />
+      <circle cx="37" cy="-36" r="1.5" fill={INK} />
+      <path d="M35 -30 q3 -1 5 0" fill="none" stroke={INK} strokeWidth="1.2" strokeLinecap="round" />
+    </g>
+  )
+}
+
+const WISP_SOURCES: Record<Posture | 'climb', [number, number][]> = {
   swim: [[-50, 10], [-30, 14], [-10, 12], [10, 10], [40, -10], [-60, 20]],
   help: [[-14, 6], [10, 18]],
   huddle: [[-46, 4], [46, 4]],
+  tread: [[-30, 10], [30, 10], [-10, 14], [10, 22], [-8, 44], [8, 44]],
+  drownproof: [[24, 10], [0, 18], [-20, 20], [30, 4], [10, 36], [-52, 32]],
+  climb: [[-30, 6], [-26, 20]],
 }
 
-/** Cold water with a person (or a group) in a PFD; orange wisps show heat escaping. */
-export function PostureScene({ posture, clothes = true, wisps = 3, animate = true, label }: { posture: Posture; clothes?: boolean; wisps?: number; animate?: boolean; label?: string }) {
+/** Where heat leaves an uncovered head into the air, per scene. */
+const HEAD_TOPS: Record<Posture | 'climb', [number, number][]> = {
+  swim: [[34, -22]],
+  help: [[0, -44]],
+  huddle: [[-30, -41], [30, -41]],
+  tread: [[0, -30]],
+  drownproof: [],
+  climb: [[34, -49]],
+}
+
+const SCENE_NAMES: Record<Posture, string> = {
+  swim: 'A person in a PFD swimming',
+  help: 'A person in a PFD, still, with knees drawn up to the chest, legs together, arms crossed over the chest',
+  huddle: 'Three people in PFDs huddled together, chests touching, arms around each other',
+  tread: 'A person with no PFD treading water, head out, hands sculling',
+  drownproof: 'A person with no PFD floating face down, lifting the head to breathe',
+}
+
+export interface PostureSceneProps {
+  posture: Posture
+  clothes?: boolean
+  /** hat on: no heat shimmer from the head */
+  hat?: boolean
+  /** climbed partly out onto a capsized hull */
+  climb?: boolean
+  wisps?: number
+  animate?: boolean
+  label?: string
+}
+
+/** Cold water with a person (or a group); orange wisps show heat escaping. */
+export function PostureScene({ posture, clothes = true, hat = false, climb = false, wisps = 3, animate = true, label }: PostureSceneProps) {
   const reduce = useReducedMotion()
   const move = animate && !reduce
-  const src = WISP_SOURCES[posture]
-  const names: Record<Posture, string> = { swim: 'A person in a PFD swimming', help: 'A person in a PFD, still, with knees drawn up to the chest, legs together, arms crossed over the chest', huddle: 'Three people in PFDs huddled together, chests touching, arms around each other' }
+  const scene = climb ? 'climb' : posture
+  const src = WISP_SOURCES[scene]
+  const tops = HEAD_TOPS[scene]
+  const headWisps = hat ? 0 : Math.min(2, wisps, tops.length ? 2 : 0)
+  const water = Math.max(0, wisps - headWisps)
+  const pfd = posture === 'swim' || posture === 'help' || posture === 'huddle'
+  const name = climb ? `${posture === 'huddle' ? 'Three people' : 'A person'}${pfd ? ' in PFDs' : ' with no PFD'}, climbed partly out onto a capsized dinghy, legs still in the water` : SCENE_NAMES[posture]
+  const extras = [clothes ? '' : 'clothes off', hat ? 'hat on' : ''].filter(Boolean)
+  const bob = { y: [0, 3, 0] }
   return (
-    <svg viewBox="0 0 360 180" className="posture-scene" role="img" aria-label={label ?? names[posture]}>
+    <svg viewBox="0 0 360 180" className="posture-scene" role="img" aria-label={label ?? (extras.length ? `${name}; ${extras.join(', ')}` : name)}>
       <defs>
         <linearGradient id="ps-sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#f7fafb" />
@@ -352,23 +522,43 @@ export function PostureScene({ posture, clothes = true, wisps = 3, animate = tru
       </defs>
       <rect width="360" height="180" rx="12" fill="url(#ps-sky)" />
       <rect y="80" width="360" height="100" fill="url(#ps-sea)" />
-      <motion.g initial={false} animate={move ? { y: [0, 3, 0] } : { y: 0 }} transition={{ duration: 3, repeat: move ? Infinity : 0, ease: 'easeInOut' }}>
+      <motion.g initial={false} animate={move ? bob : { y: 0 }} transition={{ duration: 3, repeat: move ? Infinity : 0, ease: 'easeInOut' }}>
         <g transform="translate(180 84) scale(1.7)">
-          {posture === 'huddle' ? <Huddle clothes={clothes} /> : <Person posture={posture} clothes={clothes} armPhase={move && posture === 'swim'} />}
+          {climb ? (
+            <OnHull clothes={clothes} hat={hat} pfd={pfd} group={posture === 'huddle'} />
+          ) : posture === 'huddle' ? (
+            <Huddle clothes={clothes} hat={hat} />
+          ) : posture === 'tread' ? (
+            <Treader clothes={clothes} hat={hat} move={move} />
+          ) : posture === 'drownproof' ? (
+            <Drownproofer clothes={clothes} hat={hat} move={move} />
+          ) : (
+            <Person posture={posture} clothes={clothes} hat={hat} armPhase={move && posture === 'swim'} />
+          )}
         </g>
       </motion.g>
       {/* a translucent sheet of water over everything below the surface */}
       <rect y="84" width="360" height="96" fill="#0f3a5c" opacity=".3" pointerEvents="none" />
-      {/* heat escaping into the water, drawn over the water so it reads */}
-      <motion.g initial={false} animate={move ? { y: [0, 3, 0] } : { y: 0 }} transition={{ duration: 3, repeat: move ? Infinity : 0, ease: 'easeInOut' }} aria-hidden>
+      {/* heat escaping, drawn over the water so it reads */}
+      <motion.g initial={false} animate={move ? bob : { y: 0 }} transition={{ duration: 3, repeat: move ? Infinity : 0, ease: 'easeInOut' }} aria-hidden>
         <g transform="translate(180 84) scale(1.7)">
-          {[...Array(wisps)].map((_, i) => {
+          {[...Array(water)].map((_, i) => {
             const [x, y] = src[i % src.length]
             const dx = (i % 3) * 6 - 6
             return move ? (
-              <motion.circle key={i} r="3" fill="#ffa04d" stroke="#fff3df" strokeWidth=".8" initial={{ cx: x, cy: y, opacity: 0 }} animate={{ cx: [x, x + dx, x + dx * 2], cy: [y, y + 26, y + 52], opacity: [0, 0.95, 0] }} transition={{ duration: 2.2, repeat: Infinity, delay: (i * 2.2) / Math.max(wisps, 1), ease: 'easeOut' }} />
+              <motion.circle key={i} r="3" fill="#ffa04d" stroke="#fff3df" strokeWidth=".8" initial={{ cx: x, cy: y, opacity: 0 }} animate={{ cx: [x, x + dx, x + dx * 2], cy: [y, y + 26, y + 52], opacity: [0, 0.95, 0] }} transition={{ duration: 2.2, repeat: Infinity, delay: (i * 2.2) / Math.max(water, 1), ease: 'easeOut' }} />
             ) : (
               <path key={i} d={`M${x + dx} ${y + 20} q4 6 0 12 q-4 6 0 12`} fill="none" stroke="#ffa04d" strokeWidth="1.8" strokeLinecap="round" opacity=".9" />
+            )
+          })}
+          {[...Array(headWisps)].map((_, i) => {
+            const [x, y] = tops[i % tops.length]
+            const ox = i * 7 - 3
+            const d = `M${x + ox} ${y} q-3 -4 0 -8 q3 -4 0 -8`
+            return move ? (
+              <motion.path key={`h${i}`} d={d} fill="none" stroke="#f2542d" strokeWidth="1.8" strokeLinecap="round" initial={{ opacity: 0, y: 0 }} animate={{ opacity: [0, 0.9, 0], y: [0, -8, -16] }} transition={{ duration: 1.8, repeat: Infinity, delay: i * 0.9, ease: 'easeOut' }} />
+            ) : (
+              <path key={`h${i}`} d={d} fill="none" stroke="#f2542d" strokeWidth="1.8" strokeLinecap="round" opacity=".85" />
             )
           })}
         </g>

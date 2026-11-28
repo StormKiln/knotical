@@ -1,7 +1,9 @@
 /**
  * Facts behind the hypothermia widgets. Sources: the course handout's exam key (heat-loss areas: groin,
  * armpits and sides of the chest; what not to do; how to increase survival time in cold water) and
- * Transport Canada / Lifesaving Society guidance (HELP, huddle, core-only rewarming).
+ * Transport Canada / Lifesaving Society guidance (HELP, huddle, core-only rewarming). The Section III Part A
+ * deck (Advantage Boating, 2014) adds: slide 7 (head as a heat-loss area), 10 to 12 (stage don'ts, "may appear
+ * dead"), 13 and 16 to 20 (hat and shoes on, get out partly, tread water without a PFD, no drownproofing).
  */
 import type { BodyRegion, Posture } from '../../visuals/spec'
 export type { Posture }
@@ -12,6 +14,8 @@ export interface RegionInfo {
   /** 'main': a main heat-loss area in the handout key; 'also': the head and neck, also noted; 'limb'/'core' otherwise */
   loss: 'main' | 'also' | 'core' | 'limb'
   explore: string
+  /** where the course deck differs from the handout key */
+  deckNote?: string
   /** where a heat pack belongs when treating mild hypothermia */
   treat: 'core' | 'cover' | 'limb'
   treatNote: string
@@ -47,6 +51,7 @@ export const REGIONS: RegionInfo[] = [
     name: 'Head and neck',
     loss: 'also',
     explore: 'Also loses a lot of heat. Keep your head out of the water, and wear a hat on a cold sail.',
+    deckNote: 'Your course deck also lists the head as a main heat-loss area, with the sides of the chest, underarms and groin.',
     treat: 'cover',
     treatNote: 'Cover the head and neck with a hat or a hood to stop the heat loss, but the heat packs go on the core: chest, armpits and groin.',
   },
@@ -116,7 +121,31 @@ export function nearestRegion(x: number, y: number, maxDist = 46): BodyRegion | 
 
 export type Stage = 'normal' | 'mild' | 'severe'
 
-export const STAGES: Record<Stage, { name: string; signs: string[]; care: { title: string; steps: string[] }; says: string }> = {
+export interface StageInfo {
+  name: string
+  signs: string[]
+  care: { title: string; steps: string[] }
+  says: string
+  /** the course deck's don'ts (slides 10 and 12) */
+  donts?: string[]
+  /** a highlighted warning */
+  warning?: string
+  /** where the deck's 2014 advice differs from current first-aid guidance */
+  deckNote?: string
+}
+
+/** Why you never rub or warm the limbs: shown with the don'ts. */
+export const AFTERDROP =
+  'Afterdrop: rubbing the skin or warming the arms and legs opens their blood vessels, and cold blood from the limbs flows back to the core, so the core temperature keeps falling after rescue.'
+
+const DONTS = [
+  'Don’t jolt or handle roughly: it can upset the heart’s rhythm',
+  'Don’t rub the skin or massage: it causes afterdrop and can damage skin and nerves',
+  'Don’t give hot caffeinated drinks (coffee, tea, cocoa)',
+  'Don’t give alcohol: it makes the body lose heat faster',
+]
+
+export const STAGES: Record<Stage, StageInfo> = {
   normal: {
     name: 'Warm and well',
     signs: ['Alert and chatty', 'Warm hands, steady grip'],
@@ -134,6 +163,7 @@ export const STAGES: Record<Stage, { name: string; signs: string[]; care: { titl
       title: 'Treat mild hypothermia',
       steps: ['Get them out of the wind', 'Swap wet clothes for dry, and wrap them up', 'Warm the core: chest, armpits and groin', 'Warm, sweet, non-alcoholic drinks if fully alert', 'Don’t warm the arms and legs, give alcohol, or massage or handle roughly'],
     },
+    donts: DONTS,
   },
   severe: {
     name: 'Moderate to severe hypothermia',
@@ -143,6 +173,9 @@ export const STAGES: Record<Stage, { name: string; signs: string[]; care: { titl
       title: 'Treat severe hypothermia',
       steps: ['Handle very gently and keep them lying flat', 'Insulate, and warm only the core', 'Call for medical help now (Mayday or Pan-Pan)', 'Be ready to start CPR'],
     },
+    donts: [...DONTS.slice(0, 2), 'Don’t give anything to eat or drink unless they are fully alert, and never alcohol'],
+    warning: 'Little or no breathing, dilated pupils, cold waxy skin. Check carefully for breathing and a pulse, which can be very slow and faint. If there are none, start CPR and keep going until help takes over: people this cold have been revived after rewarming.',
+    deckNote: 'Your course deck (2014) also suggests wrapping them naked with another person and directing kettle steam under a hood. Current first-aid guidance drops the steam (it burns) and prefers a vapour barrier, blankets and wrapped heat packs on the chest, armpits and groin; share body heat skin-to-skin only if you have nothing else.',
   },
 }
 
@@ -165,38 +198,98 @@ export function shiverAt(v: number): number {
 /* ---------- in the water ---------- */
 
 
-export const POSTURES: Record<Posture, { name: string; short: string; verdict: 'bad' | 'good'; body: string }> = {
+export interface PostureInfo {
+  name: string
+  short: string
+  /** good: helps; fair: the best you can do; bad: shortens survival */
+  verdict: 'good' | 'fair' | 'bad'
+  /** true: needs a PFD (or other flotation); false: what you do without one */
+  pfd: boolean
+  body: string
+}
+
+export const POSTURES: Record<Posture, PostureInfo> = {
   swim: {
     name: 'Swimming',
     short: 'Swim',
     verdict: 'bad',
+    pfd: true,
     body: 'Swimming or thrashing pumps cold water past your skin and moves warm blood out to the arms and legs, so you cool much faster. Only swim if rescue or safety is very close.',
   },
   help: {
     name: 'HELP: Heat Escape Lessening Posture',
     short: 'HELP',
     verdict: 'good',
-    body: 'Alone: knees drawn up to your chest, legs together, arms crossed tightly over your chest. It protects the groin, armpits and sides of the chest. Stay as still as you can.',
+    pfd: true,
+    body: 'Alone: knees drawn up to your chest, legs together, arms crossed tightly over your chest, head out of the water. It protects the groin, armpits and sides of the chest. Stay as still as you can.',
   },
   huddle: {
     name: 'Huddle',
     short: 'Huddle',
     verdict: 'good',
+    pfd: true,
     body: 'With others: get close with chests touching and arms around each other. You share heat, protect your chests, keep each other’s spirits up, and a group is easier for rescuers to spot.',
   },
+  tread: {
+    name: 'Treading water (no PFD)',
+    short: 'Tread water',
+    verdict: 'fair',
+    pfd: false,
+    body: 'Without a PFD, the best you can do is tread water: slow sculling with the hands and a gentle kick, keeping your head out. You still cool about 35% faster than keeping still in a PFD, which is the best reason to wear one.',
+  },
+  drownproof: {
+    name: 'Drownproofing: don’t',
+    short: 'Drownproof',
+    verdict: 'bad',
+    pfd: false,
+    body: 'An old technique: float face-down with your lungs full, lifting your head every 10 to 15 seconds to breathe. It keeps a non-swimmer from drowning for a while, but with the head in the water it is the express route to fatal hypothermia. Don’t use it in cold water.',
+  },
+}
+
+/** Postures you can take with or without a PFD, in display order. */
+export const postureChoices = (pfd: boolean): Posture[] => (pfd ? ['swim', 'help', 'huddle'] : ['tread', 'drownproof'])
+
+/** What you have on, and whether you've climbed partly out (onto a capsized hull or floating object). */
+export interface InWater {
+  clothes: boolean
+  hat: boolean
+  /** climbed partly out of the water */
+  climb: boolean
+}
+export const DRESSED_IN_WATER: InWater = { clothes: true, hat: true, climb: false }
+
+/** Keeping still in a PFD (not yet in HELP; 'still' in relativeSurvival): the deck's baseline for treading water. */
+export const STILL_IN_PFD = 0.62
+/** The deck: treading water cools about 35% faster than keeping still in a PFD. */
+export const TREAD_FASTER = 0.35
+
+const BASE: Record<Posture, number> = {
+  swim: 0.34,
+  help: 0.86,
+  huddle: 0.86,
+  tread: STILL_IN_PFD / (1 + TREAD_FASTER),
+  drownproof: 0.2,
 }
 
 /**
  * Relative survival time for the bar chart, 0 to 1. These are not measured times: they only show the
- * direction of each effect from the handout key (stay still, keep clothing on, adopt HELP or huddle).
+ * direction of each effect from the handout key and course deck (stay still, keep clothing and hat on,
+ * adopt HELP or huddle, get out as far as you can, tread water if there is no PFD, never drownproof).
+ * The one figure is the deck's: treading water cools about 35% faster than keeping still in a PFD.
  */
-export function relativeSurvival(p: Posture, clothesOn: boolean): number {
-  const base = p === 'swim' ? 0.34 : 0.86
-  return clothesOn ? base : base * 0.62
+export function relativeSurvival(p: Posture | 'still', w: Partial<InWater> = {}): number {
+  const { clothes, hat, climb } = { ...DRESSED_IN_WATER, ...w }
+  let v = p === 'still' ? STILL_IN_PFD : BASE[p]
+  if (!clothes) v *= 0.62
+  if (!hat) v *= 0.9
+  if (climb) v = v + (1 - v) * 0.45
+  return v
 }
 
-/** How many heat wisps escape per cycle in the scene: more heat loss, more wisps. */
-export function heatWisps(p: Posture, clothesOn: boolean): number {
-  const base = p === 'swim' ? 9 : 3
-  return clothesOn ? base : base + 4
+/** How many heat wisps escape into the water per cycle in the scene: more heat loss, more wisps. */
+export function heatWisps(p: Posture, w: Partial<InWater> = {}): number {
+  const { clothes, hat, climb } = { ...DRESSED_IN_WATER, ...w }
+  const base = { swim: 9, help: 3, huddle: 3, tread: 6, drownproof: 10 }[p]
+  const n = (clothes ? base : base + 4) + (hat ? 0 : 2)
+  return climb ? Math.max(1, Math.round(n / 2)) : n
 }

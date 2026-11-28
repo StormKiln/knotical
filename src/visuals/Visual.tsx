@@ -17,6 +17,7 @@ import { BodyView, PostureScene } from './Body'
 import { BurningItem, FireTriangle, GasCutaway, RefuelScene } from './Fire'
 import { LatScaleReading } from './ChartPieces'
 import { LuffSection } from './LuffSection'
+import { TurnView, WindFromView } from './WindFigures'
 
 export function PosView({ heading, size = 240 }: { heading: number; size?: number }) {
   return (
@@ -77,5 +78,9 @@ export function Visual({ spec }: { spec: VisualSpec }) {
       return <LatScaleReading from={spec.from} to={spec.to} />
     case 'telltales':
       return <LuffSection state={spec.state} attack={spec.state === 'windward' ? 2 : spec.state === 'leeward' ? 34 : 15} still />
+    case 'turn':
+      return <TurnView heading={spec.heading} up={spec.up} />
+    case 'windfrom':
+      return <WindFromView from={spec.from} />
   }
 }

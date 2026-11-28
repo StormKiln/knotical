@@ -86,6 +86,10 @@ export type VisualSpec =
   | { type: 'latscale'; from: number; to: number }
   /** a slice through the jib luff showing which telltale is streaming */
   | { type: 'telltales'; state: 'both' | 'windward' | 'leeward' }
+  /** a boat with an arrow turning it towards (heading up) or away from (bearing away) the wind */
+  | { type: 'turn'; heading: number; up: boolean }
+  /** a compass rose with the wind blowing in from `from` */
+  | { type: 'windfrom'; from: number }
 
 /** A small harbour-entrance chart for the preferred-channel question: drawn returning from sea (bottom to top). */
 export interface ChannelSpec {

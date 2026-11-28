@@ -1,10 +1,10 @@
 import type { Label, LabelPin } from './types'
 import { gradeText, normalize } from './grade'
 import { pickDistractors } from './helpers'
-import { PARTS, MORE_TERMS, type Part } from '../content/parts'
+import { DECK_PARTS, PARTS, MORE_TERMS, RIG_FRONT_PARTS, type Part } from '../content/parts'
 import { SYMBOL_INFO } from '../visuals/ChartSymbol'
 import type { ChartSym } from '../visuals/spec'
-import { BOAT_BOUNDS, choosePins } from '../visuals/labelPins'
+import { BOAT_BOUNDS, DECK_BOUNDS, RIG_FRONT_BOUNDS, choosePins } from '../visuals/labelPins'
 import { SAIL_DIAGRAMS, diagramBounds, type SailDiagramId } from '../visuals/sailGeometry'
 import { FURLER_PARTS, SAIL_PART_TERMS, SHEET_LEAD } from '../content/sails'
 import { POINTS, headingFor } from '../visuals/sailing'
@@ -35,6 +35,10 @@ const PART_ALIASES: Record<string, string[]> = {
   fender: ['fender'],
   lifelines: ['lifeline', 'life line', 'guard rail', 'guardrail'],
   telltales: ['telltale', 'tell tales', 'tell-tales', 'sail telltales'],
+  hatch: ['companionway', 'companionway hatch', 'hatch to the companionway', 'sliding hatch'],
+  lazarette: ['lazaret', 'lazarette locker', 'cockpit locker', 'seat locker', 'lazarettes'],
+  uppershrouds: ['upper shroud', 'cap shrouds', 'cap shroud', 'uppers', 'shrouds', 'shroud'],
+  lowershrouds: ['lower shroud', 'lowers', 'shrouds', 'shroud'],
   shroudtelltales: ['telltales', 'telltale', 'tell tales', 'tell-tales', 'shroud telltale'],
   toerail: ['toerail', 'toe-rail'],
   foredeck: ['fore deck', 'fore-deck'],
@@ -129,6 +133,30 @@ export function labelRig(): Label {
   const pins = placed.map(p => (p.id === 'standingrigging' ? { ...partPin(p), accept: ['Standing rigging', 'forestay', 'stay', 'stays', 'headstay', 'fore stay'] } : partPin(p)))
   const pool = BOAT_POOL.filter(([t]) => !['Standing rigging', 'Forestay'].includes(t))
   return build('rig', 'label:rig', 'Name the eight numbered structures of the rig: spars, standing rigging and the fittings that hold them.', pins, pool, 'The deck’s structures diagram: the mast and boom are spars; the standing rigging (forestay, backstay and shrouds) holds up the mast and the foresail; the gooseneck joins boom to mast; the topping lift holds up the end of the boom; the outhaul tensions the foot; the boom vang pulls the boom down; and the chainplates anchor the rigging to the hull. The ones you missed are listed above.')
+}
+
+/** Label the deck seen from above (Section I Part A slide 25: foredeck, cabin, hatch, cockpit, lazarette, transom, plus the rails). */
+export function labelDeck(): Label {
+  // the deck's own six areas always appear; the rails and fittings fill the rest
+  const core = ['foredeck', 'cabin', 'hatch', 'cockpit', 'lazarette', 'transom']
+  const ordered = [...DECK_PARTS.filter(p => core.includes(p.id)), ...shuffle(DECK_PARTS.filter(p => !core.includes(p.id)))]
+  const placed = choosePinsInOrder(ordered, between(8, 11), DECK_BOUNDS)
+  return build('deck', 'label:deck', 'Name each numbered part of the deck, seen from above with the bow to the right.', placed.map(partPin), [...BOAT_POOL, ...DECK_PARTS.map(p => [displayName(p), p.def] as Entry)], 'From bow to stern: the foredeck, the cabin (its top), the hatch over the companionway, the cockpit with its seats over the lazarettes, and the transom across the stern. The pulpit, lifelines on their stanchions, and the pushpit run round the edge. The ones you missed are listed above.')
+}
+
+/** Label the rig seen from ahead (Section I Part B slide 12: tangs, spreaders, shrouds, telltales, turnbuckles). */
+export function labelRigFront(): Label {
+  const placed = choosePins(RIG_FRONT_PARTS as (Part & { x: number; y: number })[], RIG_FRONT_PARTS.length, RIG_FRONT_BOUNDS)
+  return build('rigfront', 'label:rigfront', 'Name each numbered part of the rig, seen from ahead looking at the bow.', placed.map(partPin), [...BOAT_POOL, ...RIG_FRONT_PARTS.map(p => [displayName(p), p.def] as Entry)], 'Each shroud hangs from a tang on the mast; the upper shrouds pass over the spreader tips to the masthead, the lowers join under the spreaders. At the bottom each ends in a turnbuckle (turn its body to set the tension) on a chainplate in the hull. Telltales tied to the shrouds show the wind. The ones you missed are listed above.')
+}
+
+/** Like choosePins, but takes candidates in the order given (so the ones that must appear are tried first). */
+function choosePinsInOrder(candidates: Part[], n: number, bounds: typeof DECK_BOUNDS) {
+  for (let a = 0; a < 40; a++) {
+    const out = choosePins(candidates.slice(0, n), n, bounds, 1)
+    if (out.length === n) return out
+  }
+  return choosePins(candidates as (Part & { x: number; y: number })[], n, bounds)
 }
 
 const SYMBOL_NAMES: Record<ChartSym, string[]> = {

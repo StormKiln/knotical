@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { HIT_RADIUS, PARTS, nearestPart } from './parts'
+import { DECK_PARTS, HIT_RADIUS, PARTS, RIG_FRONT_PARTS, nearestPart } from './parts'
 
 /** Distance from (px, py) to the segment (x1, y1)–(x2, y2). */
 function toSegment(px: number, py: number, x1: number, y1: number, x2: number, y2: number) {
@@ -99,5 +99,28 @@ describe('overlapping tap areas (#82)', () => {
     const some = PARTS.filter(p => p.id !== 'tack')
     const t = at('tack')
     expect(nearestPart(some, t.x, t.y)?.id).not.toBe('tack')
+  })
+})
+
+describe('deck plan and bow-on rig hotspots (#101, #119)', () => {
+  for (const [name, parts] of [
+    ['deck', DECK_PARTS],
+    ['rig front', RIG_FRONT_PARTS],
+  ] as const) {
+    it(`${name}: unique, spaced, and each resolves to itself`, () => {
+      expect(new Set(parts.map(p => p.id)).size).toBe(parts.length)
+      for (const a of parts) for (const b of parts) if (a !== b) expect(Math.hypot(a.x - b.x, a.y - b.y), `${a.id}–${b.id}`).toBeGreaterThanOrEqual(24)
+      for (const p of parts) expect(nearestPart(parts, p.x, p.y)?.id).toBe(p.id)
+      for (const p of parts) expect(p.def.length).toBeGreaterThan(10)
+    })
+  }
+  it('uses the side view’s wording for parts it shares with it', () => {
+    for (const p of [...DECK_PARTS, ...RIG_FRONT_PARTS]) {
+      const side = PARTS.find(q => q.id === p.id)
+      if (side) expect([p.name, p.def]).toEqual([side.name, side.def])
+    }
+  })
+  it('the deck plan has every top-view area from the course deck', () => {
+    for (const id of ['foredeck', 'cabin', 'hatch', 'cockpit', 'lazarette', 'transom']) expect(DECK_PARTS.some(p => p.id === id), id).toBe(true)
   })
 })

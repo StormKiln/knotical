@@ -3,7 +3,7 @@ import { meta } from './meta'
 import { CHART_MARKS, COMMANDS, COMMAND_WORDS, LIGHT_CHARACTERS } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { BuoyGallery, CardinalExplorer, SymbolGallery } from '../components/widgets/Navigation'
-import { ChartMeasure, ReefExplorer } from '../components/widgets/Explainers'
+import { ChartMeasure, JiffyReef } from '../components/widgets/Explainers'
 import { fill, inLesson, mc, multiFrom, num, tf } from '../quiz/helpers'
 import { between, coin, pick, sample, shuffle } from '../lib/random'
 import { labelReef, labelSymbols } from '../quiz/labels'
@@ -215,7 +215,7 @@ export const seamanship: Section = {
           <p>A typical sequence as the wind builds (the exact order depends on the boat and rig):</p>
           <Steps items={REEF_STEPS.map(r => r.long)} />
           <p>Each reef in the mainsail is a jiffy (slab) reef: lower the main a little, pull the first-reef cringle at the luff down to the gooseneck, haul the first-reef cringle at the leech down to the boom, then gather the loose sail with the row of reef points. The second reef uses the next row of cringles and reef points up the sail.</p>
-          <ReefExplorer />
+          <JiffyReef />
           <Callout tone="exam" title="Loose points, tight corners">
             <p>{REEF_TIGHTNESS.points} {REEF_TIGHTNESS.lines} {REEF_TIGHTNESS.why}</p>
           </Callout>

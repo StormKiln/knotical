@@ -1,12 +1,13 @@
 import type { Section } from './types'
 import { meta } from './meta'
-import { COLD_SHOCK, COLD_SURVIVAL, CO_POISONING, FIRE_SOURCES, FLARE_TYPES, HYPOTHERMIA } from './terms'
+import { COLD_SHOCK, COLD_SURVIVAL, CO_POISONING, EXPLOSION_HAZARDS, FIRE_SOURCES, FLARE_TYPES, HYPOTHERMIA, SAFE_RULES } from './terms'
 import { Callout, Legend, Recall, Steps, Figure } from '../components/ui'
 import { ColdWaterTimeline } from '../components/widgets/Safety'
 import { FlareTypesFigure } from '../visuals/SafetyKit'
 import { ColdWaterPositions, HypothermiaBody } from '../components/widgets/Hypothermia'
 import { FireClassSorter, FireTriangleExplorer, GasExplorer, RefuelSequence } from '../components/widgets/Fire'
 import { Flag } from '../visuals/ChartSymbol'
+import { DiverFlags } from '../components/widgets/DiverFlags'
 import { fill, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
 
 /* ============ 4. Cold water, hypothermia & CO ============ */
@@ -93,7 +94,8 @@ export const cold: Section = {
       title: 'Carbon monoxide',
       body: (
         <>
-          <p>Carbon monoxide (CO) is a colourless, odourless, tasteless gas made by anything burning fuel: engines, generators, stoves and heaters. It binds to your blood far more readily than oxygen, so your body is starved of oxygen.</p>
+          <p>Carbon monoxide (CO) is a colourless, odourless, tasteless gas made by the <strong>incomplete combustion</strong> of fuel in anything that burns it: engines, generators, stoves and heaters. It binds to your blood far more readily than oxygen, so your organs are starved of oxygen, leading to unconsciousness or death. It is also flammable.</p>
+          <p>Cooking, running a heater, or just leaving an engine running can build up deadly levels, especially in an enclosed space. Ventilate any space that has a fuel-burning engine or appliance in it, and use only engines and appliances certified or designed for marine use.</p>
           <Legend items={CO_POISONING} />
         </>
       ),
@@ -168,6 +170,8 @@ export const hazards: Section = {
           <p>Fire needs fuel, heat and oxygen. On a boat there’s plenty of all three, and nowhere to walk away to.</p>
           <FireTriangleExplorer />
           <Legend items={FIRE_SOURCES} />
+          <p>Everyone thinks of fuel and propane; hardly anyone thinks about how explosive hydrogen and methane are.</p>
+          <Recall title="Four explosion hazards (Section III slides)" items={EXPLOSION_HAZARDS.map(([gas, source]) => `${gas}: ${source}`)} />
           <GasExplorer />
           <p>
             <strong>Prevention:</strong> sniff and ventilate the bilge before starting a gas engine; fit a propane solenoid and sniffer and turn the gas off at the tank after use; maintain wiring and fuel lines; never leave the stove unattended; keep extinguishers charged and reachable.
@@ -197,16 +201,43 @@ export const hazards: Section = {
       body: (
         <>
           <RefuelSequence />
+          <p>Raw fuel badly harms the water, and its vapour is a fire hazard. Your Section III slides give a 13-step refuelling procedure and say following it isn’t just good sense, it’s the law.</p>
+          <p>
+            <strong>Before you fuel</strong>
+          </p>
           <Steps
             items={[
-              'Tie up securely. Get passengers off the boat.',
-              'Stop the engine and turn off all electrical equipment, stoves and pilot lights. No smoking.',
-              'Close hatches, ports and doors so vapour can’t get below.',
+              'Moor the boat securely, so it can’t move and spill fuel.',
+              'Shut off all engines.',
+              'Have all passengers go ashore.',
+              'Put out all open flames (stoves, heaters, pilot lights).',
+              'No smoking while refuelling.',
+              'Turn off electrical switches and the battery switches, and don’t use electrical devices.',
+              'Close all windows, ports, hatches and cabin doors, so vapour can’t get below.',
               'Take portable tanks off the boat and fill them on the dock.',
-              'Keep the nozzle touching the fill pipe (to prevent static sparks). Don’t overfill; leave room for expansion.',
-              'Wipe up any spills. Then open everything up and ventilate (run the blower at least 4 minutes) and sniff the bilge before starting.',
             ]}
           />
+          <p>
+            <strong>While you fill</strong>
+          </p>
+          <Steps
+            start={9}
+            items={['Keep the nozzle grounded against the fill pipe (to prevent a static spark).', 'Know your tank’s capacity and don’t overfill it: you have a duty to keep fuel out of the hull and the water.']}
+          />
+          <p>
+            <strong>After filling, before you start</strong>
+          </p>
+          <Steps
+            start={11}
+            items={[
+              'Wipe up any spill, and dispose of the rag or towel properly.',
+              'Run the engine compartment blower for at least 4 minutes, immediately before starting a gasoline engine.',
+              'Check the air coming out of the blower vent for vapour or a fuel smell before you start the engine.',
+            ]}
+          />
+          <Callout tone="note" title="Open up and sniff">
+            <p>Transport Canada’s Safe Boating Guide also has you open all the hatches and ports after fuelling and sniff the bilge and engine compartment. The slides’ list doesn’t include it, but do it anyway: if you smell gasoline, don’t start the engine. Notice too that the slides stop the engines before the passengers go ashore.</p>
+          </Callout>
           <Callout tone="warn" title="Charging batteries">
             <p>Charging releases hydrogen, which is explosive and lighter than air. Keep battery compartments ventilated, keep sparks and flames away, don’t overcharge, and watch out for acid burns.</p>
           </Callout>
@@ -238,9 +269,16 @@ export const hazards: Section = {
               <Flag flag="alpha" />
             </Figure>
           </div>
+          <p>
+            <strong>Divers:</strong> boating near divers needs extra care: slow down and give the area a wide berth. Two flags mark diving. The <strong>red flag with a white diagonal stripe</strong> means a diver is in the water; in North America it’s used on dive boats and on the floats or buoys marking a dive area (your Section III slides say it’s required on a buoy marking a dive area). The blue-and-white <strong>code flag A</strong> (Alpha) means “I have a diver down; keep well clear at slow speed”. The Collision Regulations require a rigid replica of flag A, at least 1 m high, on a vessel engaged in diving operations.
+          </p>
+          <Callout tone="warn" title="The flag may be far from the divers">
+            <p>Often only one flag is flown, on the dive boat, and the divers may be hundreds of feet away from it. Slow down and give a wide berth whichever flag you see, and keep a sharp lookout for bubbles and heads.</p>
+          </Callout>
           <Callout tone="exam" title="Seeing a diver flag">
             <p>Slow down and keep well clear.</p>
           </Callout>
+          <DiverFlags />
         </>
       ),
     },
@@ -305,6 +343,18 @@ export const distress: Section = {
   ...meta('distress'),
   lessons: [
     {
+      id: 'rules',
+      title: 'Rules for keeping safe',
+      body: (
+        <>
+          <p>Most boating deaths come from a handful of avoidable mistakes. Your Section III slides gather the habits that prevent them into eight rules for keeping safe.</p>
+          <Recall title="Eight rules for keeping safe: how many can you name?" items={SAFE_RULES.map(([rule]) => rule)} />
+          <Legend items={SAFE_RULES} />
+          <p>Capsizing, float plans and the pre-departure checklist are covered in “Capsize, float plans and checklists” below; distress signals in “Flares and distress signals”.</p>
+        </>
+      ),
+    },
+    {
       id: 'harness',
       title: 'Harnesses, pulpits and lifelines',
       body: (
@@ -360,6 +410,12 @@ export const distress: Section = {
   ],
   bank: {
     items: [
+      ...inLesson('rules', [
+        mc('Where should heavy gear and passengers go in a small boat?', 'Low and near the centre of the boat', ['High up, where they are easy to reach', 'Right forward, to keep the bow down', 'Along one side, out of the way of the crew'], 'Balance the load: weight low and near the centre keeps the boat stable. Weight high up or off to one side makes it easier to capsize.'),
+        tf('The alcohol and drug rules for operating a boat are looser than for driving a car.', false, 'Operating a boat is driving: the same impaired-driving rules apply, and the Criminal Code covers impaired operation of a vessel.'),
+        tf('Once you’ve checked the forecast before leaving, there’s no need to keep watching the weather.', false, 'Check before you go and keep watching: weather can change quickly and do real damage if you aren’t ready for it.'),
+        fill('Name one of the rules for keeping safe from your Section III slides.', ['no alcohol', 'no alcohol or drugs', 'dont drink and drive', 'no drinking', 'no drugs', 'stay with the boat', 'stay with the vessel', 'watch the weather', 'check the weather', 'be prepared', 'file a float plan', 'float plan', 'pre departure checklist', 'wear your pfd', 'wear a pfd', 'wear a lifejacket', 'wear your lifejacket', 'balance the load', 'keep weight low', 'know your distress signals', 'know how to use distress signals', 'read the instructions', 'dont fend off with your arms or legs', 'never fend off with arms or legs', 'dont fend off with your body', 'keep hands and feet inside the boat', 'keep hands and feet inside'], 'The slides’ rules: no alcohol or drugs, stay with the boat, watch the weather, be prepared (float plan and checklist), wear your PFD, balance the load, know your distress signals, and never fend off with arms or legs.', 'One rule'),
+      ]),
       ...inLesson('harness', [
         multiFrom('When should a safety harness be worn? (Select all that apply.)', ['In rough weather', 'When single-handed', 'On deck at night'], ['In light winds by day', 'When motoring in the harbour', 'Whenever you are below deck'], 'Handout answer: if the weather is rough, if you are single-handed, and on deck at night.'),
         mc('What is the purpose of a safety harness?', 'To keep you aboard, or attached to the boat if you do go over', ['To keep you afloat in the water if you fall overboard', 'To hold you in place at the helm so you can steer hands-free', 'To spread the load on your body when climbing the mast'], 'Clipped to a strong point, it stops you going overboard, or at least keeps you with the boat. It’s not a PFD: it won’t float you.'),

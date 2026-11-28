@@ -67,6 +67,145 @@
   }
 }
 
+/* ---- night drills (#170) ---- */
+.night-drill .night-view {
+  max-width: 520px;
+  margin: 8px auto 4px;
+}
+.drill-group {
+  border: 0;
+  padding: 0;
+  margin: 12px 0 0;
+  min-width: 0;
+}
+.drill-group legend {
+  font-family: var(--ui);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--navy);
+  margin-bottom: 6px;
+}
+.drill-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.drill-opts .opt {
+  flex: 1 1 150px;
+}
+.night-drill > .btn,
+.set-lights > .btn {
+  margin-top: 14px;
+}
+.drill-reveal {
+  display: grid;
+  grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.drill-reveal .arc-diagram {
+  max-width: 200px;
+}
+.set-lights-situation {
+  font-size: 17px;
+  margin: 4px 0 10px;
+}
+.set-lights-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+}
+.set-lights-grid .arc-diagram {
+  max-width: 280px;
+  margin: 0 auto;
+}
+.switch-panel {
+  display: grid;
+  gap: 8px;
+}
+.light-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--white);
+  font-family: var(--ui);
+  font-size: 15px;
+  color: var(--navy);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+.light-switch:hover {
+  border-color: var(--navy);
+}
+.light-switch:focus-visible {
+  outline: 2px solid var(--magenta);
+  outline-offset: 2px;
+}
+.light-switch.on {
+  background: #0b1c2c;
+  border-color: #0b1c2c;
+  color: #fff;
+}
+.light-dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #c3ced6;
+  transition: box-shadow 0.2s, background 0.2s;
+}
+.light-switch.on .light-dot {
+  background: #fff8e0;
+  box-shadow: 0 0 8px 2px rgba(255, 248, 224, 0.7);
+}
+.light-switch.on .dot-sidelights {
+  background: linear-gradient(90deg, #ff3b3b 50%, #35f08a 50%);
+  box-shadow: 0 0 8px 2px rgba(255, 120, 120, 0.5);
+}
+.light-switch.on .dot-tricolour {
+  background: conic-gradient(#35f08a 0 31%, #fff8e0 31% 69%, #ff3b3b 69% 100%);
+}
+.light-switch.on .dot-redgreen {
+  background: linear-gradient(180deg, #ff3b3b 50%, #35f08a 50%);
+  box-shadow: 0 0 8px 2px rgba(255, 120, 120, 0.5);
+}
+.set-lights-problems {
+  margin: 0;
+  padding-left: 20px;
+}
+.set-lights-problems li + li {
+  margin-top: 4px;
+}
+@media (max-width: 640px) {
+  .drill-reveal,
+  .set-lights-grid {
+    grid-template-columns: 1fr;
+  }
+  .drill-reveal .arc-diagram {
+    margin: 0 auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .light-switch,
+  .light-dot {
+    transition: none;
+  }
+}
+.drill-opts .opt {
+  grid-template-columns: 1fr;
+  text-align: center;
+  font-family: var(--ui);
+  font-weight: 600;
+  font-size: 15px;
+  min-height: 44px;
+  padding: 8px 10px;
+}
+
 /* ---- label:lights (#171) ---- */
 .label-stage[data-diagram='lights'] .lights-label {
   display: block;

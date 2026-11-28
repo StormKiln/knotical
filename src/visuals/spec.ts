@@ -108,7 +108,7 @@ export type ChannelRoute = 'left' | 'right' | 'outside'
 /** Regions of the hypothermia body figure. */
 export type BodyRegion = 'head' | 'chest' | 'armpits' | 'groin' | 'arms' | 'legs'
 /** Positions in cold water. */
-export type Posture = 'swim' | 'help' | 'huddle'
+export type Posture = 'swim' | 'help' | 'huddle' | 'tread' | 'drownproof'
 /** The three sides of the fire triangle. */
 export type FireSide = 'fuel' | 'heat' | 'oxygen'
 /** Explosive gases on board. */

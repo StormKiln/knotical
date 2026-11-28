@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
 import { HeelHelm } from './HeelHelm'
 import { LeeShore } from './LeeShore'
 import { EmergencyDrill } from './EmergencyDrill'
@@ -36,7 +37,7 @@ describe('heel and helm model', () => {
 describe('HeelHelm', () => {
   it('names both reefing signs when overpowered, and calms down when reefed', async () => {
     const user = userEvent.setup()
-    render(<HeelHelm />)
+    render(<MemoryRouter><HeelHelm /></MemoryRouter>)
     fireEvent.change(screen.getByRole('slider', { name: /wind speed/i }), { target: { value: '25' } })
     expect(screen.getByText(/excessive heel and strong weather helm/i)).toBeTruthy()
     await user.click(screen.getByRole('radio', { name: 'Second reef' }))

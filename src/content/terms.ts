@@ -297,6 +297,7 @@ export const WIND_WORDS: [string, string][] = [
         ['Gale warning', '34 to 47 knots.'],
         ['Storm warning', '48 to 63 knots.'],
         ['Hurricane force wind warning', '64 knots and over.'],
+        ['Small craft warning', 'The old name, used in the 2014 course slides, for what Environment Canada now calls a strong wind warning; the slides give it as winds expected to exceed 20 knots.'],
         ['Note', 'Warning speeds exclude gusts.'],
 ]
 

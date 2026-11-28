@@ -82,3 +82,14 @@ describe('SailExplorer', () => {
     expect(screen.getByText(/about 155% of the foretriangle/)).toBeTruthy()
   })
 })
+
+describe('reefed main on the sail plan (#216)', () => {
+  it('brings the head down the mast by the reef depth and keeps the new clew on the boom', async () => {
+    const { mainShape, PLAN_REEF_DEPTH } = await import('./SailDiagrams')
+    const full = mainShape('full')
+    const reefed = mainShape('reefed')
+    expect(reefed.head.y - full.head.y).toBe(PLAN_REEF_DEPTH)
+    expect(reefed.clew.y).toBeCloseTo(full.clew.y, 3)
+    expect(reefed.clew.x).toBeGreaterThan(full.clew.x)
+  })
+})

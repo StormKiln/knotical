@@ -543,3 +543,47 @@ describe('Section V fog and reduced visibility (#215)', () => {
     }
   })
 })
+
+describe('Section V wind ranges and sail selection (#216)', () => {
+  const byKey = (key: string) => {
+    const q = fixed('weather').find(i => i.key === key)
+    if (!q) throw new Error(`no ${key}`)
+    return q
+  }
+  it('Q3: a gale is 34 knots, and the handout’s range still counts', () => {
+    const q = byKey('deck5:q3-gale') as Fill
+    expect(q.lesson).toBe('wind')
+    for (const t of ['34', '34 knots', 'over 34', '34+', '34-47', '34 to 47 knots']) expect(gradeFill(q, t), t).toBe(true)
+    for (const t of ['22-33', '48', '20']) expect(gradeFill(q, t), t).toBe(false)
+    const range = find('weather', 'Winds for a gale warning are expected to be') as Fill
+    expect(gradeFill(range, '34-47')).toBe(true)
+    expect(gradeFill(range, '34 and over')).toBe(true)
+  })
+  it('keeps the strong wind warning exam answer at 22–33 (#21)', () => {
+    const q = find('weather', 'Winds for a strong wind warning are expected to be') as Fill
+    expect(gradeFill(q, '22-33')).toBe(true)
+    expect(gradeFill(q, '20')).toBe(false)
+  })
+  it('matches slide 23’s “expected to exceed” table, and names the small craft warning', () => {
+    const m = byKey('deck5:q3-exceed')
+    expect(m.kind === 'match' && m.pairs).toEqual([['Small craft warning', '20 knots'], ['Gale warning', '34 knots'], ['Storm warning', '47 knots'], ['Hurricane', '64 knots']])
+    const sc = byKey('deck5:small-craft')
+    expect(sc.kind === 'mcq' && sc.options[sc.answer]).toBe('A strong wind warning')
+    expect(byKey('deck5:sails-one')).toMatchObject({ kind: 'tf', answer: true })
+  })
+  it('the sail-selection question always keys the course table’s row', () => {
+    const gens = sectionById('weather')!.bank.items.filter(i => typeof i === 'function').map(f => f as () => Question)
+    let seen = 0
+    for (let n = 0; n < 200; n++)
+      for (const g of gens) {
+        const q = g()
+        if (q.key !== 'deck5:sails-table' || q.kind !== 'mcq') continue
+        seen++
+        const kn = +q.prompt.match(/(\d+) knots/)![1]
+        const want = kn <= 12 ? 'Genoa and full main' : kn <= 18 ? 'Jib and full main, or genoa and reefed main' : kn <= 26 ? 'Jib and reefed main' : 'Jib or reefed main'
+        expect(q.options[q.answer], `${kn}`).toBe(want)
+        expect(q.options).toHaveLength(4)
+      }
+    expect(seen).toBeGreaterThan(0)
+  })
+})

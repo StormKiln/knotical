@@ -1,7 +1,7 @@
 import { useRef, type MouseEvent, type ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import { nearestPart } from '../content/parts'
-import { HEADSAILS, type HeadsailId } from '../content/sails'
+import { HEADSAILS, type HeadsailId, type MainSet } from '../content/sails'
 import { CLEW_OUT, FOIL, HEAD_INSET, HEAD_T, MAIN, leechAt, REEF, SAIL_DIAGRAMS, SHEET, SWIVEL_T, MAST_X as M, pointOnFoil, reefRows, sailPlan, type Pt, type Rig, type SailDiagramId } from './sailGeometry'
 
 const INK = '#1c2733'
@@ -14,6 +14,8 @@ export interface DiagramState {
   /** sail plan: which rig, and which headsails (all nested, as in the course's picture, by default) */
   rig?: Rig
   sails?: readonly HeadsailId[]
+  /** sail plan: the mainsail full (default), with one jiffy reef in, or down and stowed on the boom (#216) */
+  main?: MainSet
   /** roller furler: 0 all out, 1 rolled away */
   furl?: number
   /** jiffy reef: how far the luff and leech reef cringles are down (0 to 1), whether the reef points are tied, and tied too tight */
@@ -29,8 +31,38 @@ export interface DiagramState {
 
 /* ---------- 1. headsails on the foretriangle ---------- */
 
-function SailPlanArt({ rig = 'fractional', sails = ['g1', 'j3', 's4'], active, animate }: DiagramState & { active?: string | null }) {
+/** The sail plan's mainsail: a quadratic leech from the head to the clew at the boom. */
+const MAIN_HEAD = { x: M - 4, y: 50 }
+const MAIN_CTRL = { x: M - 74, y: 210 }
+const MAIN_CLEW = { x: 122, y: 390 }
+/** How far one reef brings the head down the mast: about a fifth of the sail's area. */
+export const PLAN_REEF_DEPTH = 56
+const qAt = (a: Pt, c: Pt, b: Pt, t: number): Pt => ({ x: (1 - t) ** 2 * a.x + 2 * (1 - t) * t * c.x + t * t * b.x, y: (1 - t) ** 2 * a.y + 2 * (1 - t) * t * c.y + t * t * b.y })
+
+/**
+ * The mainsail's head, leech control point and clew, full or with one reef: the part above the reef row (cut from
+ * the full leech by de Casteljau) slides down the mast until the reef row sits on the boom.
+ */
+export function mainShape(main: MainSet = 'full'): { head: Pt; ctrl: Pt; clew: Pt } {
+  if (main !== 'reefed') return { head: MAIN_HEAD, ctrl: MAIN_CTRL, clew: MAIN_CLEW }
+  const target = MAIN_CLEW.y - PLAN_REEF_DEPTH
+  let lo = 0
+  let hi = 1
+  for (let i = 0; i < 30; i++) {
+    const mid = (lo + hi) / 2
+    if (qAt(MAIN_HEAD, MAIN_CTRL, MAIN_CLEW, mid).y < target) lo = mid
+    else hi = mid
+  }
+  const t = (lo + hi) / 2
+  const end = qAt(MAIN_HEAD, MAIN_CTRL, MAIN_CLEW, t)
+  const ctrl = { x: MAIN_HEAD.x + (MAIN_CTRL.x - MAIN_HEAD.x) * t, y: MAIN_HEAD.y + (MAIN_CTRL.y - MAIN_HEAD.y) * t }
+  const d = PLAN_REEF_DEPTH
+  return { head: { x: MAIN_HEAD.x, y: MAIN_HEAD.y + d }, ctrl: { x: ctrl.x, y: ctrl.y + d }, clew: { x: end.x, y: end.y + d } }
+}
+
+function SailPlanArt({ rig = 'fractional', sails = ['g1', 'j3', 's4'], main = 'full', active, animate }: DiagramState & { active?: string | null }) {
   const g = sailPlan(rig)
+  const ms = mainShape(main)
   const on = (id: string) => (active === id ? ' sd-on' : '')
   const idOf: Record<HeadsailId, string> = { g1: 'genoa', g2: 'genoa', j3: 'jib', s4: 'stormjib' }
   const t = animate ? { duration: 0.5, ease: 'easeInOut' as const } : { duration: 0 }
@@ -44,13 +76,28 @@ function SailPlanArt({ rig = 'fractional', sails = ['g1', 'j3', 's4'], active, a
       <line x1={M} y1="42" x2="94" y2="430" stroke={INK} strokeWidth="1.4" />
       {/* foretriangle, outlined in yellow like the course's picture */}
       <motion.path className={`sd-area${on('foretriangle')}`} initial={false} animate={{ d: `M${pt(g.hounds)} L${pt(g.bow)} L${pt(g.mastBase)} Z` }} transition={t} fill="#f2c230" fillOpacity=".16" stroke="#d9a400" strokeWidth="2.4" strokeDasharray="7 5" />
-      {/* mainsail and boom */}
-      <path className={`sd-sail${on('mainsail')}`} d={`M${M - 4} 50 Q${M - 74} 210 122 390 L${M - 4} 390 Z`} fill="url(#sd-sailfill)" stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
+      {/* mainsail and boom: full, reefed (the head comes down the mast, the reefed-in sail bundled on the boom) or stowed */}
+      <motion.path
+        className={`sd-sail${on('mainsail')}`}
+        initial={false}
+        animate={{ d: `M${pt(ms.head)} Q${pt(ms.ctrl)} ${pt(ms.clew)} L${M - 4} 390 Z`, opacity: main === 'none' ? 0 : 1 }}
+        transition={t}
+        fill="url(#sd-sailfill)"
+        stroke={INK}
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
       {[0.28, 0.52, 0.74].map(f => {
-        const x = (1 - f) ** 2 * (M - 4) + 2 * (1 - f) * f * (M - 74) + f * f * 122
-        const y = (1 - f) ** 2 * 50 + 2 * (1 - f) * f * 210 + f * f * 390
-        return <line key={f} x1={x} y1={y} x2={x + 30} y2={y} stroke="#8b98a5" strokeWidth="2.6" strokeLinecap="round" />
+        const b = qAt(ms.head, ms.ctrl, ms.clew, f)
+        return <motion.line key={f} initial={false} animate={{ x1: b.x, y1: b.y, x2: b.x + 30, y2: b.y, opacity: main === 'none' ? 0 : 1 }} transition={t} stroke="#8b98a5" strokeWidth="2.6" strokeLinecap="round" />
       })}
+      <motion.g initial={false} animate={{ opacity: main === 'full' ? 0 : 1 }} transition={t} aria-hidden="true">
+        <path d={`M${M - 6} 386 C${M - 60} ${main === 'none' ? 368 : 378} 170 ${main === 'none' ? 370 : 380} 120 388 C116 396 130 400 150 399 L${M - 6} 397 Z`} fill="#e6edf2" stroke={INK} strokeWidth="1.3" />
+        {[0.2, 0.42, 0.64, 0.86].map(f => {
+          const x = M - 6 - (M - 6 - 124) * f
+          return <path key={f} d={`M${x} ${main === 'none' ? 376 : 383} c-5 6 -5 14 0 18`} fill="none" stroke={main === 'none' ? '#0f3a5c' : INK} strokeWidth="1.5" />
+        })}
+      </motion.g>
       <line x1={M} y1="392" x2="112" y2="397" stroke={INK} strokeWidth="6" strokeLinecap="round" />
       {/* hull */}
       <path d="M84 428 L548 436 C540 468 520 490 494 497 L152 497 C114 489 92 464 84 428 Z" fill="#fff" stroke={INK} strokeWidth="1.8" />

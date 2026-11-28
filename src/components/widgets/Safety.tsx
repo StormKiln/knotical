@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
+import { Link } from 'react-router-dom'
 import { Segmented } from '../ui'
+import { sailSelection } from '../../visuals/sailArea'
+import { planWords, rowRange, rowWords, type SailPlanChoice } from '../../content/sails'
 
 /* ---------- Transport Canada equipment ---------- */
 
@@ -121,6 +124,22 @@ export function windCategory(kn: number) {
   return { name: 'Hurricane force wind warning', range: '64 knots and over', tone: 'bad' }
 }
 
+/** The boat's sails in the wind-scale picture: the course table's plan, or a storm jib alone beyond it. */
+function BoatSails({ plan }: { plan: SailPlanChoice | null }) {
+  const main = plan?.main ?? 'none'
+  const head = plan ? plan.headsail : 'storm'
+  return (
+    <g aria-hidden="true">
+      {main === 'full' && <path d="M2 -82 Q26 -40 4 -6 Z" fill="#f7fafb" stroke="#1c2733" strokeWidth="1.5" />}
+      {main === 'reefed' && <path d="M2 -62 Q22 -30 4 -6 Z" fill="#f7fafb" stroke="#1c2733" strokeWidth="1.5" />}
+      {main !== 'full' && <path d="M3 -8 Q14 -12 26 -7 Q16 -2 3 -3 Z" fill="#dfe8ee" stroke="#1c2733" strokeWidth="1.2" />}
+      {head === 'genoa' && <path d="M-3 -78 L-42 -2 L14 -4 Z" fill="#f7fafb" stroke="#1c2733" strokeWidth="1.5" />}
+      {head === 'jib' && <path d="M-3 -70 L-36 -3 L-4 -4 Z" fill="#f7fafb" stroke="#1c2733" strokeWidth="1.5" />}
+      {head === 'storm' && <path d="M-3 -46 L-26 -6 L-6 -6 Z" fill="#f2c9a8" stroke="#1c2733" strokeWidth="1.5" />}
+    </g>
+  )
+}
+
 export function WindScale() {
   const [kn, setKn] = useState(10)
   const reduce = useReducedMotion()
@@ -148,15 +167,17 @@ export function WindScale() {
   }
   const heel = Math.min(kn * 1.6, 38)
   const go = kn < 15
+  // the course table's first choice for this wind (Section V slide 24), shared with the headsail explainer
+  const sel = sailSelection(kn)
+  const plan = sel ? sel.row.plans[0] : null
   return (
     <div className="widget windscale">
-      <svg viewBox="0 0 600 200" className="ws-svg" role="img" aria-label={`Sea state at ${kn} knots`}>
+      <svg viewBox="0 0 600 200" className="ws-svg" role="img" aria-label={`Sea state at ${kn} knots; the boat carries ${plan ? planWords(plan) : 'a storm jib alone'}`}>
         <rect width="600" height="200" fill={kn >= 34 ? '#5b6b78' : kn >= 20 ? '#8fa7b8' : '#cfe6f3'} />
         <g transform={`translate(300 ${96 + Math.sin(phase * speed) * amp * 0.5}) rotate(${heel + Math.sin(phase * speed * 1.3) * Math.min(kn, 40) * 0.12})`}>
           <path d="M-46 0 L46 0 L36 14 L-38 14 Z" fill="#fff" stroke="#1c2733" strokeWidth="2" />
           <line x1="0" y1="0" x2="0" y2="-86" stroke="#1c2733" strokeWidth="3" />
-          <path d="M2 -82 Q26 -40 4 -6 Z" fill="#f7fafb" stroke="#1c2733" strokeWidth="1.5" />
-          <path d="M-3 -78 L-42 -2 L-3 -4 Z" fill="#f7fafb" stroke="#1c2733" strokeWidth="1.5" />
+          <BoatSails plan={plan} />
         </g>
         <path d={wave(0, 112)} fill="#7fb3d5" opacity=".75" />
         <path d={wave(2, 124)} fill="#0f3a5c" opacity=".55" />
@@ -175,6 +196,10 @@ export function WindScale() {
         <p className="ws-cat">{cat.name}</p>
         <p>Environment Canada range: {cat.range}.</p>
         <p>{go ? 'Within the Basic Cruising scope (under 15 knots, by day, in familiar waters).' : 'Beyond the Basic Cruising scope of under 15 knots. Stay in, or reef early and head for shelter.'}</p>
+        <p className="ws-sails">
+          <strong>Suggested sails:</strong> {sel ? `${rowWords(sel.row)} (Section V course table, ${rowRange(sel.row)} true wind).` : 'beyond the course table (it stops at 34 knots). Storm sails, or better, stay in harbour.'}{' '}
+          <Link to={{ pathname: '/s/parts', search: '?lesson=sailtypes' }}>Headsails and the wind</Link>
+        </p>
       </div>
     </div>
   )

@@ -8,6 +8,8 @@ import { SteadyBearing } from '../components/widgets/Bearing'
 import { BalloonPuzzle } from '../components/widgets/Fleet'
 import { WindScale, windCategory } from '../components/widgets/Safety'
 import { FogFormation, SquallApproach } from '../components/widgets/Explainers'
+import { SAIL_SELECTION, SAIL_SELECTION_TERMS, rowRange, rowWords } from './sails'
+import { sailSelection } from '../visuals/sailArea'
 import { CapacityPlateFigure } from '../visuals/CapacityPlate'
 import { SpeedZone } from '../visuals/SpeedZone'
 import { SHORE_KMH, SHORE_M, SHORE_RULE_WATERS, WATERS, shoreLegal, shoreVerdict } from '../visuals/speedRule'
@@ -843,6 +845,23 @@ const ADVECTION_ANSWERS = (() => {
   return [...out, 'warm air cooled below its dew point by cold water', 'warm moist air cooled by cold water', 'warm moist air cooled below its dew point by a colder surface', 'air cooled below its dew point by cold water']
 })()
 
+/** Section V quiz Q3, "What is the expected wind speed in a gale?": the slides' 34 knots, or the handout's range (#218 item 2). */
+const GALE_ANSWERS = ['34', '34 knots', '34 kn', '34 kts', 'over 34', 'over 34 knots', 'more than 34 knots', 'more than 34', 'above 34 knots', 'exceeding 34 knots', '34 and over', '34 knots and over', '34 or more', '34+', '34-47', '34 to 47', '34-47 knots', '34 to 47 knots', '34 47']
+
+/** Middle-of-band wind speeds, away from the table's edges. */
+const SAIL_KN = SAIL_SELECTION.flatMap(r => [r.from + 1, Math.round((r.from + r.to) / 2), r.to - 1]).filter((k, i, a) => k > 0 && a.indexOf(k) === i)
+
+/** "True wind is N knots. Which sails does the course table suggest?" (Section V slide 24, #216). */
+const sailQ = (): Question => {
+  const kn = pick(SAIL_KN)
+  const sel = sailSelection(kn)!
+  const others = SAIL_SELECTION.filter(r => r !== sel.row).map(rowWords)
+  return {
+    ...mc(`True wind is ${kn} knots. Which sails does the course table (Section V) suggest?`, rowWords(sel.row), others, `Course slide 24: ${rowRange(sel.row)}, ${rowWords(sel.row).toLowerCase()}.${kn >= 15 ? ' That wind is beyond the Basic Cruising scope of under 15 knots.' : ''}`),
+    key: 'deck5:sails-table',
+  }
+}
+
 export const weather: Section = {
   ...meta('weather'),
   lessons: [
@@ -909,7 +928,13 @@ export const weather: Section = {
           <Legend items={WIND_WORDS} />
           <Callout tone="exam" title="Strong wind warning: write 22–33 on the exam">
             <p>The course handout’s answer key gives a strong wind warning as <strong>22–33 knots</strong>, so that is the answer for this course’s written exam. Environment Canada’s current definition starts lower, at <strong>20–33 knots</strong>, so on the water treat a forecast of 20 knots as a strong-wind day. The gale (34–47) and storm (48–63) numbers match in both.</p>
+            <p>
+              Your Section V course slides give each warning as the wind it is expected to <em>exceed</em>: the old <strong>small craft warning</strong> (now the strong wind warning) over 20 knots, a <strong>gale</strong> over <strong>34 knots</strong>, a storm over 47 and a hurricane over 64. So if a quiz asks “what is the expected wind speed in a gale?”, <strong>34 knots</strong> (and over) is the answer; the 34–47 range says the same.
+            </p>
           </Callout>
+          <h3>Which sails for the wind</h3>
+          <p>The Section V course table matches the sails to the true wind speed: change down from the genoa to the jib, then reef the main, and above about 26 knots carry one sail only. Above 34 knots (a gale) the table stops. Most of it is far beyond Basic Cruising (under 15 knots), but it shows the order you reduce sail in. The wind scale above and the <Link to={{ pathname: '/s/parts', search: '?lesson=sailtypes' }}>headsail explainer</Link> both draw the sails it suggests.</p>
+          <Legend items={SAIL_SELECTION_TERMS} />
         </>
       ),
     },
@@ -1029,7 +1054,13 @@ export const weather: Section = {
         ...Array.from({ length: 5 }, () => windQ),
         { kind: 'match', prompt: 'Match each warning to its wind speed (as on the handout’s exam).', pairs: [['Strong wind warning', '22–33 knots'], ['Gale warning', '34–47 knots'], ['Storm warning', '48–63 knots'], ['Hurricane force warning', '64+ knots']], explain: 'Handout answer key: strong wind warning 22–33 knots, gale 34–47, storm 48–63; hurricane force is 64 and over (sustained winds, not gusts). Environment Canada’s current strong wind warning range is 20–33; the other ranges match.' },
         fill('Winds for a strong wind warning are expected to be _____ knots. (Give the range.)', ['22-33', '22 to 33', '22-33 knots', '22 to 33 knots', '22 33'], 'Handout answer key: 22–33 knots, so write that on the exam. Environment Canada’s current definition is 20–33 knots.', 'e.g. 10-20'),
-        fill('Winds for a gale warning are expected to be _____ knots. (Give the range.)', ['34-47', '34 to 47', '34-47 knots', '34 to 47 knots', '34 47'], 'Gale warning: 34–47 knots (handout and Environment Canada agree).', 'e.g. 10-20'),
+        fill('Winds for a gale warning are expected to be _____ knots. (Give the range.)', ['34-47', '34 to 47', '34-47 knots', '34 to 47 knots', '34 47', '34 and over', '34 or more', 'over 34', '34+'], 'Gale warning: 34–47 knots (handout and Environment Canada agree). Your Section V slides put it as winds expected to exceed 34 knots.', 'e.g. 10-20'),
+        { ...fill('What is the expected wind speed in a gale?', GALE_ANSWERS, 'Section V quiz Q3: 34 knots. The course slides give a gale warning as winds expected to exceed 34 knots; the handout and Environment Canada give the range, 34 to 47 knots.', 'Knots'), key: 'deck5:q3-gale' },
+        { kind: 'match', prompt: 'Match each warning to the wind your Section V course slides say it is expected to exceed.', pairs: [['Small craft warning', '20 knots'], ['Gale warning', '34 knots'], ['Storm warning', '47 knots'], ['Hurricane', '64 knots']], explain: 'Course slide 23. “Small craft warning” is the old name: Environment Canada now issues a strong wind warning for 20–33 knots (the handout’s exam answer is 22–33). Gale 34–47, storm 48–63, hurricane force 64 and over.', key: 'deck5:q3-exceed' },
+        { ...mc('“Small craft warning”, the name on your 2014 course slides, is the old name for…', 'A strong wind warning', ['A gale warning', 'A storm warning', 'A waterspout warning'], 'Environment Canada now calls it a strong wind warning: 20–33 knots (the handout’s exam answer is 22–33). The slides give it as winds over 20 knots.'), key: 'deck5:small-craft' },
+        ...Array.from({ length: 3 }, () => sailQ),
+        { ...tf('Above about 26 knots of true wind, the course table drops to a single sail: a jib or a reefed main.', true, 'Course slide 24: 27–34 knots, jib or reefed main. Up to 26 knots it is a headsail and a main (reefed from 19).'), key: 'deck5:sails-one' },
+        { ...mc('According to the course table, which sails suit 0 to 12 knots of true wind?', 'Genoa and full main', ['Jib and reefed main', 'Jib and full main', 'Reefed main alone'], 'Course slide 24: light winds, up to 12 knots, call for the most sail: the genoa and the full main.'), key: 'deck5:sails-light' },
         fill('Winds for a storm warning are expected to be _____ knots. (Give the range.)', ['48-63', '48 to 63', '48-63 knots', '48 to 63 knots', '48 63'], 'Storm warning: 48–63 knots (handout and Environment Canada agree). 64 and over is a hurricane force wind warning.', 'e.g. 10-20'),
         mc('What wind speed defines a gale warning?', '34 to 47 knots', ['20 to 33 knots', '48 to 63 knots', '12 to 19 knots'], 'Gale warning: 34 to 47 knots (handout and Environment Canada agree).'),
         mc('What wind speed defines a storm warning?', '48 to 63 knots', ['34 to 47 knots', '64 knots and over', '20 to 33 knots'], 'Storm warning: 48 to 63 knots. 64 and over is a hurricane force wind warning.'),

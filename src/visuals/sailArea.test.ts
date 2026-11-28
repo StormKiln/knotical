@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { furledArea, furlWords, headsailFor, reefArea, reefHeel, JIFFY_STEPS, windWord } from './sailArea'
+import { furledArea, furlWords, headsailFor, planHeadsail, reefArea, reefHeel, sailSelection, JIFFY_STEPS, windWord } from './sailArea'
+import { SAIL_SELECTION, planWords, rowWords } from '../content/sails'
 
 describe('furling', () => {
   it('area falls as the sail rolls in, and stays in range', () => {
@@ -38,8 +39,8 @@ describe('jiffy reef steps', () => {
 })
 
 describe('headsail for the wind', () => {
-  it('steps down from the #1 genoa to the storm jib as the wind rises', () => {
-    expect([4, 15, 25, 40].map(k => headsailFor(k).n)).toEqual([1, 2, 3, 4])
+  it('steps down from the #1 genoa to the jib at the course table’s 13 knots, and the storm jib beyond it', () => {
+    expect([4, 12, 13, 25, 34, 35, 40].map(k => headsailFor(k).n)).toEqual([1, 1, 3, 3, 3, 4, 4])
   })
   it('never gets bigger as the wind rises', () => {
     let last = 0
@@ -51,5 +52,41 @@ describe('headsail for the wind', () => {
   })
   it('uses the weather section’s bands', () => {
     expect([11, 12, 19, 20, 33, 34].map(windWord)).toEqual(['Light', 'Moderate', 'Moderate', 'Strong', 'Strong', 'Gale'])
+  })
+})
+
+describe('the Section V sail-selection table (#216)', () => {
+  it('pins the four rows of slide 24', () => {
+    expect(SAIL_SELECTION.map(r => [r.from, r.to, rowWords(r)])).toEqual([
+      [0, 12, 'Genoa and full main'],
+      [13, 18, 'Jib and full main, or genoa and reefed main'],
+      [19, 26, 'Jib and reefed main'],
+      [27, 34, 'Jib or reefed main'],
+    ])
+  })
+
+  it('covers every speed from 0 to 34 knots once, and stops above', () => {
+    for (let k = 0; k <= 34; k += 0.5) expect(sailSelection(k), `${k}`).not.toBeNull()
+    expect(sailSelection(12.5)!.row.from).toBe(0)
+    expect(sailSelection(13)!.row.from).toBe(13)
+    expect(sailSelection(34)!.row.from).toBe(27)
+    expect(sailSelection(35)).toBeNull()
+  })
+
+  it('reads 5, 15, 22 and 30 knots as the table does', () => {
+    expect([5, 15, 22, 30].map(k => sailSelection(k)!.row.plans.map(planWords))).toEqual([
+      ['genoa and full main'],
+      ['jib and full main', 'genoa and reefed main'],
+      ['jib and reefed main'],
+      ['jib alone', 'reefed main alone'],
+    ])
+    expect(sailSelection(15)!.sentence).toBe('Course table (Section V), 13–18 knots true: jib and full main, or genoa and reefed main.')
+  })
+
+  it('names the numbered headsail each plan draws', () => {
+    expect(planHeadsail({ headsail: 'genoa', main: 'full' }, 8)).toBe('g1')
+    expect(planHeadsail({ headsail: 'genoa', main: 'reefed' }, 15)).toBe('g2')
+    expect(planHeadsail({ headsail: 'jib', main: 'reefed' }, 22)).toBe('j3')
+    expect(planHeadsail({ headsail: 'none', main: 'reefed' }, 30)).toBeNull()
   })
 })

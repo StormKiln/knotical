@@ -1,6 +1,6 @@
 import { SECTION_META } from '../content/meta'
 import { PARTS, MORE_TERMS } from '../content/parts'
-import { SAIL_PART_LESSON, SAIL_PART_TERMS } from '../content/sails'
+import { SAIL_PART_LESSON, SAIL_PART_TERMS, SAIL_SELECTION_TERMS } from '../content/sails'
 import { BUOYS, CARDINAL, LATERAL, SPECIAL } from '../content/buoys'
 import * as T from '../content/terms'
 import { EMERGENCIES, followUp } from '../content/seamanship'
@@ -79,6 +79,7 @@ const SOURCES: Record<string, () => Card[]> = {
   regs: () => [...pairs('regs', T.VESSEL_TERMS), ...pairs('regs', T.REG_TERMS, { lesson: 'registration' }), ...pairs('regs', T.ACTS, { termLabel: 'Act or regulation' }), ...pairs('regs', T.SPEED_TERMS, { lesson: 'speed', termLabel: 'Restriction' })],
   weather: () => [
     ...pairs('weather', T.WIND_WORDS, { lesson: 'wind', termLabel: 'Forecast words' }),
+    ...pairs('weather', SAIL_SELECTION_TERMS, { lesson: 'wind', termLabel: 'True wind', meaningLabel: 'Sails' }),
     // each cloud card shows its close-up from the cloud atlas (#212)
     ...CLOUDS.map((c): Card => ({ id: cardId('weather', c.name), sec: 'weather', lesson: 'clouds', term: c.name, meaning: c.def, picture: { type: 'visual', spec: { type: 'cloud', cloud: c.id } }, ask: 'Which cloud is this?', termLabel: 'Cloud' })),
     // the hazard table's rows (its fog row points to the fog lesson, whose Fog card has the same history id): how you identify it on the back, then its warning time and what to do

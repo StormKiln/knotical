@@ -5958,3 +5958,33 @@ strong.starboard {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* rig explorer: turnbuckle, gooseneck, vang and topping lift (#148) */
+.rig-x > .segmented {
+  margin-bottom: 8px;
+}
+.rig-x-svg {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin: 0 auto;
+}
+.rig-x-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.rig-x-t {
+  font-family: var(--ui);
+  font-size: 12px;
+  fill: var(--ink-2);
+}
+@media (max-width: 560px) {
+  .rig-x-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.rig-x-sub {
+  margin-bottom: 4px;
+}

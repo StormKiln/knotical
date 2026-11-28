@@ -3,6 +3,7 @@ import { meta } from './meta'
 import { BY_THE_LEE, DIRS, PFD_CARE, SAIL_ALIASES, SAIL_TERMS } from './terms'
 import { Callout, Figure, Legend, Recall, Steps } from '../components/ui'
 import { AnatomyExplorer, PointsOfSailDial } from '../components/widgets/Sailing'
+import { RigExplorer } from '../components/widgets/RigExplorer'
 import { ManoeuvreSteps, TackGybe } from '../components/widgets/TackGybe'
 import { Link } from 'react-router-dom'
 import { EquipmentChecklist } from '../components/widgets/Safety'
@@ -212,6 +213,8 @@ export const parts: Section = {
             <p>Your course materials describe the mast as a spar that is part of the standing rig. Most texts call the mast a spar and keep “standing rigging” for the wires, so if you’re asked for the three kinds of standing rigging, the answer is forestay, backstay and shrouds. The course also defines <strong>telltales</strong> first as a pair of yarns tied to the shrouds (port and starboard) that show the wind; telltales on a sail are a trimming guide.</p>
           </Callout>
           <p>The spars and their fittings: the <strong>boom</strong> hangs off the mast on the <strong>gooseneck</strong>, which lets it swing side to side and tilt up and down; the <strong>boom vang</strong> pulls it down; the <strong>topping lift</strong> holds its end up when the main is lowered; the <strong>outhaul</strong> pulls the clew out along it to flatten the foot.</p>
+          <p>Try the three moving parts of the rig: turn a turnbuckle and watch the mast straighten, swing the boom on its gooseneck, and compare what the vang and the topping lift each do.</p>
+          <RigExplorer />
           <p>
             <strong>Running rigging</strong> is everything you pull on: <strong>halyards</strong> raise sails, <strong>sheets</strong> trim them, and control lines like the <strong>outhaul</strong>, <strong>cunningham</strong>, <strong>boom vang</strong> and <strong>topping lift</strong> shape the sail and hold the boom.
           </p>
@@ -315,6 +318,15 @@ export const parts: Section = {
         fill('Name the type of reefing: lower the mainsail partway, haul the luff and leech cringles down to the boom, and tie up the loose cloth.', ['jiffy reefing', 'slab reefing', 'jiffy', 'slab', 'jiffy slab reefing', 'jiffy (slab) reefing', 'jiffy or slab reefing', 'jiffy reef', 'slab reef'], 'Jiffy (slab) reefing. Roller reefing rolls the sail around a spar or stay instead; roller furling rolls a headsail around the forestay.', 'Type the kind of reefing'),
         mc('Which of these is standing rigging?', 'Shrouds', ['Halyards', 'Sheets', 'Outhaul'], 'Standing rigging is the fixed wire that holds the mast up: shrouds and stays. Halyards, sheets and the outhaul are running rigging, adjusted while sailing.'),
         mc('Which of these is running rigging?', 'Halyards', ['Forestay', 'Shrouds', 'Backstay'], 'Halyards raise the sails and are adjusted while sailing, so they are running rigging. Forestay, backstay and shrouds are standing rigging.'),
+      ]),
+      // Rig interactions (#148): Part B slides 8, 9, 16
+      ...inLesson('rigging', [
+        mc('Which line pulls the boom down, flattening the mainsail?', 'Boom vang', ['Topping lift', 'Outhaul', 'Halyard'], 'The boom vang is a block and tackle from the base of the mast to part way along the boom. Pulling it on holds the boom down. The topping lift does the opposite job: it holds the boom up.'),
+        mc('The mainsail is lowered. What stops the aft end of the boom dropping into the cockpit?', 'Topping lift', ['Boom vang', 'Outhaul', 'Cunningham'], 'The topping lift supports the aft end of the boom when the mainsail is down or off the boat. The vang only pulls the boom down.'),
+        mc('How do you tighten a shroud at its turnbuckle?', 'Rotate the turnbuckle’s body', ['Pull on the shroud', 'Turn the chainplate', 'Loosen the tang'], 'You rotate the frame (body) of the turnbuckle. That draws the two ends together, shortening the shroud and tightening it. The mast straightens as the shrouds come up tight.'),
+        tf('The gooseneck lets the boom swing from side to side and also tilt up and down.', true, 'True. The gooseneck is a hinge-like fitting joining the boom to the mast, working like an elbow: the forearm swings sideways and lifts on the same joint.'),
+        fill('Name the hinge-like fitting that joins the front end of the boom to the mast.', ['gooseneck', 'goose neck', 'goosenecks'], 'The gooseneck: it lets the boom pivot side to side and up and down.', 'Type the part'),
+        tf('The topping lift is tightened to flatten the mainsail while sailing.', false, 'False. The topping lift holds the boom up when the main is down, and is eased while you sail. The boom vang and outhaul are the controls that shape the mainsail.'),
       ]),
       // Section I Part A deck: recall items (#103)
       ...inLesson('explore', [

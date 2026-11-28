@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, useReducedMotion } from 'framer-motion'
+import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform } from 'framer-motion'
 import { SECTION_META as SECTIONS } from '../content/meta'
 import { PASS, useProgress } from '../lib/progress'
+import { useReadiness } from '../lib/readiness'
 import { useReviewSummary } from '../lib/history'
 import { Buoy } from '../visuals/Buoy'
 
@@ -13,6 +14,8 @@ const H = TOP + SECTIONS.length * STEP + 90
 /** Rough rendered width of chart label text, to keep it inside the frame and clear of soundings. */
 const textW = (t: string, em: number, k = 0.5) => t.length * em * k
 const cx = (y: number) => 320 + Math.sin((y - TOP) / 190) * 52 + Math.sin((y - TOP) / 77) * 10
+/** The channel's centre line, the recommended track. */
+const TRACK = Array.from({ length: Math.ceil(H / 10) }, (_, k) => `${k ? 'L' : 'M'}${cx(k * 10).toFixed(1)} ${k * 10}`).join(' ')
 
 /** The home chart: a channel winding upstream past one buoy per section. */
 export function ChartMap() {
@@ -22,9 +25,11 @@ export function ChartMap() {
   const [open, setOpen] = useState<number | null>(null)
   const lastFocus = useRef<Element | null>(null)
   const reduce = useReducedMotion()
-  const firstOpen = SECTIONS.findIndex(s => (p.best[s.id] ?? 0) < PASS)
-  const boatIdx = firstOpen === -1 ? SECTIONS.length - 1 : firstOpen
-  const boatY = TOP + boatIdx * STEP
+  // the boat sails to the buoy "what to study next" recommends (or the harbour, for a mock exam)
+  const rec = useReadiness().recommendation
+  const boatIdx = rec.sectionId ? SECTIONS.findIndex(s => s.id === rec.sectionId) : -1
+  const toHarbour = boatIdx < 0
+  const boatY = toHarbour ? H - 124 : TOP + boatIdx * STEP
 
   const bank = (side: -1 | 1, off: number) => {
     let d = ''
@@ -87,7 +92,7 @@ export function ChartMap() {
         </text>
       ))}
       {/* recommended track */}
-      <path d={Array.from({ length: Math.ceil(H / 10) }, (_, k) => `${k ? 'L' : 'M'}${cx(k * 10).toFixed(1)} ${k * 10}`).join(' ')} fill="none" stroke="#b0157a" strokeWidth="1.4" strokeDasharray="10 7" opacity=".55" />
+      <path d={TRACK} fill="none" stroke="#b0157a" strokeWidth="1.4" strokeDasharray="10 7" opacity=".55" />
 
       {/* compass rose */}
       <g transform="translate(560 78)" className="rose" aria-hidden>
@@ -123,7 +128,7 @@ export function ChartMap() {
             tabIndex={0}
             aria-haspopup="dialog"
             className={`map-buoy${passed ? ' passed' : ''}${i === boatIdx ? ' current' : ''}`}
-            aria-label={`${i + 1}. ${s.short}, ${status(i)}${review.dueBySection[s.id] ? `, ${review.dueBySection[s.id]} to review` : ''}${weakIds.has(s.id) ? ', weak area' : ''}`}
+            aria-label={`${i + 1}. ${s.short}, ${status(i)}${review.dueBySection[s.id] ? `, ${review.dueBySection[s.id]} to review` : ''}${weakIds.has(s.id) ? ', weak area' : ''}${i === boatIdx ? ', next up' : ''}`}
             onClick={e => {
               lastFocus.current = e.currentTarget
               setOpen(i)
@@ -151,14 +156,36 @@ export function ChartMap() {
             <text x={labelX} y={y + 4} textAnchor={anchor} className="map-sub">
               {status(i)}
             </text>
+            {i === boatIdx && (
+              <>
+                <circle cx={bx} cy={y - 22} r="44" className="map-target" aria-hidden />
+              </>
+            )}
           </g>
         )
       })}
+
+      {boatIdx >= 0 && (() => {
+        const { y, labelX, anchorEnd } = layout(boatIdx)
+        return (
+          <text x={labelX} y={y - 56} textAnchor={anchorEnd ? 'end' : 'start'} className="map-next" aria-hidden>
+            Next up
+          </text>
+        )
+      })()}
 
       {/* harbour */}
       <a href="#/exam" className="map-exam">
         <g transform={`translate(${cx(H - 60)} ${H - 52})`}>
           <rect x="-110" y="-50" width="220" height="100" fill="transparent" />
+          {toHarbour && (
+            <>
+              <rect x="-104" y="-30" width="208" height="60" rx="30" className="map-target" aria-hidden />
+              <text textAnchor="middle" y="-38" className="map-next" aria-hidden>
+                Next up
+              </text>
+            </>
+          )}
           <rect x="-96" y="-22" width="192" height="44" rx="22" fill="#0f3a5c" />
           <text textAnchor="middle" y="6" className="map-exam-text">
             Mock exam
@@ -166,9 +193,41 @@ export function ChartMap() {
         </g>
       </a>
 
-      {/* our boat */}
-      <motion.g initial={reduce ? false : { y: TOP - 120 }} animate={{ y: boatY - 6 }} transition={{ type: 'spring', stiffness: 40, damping: 14, delay: 0.3 }} aria-hidden>
-        <g transform={`translate(${cx(boatY)} 0)`}>
+      <Boat targetY={boatY} reduce={!!reduce} />
+    </svg>
+    <BuoySheet index={open} onClose={() => { setOpen(null); (lastFocus.current as HTMLElement | SVGElement | null)?.focus?.() }} />
+    </>
+  )
+}
+
+/**
+ * Our boat. It sails the channel (following its bends, heading into them) to wherever the recommendation points,
+ * leaving a solid line behind it on the dashed track. Under reduced motion it simply sits at the target.
+ */
+function Boat({ targetY, reduce }: { targetY: number; reduce: boolean }) {
+  const y = useMotionValue(reduce ? targetY : TOP - 120)
+  const ref = useRef<SVGGElement>(null)
+  const place = (v: number) => {
+    const heading = (Math.atan2(cx(v + 6) - cx(v - 6), 12) * 180) / Math.PI
+    ref.current?.setAttribute('transform', `translate(${cx(v).toFixed(1)} ${(v - 6).toFixed(1)}) rotate(${(-heading).toFixed(1)})`)
+  }
+  useMotionValueEvent(y, 'change', place)
+  useLayoutEffect(() => place(y.get()), [y])
+  useEffect(() => {
+    if (reduce) {
+      y.set(targetY)
+      return
+    }
+    const dist = Math.abs(targetY - y.get())
+    const c = animate(y, targetY, { duration: Math.min(3.6, 0.8 + dist / 380), ease: [0.45, 0.05, 0.25, 1], delay: 0.25 })
+    return () => c.stop()
+  }, [targetY, reduce, y])
+  const sailed = useTransform(y, [0, H], [0, 1])
+  return (
+    <g aria-hidden>
+      <motion.path d={TRACK} fill="none" stroke="#0f3a5c" strokeWidth="3" strokeLinecap="round" opacity=".45" style={{ pathLength: sailed }} />
+      <g ref={ref}>
+        <g className="boat-bob">
           <path d="M0 26 C-2 60 4 90 -2 120" fill="none" stroke="#7fb3d5" strokeWidth="3" opacity=".6" transform="rotate(180)" />
           <g transform="rotate(180) scale(1.05)">
             <path d="M0 -32 C11 -20 13 6 9 28 Q0 31 -9 28 C-13 6 -11 -20 0 -32 Z" fill="#fff" stroke="#0f3a5c" strokeWidth="2" />
@@ -176,10 +235,8 @@ export function ChartMap() {
             <circle cy="-6" r="2.5" fill="#b0157a" />
           </g>
         </g>
-      </motion.g>
-    </svg>
-    <BuoySheet index={open} onClose={() => { setOpen(null); (lastFocus.current as HTMLElement | SVGElement | null)?.focus?.() }} />
-    </>
+      </g>
+    </g>
   )
 }
 

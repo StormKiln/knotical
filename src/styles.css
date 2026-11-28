@@ -322,8 +322,6 @@ strong.starboard {
   padding: 32px clamp(16px, 4vw, 40px) 80px;
 }
 .home-side {
-  position: sticky;
-  top: 84px;
   align-self: start;
 }
 .wordmark {
@@ -3402,5 +3400,234 @@ strong.starboard {
   }
   .drill-scene {
     max-width: 320px;
+
+/* ---------- exam readiness (home) ---------- */
+.readiness {
+  position: relative;
+  margin: 30px 0 0;
+  padding: 20px 22px 22px;
+  background: var(--white);
+  border: 1px solid var(--ink);
+  font-family: var(--ui);
+}
+.readiness::before {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border: 3px dashed var(--ink);
+  pointer-events: none;
+}
+.rd-top {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.rd-dial {
+  position: relative;
+  flex: 0 0 auto;
+  width: 124px;
+  height: 124px;
+}
+.rd-dial svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.rd-tick {
+  stroke: var(--navy);
+  stroke-width: 1.1;
+  opacity: 0.55;
+}
+.rd-track {
+  fill: none;
+  stroke: var(--shallow);
+  stroke-width: 11;
+}
+.rd-fill {
+  fill: none;
+  stroke: var(--navy);
+  stroke-width: 11;
+  stroke-linecap: round;
+}
+.rd-dial.lv-ready .rd-fill {
+  stroke: var(--port);
+}
+.rd-dial.lv-building .rd-fill {
+  stroke: var(--magenta);
+}
+.rd-dial-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  line-height: 1;
+}
+.rd-num {
+  font-family: var(--serif);
+  font-size: 2.5rem;
+  font-weight: 600;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+}
+.rd-of {
+  font-size: 12px;
+  color: var(--ink-2);
+  margin-top: 2px;
+}
+.rd-kicker {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--magenta);
+}
+.rd-level {
+  font-family: var(--serif);
+  font-size: 1.75rem;
+  margin: 2px 0 4px;
+  color: var(--navy);
+}
+.rd-blocker {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.rd-parts {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.rd-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 16px;
+  font-weight: 600;
+}
+.rd-val {
+  font-variant-numeric: tabular-nums;
+  color: var(--navy);
+}
+.rd-bar {
+  height: 8px;
+  margin: 4px 0;
+  border-radius: 4px;
+  background: var(--shallow);
+  overflow: hidden;
+}
+.rd-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--navy);
+  transform-origin: left center;
+}
+.rd-detail {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.rd-w {
+  white-space: nowrap;
+}
+.rd-next {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-left: 4px solid var(--magenta);
+  background: var(--paper);
+}
+.rd-next-title {
+  margin: 2px 0 2px;
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--navy);
+}
+.rd-next-why {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+.rd-exam {
+  margin-top: 16px;
+}
+.rd-exam label {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.rd-exam-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.rd-exam input {
+  max-width: 11.5rem;
+}
+.chartmap .map-target {
+  fill: none;
+  stroke: var(--magenta);
+  stroke-width: 2.5;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: target-ring 2.4s ease-in-out infinite;
+}
+@keyframes target-ring {
+  0%,
+  100% {
+    transform: scale(0.95);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.45;
+  }
+}
+.chartmap .map-next {
+  font-family: var(--ui);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--magenta);
+  paint-order: stroke;
+  stroke: #f7fafb;
+  stroke-width: 4px;
+}
+.chartmap .boat-bob {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: boat-bob 3.4s ease-in-out infinite;
+}
+@keyframes boat-bob {
+  0%,
+  100% {
+    transform: rotate(-2.5deg) translateY(0);
+  }
+  50% {
+    transform: rotate(2.5deg) translateY(2px);
+  }
+}
+@media (max-width: 420px) {
+  .rd-dial {
+    width: 104px;
+    height: 104px;
+  }
+  .rd-num {
+    font-size: 2.1rem;
+  }
+  .rd-top {
+    gap: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chartmap .map-target,
+  .chartmap .boat-bob {
+    animation: none;
   }
 }

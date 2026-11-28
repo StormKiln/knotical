@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { SECTION_META as SECTIONS, metaIndex as sectionIndex } from './content/meta'
 import { ChartMap } from './components/ChartMap'
+import { ReadinessCard } from './components/ReadinessCard'
 import { PASS, resetProgress, useProgress } from './lib/progress'
 import { useReviewSummary } from './lib/history'
 
@@ -45,6 +46,7 @@ export function Home() {
             </Link>
           </div>
         </div>
+        <ReadinessCard />
       </div>
       <div className="home-about">
         <div className="course-facts">

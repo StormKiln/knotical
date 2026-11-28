@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { sectionById } from '.'
-import { gradeFill } from '../quiz/grade'
+import { gradeFill, gradeList } from '../quiz/grade'
 import type { Fill, Question } from '../quiz/types'
 
 /** The fixed (non-generator) items of a section's bank. */
@@ -55,5 +55,57 @@ describe('typed recall items accept the usual spellings (#103, #121)', () => {
     expect(gradeFill(find('sailing', 'Name the position: on board, towards the bow') as Fill, 'ahead')).toBe(false)
     expect(gradeFill(find('sailing', 'Name the position: behind the boat') as Fill, 'aft')).toBe(false)
     expect(gradeFill(find('sailing', 'Name the position: on board, towards the stern') as Fill, 'astern')).toBe(false)
+  })
+})
+
+describe('Section II deck quiz (#152)', () => {
+  const kit = (key: string) => {
+    const q = fixed('gear').find(i => i.key === key)
+    if (!q || q.kind !== 'list') throw new Error(`no list item ${key} in gear`)
+    return q
+  }
+  const keys = ['deck2:kit-personal', 'deck2:kit-vessel', 'deck2:kit-visual', 'deck2:kit-nav', 'deck2:kit-fire', 'deck2:kit-all', 'deck2:kit-large']
+  it('has every deck2:kit-* list item once, in the tc lesson', () => {
+    for (const k of keys) {
+      expect(fixed('gear').filter(i => i.key === k), k).toHaveLength(1)
+      expect(kit(k).lesson, k).toBe('tc')
+    }
+    expect(kit('deck2:kit-all').answers).toHaveLength(13)
+  })
+  it('grades the canonical answers correct', () => {
+    for (const k of keys) {
+      const q = kit(k)
+      expect(gradeList(q, q.answers.map(a => a[0])).credit, k).toBe(1)
+    }
+  })
+  it('accepts either half of every either/or item, and the usual names', () => {
+    const cases: [string, string[]][] = [
+      ['deck2:kit-personal', ['lifejacket', 'life ring', 're-boarding device']],
+      ['deck2:kit-personal', ['PFDs', 'throw line', 'ladder']],
+      ['deck2:kit-personal', ['life jacket', 'heaving line', 'reboarding device']],
+      ['deck2:kit-vessel', ['paddle', 'bucket']],
+      ['deck2:kit-vessel', ['anchor and rode', 'bilge pump']],
+      ['deck2:kit-vessel', ['oar', 'bailer']],
+      ['deck2:kit-visual', ['flashlight', 'flares']],
+      ['deck2:kit-nav', ['whistle', 'navigation lights', 'compass', 'radar reflector']],
+      ['deck2:kit-nav', ['horn', 'nav lights', 'magnetic compass', 'radar reflector']],
+      ['deck2:kit-fire', ['5BC', 'second fire extinguisher']],
+      ['deck2:kit-fire', ['fire extinguisher', 'another fire extinguisher']],
+      ['deck2:kit-large', ['12 flares', '10BC', 'heaving line and lifebuoy', 'anchor with 30 m rode']],
+      [
+        'deck2:kit-all',
+        ['lifejacket', 'lifebuoy', 'ladder', 'anchor', 'bucket', 'torch', 'flares', 'horn', 'navigation lights', 'compass', 'radar reflector', 'extinguisher', 'second extinguisher'],
+      ],
+    ]
+    for (const [k, typed] of cases) expect(gradeList(kit(k), typed).credit, `${k}: ${typed.join(', ')}`).toBe(1)
+  })
+  it('does not accept items that are not on the list', () => {
+    expect(gradeList(kit('deck2:kit-visual'), ['VHF radio', 'EPIRB']).got).toBe(0)
+    expect(gradeList(kit('deck2:kit-vessel'), ['life raft', 'fenders']).got).toBe(0)
+  })
+  it('has typed recall for the flare facts', () => {
+    expect(gradeFill(find('gear', 'Flares aren’t required on a river') as Fill, 'one nautical mile')).toBe(true)
+    expect(gradeFill(find('distress', 'How many types of approved pyrotechnic') as Fill, '4')).toBe(true)
+    expect(gradeFill(find('gear', 'Besides running water, what should you use to clean a PFD?') as Fill, 'mild soap')).toBe(true)
   })
 })

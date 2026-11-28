@@ -858,12 +858,20 @@ export const gear: Section = {
         <>
           <p>The Small Vessel Regulations set minimum safety equipment by boat type and length. You’re expected to list it from memory for the boat you sail. Basic Cruising boats are 6–10 m, so most students need the 6–9 m list; a boat over 9 m needs the 9–12 m list.</p>
           <EquipmentChecklist />
-          <p>Two items on the 6–9 m list come with conditions. <strong>Navigation lights</strong> are only required if you operate between sunset and sunrise or in reduced visibility. A <strong>radar reflector</strong> can be left off if the boat is too small to fit or use one, or operates away from radar navigation, or sails only in limited traffic, by day and in good conditions, where a reflector isn’t essential to its safety.</p>
+          <p>Several items on the 6–9 m list come with conditions. <strong>Navigation lights</strong> are only required if you operate between sunset and sunrise or in reduced visibility. A <strong>radar reflector</strong> is for boats under 20 m or built mostly of non-metallic materials, which covers almost every Basic Cruising boat; it can be left off if the boat is too small to fit or use one, or operates away from radar navigation, or sails only in limited traffic, by day and in good conditions, where a reflector isn’t essential to its safety. A <strong>bailer or manual bilge pump</strong> isn’t needed on a boat that can’t hold enough water to capsize, or whose watertight compartments are sealed and not readily accessible.</p>
+          <p>
+            <strong>Why the watertight flashlight matters:</strong> almost every boat must carry one or flares, and if the electrics fail it may be your only way to signal for help at night. There are four types of approved flare, A to D; the{' '}
+            <Link to={{ pathname: '/s/distress', search: '?lesson=flares' }}>flares lesson</Link> covers what each one does and when to fire it.
+          </p>
+          <p>
+            <strong>Where flares are required:</strong> the exemption only covers a river, canal or lake where you can never be more than 1 nm from shore. As a rule of thumb, you need them on any ocean, and on a navigable river that flows into open water where you could be more than 1 nm from shore.
+          </p>
           <Callout tone="exam" title="Numbers that come up">
             <p>Flares are valid for <strong>4 years</strong> from the date of manufacture. Heaving lines are <strong>15 m</strong>. Anchor rode is <strong>15 m</strong> (6–9 m) or <strong>30 m</strong> (9–12 m). A reboarding device is needed when freeboard is over <strong>0.5 m</strong>.</p>
           </Callout>
           <p>Fire extinguisher ratings: <strong>B</strong> is for flammable liquids and gases, <strong>C</strong> is for electrical fires. The number is its rating: a 10BC can put out a larger fire than a 5BC. Boats 6–9 m need 5BC; 9–12 m need 10BC. You need one if the boat has a motor (it is then a power-driven vessel), and a second one if it has a fuel-burning stove, heater or fridge, so an auxiliary sailboat with a propane stove carries two.</p>
           <Callout tone="note" title="Where the handout and the regulations differ">
+            <p>Your Section II slides describe the lifebuoy as a ring of 610 or 762 mm outside diameter. Treat that size as the slides’ figure, pending your instructor: the current regulations’ schedule is worded differently. The slides (from 2014) also call PFDs and flares “Coast Guard approved”; approval is now by Transport Canada, so older gear and books may still say Coast Guard.</p>
             <p>The handout’s 6–9 m checklist says the compass can be skipped on a boat of 8 m or less operating “in sight of navigation lights”, so that is the answer for the course exam. The Small Vessel Regulations (s. 215) actually say “within sight of seamarks”, meaning navigation marks such as buoys and beacons, by day as well as night. The handout also leaves out one flare rule: on a boat over 6 m, the number of flares can be cut by up to half if the boat carries a two-way radio, a 406 MHz EPIRB, or a 406 MHz PLB worn by the operator (s. 213(3)).</p>
           </Callout>
         </>
@@ -877,7 +885,8 @@ export const gear: Section = {
           <p>A PFD only works if it fits and floats. Look it over every time you put it on, and test it in the water regularly, as the manufacturer recommends. Transport Canada doesn’t consider a ripped or badly worn device approved.</p>
           <Legend items={PFD_CARE} />
           <Callout tone="note" title="Testing buoyancy">
-            <p>With all straps fastened, wade into chest-deep water, bend your knees and float on your back. The PFD should keep your chin above the water so you can breathe easily. For an inflatable, also follow the manufacturer’s checks.</p>
+            <p>Check it regularly in a pool, or by wading out from shore. With all straps fastened, wade into chest-deep water, bend your knees and float on your back. The PFD should keep your chin above the water so you can breathe easily. For an inflatable, also follow the manufacturer’s checks.</p>
+            <p>Your Section II slides say waist-deep water rather than chest-deep; the idea is the same: bend your knees and see how well it floats you.</p>
           </Callout>
           <p>The same habit applies to all required gear: check expiry dates on flares, the gauge on extinguishers, the batteries in the flashlight, and that the heaving line isn’t tangled.</p>
           <p>
@@ -904,7 +913,7 @@ export const gear: Section = {
       body: (
         <>
           <p>
-            <strong>Why everything has a place:</strong> on a heeling, pitching boat, loose gear becomes a projectile and a trip hazard. In an emergency there’s no time to search; anyone aboard should be able to find the flares, extinguisher or first-aid kit in the dark. Some gear, like the compass, needs things kept away from it.
+            <strong>Why everything has a place:</strong> on a heeling, pitching boat, loose gear becomes a projectile and a trip hazard. In an emergency there’s no time to search; anyone aboard should be able to find the flares, extinguisher or first-aid kit in the dark. Labelling each storage spot is recommended too, so a guest can find things without asking. Some gear, like the compass, needs things kept away from it.
           </p>
           <p>
             <strong>Soft wooden plugs</strong> are tapered bungs that can be hammered into a failed through-hull. They’re kept tied to each through-hull fitting so they’re right there when needed.

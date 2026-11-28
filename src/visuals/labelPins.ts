@@ -70,6 +70,8 @@ export function choosePins<T extends Pt>(candidates: readonly T[], n: number, bo
   return best
 }
 
+/** The directions diagram's viewBox (see LabelDiagram, diagram 'directions'). */
+export const DIRECTIONS_BOUNDS: Bounds = { x0: -200, y0: -230, x1: 200, y1: 230 }
 /** The deck plan's viewBox (see DeckPlan). */
 export const DECK_BOUNDS: Bounds = { x0: 0, y0: 0, x1: 840, y1: 360 }
 /** The bow-on rig view's viewBox (see RigFront). */

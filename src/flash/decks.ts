@@ -55,7 +55,11 @@ const SOURCES: Record<string, () => Card[]> = {
     return [...onDiagram, ...pairs('parts', MORE_TERMS, { termLabel: 'Part' }), ...sails]
   },
   sailing: () => [...pairs('sailing', T.DIRS, { lesson: 'directions', termLabel: 'Direction' }), ...pairs('sailing', T.SAIL_TERMS), ...pairs('sailing', T.BY_THE_LEE, { lesson: 'bythelee' })],
-  gear: () => [...pairs('gear', T.REQUIRED_GEAR, { lesson: 'tc', termLabel: 'Required item', meaningLabel: 'What and when' }), ...pairs('gear', T.PFD_CARE, { lesson: 'pfd', termLabel: 'PFD care' })],
+  gear: () => [
+    ...pairs('gear', T.REQUIRED_GEAR, { lesson: 'tc', termLabel: 'Required item', meaningLabel: 'What and when' }),
+    ...pairs('gear', T.RECOMMENDED_GEAR, { lesson: 'recommended', termLabel: 'Recommended item', meaningLabel: 'Why' }),
+    ...pairs('gear', T.PFD_CARE, { lesson: 'pfd', termLabel: 'PFD care' }),
+  ],
   cold: () => [
     ...pairs('cold', T.COLD_SHOCK, { lesson: 'shock' }),
     ...pairs('cold', T.HYPOTHERMIA, { lesson: 'hypothermia' }),

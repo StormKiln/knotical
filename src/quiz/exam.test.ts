@@ -107,6 +107,14 @@ describe('Section III Part A in the mock exam (#177)', () => {
   })
 })
 
+describe('Section V in the mock exam (#213)', () => {
+  it('keeps typed lists a minority of the weather bank', () => {
+    const weather = SECTIONS.find(s => s.id === 'weather')!
+    const qs = weather.bank.items.map(i => (typeof i === 'function' ? i() : i))
+    expect(qs.filter(q => q.kind === 'list').length / qs.length).toBeLessThanOrEqual(0.2)
+  })
+})
+
 describe('Section IV Part A in the mock exam (#198)', () => {
   const regs = SECTIONS.find(s => s.id === 'regs')!
   it('the conformity label list is exam-eligible and drawn into mock exams', () => {

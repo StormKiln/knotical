@@ -1,29 +1,51 @@
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import type { LightVessel } from './spec'
 import { norm } from './sailing'
 
 export interface Lamp {
-  id: 'red' | 'green' | 'stern' | 'masthead' | 'anchor' | 'torch'
+  /** red/green/stern are the sidelight and sternlight sectors, on the hull or (tricolour) at the masthead; allred/allgreen the all-round red over green */
+  id: 'red' | 'green' | 'stern' | 'masthead' | 'anchor' | 'torch' | 'allred' | 'allgreen'
   color: string
   px: number
   py: number
   h: number
 }
 
-const RED = '#ff3b3b'
-const GREEN = '#35f08a'
-const WHITE = '#fff8e0'
+export const RED = '#ff3b3b'
+export const GREEN = '#35f08a'
+export const WHITE = '#fff8e0'
+
+/** height of the masthead (top of the mast) in the vessel frame */
+export const MASTHEAD_H = 10
+
+const HULL: Lamp[] = [
+  { id: 'red', color: RED, px: -2.2, py: 3, h: 1.6 },
+  { id: 'green', color: GREEN, px: 2.2, py: 3, h: 1.6 },
+  { id: 'stern', color: WHITE, px: 0, py: -4.5, h: 1.4 },
+]
 
 /** Lights a vessel shows, in its own frame (x to starboard, y forward, h height). */
 export function lampsFor(v: LightVessel): Lamp[] {
-  if (v === 'anchor') return [{ id: 'anchor', color: WHITE, px: 0, py: 0, h: 10 }]
-  if (v === 'small') return [{ id: 'torch', color: WHITE, px: 0, py: 0, h: 2.5 }]
-  const base: Lamp[] = [
-    { id: 'red', color: RED, px: -2.2, py: 3, h: 1.6 },
-    { id: 'green', color: GREEN, px: 2.2, py: 3, h: 1.6 },
-    { id: 'stern', color: WHITE, px: 0, py: -4.5, h: 1.4 },
-  ]
-  if (v === 'power') base.push({ id: 'masthead', color: WHITE, px: 0, py: 1, h: 6 })
-  return base
+  switch (v) {
+    case 'anchor':
+      return [{ id: 'anchor', color: WHITE, px: 0, py: 0, h: MASTHEAD_H }]
+    case 'small':
+      return [{ id: 'torch', color: WHITE, px: 0, py: 0, h: 2.5 }]
+    case 'tricolour':
+      // one lantern at the top of the mast, nothing on the hull (Rule 25(b))
+      return [
+        { id: 'red', color: RED, px: -0.15, py: 0.1, h: MASTHEAD_H - 0.2 },
+        { id: 'green', color: GREEN, px: 0.15, py: 0.1, h: MASTHEAD_H - 0.2 },
+        { id: 'stern', color: WHITE, px: 0, py: -0.1, h: MASTHEAD_H - 0.2 },
+      ]
+    case 'redgreen':
+      // two all-round lights at the masthead, red over green, as well as the hull lights (Rule 25(c))
+      return [...HULL, { id: 'allred', color: RED, px: 0, py: 0, h: MASTHEAD_H - 0.1 }, { id: 'allgreen', color: GREEN, px: 0, py: 0, h: MASTHEAD_H - 1.2 }]
+    case 'power':
+      return [...HULL, { id: 'masthead', color: WHITE, px: 0, py: 1, h: 6 }]
+    default:
+      return HULL
+  }
 }
 
 /** Is a lamp visible from relative bearing b (deg clockwise from the bow)? */
@@ -43,27 +65,37 @@ export function visible(id: Lamp['id'], b: number) {
   }
 }
 
+/** The lamps of `v` an observer at relative bearing `aspect` can see. */
+export const seenFrom = (v: LightVessel, aspect: number) => lampsFor(v).filter(l => visible(l.id, aspect))
+
 interface ViewProps {
   vessel: LightVessel
   aspect: number
   silhouette?: boolean
   height?: number
+  label?: string
 }
 
 /** What an observer sees at night looking at the vessel from relative bearing `aspect`. */
-export function NightView({ vessel, aspect, silhouette = false, height = 200 }: ViewProps) {
+export function NightView({ vessel, aspect, silhouette = false, height = 200, label = 'Lights seen at night' }: ViewProps) {
+  const reduce = useReducedMotion()
   const b = (aspect * Math.PI) / 180
   const rx = -Math.cos(b)
   const ry = Math.sin(b)
   const proj = (l: { px: number; py: number }) => l.px * rx + l.py * ry
-  const lamps = lampsFor(vessel).filter(l => visible(l.id, aspect))
+  const lamps = seenFrom(vessel, aspect)
   const W = 320
   const H = 200
   const cx = W / 2
   const groundY = 150
   const s = 14
+  const sv = 13
+  const ends = [proj({ px: 0, py: 5 }), proj({ px: 0, py: -5 })]
+  const lo = cx + Math.min(...ends) * s
+  const hi = cx + Math.max(...ends) * s
+  const fade = (delay: number) => (reduce ? { duration: 0 } : { duration: 0.45, delay })
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} height={height} className="night-view" role="img" aria-label="Lights seen at night">
+    <svg viewBox={`0 0 ${W} ${H}`} height={height} className="night-view" role="img" aria-label={label}>
       <defs>
         <radialGradient id="nightsky" cx="50%" cy="20%" r="80%">
           <stop offset="0" stopColor="#14304a" />
@@ -72,7 +104,7 @@ export function NightView({ vessel, aspect, silhouette = false, height = 200 }: 
       </defs>
       <rect width={W} height={H} fill="url(#nightsky)" rx="10" />
       {[...Array(18)].map((_, i) => (
-        <circle key={i} cx={(i * 73) % W} cy={(i * 37) % 90 + 6} r={i % 3 ? 0.7 : 1.1} fill="#fff" opacity={0.35} />
+        <circle key={i} cx={(i * 73) % W} cy={((i * 37) % 90) + 6} r={i % 3 ? 0.7 : 1.1} fill="#fff" opacity={0.35} />
       ))}
       <path d={`M0 ${groundY} Q80 ${groundY - 3} 160 ${groundY} T320 ${groundY} V200 H0Z`} fill="#071a2b" />
       {[...Array(6)].map((_, i) => (
@@ -80,52 +112,79 @@ export function NightView({ vessel, aspect, silhouette = false, height = 200 }: 
       ))}
       {silhouette && vessel !== 'small' && (
         <g opacity=".35" stroke="#7fb3d5" fill="none">
-          <line x1={cx} y1={groundY - (vessel === 'anchor' ? 10 : 6) * s} x2={cx} y2={groundY - 4} strokeWidth="1.5" />
-          <path d={`M${cx + Math.min(proj({ px: 0, py: 5 }), proj({ px: 0, py: -5 })) * s - 6} ${groundY - 6} L${cx + Math.max(proj({ px: 0, py: 5 }), proj({ px: 0, py: -5 })) * s + 6} ${groundY - 6} L${cx + Math.max(proj({ px: 0, py: 5 }), proj({ px: 0, py: -5 })) * s} ${groundY + 2} L${cx + Math.min(proj({ px: 0, py: 5 }), proj({ px: 0, py: -5 })) * s} ${groundY + 2} Z`} strokeWidth="1.5" />
+          <line x1={cx} y1={groundY - MASTHEAD_H * sv} x2={cx} y2={groundY - 4} strokeWidth="1.5" />
+          <path d={`M${lo - 6} ${groundY - 6} L${hi + 6} ${groundY - 6} L${hi} ${groundY + 2} L${lo} ${groundY + 2} Z`} strokeWidth="1.5" />
         </g>
       )}
-      {lamps.map(l => {
-        const x = cx + proj(l) * s
-        const y = groundY - l.h * s
-        return (
-          <g key={l.id}>
-            <circle cx={x} cy={y} r="16" fill={l.color} opacity=".18" />
-            <circle cx={x} cy={y} r="5.5" fill={l.color} className="lamp" style={{ filter: `drop-shadow(0 0 8px ${l.color})` }} />
-            <line x1={x} y1={y + 8} x2={x} y2={groundY + 30} stroke={l.color} strokeWidth="2" opacity=".18" />
-          </g>
-        )
-      })}
+      <AnimatePresence initial={false}>
+        {lamps.map(l => {
+          const x = cx + proj(l) * s
+          const y = groundY - l.h * sv
+          return (
+            // keyed by height too: the hull sidelight and the tricolour's red sector are different lamps
+            <motion.g key={`${l.id}@${l.h}`} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: fade(0.35) }} exit={{ opacity: 0, transition: fade(0) }}>
+              <circle cx={x} cy={y} r="16" fill={l.color} opacity=".18" />
+              <circle cx={x} cy={y} r="5.5" fill={l.color} className="lamp" style={{ filter: `drop-shadow(0 0 8px ${l.color})` }} />
+              <line x1={x} y1={y + 8} x2={x} y2={groundY + 30} stroke={l.color} strokeWidth="2" opacity=".18" />
+            </motion.g>
+          )
+        })}
+      </AnimatePresence>
     </svg>
   )
 }
 
+/** SVG path of a wedge from bearing `from` clockwise to `to`, radius r, centred on the vessel. */
+export function wedge(from: number, to: number, r: number) {
+  const p = (a: number) => [Math.sin((a * Math.PI) / 180) * r, -Math.cos((a * Math.PI) / 180) * r]
+  const [x1, y1] = p(from)
+  const [x2, y2] = p(to)
+  const large = norm(to - from) > 180 ? 1 : 0
+  return `M0 0 L${x1} ${y1} A${r} ${r} 0 ${large} 1 ${x2} ${y2} Z`
+}
+
+const ARC_LABEL: Partial<Record<LightVessel, string>> = {
+  anchor: 'all-round 360°',
+  small: 'white light, all round',
+  tricolour: 'tricolour, at the masthead',
+  redgreen: 'red over green, 360°',
+}
+
 /** Top-down diagram of light arcs around a vessel. */
 export function ArcDiagram({ vessel, observer }: { vessel: LightVessel; observer?: number }) {
+  const reduce = useReducedMotion()
   const R = 110
-  const wedge = (from: number, to: number, r: number) => {
-    const p = (a: number) => [Math.sin((a * Math.PI) / 180) * r, -Math.cos((a * Math.PI) / 180) * r]
-    const [x1, y1] = p(from)
-    const [x2, y2] = p(to)
-    const large = norm(to - from) > 180 ? 1 : 0
-    return `M0 0 L${x1} ${y1} A${r} ${r} 0 ${large} 1 ${x2} ${y2} Z`
-  }
   const has = (id: Lamp['id']) => lampsFor(vessel).some(l => l.id === id)
+  const tri = vessel === 'tricolour'
+  const t = reduce ? { duration: 0 } : { duration: 0.5 }
+  const fadeProps = (o: number) => ({ initial: { opacity: 0 }, animate: { opacity: o, transition: t }, exit: { opacity: 0, transition: t } })
   return (
     <svg viewBox="-150 -150 300 300" className="arc-diagram" role="img" aria-label="Arcs of visibility for navigation lights">
       <circle r="140" fill="#0b1c2c" />
-      {(vessel === 'anchor' || vessel === 'small') && <circle r={R} fill={WHITE} opacity=".25" />}
-      {has('masthead') && <path d={wedge(247.5, 112.5, R + 22)} fill={WHITE} opacity=".16" />}
-      {has('green') && <path d={wedge(0, 112.5, R)} fill={GREEN} opacity=".42" />}
-      {has('red') && <path d={wedge(247.5, 360, R)} fill={RED} opacity=".42" />}
-      {has('stern') && <path d={wedge(112.5, 247.5, R)} fill={WHITE} opacity=".35" />}
+      <AnimatePresence initial={false}>
+        {(vessel === 'anchor' || vessel === 'small') && <motion.circle key="round" r={R} fill={WHITE} {...fadeProps(0.25)} />}
+        {has('masthead') && <motion.path key="masthead" d={wedge(247.5, 112.5, R + 22)} fill={WHITE} {...fadeProps(0.16)} />}
+        {has('green') && <motion.path key="green" d={wedge(0, 112.5, R)} fill={GREEN} {...fadeProps(0.42)} />}
+        {has('red') && <motion.path key="red" d={wedge(247.5, 360, R)} fill={RED} {...fadeProps(0.42)} />}
+        {has('stern') && <motion.path key="stern" d={wedge(112.5, 247.5, R)} fill={WHITE} {...fadeProps(0.35)} />}
+        {has('allred') && <motion.circle key="allred" r={R + 21} fill="none" stroke={RED} strokeWidth="5" {...fadeProps(0.9)} />}
+        {has('allgreen') && <motion.circle key="allgreen" r={R + 13} fill="none" stroke={GREEN} strokeWidth="5" {...fadeProps(0.9)} />}
+        {tri && <motion.circle key="tri-ring" r={R} fill="none" stroke="#cfe6f3" strokeWidth="1.5" strokeDasharray="2 5" {...fadeProps(0.8)} />}
+      </AnimatePresence>
       <g fill="#cfe6f3" fontSize="10" fontFamily="IBM Plex Sans Condensed" textAnchor="middle">
         {has('green') && <text x="58" y="-30">112.5°</text>}
         {has('red') && <text x="-58" y="-30">112.5°</text>}
         {has('stern') && <text x="0" y="78">135°</text>}
         {has('masthead') && <text x="0" y="-118">masthead 225°</text>}
-        {vessel === 'anchor' && <text x="0" y="-118">all-round 360°</text>}
+        {ARC_LABEL[vessel] && (
+          <text x="0" y={vessel === 'redgreen' ? 100 : -118} fontWeight={600}>
+            {ARC_LABEL[vessel]}
+          </text>
+        )}
       </g>
       <path d="M0 -26 C8 -16 9 6 6 22 Q0 25 -6 22 C-9 6 -8 -16 0 -26 Z" fill="#f7fafb" />
+      {/* the mast, where the tricolour, red over green and anchor light sit */}
+      {vessel !== 'small' && <circle cy="-6" r="2.6" fill={tri || vessel === 'redgreen' ? '#ffd76a' : '#9fb7c6'} />}
       {observer !== undefined && (
         <g transform={`rotate(${observer})`}>
           <circle cy={-132} r="7" fill="#b0157a" stroke="#fff" strokeWidth="2" />

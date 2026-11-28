@@ -1,0 +1,81 @@
+/* Interactive explainers (#44): chart measuring, under power, anchoring, telltales. */
+
+/* chart distance and position */
+.cm-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 10px 0 6px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cm-handle {
+  cursor: grab;
+  touch-action: none;
+}
+.cm-handle:focus {
+  outline: none;
+}
+.cm-handle:focus-visible circle:nth-child(2) {
+  stroke-width: 3.5;
+  filter: drop-shadow(0 0 3px rgba(176, 21, 122, 0.7));
+}
+.cm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+}
+.cm-readout {
+  font-family: var(--ui);
+  font-size: 16px;
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  min-height: 3.4em;
+}
+.cm-readout p {
+  margin: 0;
+}
+.cm-readout.lat {
+  border-color: var(--port);
+  background: #eef7f1;
+}
+.cm-readout.lat strong {
+  color: var(--port-text);
+}
+.cm-readout.lon {
+  border-color: var(--stbd);
+  background: #fdf0f0;
+}
+.cm-readout.lon strong {
+  color: #a8161c;
+}
+.cm-fix {
+  color: var(--magenta);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cm-ring {
+    animation: cm-breathe 2.2s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
+@keyframes cm-breathe {
+  50% {
+    transform: scale(1.18);
+  }
+}
+.latscale-q {
+  max-width: 100%;
+  height: auto;
+}
+.cm-readout .ok-text {
+  color: var(--port-text);
+}

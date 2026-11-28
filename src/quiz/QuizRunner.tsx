@@ -5,6 +5,7 @@ import confetti from 'canvas-confetti'
 import type { Question } from './types'
 import { QuestionView, answerText, type Answer } from './QuestionView'
 import { retryQuestions } from './helpers'
+import { recordQuestion } from './itemId'
 import { PASS } from '../lib/progress'
 import { SECTIONS } from '../content'
 import type { Section } from '../content/types'
@@ -53,13 +54,21 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
   const [retry, setRetry] = useState<{ round: number; questions: Question[] } | null>(null)
   const reduce = useReducedMotion()
   const top = useRef<HTMLDivElement>(null)
+  const recorded = useRef(new Set<number>())
   const q = questions[i]
   const a = answers[i]
   const score = answers.filter(x => x?.correct).length
   const pct = Math.round((score / questions.length) * 100)
 
   // the first answer to a question stands, even if a second click lands before the UI locks
-  const answer = (ans: Answer) => setAnswers(s => s.map((x, j) => (j === i ? (x ?? ans) : x)))
+  const answer = (ans: Answer) => {
+    setAnswers(s => s.map((x, j) => (j === i ? (x ?? ans) : x)))
+    // every first answer feeds the review deck (quiz, exam and review alike); a practice retry would only re-test memory of the last minute
+    if (!practice && !recorded.current.has(i)) {
+      recorded.current.add(i)
+      recordQuestion(q, ans.correct)
+    }
+  }
   const next = () => {
     if (i + 1 >= questions.length) {
       setDone(true)

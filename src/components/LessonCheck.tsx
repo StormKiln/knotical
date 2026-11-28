@@ -3,6 +3,7 @@ import type { Section, Lesson } from '../content/types'
 import { QuestionView, answerText, type Answer } from '../quiz/QuestionView'
 import { buildLessonCheck } from '../quiz/helpers'
 import { recordCheck } from '../lib/progress'
+import { recordQuestion } from '../quiz/itemId'
 
 const COUNT = 3
 
@@ -59,7 +60,10 @@ export function LessonCheck({ section, lesson }: { section: Section; lesson: Les
           <p className="q-count">
             Question {i + 1} of {questions.length}
           </p>
-          <QuestionView key={`${round}-${i}`} q={questions[i]} locked={!!a} reveal={!!a} onAnswer={ans => setAnswers(s => s.map((x, j) => (j === i ? (x ?? ans) : x)))} focusPrompt />
+          <QuestionView key={`${round}-${i}`} q={questions[i]} locked={!!a} reveal={!!a} onAnswer={ans => {
+              if (!a) recordQuestion(questions[i], ans.correct) // review signal only: the check itself stays unscored
+              setAnswers(s => s.map((x, j) => (j === i ? (x ?? ans) : x)))
+            }} focusPrompt />
           <div role="status" aria-live="polite">
             {a && (
               <div className={`feedback ${a.correct ? 'ok' : 'no'}`}>

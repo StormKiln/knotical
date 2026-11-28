@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import { SECTION_META as SECTIONS } from '../content/meta'
 import { PASS, useProgress } from '../lib/progress'
+import { useReviewSummary } from '../lib/history'
 import { Buoy } from '../visuals/Buoy'
 
 const W = 640
@@ -16,6 +17,8 @@ const cx = (y: number) => 320 + Math.sin((y - TOP) / 190) * 52 + Math.sin((y - T
 /** The home chart: a channel winding upstream past one buoy per section. */
 export function ChartMap() {
   const p = useProgress()
+  const review = useReviewSummary()
+  const weakIds = new Set(review.weakest.filter(w => (w.score ?? 0) >= 0.5).map(w => w.section))
   const [open, setOpen] = useState<number | null>(null)
   const lastFocus = useRef<Element | null>(null)
   const reduce = useReducedMotion()
@@ -120,7 +123,7 @@ export function ChartMap() {
             tabIndex={0}
             aria-haspopup="dialog"
             className={`map-buoy${passed ? ' passed' : ''}${i === boatIdx ? ' current' : ''}`}
-            aria-label={`${i + 1}. ${s.short}, ${status(i)}`}
+            aria-label={`${i + 1}. ${s.short}, ${status(i)}${review.dueBySection[s.id] ? `, ${review.dueBySection[s.id]} to review` : ''}${weakIds.has(s.id) ? ', weak area' : ''}`}
             onClick={e => {
               lastFocus.current = e.currentTarget
               setOpen(i)
@@ -138,6 +141,9 @@ export function ChartMap() {
             </g>
             {' '}
             <circle cx={bx} cy={y} r="40" fill="transparent" />
+            {(weakIds.has(s.id) || review.dueBySection[s.id] > 0) && (
+              <circle cx={bx} cy={y - 22} r="34" className={`map-weak${weakIds.has(s.id) ? ' strong' : ''}`} aria-hidden />
+            )}
             <text x={labelX} y={y - 16} textAnchor={anchor} className="map-label">
               {s.short}
             </text>
@@ -181,6 +187,7 @@ export function ChartMap() {
 function BuoySheet({ index, onClose }: { index: number | null; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   const p = useProgress()
+  const due = useReviewSummary().dueBySection
   const s = index === null ? null : SECTIONS[index]
   useEffect(() => {
     const d = ref.current
@@ -214,6 +221,11 @@ function BuoySheet({ index, onClose }: { index: number | null; onClose: () => vo
             <Link className="btn-ghost" to={`/s/${s.id}`}>
               Lessons
             </Link>
+            {due[s.id] > 0 && (
+              <Link className="btn-ghost" to="/review">
+                Review {due[s.id]} due
+              </Link>
+            )}
           </div>
           <button className="btn-text buoy-sheet-close" onClick={() => ref.current?.close()}>
             Close

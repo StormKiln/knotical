@@ -3,12 +3,14 @@ import { Link } from 'react-router-dom'
 import { SECTION_META as SECTIONS, metaIndex as sectionIndex } from './content/meta'
 import { ChartMap } from './components/ChartMap'
 import { PASS, resetProgress, useProgress } from './lib/progress'
+import { useReviewSummary } from './lib/history'
 
 export function Home() {
   const p = useProgress()
   const passed = SECTIONS.filter(s => (p.best[s.id] ?? 0) >= PASS).length
   const next = SECTIONS.find(s => (p.best[s.id] ?? 0) < PASS) ?? SECTIONS[0]
   const nextIdx = sectionIndex(next.id)
+  const review = useReviewSummary()
   const started = Object.keys(p.visited).length > 0 || Object.keys(p.best).length > 0
   useEffect(() => {
     document.title = 'Knotical: Basic Cruising study guide'
@@ -33,6 +35,11 @@ export function Home() {
             <Link className="btn" to={`/s/${next.id}`}>
               {started ? 'Continue' : 'Start'} with {nextIdx + 1}. {next.short}
             </Link>
+            {review.tracked > 0 && (
+              <Link className={`btn-ghost review-cta${review.due.length ? ' has-due' : ''}`} to="/review">
+                {review.due.length > 0 ? `Review ${review.due.length} due` : 'Review: all caught up'}
+              </Link>
+            )}
             <Link className="btn-ghost" to="/exam">
               Take a mock exam
             </Link>

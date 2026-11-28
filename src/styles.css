@@ -2673,3 +2673,265 @@ strong.starboard {
     transform: translateY(24px);
   }
 }
+
+/* ---------- review deck ---------- */
+.nav-badge {
+  display: inline-block;
+  min-width: 1.35em;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--magenta);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.review-cta.has-due {
+  border-color: var(--magenta);
+  color: var(--magenta);
+}
+.review-cta.has-due::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--magenta);
+  animation: due-pulse 2.4s ease-out infinite;
+}
+@keyframes due-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(176, 21, 122, 0.5);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 9px rgba(176, 21, 122, 0);
+  }
+}
+.review-hero {
+  position: relative;
+  margin: 26px 7px;
+  padding: 24px 22px;
+  background: var(--white);
+  border: 1px solid var(--ink);
+  font-family: var(--ui);
+}
+.review-hero::before {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border: 3px dashed var(--ink);
+  pointer-events: none;
+}
+.review-count {
+  margin: 0;
+  font-size: 4.2rem;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--magenta);
+  font-variant-numeric: tabular-nums;
+}
+.review-big {
+  margin: 4px 0 8px;
+  font-size: 1.5rem;
+  color: var(--navy);
+}
+.review-block {
+  margin: 34px 0;
+  font-family: var(--ui);
+}
+.review-block h2 {
+  font-size: 1.15rem;
+  color: var(--navy);
+  margin: 0 0 12px;
+}
+.weak-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.weak-link {
+  display: grid;
+  grid-template-columns: minmax(8.5em, 11em) 1fr minmax(7em, auto);
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  text-decoration: none;
+}
+.weak-link:hover {
+  background: var(--shallow);
+}
+.weak-name {
+  font-weight: 600;
+}
+.weak-bar {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--shallow);
+  overflow: hidden;
+}
+.weak-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+}
+.weak-bar.bad > span {
+  background: var(--stbd);
+}
+.weak-bar.mid > span {
+  background: var(--yellow);
+}
+.weak-bar.good > span {
+  background: var(--port);
+}
+.weak-meta {
+  font-size: 15px;
+  color: var(--ink-2);
+  text-align: right;
+}
+.box-ladder {
+  margin: 0;
+}
+.box-cols {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  align-items: end;
+  height: 170px;
+}
+.box-col {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100%;
+  text-align: center;
+  gap: 4px;
+}
+.box-n {
+  font-weight: 700;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+}
+.box-stack {
+  display: flex;
+  align-items: flex-end;
+  border-bottom: 2px solid var(--ink);
+}
+.box-stack > span {
+  display: block;
+  width: 100%;
+  min-height: 3px;
+  background: var(--contour);
+  border-radius: 4px 4px 0 0;
+}
+.box-col:nth-child(even) .box-stack > span {
+  background: var(--navy);
+}
+.box-col.missed .box-stack > span {
+  background: var(--stbd);
+}
+.box-name {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.box-ladder figcaption {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.exam-date-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 6px 0;
+}
+.exam-date input[type='date'] {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 2px solid var(--navy);
+  border-radius: 10px;
+  background: var(--white);
+  font-family: var(--ui);
+  font-size: 17px;
+  color: var(--ink);
+}
+.chartmap .map-weak {
+  fill: none;
+  stroke: var(--yellow);
+  stroke-width: 2;
+  stroke-dasharray: 3 5;
+  opacity: 0.7;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: weak-ring 3.2s ease-in-out infinite;
+}
+.chartmap .map-weak.strong {
+  stroke: var(--stbd);
+  stroke-width: 3;
+  opacity: 0.9;
+}
+@keyframes weak-ring {
+  0%,
+  100% {
+    transform: scale(0.94);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+@media (max-width: 560px) {
+  .weak-link {
+    grid-template-columns: 1fr auto;
+    row-gap: 4px;
+  }
+  .weak-bar {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+  .review-count {
+    font-size: 3.4rem;
+  }
+  .box-cols {
+    gap: 4px;
+  }
+  .box-name {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .review-cta.has-due::before,
+  .chartmap .map-weak {
+    animation: none;
+  }
+}
+@media (max-width: 420px) {
+  .topnav a {
+    white-space: nowrap;
+  }
+  /* the logo mark alone (the link keeps its "Knotical home" label) makes room for the Review badge */
+  .brand span {
+    display: none;
+  }
+  .topnav {
+    gap: 0;
+    font-size: 15px;
+  }
+  .topnav a {
+    padding: 6px 7px;
+  }
+  .nav-badge {
+    margin-left: 4px;
+    padding: 0 5px;
+    font-size: 12px;
+  }
+  .topscore {
+    margin-left: 3px;
+  }
+}

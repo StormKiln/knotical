@@ -8,6 +8,13 @@ interface Base {
   lesson?: string
   /** the bank this question was drawn from; set by buildQuiz/buildExam, used to link back to the section */
   source?: Bank
+  /**
+   * Stable identity override for the review history (see itemId.ts). Set it on a generator whose prompt or
+   * answer text varies between draws but which is conceptually one question.
+   */
+  key?: string
+  /** set by `resolve` when this came from a generator (so numbers in its text are variables, not identity) */
+  gen?: boolean
   /** the bank item this was resolved from; lets a retry re-roll a generator or reshuffle a fixed question */
   origin?: BankItem
 }

@@ -829,6 +829,23 @@ export const sailing: Section = {
   },
 }
 
+/* Section II deck quiz (slides 22–23): list the required equipment from memory. One blank per item; either/or
+ * items accept either half. Kept as constants so the 13-item list is built from the five groups. */
+const KIT_PFD = ['PFD or lifejacket for each person', 'pfd', 'lifejacket', 'life jacket', 'personal flotation device', 'pfd or lifejacket', 'lifejacket or pfd', 'pfd for each person', 'lifejacket for each person']
+const KIT_LINE = ['Buoyant heaving line or lifebuoy', 'heaving line', 'buoyant heaving line', 'throw line', 'throwing line', 'lifebuoy', 'life buoy', 'life ring', 'ring buoy', 'heaving line or lifebuoy']
+const KIT_REBOARD = ['Reboarding device', 'reboarding ladder', 'boarding ladder', 'ladder', 'swim ladder']
+const KIT_PADDLE = ['Manual propelling device or anchor with 15 m of rode', 'manual propelling device', 'paddle', 'oar', 'oars', 'anchor', 'anchor and rode', 'anchor with rode', 'anchor with 15 m of rode', 'anchor and 15 m of rode', 'paddle or anchor']
+const KIT_BAILER = ['Bailer or manual bilge pump', 'bailer', 'bucket', 'bailing bucket', 'bailing device', 'bilge pump', 'manual bilge pump', 'manual pump', 'hand pump', 'bailer or bilge pump']
+const KIT_LIGHT = ['Watertight flashlight', 'flashlight', 'waterproof flashlight', 'torch', 'watertight torch']
+const KIT_FLARES = ['6 flares', 'six flares', 'flares', 'distress flares', 'pyrotechnic distress signals', 'pyrotechnics']
+const KIT_SOUND = ['Sound-signalling device', 'sound signalling device', 'sound signaling device', 'sound signal', 'horn', 'air horn', 'whistle', 'sound signalling appliance']
+const KIT_NAVLIGHTS = ['Navigation lights', 'nav lights', 'running lights', 'lights']
+const KIT_COMPASS = ['Magnetic compass', 'compass']
+const KIT_RADAR = ['Radar reflector']
+const KIT_EXT = ['5BC fire extinguisher (if there is a motor)', '5bc fire extinguisher', '5bc extinguisher', '5bc', 'fire extinguisher', 'extinguisher']
+const KIT_EXT2 = ['Second 5BC for a fuel-burning stove, heater or fridge', 'second 5bc', 'second 5bc extinguisher', 'second fire extinguisher', 'second extinguisher', 'another extinguisher', 'another 5bc', 'another fire extinguisher', 'stove extinguisher', 'extinguisher for the stove']
+const KIT_ALL_WHY = 'The 6–9 m list in its five groups: personal (PFDs, heaving line or lifebuoy, reboarding device), boat (paddle or anchor with 15 m of rode, bailer or manual pump), visual signals (watertight flashlight, 6 flares), navigation (sound signal, navigation lights, compass, radar reflector) and fire (a 5BC with a motor, a second for a fuel-burning appliance). Section II deck quiz, slides 22–23.'
+
 /* ============ 3. Gear & equipment ============ */
 
 export const gear: Section = {
@@ -906,6 +923,19 @@ export const gear: Section = {
   bank: {
     items: [
       ...inLesson('tc', [
+        list('Name the 3 personal life-saving items a 6–9 m sailboat must carry.', [KIT_PFD, KIT_LINE, KIT_REBOARD], 'A properly sized PFD or lifejacket for each person; a 15 m buoyant heaving line or a lifebuoy on a 15 m line; and a reboarding device if the freeboard is over 0.5 m.', { noun: 'item', key: 'deck2:kit-personal' }),
+        list('Name the 2 boat-safety items a 6–9 m sailboat must carry.', [KIT_PADDLE, KIT_BAILER], 'A manual propelling device or an anchor with at least 15 m of rode, and a bailer or manual bilge pump.', { noun: 'item', key: 'deck2:kit-vessel' }),
+        list('Name the 2 visual-signal items a 6–9 m sailboat must carry.', [KIT_LIGHT, KIT_FLARES], 'A watertight flashlight and 6 flares (Type A, B, C or D, no more than 2 smoke), unless the boat is exempt from flares.', { noun: 'item', key: 'deck2:kit-visual' }),
+        list('Name the 4 navigation-safety items a 6–9 m sailboat must carry (some with exceptions).', [KIT_SOUND, KIT_NAVLIGHTS, KIT_COMPASS, KIT_RADAR], 'A sound-signalling device, navigation lights (if out between sunset and sunrise or in poor visibility), a magnetic compass and a radar reflector, each of the last three with its exceptions.', { noun: 'item', key: 'deck2:kit-nav' }),
+        list('Name the 2 fire extinguishers a 6–9 m auxiliary sailboat with a propane stove must carry.', [KIT_EXT, KIT_EXT2], 'One 5BC because it has a motor, and a second 5BC because it has a fuel-burning cooking, heating or refrigerating appliance.', { noun: 'extinguisher', key: 'deck2:kit-fire' }),
+        list('From memory, name all 13 items on the Transport Canada list for a 6–9 m auxiliary sailboat with a stove.', [KIT_PFD, KIT_LINE, KIT_REBOARD, KIT_PADDLE, KIT_BAILER, KIT_LIGHT, KIT_FLARES, KIT_SOUND, KIT_NAVLIGHTS, KIT_COMPASS, KIT_RADAR, KIT_EXT, KIT_EXT2], KIT_ALL_WHY, { noun: 'item', key: 'deck2:kit-all' }),
+        list('Name the 4 ways the 9–12 m list differs from the 6–9 m list.', [
+          ['Both a heaving line and a lifebuoy', 'heaving line and lifebuoy', 'lifebuoy and heaving line', 'both heaving line and lifebuoy', 'heaving line and life ring', 'life ring and heaving line', 'both'],
+          ['Anchor with 30 m of rode (no paddle option)', 'anchor with 30 m of rode', 'anchor with 30 m rode', 'anchor and 30 m of rode', '30 m of rode', '30 m rode', '30 m anchor rode', '30 m'],
+          ['12 flares', 'twelve flares', '12'],
+          ['10BC extinguishers', '10bc', '10bc extinguisher', '10bc fire extinguisher', '10 bc'],
+        ], 'Over 9 m: both a heaving line and a lifebuoy (not either), an anchor with 30 m of rode (no paddle option), 12 flares instead of 6, and 10BC extinguishers instead of 5BC. Navigation lights and the compass also lose their small-boat exceptions.', { noun: 'difference', key: 'deck2:kit-large' }),
+        fill('Flares aren’t required on a river, canal or lake where you can never be more than what distance from shore?', ['1 nm', '1 nautical mile', 'one nautical mile', 'one nm', '1 mile', 'one mile', '1.852 km', '1852 m'], 'One nautical mile (1.852 km). The other exemption is a boat with no sleeping quarters in, or preparing for, an official competition.', 'Distance'),
         num('Distress flares are valid for how many years from the date of manufacture?', 4, 'years', 'Four years from the date of manufacture (handout sample exam, Section A, question 8). Check the date stamped on each flare.', 0),
         num('How long must the buoyant heaving line be?', 15, 'm', 'At least 15 m. On a 6–9 m boat a lifebuoy attached to a 15 m buoyant line can replace it; a 9–12 m boat needs both.', 0),
         num('How many flares must a 6–9 m sailboat carry (where flares are required)?', 6, 'flares', 'Six flares of Type A, B, C or D, no more than two of them Type D (smoke).', 0),

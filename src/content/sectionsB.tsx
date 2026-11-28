@@ -328,6 +328,7 @@ export const distress: Section = {
         tf('Lifelines are strong enough to serve as the anchor point for a safety harness.', false, 'Lifelines and stanchions are a fence, not an anchor. Clip to a jackline or strong point.'),
       ]),
       ...inLesson('flares', [
+        num('How many types of approved pyrotechnic distress signal (flare) are there?', 4, 'types', 'Four: Type A (rocket parachute), B (multi-star), C (hand-held) and D (smoke).', 0),
         { kind: 'match', prompt: 'Match each flare type to its description.', pairs: [['Type A', 'Rocket parachute'], ['Type B', 'Multi-star'], ['Type C', 'Hand-held'], ['Type D', 'Smoke (daytime)']], explain: 'A: rocket parachute (highest, seen farthest). B: multi-star (two or more red stars). C: hand-held (pinpoints your position). D: orange smoke, daytime only.' },
         mc('Which flare type is meant for daytime use only?', 'Type D (smoke)', ['Type A (parachute)', 'Type B (multi-star)', 'Type C (hand-held)'], 'Type D is orange smoke, which can’t be seen at night. Types A, B and C are red flares visible day or night.'),
         mc('Which flare is best for showing a nearby rescuer exactly where you are?', 'Type C (hand-held)', ['Type A (rocket parachute)', 'Type D (smoke) at night', 'None; flares only work far away'], 'A hand-held flare burns at your position, so a nearby boat or aircraft can home in on you. Aerial flares (A, B) attract attention from farther away.'),

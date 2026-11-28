@@ -69,3 +69,8 @@ export function choosePins<T extends Pt>(candidates: readonly T[], n: number, bo
   }
   return best
 }
+
+/** The deck plan's viewBox (see DeckPlan). */
+export const DECK_BOUNDS: Bounds = { x0: 0, y0: 0, x1: 840, y1: 360 }
+/** The bow-on rig view's viewBox (see RigFront). */
+export const RIG_FRONT_BOUNDS: Bounds = { x0: 0, y0: 0, x1: 520, y1: 640 }

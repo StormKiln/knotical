@@ -7,12 +7,13 @@ import { ManoeuvreSteps, TackGybe } from '../components/widgets/TackGybe'
 import { Link } from 'react-router-dom'
 import { EquipmentChecklist } from '../components/widgets/Safety'
 import { PortStarboardDrill, PositionsDrill, TillerDemo } from '../components/widgets/Positions'
+import { FurlerExplorer, SailPlanExplorer, SheetLeadExplorer } from '../components/widgets/Explainers'
 import { WindExplorer } from '../components/widgets/WindExplorer'
 import { ByTheLee } from '../components/widgets/ByTheLee'
 import { PARTS, MORE_TERMS, PART_TERM_ALIASES } from './parts'
-import { FURLER_PARTS, HANKED_VS_FURLING, HEADSAILS, MAINSAIL_FITTINGS, REEF_DEFINITION, REEF_TIGHTNESS, RIGS, SAIL_CATEGORIES, SAIL_CATEGORY_ANSWERS, SAIL_PART_ALIASES, SAIL_PART_GROUPS, SAIL_PART_LESSON, SAIL_PART_TERMS, SHEET_LEAD } from './sails'
+import { HANKED_VS_FURLING, HEADSAILS, MAINSAIL_FITTINGS, REEF_DEFINITION, REEF_TIGHTNESS, RIGS, SAIL_CATEGORIES, SAIL_CATEGORY_ANSWERS, SAIL_PART_ALIASES, SAIL_PART_GROUPS, SAIL_PART_LESSON, SAIL_PART_TERMS, SHEET_LEAD } from './sails'
 import { fill, glossary, list, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
-import { labelBoat, labelDeck, labelDirections, labelPoints, labelRig, labelRigFront, labelSail, labelWind } from '../quiz/labels'
+import { labelBoat, labelDeck, labelDirections, labelFurler, labelPoints, labelRig, labelRigFront, labelSail, labelSailPlan, labelSheetLead, labelWind } from '../quiz/labels'
 import { pick, sample, coin } from '../lib/random'
 import type { BankItem, Question } from '../quiz/types'
 import { BANDS, POINTS, headingFor, norm, pointOfSail, tackOf, twa } from '../visuals/sailing'
@@ -104,6 +105,8 @@ export const parts: Section = {
           </p>
           <p>Headsails are rated as a <strong>percentage of the foretriangle</strong>, and numbered from the biggest down:</p>
           <Legend items={HEADSAILS.map(h => [h.name, `${h.pct ? `${h.pct.charAt(0).toUpperCase()}${h.pct.slice(1)} of the foretriangle. ` : 'Much smaller again. '}${h.wind}`])} />
+          <p>The course’s picture shows the three sizes nested on one boat, with the foretriangle outlined in yellow. Pick a single sail to see its size on its own, and switch the rig to see how the foretriangle changes.</p>
+          <SailPlanExplorer />
           <Callout tone="exam" title="Two ways to say “genoa”">
             <p>Your course materials say a genoa <strong>overlaps the mainsail</strong>; the handout says its clew <strong>reaches back past the mast</strong>. They describe the same sail, so recognise either wording.</p>
           </Callout>
@@ -133,14 +136,15 @@ export const parts: Section = {
               ['Roller furling', HANKED_VS_FURLING.furling],
             ]}
           />
-          <p>The roller-furling gear, from the top of the forestay down:</p>
-          <Legend items={FURLER_PARTS} />
+          <p>The roller-furling gear, from the top of the forestay down. The circle is a slice through the foil, showing how the sail is held in it.</p>
+          <FurlerExplorer />
           <p>Whichever kind of headsail you have, its sheet follows the same path from the sail to the crew’s hands:</p>
           <Steps items={SHEET_LEAD.map(([t, d]) => (
             <>
               <strong>{t}</strong>: {d.charAt(0).toLowerCase() + d.slice(1)}
             </>
           ))} />
+          <SheetLeadExplorer />
           <p>Bending on (attaching) a hanked-on sail step by step is in Handling under sail.</p>
         </>
       ),
@@ -270,6 +274,7 @@ export const parts: Section = {
         tf('When you tie in a reef, the reef lines at the luff and leech should be as tight as you can get them.', true, `True. ${REEF_TIGHTNESS.why}`),
       ]),
       ...inLesson('sailtypes', [
+        labelSailPlan,
         list('What are the three main categories of sails?', SAIL_CATEGORY_ANSWERS, 'Mainsail; headsail (also called a foresail: jibs and genoas); and spinnaker (a downwind sail, nicknamed the kite). Other sails are variations of these three.', { noun: 'category', key: 'sail-categories-three' }),
         mc('What are the three main categories of sails?', 'Mainsail, headsail and spinnaker', ['Mainsail, genoa and jib', 'Jib, genoa and storm jib', 'Mainsail, jib and storm jib'], 'Mainsail, headsail (foresail) and spinnaker (downwind sail, or kite). Jibs, genoas and storm jibs are all headsails.'),
         fill('Sailors often call the spinnaker the _____.', ['kite'], 'Kite: the spinnaker, or downwind sail, is nicknamed the kite.', 'Type the nickname'),
@@ -289,6 +294,8 @@ export const parts: Section = {
         fill('Name the kind of rig whose forestay meets the mast below the top of the mast.', ['fractional rig', 'fractional', 'fractional rigged'], 'A fractional rig. If the forestay runs to the very top, it’s a masthead rig.', 'Type the rig'),
       ]),
       ...inLesson('headsailgear', [
+        labelFurler,
+        labelSheetLead,
         mc('Which kind of headsail usually performs better, because it sets a better airfoil shape?', 'Hanked-on', ['Roller furling'], 'Hanked-on sails usually set a better shape and perform better. Roller-furling sails are easier to handle.'),
         mc('Which kind of headsail can be rolled up or let out from the cockpit?', 'Roller furling', ['Hanked-on'], 'Roller furling: pull the furling line to roll the sail up round the forestay, all from the cockpit. A hanked-on sail has to be raised and lowered by hand.'),
         tf('A hanked-on headsail has to be raised and lowered by hand.', true, 'True: hanked-on sails are pulled up and down manually, usually from the foredeck.'),

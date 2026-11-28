@@ -4,10 +4,10 @@ import { CHART_MARKS, COMMANDS, COMMAND_WORDS, LIGHT_CHARACTERS } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { Link } from 'react-router-dom'
 import { BuoyGallery, CardinalExplorer, SymbolGallery } from '../components/widgets/Navigation'
-import { ChartMeasure } from '../components/widgets/Explainers'
+import { ChartMeasure, ReefExplorer } from '../components/widgets/Explainers'
 import { fill, inLesson, mc, multiFrom, num, tf } from '../quiz/helpers'
 import { between, coin, pick, sample, shuffle } from '../lib/random'
-import { labelSymbols } from '../quiz/labels'
+import { labelReef, labelSymbols } from '../quiz/labels'
 import type { Question } from '../quiz/types'
 import { BUOYS, CARDINAL, LATERAL, SPECIAL } from './buoys'
 import type { BuoyKind, ChannelRoute, ChartSym } from '../visuals/spec'
@@ -220,6 +220,7 @@ export const seamanship: Section = {
           <p>A typical sequence as the wind builds (the exact order depends on the boat and rig):</p>
           <Steps items={REEF_STEPS.map(r => r.long)} />
           <p>Each reef in the mainsail is a jiffy (slab) reef: lower the main a little, pull the first-reef cringle at the luff down to the gooseneck, haul the first-reef cringle at the leech down to the boom, then gather the loose sail with the row of reef points. The second reef uses the next row of cringles and reef points up the sail.</p>
+          <ReefExplorer />
           <Callout tone="exam" title="Loose points, tight corners">
             <p>{REEF_TIGHTNESS.points} {REEF_TIGHTNESS.lines} {REEF_TIGHTNESS.why}</p>
           </Callout>
@@ -283,6 +284,7 @@ export const seamanship: Section = {
         { kind: 'match', prompt: 'Match each emergency to the first action.', pairs: [['A shroud breaks', 'Tack'], ['The forestay breaks', 'Turn downwind'], ['The anchor drags', 'Increase scope'], ['The propeller is fouled', 'Stop the engine']], explain: 'Tacking puts a broken shroud on the unloaded leeward side; turning downwind loads the backstay instead of a broken forestay; more scope helps a dragging anchor bite; and a fouled prop needs the engine stopped before anything else.' },
       ]),
       ...inLesson('reef', [
+        labelReef,
         mc('Choose the right words: “Reefing means to _____ the size of the mainsail and headsails so that, as the wind increases, the wind’s force on the sails is _____, which in turn reduces heeling.”', 'reduce … reduced', ['increase … increased', 'reduce … increased', 'increase … reduced'], REEF_DEFINITION),
         fill('Reefing means to _____ the size of the mainsail and headsails as the wind increases. Type the missing word.', ['reduce', 'decrease', 'lessen', 'shrink', 'cut', 'cut down'], `Reduce. ${REEF_DEFINITION}`, 'Type one word'),
         fill('Reefing reduces sail area so that, as the wind increases, the wind’s force on the sails is _____, which in turn reduces heeling. Type the missing word.', ['reduced', 'decreased', 'lessened', 'lower', 'less', 'smaller'], `Reduced. ${REEF_DEFINITION}`, 'Type one word'),

@@ -19,3 +19,9 @@ export const ChartMeasure = deferred(() => import('./ChartMeasure'), 560, 'the c
 export const UnderPower = deferred(() => import('./UnderPower'), 620, 'the under-power sandbox')
 export const AnchorSequence = deferred(() => import('./AnchorSequence'), 520, 'the anchoring sequence')
 export const TelltaleTrim = deferred(() => import('./TelltaleTrim'), 480, 'the telltale trim tool')
+
+/* sail close-ups (#123) */
+export const SailPlanExplorer = deferred(() => import('./SailExplorer').then(m => ({ default: m.SailPlanExplorer })), 640, 'the headsail sizes diagram')
+export const FurlerExplorer = deferred(() => import('./SailExplorer').then(m => ({ default: m.FurlerExplorer })), 640, 'the roller furler diagram')
+export const SheetLeadExplorer = deferred(() => import('./SailExplorer').then(m => ({ default: m.SheetLeadExplorer })), 480, 'the jib sheet lead diagram')
+export const ReefExplorer = deferred(() => import('./SailExplorer').then(m => ({ default: m.ReefExplorer })), 600, 'the jiffy reef diagram')

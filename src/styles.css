@@ -5801,3 +5801,53 @@ strong.starboard {
   }
 }
 /* ===== end sec1 wind explorer ===== */
+
+/* ---------- sail close-up diagrams (#123) ---------- */
+.sail-diagram {
+  width: 100%;
+  height: auto;
+  display: block;
+  touch-action: manipulation;
+}
+.sail-explorer .sail-diagram {
+  max-width: 620px;
+  margin: 0 auto;
+}
+.sail-diagram .sd-sail,
+.sail-diagram .sd-area {
+  transition: fill 0.2s, fill-opacity 0.2s;
+}
+.sail-diagram .sd-sail.sd-on {
+  fill: #f7dcec;
+}
+.sail-diagram .sd-area.sd-on {
+  fill-opacity: 0.42;
+}
+.sd-note {
+  font-family: var(--ui);
+  font-size: 15px;
+  fill: var(--ink-2);
+}
+.sx-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin-bottom: 10px;
+}
+.sx-caption {
+  font-size: 16px;
+  margin: 8px 0 0;
+  min-height: 3.2em;
+}
+.sx-card {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--magenta);
+  border-radius: 10px;
+  background: var(--paper);
+  font-size: 16px;
+}
+.sx-card p {
+  margin: 0;
+}

@@ -1,10 +1,12 @@
 import type { Label, LabelPin } from './types'
-import { normalize } from './grade'
+import { gradeText, normalize } from './grade'
 import { pickDistractors } from './helpers'
 import { DECK_PARTS, PARTS, MORE_TERMS, RIG_FRONT_PARTS, type Part } from '../content/parts'
 import { SYMBOL_INFO } from '../visuals/ChartSymbol'
 import type { ChartSym } from '../visuals/spec'
 import { BOAT_BOUNDS, choosePins, clash, DECK_BOUNDS, DIRECTIONS_BOUNDS, fits, RIG_FRONT_BOUNDS } from '../visuals/labelPins'
+import { SAIL_DIAGRAMS, diagramBounds, type SailDiagramId } from '../visuals/sailGeometry'
+import { FURLER_PARTS, SAIL_PART_TERMS, SHEET_LEAD } from '../content/sails'
 import { POINTS, headingFor } from '../visuals/sailing'
 import { DOCK_LINES, FENDER_DEF } from '../visuals/DockLines'
 import { between, coin, sample, shuffle } from '../lib/random'
@@ -287,3 +289,50 @@ export function labelDirections(): Label {
 
 /** The fixed directions pins must never collide or leave their diagram (checked in tests, used by the diagram). */
 export const directionPinsFit = () => DIRECTION_PINS.every((a, i) => fits(a, a.dir, DIRECTIONS_BOUNDS) && DIRECTION_PINS.slice(i + 1).every(b => !clash(a, b)))
+
+/* ---------- sail close-ups (#123, #125) ---------- */
+
+const SAIL_LABEL: Record<SailDiagramId, { prompt: string; explain: string; min: number; max: number }> = {
+  sailplan: {
+    prompt: 'Name each numbered part of the headsail picture. Three headsails are drawn on top of each other, as on the course’s diagram.',
+    explain: 'The genoa (#1 or #2) is the biggest and overlaps the mainsail; the working jib (#3) is about 85% of the foretriangle or less; the storm jib (#4) is the smallest. On a fractional rig the forestay meets the mast below the top. The ones you missed are listed above.',
+    min: 6,
+    max: 7,
+  },
+  furler: {
+    prompt: 'Name each numbered part of the roller-furling headsail. The circle is a slice through the foil.',
+    explain: 'From the top: the jib halyard hoists the sail, the swivel lets it turn, the head shackle joins sail to swivel, the sail’s boltrope slides up the foil, its tack fixes to the drum, and the furling line turns the drum. The ones you missed are listed above.',
+    min: 6,
+    max: 8,
+  },
+  sheetlead: {
+    prompt: 'Name each numbered part along the jib sheet’s path, from the clew of the jib (left) towards the cockpit (right).',
+    explain: 'The sheet is shackled to the clew, runs aft through the fairlead (a block on a car that slides along a track), round the winch, and is made fast on the cleat. The ones you missed are listed above.',
+    min: 6,
+    max: 6,
+  },
+  reef: {
+    prompt: 'Name each numbered part of the mainsail with its first jiffy (slab) reef tied in.',
+    explain: 'The first reef’s luff and leech cringles (grommets) are pulled tight down to the boom, the luff one hooked at the gooseneck and the leech one hauled down by the reefing line; the reef points are tied loosely round the gathered sail. The second reef’s cringles and points wait higher up. The ones you missed are listed above.',
+    min: 6,
+    max: 8,
+  },
+}
+
+const SAIL_POOL: Entry[] = [...BOAT_POOL, ...SAIL_PART_TERMS, ...FURLER_PARTS, ...SHEET_LEAD, ...Object.values(SAIL_DIAGRAMS).flatMap(d => d.parts.map(p => [p.name, p.def] as Entry))]
+
+/** Label one of the sail close-ups. Area parts (the foretriangle) are taught in the explorer but have no single point for a pin. */
+export function labelSailDiagram(id: SailDiagramId): Label {
+  const spec = SAIL_LABEL[id]
+  const parts = SAIL_DIAGRAMS[id].parts.filter(p => !p.area)
+  const placed = choosePins(parts, between(spec.min, spec.max), diagramBounds(id))
+  const pins: LabelPin[] = placed.map(p => ({ id: p.id, accept: [p.name, ...(p.aka ?? [])], def: p.def, x: p.x, y: p.y, dir: p.dir }))
+  // never offer another part of this same picture as a wrong extra: it may be the answer to a pin not drawn this time
+  const pool = SAIL_POOL.filter(([t]) => !SAIL_DIAGRAMS[id].parts.some(p => gradeText([p.name, ...(p.aka ?? [])], t)))
+  return build(id, `label:${id}`, spec.prompt, pins, pool, spec.explain)
+}
+
+export const labelSailPlan = () => labelSailDiagram('sailplan')
+export const labelFurler = () => labelSailDiagram('furler')
+export const labelSheetLead = () => labelSailDiagram('sheetlead')
+export const labelReef = () => labelSailDiagram('reef')

@@ -3,7 +3,8 @@
  * the windward/leeway scene. SVG coordinates, y down, north (where the wind blows from) up. Bearings are degrees
  * clockwise from north.
  */
-import { POINTS, TYPICAL, trim, type PointName, type Tack } from './sailing'
+import { NO_GO, POINTS, TYPICAL, norm, pointOfSail, tackOf, trim, twa, type PointName, type Tack } from './sailing'
+import { COMPASS_WORD, compass } from './leeShore'
 
 export interface Pt {
   x: number
@@ -88,8 +89,52 @@ export function sceneGeometry(s = SCENE) {
 /**
  * How far off its heading a boat slips, in degrees, for a boat speed through the water (knots) in a steady breeze:
  * the same sideways push gives a bigger angle the slower the boat moves forward (Section I Part D, slide 11).
+ * Exaggerated so it shows in a picture: real boats make a few degrees.
  */
-export function leewayAngle(speedKn: number, push = 1.1) {
+export function leewayAngle(speedKn: number, push = 0.7) {
   const v = Math.max(0.5, speedKn)
   return +((Math.atan2(push, v) * 180) / Math.PI).toFixed(1)
+}
+
+/* ---------- the rotate-the-wind explorer (Section I Part D, slides 5–9, 15–16) ---------- */
+
+const ADJ: Record<keyof typeof COMPASS_WORD, string> = { N: 'northerly', NE: 'north-easterly', E: 'easterly', SE: 'south-easterly', S: 'southerly', SW: 'south-westerly', W: 'westerly', NW: 'north-westerly' }
+
+/** A wind's name: always for where it blows FROM. */
+export function windName(from: number) {
+  const c = compass(from)
+  return { short: c, word: COMPASS_WORD[c], adj: ADJ[c] }
+}
+
+/** The boat's relationship to a wind from any direction (both bearings clockwise from north). */
+export function windRelation(heading: number, windFrom: number) {
+  const rel = norm(heading - windFrom)
+  const tack = tackOf(rel)
+  // on a dead run the tack is named opposite the boom (it goes to the side trim() puts it)
+  const runTack = tack === 'none' && twa(rel) === 180 ? (trim(rel).side > 0 ? 'port' : 'starboard') : null
+  return { angle: Math.round(twa(rel)), tack, point: pointOfSail(rel), windward: tack === 'none' ? null : tack, leeward: tack === 'none' ? null : tack === 'port' ? 'starboard' : 'port', runTack } as const
+}
+
+/** The closest a boat heads up to in the explorer: just outside the no-go zone, close-hauled. */
+export const CLOSEST = NO_GO + 2
+
+/**
+ * Turn the boat `step` degrees towards the wind (head up) or away from it (bear away) and return the new heading,
+ * unwrapped (so a tween turns the short way). Heading up stops at close-hauled; bearing away stops at a dead run,
+ * short of a gybe. In irons, heading up does nothing and bearing away falls off onto port tack.
+ */
+export function turn(heading: number, windFrom: number, dir: 'up' | 'away', step = 15) {
+  const rel = norm(heading - windFrom)
+  const a = twa(rel)
+  const sign = rel > 180 ? -1 : 1 // port tack (or head to wind / dead run): the heading is clockwise of the wind
+  const target = dir === 'up' ? (a <= CLOSEST ? a : Math.max(CLOSEST, a - step)) : Math.min(180, a + step)
+  return heading + sign * (target - a)
+}
+
+/** Which way leeway sets the boat: degrees added to the heading to get the course over ground (0 head to wind or dead downwind). */
+export function leewayOffset(heading: number, windFrom: number, speedKn: number) {
+  const r = windRelation(heading, windFrom)
+  if (r.tack === 'none' || r.angle < NO_GO) return 0
+  const size = leewayAngle(speedKn) * Math.sin((r.angle * Math.PI) / 180)
+  return +(r.tack === 'port' ? size : -size).toFixed(1)
 }

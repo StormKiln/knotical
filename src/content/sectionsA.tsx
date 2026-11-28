@@ -4,6 +4,7 @@ import { DIRS, PFD_CARE, SAIL_ALIASES, SAIL_TERMS } from './terms'
 import { Callout, Figure, Legend, Recall, Steps } from '../components/ui'
 import { AnatomyExplorer, PointsOfSailDial, TackGybeDemo } from '../components/widgets/Sailing'
 import { EquipmentChecklist } from '../components/widgets/Safety'
+import { WindExplorer } from '../components/widgets/WindExplorer'
 import { PARTS, MORE_TERMS } from './parts'
 import { fill, glossary, list, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
 import { labelBoat, labelPoints, labelSail, labelWind } from '../quiz/labels'
@@ -269,6 +270,8 @@ export const sailing: Section = {
           <Figure caption="Heading up turns the bow towards the wind; bearing away (bearing off) turns it away.">
             <HeadUpBearAwayFigure />
           </Figure>
+          <p>Now try it. Turn the wind and watch its name, the windward and leeward sides and the tack change; then head up and bear away, and switch on leeway to see the boat slide off its heading.</p>
+          <WindExplorer />
           <Legend items={SAIL_TERMS.filter(t => SAIL_LESSON[t[0]] === 'wind').map(([a, b]) => [a, b])} />
         </>
       ),

@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { HeadUpBearAwayFigure, LeewayFigure, PointsStrip, SailingCircleFigure, WindSidesFigure } from './WindFigures'
 import { LabelDiagram } from './LabelDiagram'
 import { labelWind } from '../quiz/labels'
 import { PointsOfSailDial } from '../components/widgets/Sailing'
+import { WindExplorer } from '../components/widgets/WindExplorer'
 import userEvent from '@testing-library/user-event'
 
 afterEach(cleanup)
@@ -52,5 +53,41 @@ describe('wind figures', () => {
     expect(screen.getByText(/jib out on the other side: wing on wing/)).toBeTruthy()
     await user.click(screen.getByRole('button', { name: 'In irons' }))
     expect(screen.queryByRole('checkbox', { name: /wing on wing/i })).toBeNull()
+  })
+})
+
+describe('wind explorer', () => {
+  it('turns the wind by keyboard and reads out its name, the sides and the tack', async () => {
+    const user = userEvent.setup()
+    render(<WindExplorer />)
+    const ring = screen.getByRole('slider', { name: /wind direction/i })
+    expect(ring.getAttribute('aria-valuetext')).toMatch(/Northerly wind, from the north/)
+    expect(screen.getByText(/Windward side: port/)).toBeTruthy()
+    ring.focus()
+    for (let i = 0; i < 12; i++) await user.keyboard('{ArrowRight}')
+    expect(ring.getAttribute('aria-valuetext')).toMatch(/Southerly wind, from the south/)
+    expect(screen.getByText(/Windward side: starboard/)).toBeTruthy()
+    expect(screen.getByText(/starboard tack/)).toBeTruthy()
+  })
+
+  it('head up stops at close-hauled and says so', async () => {
+    const user = userEvent.setup()
+    render(<WindExplorer />)
+    for (let i = 0; i < 4; i++) await user.click(screen.getByRole('button', { name: 'Head up' }))
+    expect(screen.getByText(/Close-hauled, port tack/)).toBeTruthy()
+    expect(screen.getByText(/as close to the wind as the boat will sail/)).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'Bear away' }))
+    expect(screen.getByText(/Bearing away \(bearing off\)/)).toBeTruthy()
+  })
+
+  it('shows leeway growing as the boat slows', async () => {
+    const user = userEvent.setup()
+    render(<WindExplorer />)
+    await user.click(screen.getByRole('checkbox', { name: /show leeway/i }))
+    const at = () => Number(/slides about (\d+)°/.exec(screen.getByText(/slides about/).textContent ?? '')![1])
+    const fast = at()
+    const slider = screen.getByRole('slider', { name: /boat speed/i })
+    fireEvent.change(slider, { target: { value: '1.5' } })
+    expect(at()).toBeGreaterThan(fast)
   })
 })

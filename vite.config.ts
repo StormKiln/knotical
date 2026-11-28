@@ -43,6 +43,8 @@ export default defineConfig({
         codeSplitting: {
           // course content is large; keep each chunk under the 500 kB warning
           groups: [
+            // label-the-diagram generators and the sail close-up data they read (shared by several sections)
+            { name: 'course-labels', test: /[\\/]src[\\/](quiz[\\/]labels|content[\\/]sails|visuals[\\/]sailGeometry)\.ts$/ },
             { name: 'course-a', test: /[\\/]src[\\/]content[\\/]sectionsA\.tsx$/ },
             { name: 'course-late', test: /[\\/]src[\\/]content[\\/]sections[DE]\.tsx$/ },
           ],

@@ -6,7 +6,8 @@ import { AnatomyExplorer, PointsOfSailDial } from '../components/widgets/Sailing
 import { ManoeuvreSteps, TackGybe } from '../components/widgets/TackGybe'
 import { Link } from 'react-router-dom'
 import { EquipmentChecklist } from '../components/widgets/Safety'
-import { FurlExplainer, FurlerExplorer, HeadsailWind, ReefExplorer, SailPlanExplorer, SheetLeadExplorer } from '../components/widgets/Explainers'
+import { PortStarboardDrill, PositionsDrill, TillerDemo } from '../components/widgets/Positions'
+import { FurlerExplorer, FurlExplainer, HeadsailWind, ReefExplorer, SailPlanExplorer, SheetLeadExplorer } from '../components/widgets/Explainers'
 import { WindExplorer } from '../components/widgets/WindExplorer'
 import { ByTheLee } from '../components/widgets/ByTheLee'
 import { PARTS, MORE_TERMS, PART_TERM_ALIASES } from './parts'
@@ -75,6 +76,8 @@ export const parts: Section = {
           <Legend items={termsOf(['Foredeck', 'Cabin', 'Hatch', 'Cockpit', 'Lazarette', 'Transom'])} />
           <p>A few more words for the hull and deck:</p>
           <Legend items={termsOf(['Beam', 'Ballast', 'Toe rail', 'Anchor locker', 'Bow roller', 'Sole', 'Cockpit drains'])} />
+          <p>Steering with a tiller: push or pull it and the rudder swings the other way, because tiller and blade are one lever pivoting at the transom. Try it, then switch to a wheel.</p>
+          <TillerDemo />
           <Callout tone="note" title="Which kind of rudder?">
             <p>The rudder on the diagram hangs on the transom on pintles and gudgeons: a <strong>transom-hung</strong> rudder, steered with a tiller. Your course materials call this a <em>spade rudder</em>. In most sailing texts a spade rudder is a different design: a blade on a stock under the hull, with no skeg or gudgeons. Ask your instructor which name the exam wants.</p>
           </Callout>
@@ -500,9 +503,13 @@ export const sailing: Section = {
               <path d="M230 38 V50 M230 230 V218 M80 140 H118 M380 140 H352" stroke="#0f3a5c" strokeWidth="2" />
             </svg>
           </Figure>
+          <p>The words split two ways. <strong>Forward</strong>, <strong>amidships</strong> and <strong>aft</strong> are places on board; <strong>ahead</strong>, <strong>astern</strong> and <strong>abeam</strong> are out in the water. Mixing the two is the classic exam trap. Drill it:</p>
+          <PositionsDrill />
           <Callout tone="note" title="Port or starboard?">
             <p>“Port” and “left” both have four letters, and port wine is red: the port sidelight is red, starboard is green. Don’t mix this up with buoys, which follow their own system (port-hand buoys are green).</p>
           </Callout>
+          <p>At night you can’t see a boat’s shape, only its lights: red on the port side, green on starboard. Practise telling which side of another boat you’re looking at, by day and by night:</p>
+          <PortStarboardDrill />
         </>
       ),
     },

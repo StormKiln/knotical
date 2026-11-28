@@ -6,11 +6,12 @@ import { AnatomyExplorer, PointsOfSailDial, TackGybeDemo } from '../components/w
 import { EquipmentChecklist } from '../components/widgets/Safety'
 import { PARTS, MORE_TERMS } from './parts'
 import { fill, glossary, list, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
-import { labelBoat, labelPoints, labelSail } from '../quiz/labels'
+import { labelBoat, labelPoints, labelSail, labelWind } from '../quiz/labels'
 import { pick, sample, coin } from '../lib/random'
 import type { BankItem, Question } from '../quiz/types'
 import { POINTS, headingFor, norm, pointOfSail, tackOf, twa } from '../visuals/sailing'
 import { TopBoat } from '../visuals/TopBoat'
+import { HeadUpBearAwayFigure, LeewayFigure, PointsStrip, SailingCircleFigure, WindSidesFigure } from '../visuals/WindFigures'
 import type { RowBoat } from '../visuals/spec'
 
 /**
@@ -250,15 +251,24 @@ export const sailing: Section = {
           <p>
             <strong>Windward</strong> (also <strong>upwind</strong> or <strong>to weather</strong>) is towards the wind; <strong>leeward</strong> (said “lew-ard”; also <strong>downwind</strong> or the <strong>lee</strong>) is away from it. On board, the windward side is the one nearest the wind and the leeward side the one away from it. Sailors use them as reference points: “an island to windward”, “take the leeward winch”.
           </p>
+          <Figure caption="The wind is named for where it comes from. The side of the boat nearest it is the windward side; the far side is the leeward side.">
+            <WindSidesFigure />
+          </Figure>
           <p>
             The wind pushes sideways on the sails and the hull, so over time a boat slides to leeward as well as forward. That sideways slip is <strong>leeway</strong>. Your <strong>heading</strong> is where the bow points (the course you mean to steer); your <strong>course over ground</strong> is the track you actually make, a little downwind of it. The slower you move through the water, the more leeway you make.
           </p>
+          <Figure caption="Leeway: the boat points along its heading but slides along its course over ground, a little downwind.">
+            <LeewayFigure />
+          </Figure>
           <Callout tone="warn" title="Lee shore: know where you’d drift">
             <p>A <strong>lee shore</strong> is whatever is downwind of you: the shore, but also another boat, a dock, a large buoy or a shipping lane. Leeway (and, near land, breaking waves) carries you onto it. Being <strong>in the lee of the shore</strong> is the opposite: the land is upwind of you (a <strong>weather shore</strong>) and shelters you from big waves. More in Seamanship, “The lee shore”.</p>
           </Callout>
           <p>
             Turning the bow towards the wind is <strong>heading up</strong>; turning it away is <strong>bearing away</strong> (also <strong>bearing off</strong>). Head up as far as you can while the sails still drive the boat and you are <strong>close-hauled</strong>. Any further and you stop: in irons.
           </p>
+          <Figure caption="Heading up turns the bow towards the wind; bearing away (bearing off) turns it away.">
+            <HeadUpBearAwayFigure />
+          </Figure>
           <Legend items={SAIL_TERMS.filter(t => SAIL_LESSON[t[0]] === 'wind').map(([a, b]) => [a, b])} />
         </>
       ),
@@ -268,11 +278,28 @@ export const sailing: Section = {
       title: 'The sailing circle',
       body: (
         <>
-          <p>A boat can’t sail straight into the wind. The area about 45° either side of the wind, roughly a quarter of the circle (about 90° in all), is the <strong>no-go zone</strong>; stop there and you’re <strong>in irons</strong>. Sailing as close to the edge of it as you can, about 40–45° off the wind on a typical cruising boat, is <strong>close-hauled</strong>. From close-hauled all the way round to a run, each slice of the circle has a name, and you trim the sails further out the further you turn away from the wind.</p>
+          <p>The <strong>sailing circle</strong> is an imaginary circle drawn round the boat, with the wind blowing from the top. It shows where a boat can and can’t sail, and gives each direction a name.</p>
+          <p>A boat can’t sail straight into the wind. The area about 45° either side of the wind, roughly a quarter of the circle (about 90° in all), is the <strong>no-go zone</strong>. Keep heading up into it and the sails stop driving the boat: you’re <strong>in irons</strong>, head to wind. Sailing as close to the edge of it as you can, about 40–45° off the wind on a typical cruising boat, with the sails pulled in near the centreline, is <strong>close-hauled</strong>.</p>
+          <p>
+            There are <strong>five points of sail on each tack</strong>: close-hauled, close reach, beam reach, broad reach and run, the same on both sides of the circle. Boats on the right of it have the wind over their port side and are on <strong>port tack</strong>; boats on the left are on <strong>starboard tack</strong>.
+          </p>
+          <Figure caption="The sailing circle: five points of sail on each tack, mirrored either side of the wind, and one boat in irons in the no-go zone. Notice how far out the sails are on each point.">
+            <SailingCircleFigure />
+          </Figure>
+          <ul>
+            <li><strong>Close-hauled</strong>: as close to the wind as you can sail, about 40–45° off it.</li>
+            <li><strong>Close reach</strong>: borne away a little, wind still ahead of the beam, roughly 50–80°.</li>
+            <li><strong>Beam reach</strong>: wind on the beam, roughly 80–100°.</li>
+            <li><strong>Broad reach</strong>: wind aft of the beam, roughly 100–160°. From here on you are sailing downwind.</li>
+            <li><strong>Run</strong>: wind over the stern, roughly 160–180°, on either tack.</li>
+          </ul>
+          <p>Bear away from close-hauled and you ease the sails out point by point until, past the run, the boom gybes across and you are on the other tack. Head back up and you trim them in again until they are close to the centreline and you are close-hauled.</p>
+          <PointsStrip />
           <PointsOfSailDial />
           <p>
-            Which <strong>tack</strong> you’re on depends on which side the wind comes over. Wind over the starboard side: <strong>starboard tack</strong>, with the boom out to port. Wind over the port side: <strong>port tack</strong>, boom out to starboard. On a run, the tack is named for the side opposite the boom.
+            Which <strong>tack</strong> you’re on depends on which side the wind comes over. Wind over the starboard side: <strong>starboard tack</strong>, with the boom out to port. Wind over the port side: <strong>port tack</strong>, boom out to starboard. On a run, when the wind is dead astern, the tack is named for the side <em>opposite</em> the boom: boom out to starboard, port tack. Often the jib is set out on the other side from the main to catch more wind; that’s sailing <strong>wing on wing</strong>.
           </p>
+          <p>The helm names the point of sail and the tack out loud so the crew know how to trim; more in Crew, the commands lesson.</p>
           <Legend
             items={[
               ['Windward and leeward boats', 'Of two boats, the one further upwind is the windward boat and the one further downwind the leeward boat. The boom and sails swing out to leeward.'],
@@ -283,6 +310,7 @@ export const sailing: Section = {
               ['Bearing away (bearing off)', 'Turning away from the wind. Ease (let out) the sheets.'],
               ['Beating', 'Getting upwind by zigzagging close-hauled from tack to tack.'],
               ['Sailing by the lee', 'Running with the wind on the same side as the boom. One wave or wobble and the boom can gybe across unplanned.'],
+              ['Wing on wing', 'On a run, the jib set out on the opposite side from the main.'],
             ]}
           />
         </>
@@ -309,6 +337,7 @@ export const sailing: Section = {
       ...inLesson('directions', [
         ...glossary(DIRS, { noun: 'direction' }),
       ]),
+      ...inLesson('wind', [labelWind]),
       ...inLesson('circle', [labelPoints]),
       ...inLesson('circle', [
         ...Array.from({ length: 3 }, () => leewardQ),
@@ -353,7 +382,7 @@ export const sailing: Section = {
           noun: 'term',
           aliases: SAIL_ALIASES,
           groups: [
-            ['Running', 'Sailing by the lee'],
+            ['Running', 'Sailing by the lee', 'Wing on wing'],
             ['Beating', 'Close-hauled', 'Tacking', 'On a tack'],
             ['Port tack', 'Starboard tack', 'On a tack'],
             ['Heading up', 'Luffing'],

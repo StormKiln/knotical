@@ -72,7 +72,7 @@ export interface LabelPin {
   /** the boat's heading in degrees, wind from 0 (points of sail) */
   heading?: number
 }
-export type LabelDiagram = 'boat' | 'sail' | 'symbols' | 'points'
+export type LabelDiagram = 'boat' | 'sail' | 'symbols' | 'points' | 'wind'
 export interface Label extends Base {
   kind: 'label'
   diagram: LabelDiagram

@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { BoatProfile } from '../../visuals/BoatProfile'
-import { PARTS, type Part } from '../../content/parts'
+import { DECK_PARTS, PARTS, RIG_FRONT_PARTS, type Part } from '../../content/parts'
+import { DeckPlan } from '../../visuals/DeckPlan'
+import { RigFront } from '../../visuals/RigFront'
 import { TopBoat, WindArrow } from '../../visuals/TopBoat'
 import { BANDS, NO_GO, bandOf, norm, pointOfSail, tackOf, twa } from '../../visuals/sailing'
 import { Segmented } from '../ui'
@@ -14,30 +16,56 @@ const GROUPS: { value: Part['group'] | 'all'; label: string }[] = [
   { value: 'all', label: 'All' },
 ]
 
-/** Park the name card in the corner of the diagram farthest from the part it describes. */
-function cardCorner(p: Part) {
-  const right = (p.x - 80) / 680 < 0.5
-  const bottom = (p.y - 20) / 590 < 0.5
+type View = 'side' | 'top' | 'front'
+
+const VIEWS: Record<View, { label: string; parts: readonly Part[]; box: [x: number, y: number, w: number, h: number] }> = {
+  side: { label: 'Side', parts: PARTS, box: [80, 20, 680, 590] },
+  top: { label: 'Top', parts: DECK_PARTS, box: [0, 0, 840, 360] },
+  front: { label: 'Bow-on', parts: RIG_FRONT_PARTS, box: [0, 0, 520, 640] },
+}
+
+/** Park the name card in the corner of the diagram farthest from the part it describes; the wide, short deck plan has no room, so there it sits below. */
+function cardCorner(p: Part, view: View) {
+  if (view === 'top') return 'below'
+  const [x0, y0, w, h] = VIEWS[view].box
+  const right = (p.x - x0) / w < 0.5
+  const bottom = (p.y - y0) / h < 0.5
   return `${bottom ? 'b' : 't'}${right ? 'r' : 'l'}`
 }
 
-export function AnatomyExplorer() {
-  const [active, setActive] = useState<string | null>('hull')
-  const [group, setGroup] = useState<Part['group'] | 'all'>('hull')
-  const part = PARTS.find(p => p.id === active)
-  const list = PARTS.filter(p => group === 'all' || p.group === group)
+/**
+ * Tap the dots (or the names) to learn the parts. With more than one view, a Side / Top / Bow-on switch picks the
+ * diagram; the side view keeps its Hull / Deck / Rigging / Sails filter.
+ */
+export function AnatomyExplorer({ views = ['side', 'top'], group: initialGroup = 'hull' }: { views?: View[]; group?: Part['group'] | 'all' }) {
+  const [view, setView] = useState<View>(views[0])
+  const [group, setGroup] = useState<Part['group'] | 'all'>(initialGroup)
+  const parts = VIEWS[view].parts
+  const filtered = view === 'side'
+  const list = parts.filter(p => !filtered || group === 'all' || p.group === group)
+  const [active, setActive] = useState<string | null>(list[0]?.id ?? null)
+  const part = parts.find(p => p.id === active)
   const shown = useMemo(() => new Set(list.map(p => p.id)), [list])
   const pickGroup = (g: Part['group'] | 'all') => {
     setGroup(g)
     setActive(PARTS.find(p => g === 'all' || p.group === g)?.id ?? null)
   }
+  const pickView = (v: View) => {
+    setView(v)
+    // keep the same part selected when the new view shows it too
+    const next = VIEWS[v].parts
+    const keep = next.find(p => p.id === active && (v !== 'side' || group === 'all' || p.group === group))
+    setActive(keep?.id ?? (v === 'side' ? PARTS.find(p => group === 'all' || p.group === group)?.id : next[0]?.id) ?? null)
+  }
+  const diagram = { active, onPick: setActive, show: shown }
   return (
-    <div className="widget anatomy">
+    <div className="widget anatomy" data-view={view}>
+      {views.length > 1 && <Segmented label="View" value={view} options={views.map(v => ({ value: v, label: VIEWS[v].label }))} onChange={pickView} />}
       <div className="anatomy-stage">
-        <BoatProfile active={active} onPick={setActive} show={shown} />
+        {view === 'side' ? <BoatProfile {...diagram} /> : view === 'top' ? <DeckPlan {...diagram} /> : <RigFront {...diagram} />}
         <AnimatePresence mode="wait">
           {part && (
-            <motion.div key={part.id} className="anatomy-card" data-corner={cardCorner(part)} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.18 }}>
+            <motion.div key={`${view}-${part.id}`} className="anatomy-card" data-corner={cardCorner(part, view)} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.18 }}>
               <p className="anatomy-name">{part.name}</p>
               <p>{part.def}</p>
             </motion.div>
@@ -45,10 +73,10 @@ export function AnatomyExplorer() {
         </AnimatePresence>
       </div>
       <div className="anatomy-list">
-        <Segmented label="Filter parts" value={group} options={GROUPS} onChange={pickGroup} />
+        {filtered && <Segmented label="Filter parts" value={group} options={GROUPS} onChange={pickGroup} />}
         <div className="chips">
           {list.map(p => (
-            <button key={p.id} className={`chip${active === p.id ? ' on' : ''}`} onClick={() => setActive(p.id)}>
+            <button key={p.id} className={`chip${active === p.id ? ' on' : ''}`} aria-pressed={active === p.id} onClick={() => setActive(p.id)}>
               {p.name}
             </button>
           ))}

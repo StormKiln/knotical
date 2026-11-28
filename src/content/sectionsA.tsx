@@ -6,7 +6,7 @@ import { AnatomyExplorer, PointsOfSailDial, TackGybeDemo } from '../components/w
 import { EquipmentChecklist } from '../components/widgets/Safety'
 import { PARTS, MORE_TERMS, PART_TERM_ALIASES } from './parts'
 import { fill, glossary, list, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
-import { labelBoat, labelPoints, labelRig, labelSail } from '../quiz/labels'
+import { labelBoat, labelDeck, labelPoints, labelRig, labelRigFront, labelSail } from '../quiz/labels'
 import { pick, sample, coin } from '../lib/random'
 import type { BankItem, Question } from '../quiz/types'
 import { POINTS, headingFor, norm, pointOfSail, tackOf, twa } from '../visuals/sailing'
@@ -63,7 +63,7 @@ export const parts: Section = {
         <>
           <p>Every part of a boat has a name, and on the water you need them to be instant. “Ease the vang”, “check the turnbuckle”, “fender off the pushpit” only help if everyone knows what they point at. Sailing has a language of its own, and it matters most when conditions are poor: a crew that means exactly the same thing by each word works together faster and avoids accidents. Tap any dot, or pick a name from the list.</p>
           <AnatomyExplorer />
-          <p>Seen from above, the deck divides into areas you’ll hear named in every lesson, from bow to stern:</p>
+          <p>Seen from above (switch the explorer to <strong>Top</strong>), the deck divides into areas you’ll hear named in every lesson, from bow to stern:</p>
           <Legend items={termsOf(['Foredeck', 'Cabin', 'Hatch', 'Cockpit', 'Lazarette', 'Transom'])} />
           <p>A few more words for the hull and deck:</p>
           <Legend items={termsOf(['Beam', 'Ballast', 'Toe rail', 'Anchor locker', 'Bow roller', 'Sole', 'Cockpit drains'])} />
@@ -114,6 +114,8 @@ export const parts: Section = {
             <strong>Standing rigging</strong> is the fixed wire that holds up the mast and the foresail. It doesn’t move while you sail, and it comes in three kinds: the <strong>forestay</strong> (from the bow), the <strong>backstay</strong> (from the stern) and the <strong>shrouds</strong> (from each side, for sideways support). <strong>Upper shrouds</strong> run to the top of the mast over the tips of the <strong>spreaders</strong>; <strong>lower shrouds</strong> join the mast part way down.
           </p>
           <Recall title="Standing rigging: name all three" items={['Forestay', 'Backstay', 'Shrouds']} />
+          <p>Seen from ahead, the shrouds make a tall triangle each side of the mast. Switch to the side view for the stays, boom and fittings.</p>
+          <AnatomyExplorer views={['front', 'side']} group="rig" />
           <p>Follow a shroud from the top of the mast down to the hull and you meet each fitting in turn:</p>
           <Steps
             items={[
@@ -144,7 +146,8 @@ export const parts: Section = {
       ...inLesson('explore', Array.from({ length: 24 }, () => hotspot)),
       ...inLesson('explore', [labelBoat]),
       ...inLesson('sails', [labelSail]),
-      ...inLesson('rigging', [labelRig]),
+      ...inLesson('explore', [labelDeck]),
+      ...inLesson('rigging', [labelRig, labelRigFront]),
       ...(() => {
         const items = glossary(PART_TERMS, {
           noun: 'part',

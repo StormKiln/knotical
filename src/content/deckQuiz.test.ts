@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { sectionById } from '.'
 import { gradeFill, gradeList } from '../quiz/grade'
 import type { Fill, Question } from '../quiz/types'
-import { LOCAL_HAZARDS } from './terms'
+import { LOCAL_HAZARDS, WEATHER_HAZARDS } from './terms'
 import { tackOf } from '../visuals/sailing'
 import { LOCAL_HAZARD_ANSWERS } from './sectionsB'
 
@@ -414,5 +414,78 @@ describe('Section IV Part B: speed limits and your wake (#197)', () => {
     expect(gen).toHaveLength(1)
     expect(gen[0].visual?.type).toBe('speedzone')
     expect(gen[0].lesson).toBe('speed')
+  })
+})
+
+describe('Section V deck quiz Q1: local hazards, signs and warning times (#213)', () => {
+  const byKey = (k: string) => {
+    const q = fixed('weather').find(i => i.key === k)
+    if (!q) throw new Error(`no ${k}`)
+    return q
+  }
+  it('keys every Q1 item once, in the local lesson', () => {
+    for (const k of ['deck5:q1-warning', 'deck5:q1-signs', 'deck5:q1-three', 'deck5:q1-ts-time', 'deck5:q1-det-time', 'deck5:gust', 'deck5:squall', 'deck5:veering', 'deck5:ts-west', 'deck5:ts-sails', 'deck5:ts-afternoon']) {
+      expect(fixed('weather').filter(i => i.key === k), k).toHaveLength(1)
+      expect(byKey(k).lesson, k).toBe('local')
+    }
+  })
+  it('gives the deck’s warning times', () => {
+    const m = byKey('deck5:q1-warning')
+    if (m.kind !== 'match') throw new Error('not a match')
+    expect(Object.fromEntries(m.pairs)).toMatchObject({ 'Deteriorating weather': '6 to 24 hours', Thunderstorm: '15 to 30 minutes', 'Squall line': 'Minutes' })
+    const ts = byKey('deck5:q1-ts-time')
+    expect(ts.kind === 'mcq' && ts.options[ts.answer]).toBe('15 to 30 minutes')
+    const det = byKey('deck5:q1-det-time')
+    expect(det.kind === 'mcq' && det.options[det.answer]).toBe('6 to 24 hours')
+    const veer = byKey('deck5:veering')
+    expect(veer.kind === 'tf' && veer.answer).toBe(true)
+    const sails = byKey('deck5:ts-sails')
+    expect(sails.kind === 'mcq' && sails.options[sails.answer]).toBe('Get all sail down quickly')
+  })
+  it('tells a gust (seconds) from a squall (minutes)', () => {
+    expect(gradeFill(byKey('deck5:gust') as Fill, 'seconds')).toBe(true)
+    expect(gradeFill(byKey('deck5:gust') as Fill, 'minutes')).toBe(false)
+    expect(gradeFill(byKey('deck5:squall') as Fill, 'minutes')).toBe(true)
+    expect(gradeFill(byKey('deck5:squall') as Fill, 'seconds')).toBe(false)
+  })
+  it('accepts any three hazards in the usual words, each counted once', () => {
+    const q = byKey('deck5:q1-three')
+    if (q.kind !== 'list') throw new Error('not a list')
+    expect(q.pick).toBe(3)
+    for (const typed of [
+      ['deteriorating weather', 'thunderstorms', 'squalls'],
+      ['line squall', 'waterspout', 'fog'],
+      ['gusts', 'sea breeze', 'funnelling'],
+    ])
+      expect(gradeList(q, typed).credit, typed.join(', ')).toBe(1)
+    expect(gradeList(q, ['thunderstorm', 'thunderstorms', 'fog']).got).toBe(2)
+  })
+  it('has the deck’s thunderstorm warning time in the hazard table, and no other', () => {
+    const ts = WEATHER_HAZARDS.find(h => h.hazard === 'Thunderstorms')!
+    expect(ts.warning).toBe('15 to 30 minutes')
+    expect(ts.action).toMatch(/^Get all sail down/)
+    expect(WEATHER_HAZARDS.find(h => h.hazard === 'Deteriorating weather')!.warning).toBe('6 to 24 hours')
+    for (const h of WEATHER_HAZARDS) for (const v of Object.values(h)) expect(v).not.toMatch(/few hours|under an hour/)
+  })
+})
+
+describe('Section V sources: Weatheradio is gone, the deck’s older sources still count (#217)', () => {
+  it('accepts the deck’s slide 6 sources in the typed question', () => {
+    const q = find('weather', 'Name one reliable source of marine weather') as Fill
+    for (const t of ['Weather Network', 'TV', 'television', 'local radio station', 'telephone', 'weather fax', 'newspaper', 'airport weather office', 'VHF radio', 'WeatherCAN']) expect(gradeFill(q, t), t).toBe(true)
+  })
+  it('keeps the handout’s five as the select-all truths', () => {
+    const gens = sectionById('weather')!.bank.items.filter(i => typeof i === 'function').map(f => (f as () => Question)())
+    const q = gens.find(g => g.prompt.startsWith('Which are reliable sources of marine weather?'))
+    expect(q?.kind).toBe('multi')
+    expect(q?.explain).toMatch(/^Handout answer: VHF radio, commercial radio stations, the airport weather office, weather websites and the Environment Canada website/)
+  })
+  it('teaches the Coast Guard broadcast, not Weatheradio, on the radio items', () => {
+    const a = find('radio', 'How do you get the marine weather forecast on a VHF?')
+    expect(a.kind === 'mcq' && a.options[a.answer]).toMatch(/Continuous Marine Broadcast/)
+    const b = find('radio', 'Which channel do you turn to for the continuous marine weather broadcast?')
+    expect(b.kind === 'mcq' && b.options[b.answer]).not.toMatch(/WX/)
+    const w = find('weather', 'Environment Canada’s Weatheradio service')
+    expect(w.kind === 'mcq' && w.options[w.answer]).toMatch(/^Shut down/)
   })
 })

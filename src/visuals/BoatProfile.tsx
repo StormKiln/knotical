@@ -30,25 +30,26 @@ export function BoatProfile({ active, onPick, anonymous, reveal, show }: Props) 
       {/* underwater */}
       <rect x="80" y="470" width="680" height="140" fill="url(#sea)" opacity=".7" />
 
-      {/* rig behind sails */}
+      {/* rig behind sails: backstay, and the slack topping lift (dashed) sagging aft of the leech */}
       <line x1="441" y1="46" x2="142" y2="430" stroke={INK} strokeWidth="1.6" />
-      <path d="M443 44 Q250 160 182 358" fill="none" stroke={INK} strokeWidth="1" strokeDasharray="4 3" />
+      <path d="M443 44 Q240 150 212 357" fill="none" stroke={INK} strokeWidth="1" strokeDasharray="4 3" />
 
-      {/* mainsail */}
-      <path d="M436 58 Q330 180 190 352 L436 345 Z" fill="url(#sailfill)" stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
+      {/* mainsail: head (436,58), clew (232,349), tack (436,345); the leech stays clear of the backstay */}
+      <path d="M436 58 Q360 205 232 349 L436 345 Z" fill="url(#sailfill)" stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
       {[0.25, 0.5, 0.72].map((t, i) => {
-        const x = (1 - t) ** 2 * 436 + 2 * (1 - t) * t * 330 + t * t * 190
-        const y = (1 - t) ** 2 * 58 + 2 * (1 - t) * t * 180 + t * t * 352
+        const x = (1 - t) ** 2 * 436 + 2 * (1 - t) * t * 360 + t * t * 232
+        const y = (1 - t) ** 2 * 58 + 2 * (1 - t) * t * 205 + t * t * 349
         return <line key={i} x1={x} y1={y} x2={x + 34} y2={y} stroke="#8b98a5" strokeWidth="3" strokeLinecap="round" />
       })}
+      {/* reef points and the reefing cringles on leech and luff */}
       {Array.from({ length: 9 }, (_, i) => (
-        <circle key={i} cx={240 + i * 22} cy={318} r="1.8" fill={INK} />
+        <circle key={i} cx={286 + i * 16.5} cy={308} r="1.8" fill={INK} />
       ))}
-      <circle cx="214" cy="318" r="4" fill="none" stroke={INK} strokeWidth="1.6" />
-      <circle cx="436" cy="318" r="4" fill="none" stroke={INK} strokeWidth="1.6" />
+      <circle cx="267" cy="308" r="4" fill="none" stroke={INK} strokeWidth="1.6" />
+      <circle cx="436" cy="308" r="4" fill="none" stroke={INK} strokeWidth="1.6" />
 
-      {/* jib */}
-      <path d="M460 75 L688 402 L512 372 Z" fill="url(#sailfill)" stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
+      {/* genoa: its clew reaches back past the mast */}
+      <path d="M460 75 L688 402 L425 390 Z" fill="url(#sailfill)" stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
       {Array.from({ length: 8 }, (_, i) => {
         const y = 100 + i * 38
         const x = 441 + ((y - 48) / 362) * 259
@@ -64,14 +65,15 @@ export function BoatProfile({ active, onPick, anonymous, reveal, show }: Props) 
       <polyline points="442,62 472,221 455,420" fill="none" stroke={INK} strokeWidth="1.4" />
       <line x1="440" y1="221" x2="474" y2="221" stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
       <rect x="452" y="388" width="8" height="16" rx="2" fill="#8b98a5" stroke={INK} strokeWidth="1" />
+      <rect x="452.5" y="412" width="7" height="24" rx="1.5" fill="#5f6f7d" stroke={INK} strokeWidth="1" />
       <rect x="440" y="60" width="6" height="8" fill={INK} />
 
       {/* boom, gooseneck, vang, outhaul, mainsheet */}
-      <line x1="438" y1="350" x2="182" y2="358" stroke={INK} strokeWidth="6" strokeLinecap="round" />
+      <line x1="438" y1="350" x2="212" y2="357" stroke={INK} strokeWidth="6" strokeLinecap="round" />
       <circle cx="438" cy="350" r="4.5" fill="#fff" stroke={INK} strokeWidth="2" />
       <line x1="380" y1="353" x2="438" y2="392" stroke={INK} strokeWidth="2.4" />
-      <line x1="190" y1="352" x2="182" y2="357" stroke="#b0157a" strokeWidth="2" />
-      <polyline points="205,357 208,392 214,430" fill="none" stroke="#b0157a" strokeWidth="1.6" />
+      <line x1="232" y1="349" x2="210" y2="354" stroke="#b0157a" strokeWidth="2" />
+      <polyline points="250,357 252,394 256,430" fill="none" stroke="#b0157a" strokeWidth="1.6" />
 
       {/* hull */}
       <path d="M140 428 Q420 442 700 410 L690 470 Q600 502 420 502 Q250 500 152 480 Z" fill="#ffffff" stroke={INK} strokeWidth="2" />
@@ -93,8 +95,8 @@ export function BoatProfile({ active, onPick, anonymous, reveal, show }: Props) 
       {/* winch, cleats, fairlead */}
       <rect x="275" y="412" width="14" height="14" rx="3" fill="#8b98a5" stroke={INK} />
       <path d="M630 414 h20 M635 414 v-4 h10 v4" fill="none" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
-      <circle cx="492" cy="426" r="3.5" fill="#8b98a5" stroke={INK} />
-      <polyline points="512,372 492,426 289,419" fill="none" stroke="#b0157a" strokeWidth="1.4" />
+      <circle cx="360" cy="428" r="3.5" fill="#8b98a5" stroke={INK} />
+      <polyline points="425,390 360,428 289,419" fill="none" stroke="#b0157a" strokeWidth="1.4" />
       <rect x="683" y="398" width="9" height="9" rx="2" fill="#8b98a5" stroke={INK} />
 
       {/* rails, stanchions, lifelines */}
@@ -109,6 +111,37 @@ export function BoatProfile({ active, onPick, anonymous, reveal, show }: Props) 
       <rect x="575" y="432" width="18" height="38" rx="9" fill="#0f3a5c" stroke={INK} />
       {/* waterline sparkle */}
       <path d="M80 470 Q110 464 140 470 T200 470 M690 470 Q720 464 760 470" fill="none" stroke="#fff" strokeWidth="2" opacity=".9" />
+
+
+      {/* inset: rudder hinge pulled apart, pintles (pins, on the rudder) above gudgeons (eyes, on the transom) */}
+      <g aria-hidden="true">
+        <rect x="520" y="512" width="220" height="92" rx="8" fill="#f4f8fa" stroke="#5f6f7d" strokeWidth="1.2" />
+        <path d="M540 520 L600 520 L600 598 L548 598 Z" fill="#33475b" stroke={INK} strokeWidth="1.4" />
+        <rect x="660" y="520" width="62" height="78" fill="#ffffff" stroke={INK} strokeWidth="1.6" />
+        {[530, 570].map(y => (
+          <g key={y}>
+            <rect x="600" y={y - 4} width="22" height="8" fill="#8b98a5" stroke={INK} />
+            <line x1="618" y1={y + 4} x2="618" y2={y + 16} stroke={INK} strokeWidth="3" strokeLinecap="round" />
+            <rect x="626" y={y + 18} width="34" height="7" fill="#8b98a5" stroke={INK} />
+            <circle cx="618" cy={y + 21.5} r="6" fill="#f4f8fa" stroke={INK} strokeWidth="2" />
+          </g>
+        ))}
+      </g>
+
+      {/* inset: jiffy (slab) reef tied in on the boom (mirrored so the bow is to the right, as in the main view) */}
+      <g aria-hidden="true" transform="translate(1340 0) scale(-1 1)">
+        <rect x="590" y="30" width="160" height="140" rx="8" fill="#f4f8fa" stroke="#5f6f7d" strokeWidth="1.2" />
+        <rect x="608" y="38" width="6" height="126" fill="#8b98a5" stroke={INK} />
+        <path d="M614 44 L726 128 L614 128 Z" fill="url(#sailfill)" stroke={INK} strokeWidth="1.4" strokeLinejoin="round" />
+        <path d="M616 130 Q640 146 664 132 Q690 147 712 132 Q724 140 732 136 L732 148 L616 148 Z" fill="#ffffff" stroke={INK} strokeWidth="1.2" />
+        <line x1="614" y1="150" x2="740" y2="150" stroke={INK} strokeWidth="5" strokeLinecap="round" />
+        {[634, 656, 678, 700].map(x => (
+          <line key={x} x1={x} y1="126" x2={x} y2="154" stroke={INK} strokeWidth="1.4" />
+        ))}
+        <circle cx="726" cy="128" r="3.5" fill="none" stroke={INK} strokeWidth="1.5" />
+        <circle cx="616" cy="128" r="3.5" fill="none" stroke={INK} strokeWidth="1.5" />
+        <path d="M726 131 L736 150" stroke="#b0157a" strokeWidth="1.8" />
+      </g>
 
       {/* hotspots */}
       {PARTS.filter(p => !show || show.has(p.id) || p.id === active).map(p => {

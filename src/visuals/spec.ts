@@ -51,11 +51,24 @@ export interface RowScenario {
   boats: RowBoat[]
 }
 
+/** A boat in a multi-boat right-of-way scene; 'motoring' is a sailboat with its engine running (power-driven). */
+export interface FleetBoat {
+  x: number
+  y: number
+  heading: number
+  type: 'sail' | 'power' | 'motoring'
+  label: string
+}
+export interface FleetScenario {
+  boats: FleetBoat[]
+}
+
 export type VisualSpec =
   | { type: 'buoy'; buoy: BuoyKind; num?: number }
   | { type: 'lights'; vessel: LightVessel; aspect: number }
   | { type: 'pos'; heading: number; labels?: boolean }
   | { type: 'row'; scenario: RowScenario }
+  | { type: 'fleet'; scenario: FleetScenario; focus?: string }
   | { type: 'symbol'; sym: ChartSym }
   | { type: 'flag'; flag: 'diver' | 'alpha' }
   | { type: 'docklines'; highlight: string }

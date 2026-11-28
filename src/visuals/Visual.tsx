@@ -2,6 +2,7 @@ import type { VisualSpec } from './spec'
 import { Buoy } from './Buoy'
 import { NightView } from './NavLights'
 import { RowView } from './RowView'
+import { FleetView } from './FleetView'
 import { ChartSymbol, Flag } from './ChartSymbol'
 import { DockLines } from './DockLines'
 import { TopBoat, WindArrow } from './TopBoat'
@@ -29,6 +30,8 @@ export function Visual({ spec }: { spec: VisualSpec }) {
       return <PosView heading={spec.heading} />
     case 'row':
       return <RowView scenario={spec.scenario} />
+    case 'fleet':
+      return <FleetView scenario={spec.scenario} focus={spec.focus} />
     case 'symbol':
       return <ChartSymbol sym={spec.sym} size={130} />
     case 'flag':

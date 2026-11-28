@@ -259,7 +259,7 @@ function FillView({ q, locked, reveal, onAnswer }: { q: Fill } & Omit<Props, 'q'
   const check = () => {
     let ok = false
     if (q.numeric) {
-      const n = parseFloat(v.replace(/[^0-9.\-]/g, ''))
+      const n = parseFloat(v.replace(/[^0-9.-]/g, ''))
       ok = !isNaN(n) && Math.abs(n - q.numeric.value) <= (q.numeric.tol ?? 0) + 1e-9
     } else {
       const g = normalize(v)

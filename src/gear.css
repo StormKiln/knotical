@@ -677,3 +677,172 @@
   background: linear-gradient(90deg, #d9640f, #ff8a1c);
 }
 /* ---------- end flare heights ---------- */
+
+/* ---------- licence, registration or neither? (#201) ---------- */
+.lic-presets {
+  margin-top: 4px;
+}
+.lic-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px 20px;
+  margin: 14px 0 16px;
+  font-family: var(--ui);
+}
+.lic-field {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  justify-items: start;
+}
+.lic-field .opt-label {
+  margin: 0;
+}
+.lic-wide {
+  grid-column: 1 / -1;
+}
+.lic-field.toggle {
+  display: flex;
+  align-self: end;
+}
+.lic-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lic-stepper button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--navy);
+  font: 600 20px/1 var(--ui);
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+.lic-stepper button:hover:not(:disabled) {
+  border-color: var(--navy);
+  background: var(--shallow);
+}
+.lic-stepper button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.lic-stepper input {
+  width: 5.5em;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  font: 600 16px var(--ui);
+  color: var(--ink);
+  text-align: right;
+}
+.lic-unit {
+  min-width: 1.6em;
+  color: var(--ink-2);
+}
+.lic-result {
+  --lic: var(--navy);
+  --lic-bg: #eef4f8;
+  display: grid;
+  grid-template-columns: minmax(0, 260px) 1fr;
+  gap: 16px;
+  align-items: start;
+  padding: 16px;
+  border-radius: var(--r-md);
+  border: 2px solid var(--lic);
+  background: var(--lic-bg);
+  transition:
+    border-color 0.3s,
+    background-color 0.3s;
+}
+.lic-result.lic-licence {
+  --lic: var(--magenta);
+  --lic-bg: #fbe9f3;
+}
+.lic-result.lic-none {
+  --lic: var(--port-text);
+  --lic-bg: #e8f4ec;
+}
+.lic-bow {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.lic-number {
+  font: 700 24px var(--ui);
+  letter-spacing: 2px;
+  fill: var(--navy);
+}
+.lic-dim {
+  font: 600 11px var(--ui);
+  fill: var(--magenta);
+}
+.lic-name {
+  font: italic 600 22px var(--serif);
+  fill: var(--navy);
+}
+.lic-answer p {
+  margin: 0 0 8px;
+}
+.lic-tag {
+  font: 700 12px var(--ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.lic-verdict {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 22px/1.2 var(--ui);
+  color: var(--lic);
+}
+.lic-verdict svg {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+.lic-verdict circle {
+  fill: var(--lic);
+}
+.lic-verdict path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lic-rule {
+  font-size: 16.5px;
+}
+.lic-mark {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.lic-course {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-left: 4px solid var(--yellow);
+  background: var(--white);
+  border-radius: 0 8px 8px 0;
+}
+.lic-course p:last-child {
+  margin: 0;
+  font-size: 15.5px;
+}
+.lic-sum {
+  margin: 10px 0 0;
+}
+@media (max-width: 560px) {
+  .lic-result {
+    grid-template-columns: 1fr;
+  }
+  .lic-bow {
+    max-width: 300px;
+  }
+}

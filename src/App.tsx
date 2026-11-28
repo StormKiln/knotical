@@ -3,11 +3,13 @@ import { HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-rou
 import { Home, NotFound } from './pages'
 import { SECTION_META as SECTIONS } from './content/meta'
 import { PASS, useProgress } from './lib/progress'
+import { useReviewSummary } from './lib/history'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { PwaPrompts } from './components/PwaPrompts'
 
 const SectionPage = lazy(() => import('./pages-section'))
 const QuizPage = lazy(() => import('./pages-quiz').then(m => ({ default: m.QuizPage })))
+const ReviewPage = lazy(() => import('./pages-review'))
 const ExamPage = lazy(() => import('./pages-quiz').then(m => ({ default: m.ExamPage })))
 
 /** Every route change starts at the top. In-page lesson jumps don't change the route, so they are unaffected. */
@@ -22,6 +24,7 @@ function ScrollToTop() {
 function Header() {
   const p = useProgress()
   const passed = SECTIONS.filter(s => (p.best[s.id] ?? 0) >= PASS).length
+  const due = useReviewSummary().due.length
   return (
     <header className="topbar">
       <Link to="/" className="brand" aria-label="Knotical home">
@@ -36,6 +39,15 @@ function Header() {
       <nav className="topnav">
         <NavLink to="/" end>
           Chart
+        </NavLink>
+        <NavLink to="/review">
+          Review
+          {due > 0 && (
+            <span className="nav-badge">
+              <span aria-hidden>{due > 99 ? '99+' : due}</span>
+              <span className="sr-only"> ({due} due)</span>
+            </span>
+          )}
         </NavLink>
         <NavLink to="/exam">Mock exam</NavLink>
         <span className="topscore" title="Sections passed">
@@ -56,6 +68,7 @@ function RoutedPages() {
           <Route path="/" element={<Home />} />
           <Route path="/s/:id" element={<SectionPage />} />
           <Route path="/s/:id/quiz" element={<QuizPage />} />
+          <Route path="/review" element={<ReviewPage />} />
           <Route path="/exam" element={<ExamPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

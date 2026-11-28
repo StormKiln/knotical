@@ -46,7 +46,7 @@ function runScan() {
 describe('every bank item in every section', { timeout: 30_000 }, () => {
   it('covers all 20 sections and every question kind', () => {
     expect(SECTIONS).toHaveLength(20)
-    expect(scan().kinds).toEqual(new Set(['mcq', 'tf', 'multi', 'match', 'order', 'fill', 'hotspot']))
+    expect(scan().kinds).toEqual(new Set(['mcq', 'tf', 'multi', 'match', 'order', 'fill', 'hotspot', 'label']))
   })
 
   it('is well formed: unique options, one correct MCQ answer, graded correct, no duplicate pairs or steps', () => {

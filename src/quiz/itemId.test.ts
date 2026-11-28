@@ -54,6 +54,7 @@ describe('question ids: what changes them and what does not', () => {
       { kind: 'fill', prompt: 'p', accept: ['x'] },
       { kind: 'fill', prompt: 'p', numeric: { value: 5 } },
       { kind: 'hotspot', prompt: 'p', target: 'boom' },
+      { kind: 'label', prompt: 'p', diagram: 'boat', pins: [{ id: 'boom', accept: ['Boom'] }], bank: ['Boom'] },
     ]
     expect(new Set(qs.map(questionHash)).size).toBeGreaterThanOrEqual(5)
     for (const q of qs) expect(questionHash(q)).toMatch(/^[0-9a-z]+$/)

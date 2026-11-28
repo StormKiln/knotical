@@ -123,6 +123,7 @@ describe('answerText', () => {
       [{ kind: 'fill', prompt: 'p', accept: ['bow'] }, 'bow'],
       [{ kind: 'fill', prompt: 'p', numeric: { value: 5, unit: 'm' } }, '5 m'],
       [{ kind: 'hotspot', prompt: 'p', target: 'bow' }, 'Bow'],
+      [{ kind: 'label', prompt: 'p', diagram: 'boat', pins: [{ id: 'bow', accept: ['Bow'] }], bank: ['Bow'] }, '1. Bow'],
     ]
     for (const [q, text] of qs) expect(answerText(q)).toBe(text)
   })

@@ -1,4 +1,4 @@
-import { sample, shuffle, coin } from '../lib/random'
+import { sample, shuffle, coin, pick } from '../lib/random'
 import type { Bank, BankItem, MCQ, Multi, Question, Fill } from './types'
 import { normalize } from './grade'
 import { PARTS, type Part } from '../content/parts'
@@ -234,6 +234,9 @@ export function questionKey(q: Question): string {
     case 'hotspot':
       body = q.target
       break
+    case 'label':
+      body = q.pins.map(p => p.id).sort().join(',')
+      break
     case 'fill':
       body = JSON.stringify([q.accept, q.numeric])
       break
@@ -255,10 +258,21 @@ function drawDistinct(pool: BankItem[], bank: Bank, seen: Set<string>): Question
   }
 }
 
+const labelItems = new WeakMap<BankItem, boolean>()
+/** Is this bank item a label-the-diagram question? A generator is called once to find out (its kind never varies). */
+export function isLabelItem(item: BankItem): boolean {
+  let is = labelItems.get(item)
+  if (is === undefined) {
+    is = (typeof item === 'function' ? item() : item).kind === 'label'
+    labelItems.set(item, is)
+  }
+  return is
+}
+
 /** Round-robin over banks, so no bank gets a second question until every bank that can has had its first. */
-function drawBalanced(banks: Bank[], n: number): Question[] {
+function drawBalanced(banks: Bank[], n: number, skip?: (item: BankItem) => boolean): Question[] {
   const seen = new Set<string>()
-  let active = banks.map(bank => ({ bank, pool: shuffle(bank.items) }))
+  let active = banks.map(bank => ({ bank, pool: shuffle(skip ? bank.items.filter(i => !skip(i)) : bank.items) }))
   const out: Question[] = []
   while (out.length < n && active.length) {
     for (const p of shuffle(active)) {
@@ -315,7 +329,7 @@ export function buildLessonCheck(bank: Bank, lessonId: string, n = 3): Question[
     if (out.length >= n) break
     const q = resolve(item)
     const k = questionKey(q)
-    if (q.kind === 'hotspot' || seen.has(k)) continue
+    if (q.kind === 'hotspot' || q.kind === 'label' || seen.has(k)) continue
     seen.add(k)
     if (kinds.has(q.kind)) skipped.push({ ...q, source: bank, origin: item })
     else {
@@ -328,7 +342,27 @@ export function buildLessonCheck(bank: Bank, lessonId: string, n = 3): Question[
   return shuffle(out)
 }
 
-/** Draw evenly across banks (for the mock exam): every bank gives within one question of every other. */
+/** Mock exams this long or longer include one label-the-diagram question, as the paper does. */
+export const EXAM_LABEL_MIN = 40
+/** The marks that label question is worth (the paper gives its numbered diagram several). */
+export const EXAM_LABEL_MARKS = 5
+
+/**
+ * Draw evenly across banks (for the mock exam): every bank gives within one question of every other.
+ * An exam of EXAM_LABEL_MIN or more holds exactly one label-the-diagram question, worth EXAM_LABEL_MARKS, which takes
+ * the place of an ordinary question from its own bank so the sections stay balanced. Shorter exams hold none.
+ */
 export function buildExam(banks: Bank[], n: number): Question[] {
-  return shuffle(drawBalanced(banks, n))
+  const qs = drawBalanced(banks, n, isLabelItem)
+  if (n >= EXAM_LABEL_MIN) {
+    const [chosen] = shuffle(banks.flatMap(bank => bank.items.filter(isLabelItem).map(item => ({ bank, item }))))
+    const label = chosen && drawDistinct([chosen.item], chosen.bank, new Set(qs.map(questionKey)))
+    if (label && label.kind === 'label') {
+      const from = qs.flatMap((q, i) => (q.source === chosen.bank ? [i] : []))
+      const marked = { ...label, marks: EXAM_LABEL_MARKS }
+      if (from.length) qs[pick(from)] = marked
+      else qs.push(marked) // only when its own bank gave nothing, which a full-size exam never does
+    }
+  }
+  return shuffle(qs)
 }

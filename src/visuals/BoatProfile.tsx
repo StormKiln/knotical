@@ -1,4 +1,4 @@
-import { useRef, type MouseEvent } from 'react'
+import { useRef, type MouseEvent, type ReactNode } from 'react'
 import { PARTS, nearestPart } from '../content/parts'
 
 interface Props {
@@ -9,12 +9,16 @@ interface Props {
   reveal?: { correct: string; picked?: string | null }
   /** only draw hotspots for these part ids (the active one is always drawn); default is all */
   show?: ReadonlySet<string>
+  /** drawn on top of the diagram, in its coordinates (the label-the-diagram pins) */
+  children?: ReactNode
+  /** replaces the default accessible name */
+  label?: string
 }
 
 const INK = '#1c2733'
 
 /** Side view of a small cruising sloop with tappable hotspots. */
-export function BoatProfile({ active, onPick, anonymous, reveal, show }: Props) {
+export function BoatProfile({ active, onPick, anonymous, reveal, show, children, label }: Props) {
   const svg = useRef<SVGSVGElement>(null)
   const drawn = PARTS.filter(p => !show || show.has(p.id) || p.id === active)
   /** Tap areas overlap where dots are close: a pointer click picks the nearest dot, not the area on top. */
@@ -30,7 +34,7 @@ export function BoatProfile({ active, onPick, anonymous, reveal, show }: Props) 
     onPick?.((nearestPart(drawn, u.x, u.y) ?? { id: own }).id)
   }
   return (
-    <svg ref={svg} viewBox="80 20 680 590" className="boat-profile" role="group" aria-label={anonymous ? 'Diagram of a sailboat. Use the list above to choose your answer.' : 'Diagram of a sailboat'}>
+    <svg ref={svg} viewBox="80 20 680 590" className="boat-profile" role="group" aria-label={label ?? (anonymous ? 'Diagram of a sailboat. Use the list above to choose your answer.' : 'Diagram of a sailboat')}>
       <defs>
         <linearGradient id="sea" x1="0" x2="0" y1="0" y2="1">
           <stop offset="0" stopColor="#cfe6f3" />
@@ -185,6 +189,7 @@ export function BoatProfile({ active, onPick, anonymous, reveal, show }: Props) 
           </g>
         )
       })}
+      {children}
     </svg>
   )
 }

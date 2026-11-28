@@ -1,5 +1,5 @@
 import { PARTS } from '../content/parts'
-import { gradeFill, gradeMatch, gradeMulti, gradeOrder, gradeTf, normalize } from '../quiz/grade'
+import { gradeFill, gradeLabel, gradeMatch, gradeMulti, gradeOrder, gradeTf, gradeText, normalize } from '../quiz/grade'
 import type { Question } from '../quiz/types'
 
 export /** Returns problem codes for a resolved question; empty means the question is sound. */
@@ -50,6 +50,20 @@ function problems(q: Question): string[] {
     case 'hotspot':
       if (!PARTS.some(p => p.id === q.target)) out.push('unknown-hotspot-target')
       break
+    case 'label': {
+      if (q.pins.length < 5) out.push('too-few-pins')
+      if (q.pins.some(p => !p.accept.length || p.accept.some(a => !normalize(a)))) out.push('pin-without-answer')
+      if (dup(q.pins.map(p => p.accept[0]))) out.push('duplicate-pin-answers')
+      const names = q.pins.map(p => p.accept[0])
+      if (q.bank.length < q.pins.length + 3 && q.bank.length > 0) out.push('word-bank-without-extras')
+      if (names.some(n => !q.bank.includes(n))) out.push('word-bank-missing-answer')
+      if (dup(q.bank)) out.push('duplicate-bank-words')
+      // an extra that any pin accepts would mark a right answer wrong
+      if (q.bank.some(w => !names.includes(w) && q.pins.some(p => gradeText(p.accept, w)))) out.push('extra-is-an-answer')
+      if (gradeLabel(q, names).credit !== 1) out.push('answer-fails-grader')
+      if (!q.key) out.push('label-without-key')
+      break
+    }
     case 'tf':
       if (typeof q.answer !== 'boolean') out.push('tf-not-boolean')
       if (!gradeTf(q.answer, q.answer ? 0 : 1)) out.push('answer-fails-grader')

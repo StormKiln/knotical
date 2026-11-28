@@ -56,7 +56,35 @@ export interface Hotspot extends Base {
   target: string
 }
 
-export type Question = MCQ | TrueFalse | Multi | Match | Order | Fill | Hotspot
+/** One numbered pin on a label-the-diagram question. */
+export interface LabelPin {
+  /** the diagram element it points at: a part id, a chart symbol, or a point of sail */
+  id: string
+  /** accepted labels, the display name first (matching is case, punctuation and plural insensitive) */
+  accept: string[]
+  /** what it is, shown for a pin the student missed */
+  def?: string
+  /** where the tip of the pin sits, in the diagram's own units (boat and sail diagrams) */
+  x?: number
+  y?: number
+  /** which way the head of the pin hangs from its tip: -1 above, 1 below */
+  dir?: 1 | -1
+  /** the boat's heading in degrees, wind from 0 (points of sail) */
+  heading?: number
+}
+export type LabelDiagram = 'boat' | 'sail' | 'symbols' | 'points'
+export interface Label extends Base {
+  kind: 'label'
+  diagram: LabelDiagram
+  /** numbered 1, 2, 3… in this order */
+  pins: LabelPin[]
+  /** the word bank, shuffled: every correct name plus a few near-miss extras */
+  bank: string[]
+  /** what the whole diagram is worth; the mock exam sets it, elsewhere it counts as one question */
+  marks?: number
+}
+
+export type Question = MCQ | TrueFalse | Multi | Match | Order | Fill | Hotspot | Label
 export type BankItem = Question | (() => Question)
 
 export interface Bank {

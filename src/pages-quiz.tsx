@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { SECTIONS, sectionById, sectionIndex } from './content'
 import { PASS, recordExam, recordScore } from './lib/progress'
 import { QuizRunner } from './quiz/QuizRunner'
-import { buildExam, buildQuiz } from './quiz/helpers'
+import { EXAM_LABEL_MARKS, buildExam, buildQuiz } from './quiz/helpers'
 import { Segmented } from './components/ui'
 import { NotFound } from './pages'
 
@@ -63,7 +63,7 @@ export function ExamPage() {
           <h1>Mock exam</h1>
         </div>
         <div className="q-card">
-          <p>Questions drawn from all twenty sections, roughly evenly. The real exam is closed book, and you need {PASS}% to pass.</p>
+          <p>Questions drawn from all twenty sections, roughly evenly. The real exam is closed book, and you need {PASS}% to pass. Exams of 40 or more questions include one label-the-diagram question, worth {EXAM_LABEL_MARKS} marks, as on the paper.</p>
           <div className="exam-opts">
             <div>
               <p className="opt-label">Length</p>

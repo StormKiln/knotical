@@ -256,3 +256,38 @@ describe('Section III Part B: five hazards and the slide 14–25 recall (#171)',
     expect(find('hazards', 'Which radar reflector does the course deck say').kind).toBe('mcq')
   })
 })
+
+describe('Section IV Part B: speed limits and your wake (#197)', () => {
+  const byKey = (key: string) => {
+    const q = fixed('regs').find(i => i.key === key)
+    if (!q) throw new Error(`no item ${key} in regs`)
+    return q
+  }
+  it('keys every deck4B item once, in the speed lesson', () => {
+    for (const k of ['deck4B:shore-kmh', 'deck4B:shore-m', 'deck4B:canal', 'deck4B:wake', 'deck4B:vorr-three', 'deck4B:vorr-name']) {
+      expect(fixed('regs').filter(i => i.key === k), k).toHaveLength(1)
+      expect(byKey(k).lesson, k).toBe('speed')
+    }
+    expect(gradeFill(byKey('deck4B:shore-kmh') as Fill, '10 km/h')).toBe(true)
+    expect(gradeFill(byKey('deck4B:shore-m') as Fill, '30')).toBe(true)
+    const canal = byKey('deck4B:canal')
+    expect(canal.kind === 'tf' && canal.answer).toBe(false)
+  })
+  it('accepts the VORR, its abbreviation and the deck’s old name', () => {
+    const q = byKey('deck4B:vorr-name') as Fill
+    for (const t of ['Vessel Operation Restriction Regulations', 'VORR', 'Boating Restriction Regulations']) expect(gradeFill(q, t), t).toBe(true)
+    expect(gradeFill(q, 'Collision Regulations')).toBe(false)
+  })
+  it('names the three kinds of restriction in the usual words', () => {
+    const q = byKey('deck4B:vorr-three')
+    if (q.kind !== 'list') throw new Error('not a list')
+    expect(gradeList(q, ['prohibited vessel types', 'speed limits', 'maximum engine power']).credit).toBe(1)
+    expect(gradeList(q, ['horsepower limits', 'no motorboats', 'speed restrictions']).credit).toBe(1)
+  })
+  it('the speed-zone picture question has its picture and a stable key', () => {
+    const gen = sectionById('regs')!.bank.items.filter(i => typeof i === 'function').map(f => (f as () => Question)()).filter(q => q.key === 'deck4B:speedzone')
+    expect(gen).toHaveLength(1)
+    expect(gen[0].visual?.type).toBe('speedzone')
+    expect(gen[0].lesson).toBe('speed')
+  })
+})

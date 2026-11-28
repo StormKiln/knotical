@@ -1,11 +1,13 @@
 import type { Section } from './types'
 import { meta } from './meta'
-import { ACTS, GIVE_WAY, LIGHT_TERMS, READING_LIGHTS, RULE_TERMS, VESSEL_TERMS, WEATHER_HAZARDS, WIND_WORDS } from './terms'
+import { ACTS, GIVE_WAY, LIGHT_TERMS, READING_LIGHTS, RULE_TERMS, SPEED_TERMS, VESSEL_TERMS, WEATHER_HAZARDS, WIND_WORDS } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { LightsExplorer, NightIdDrill, RowTrainer, SetYourLights, SoundSignals } from '../components/widgets/Rules'
 import { BalloonPuzzle } from '../components/widgets/Fleet'
 import { WindScale, windCategory } from '../components/widgets/Safety'
 import { CapacityPlateFigure } from '../visuals/CapacityPlate'
+import { SpeedZone } from '../visuals/SpeedZone'
+import { SHORE_KMH, SHORE_M, SHORE_RULE_WATERS, WATERS, shoreLegal, shoreVerdict } from '../visuals/speedRule'
 import { labelLights, labelPlate } from '../quiz/labels'
 import { fill, glossary, list, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
 import { coin, pick, sample } from '../lib/random'
@@ -301,6 +303,14 @@ export const rules: Section = {
 
 /* ============ 9. Canadian regulations ============ */
 
+/** The speed-zone picture question (#197): a boat some metres off an Ontario shore at some speed. Is it legal? */
+const speedZoneQ = (): Question => {
+  const [dist, kmh] = pick([[20, 15], [12, 25], [25, 8], [15, 10], [45, 25], [60, 20], [28, 12], [8, 6]] as const)
+  const legal = shoreLegal('lake', dist, kmh)
+  return { ...tf(`This motorboat is ${dist} m off the shore of an Ontario lake, doing ${kmh} km/h, with no other limit posted. Is that within the shoreline speed rule?`, legal, shoreVerdict('lake', dist, kmh), { type: 'speedzone', dist, kmh }), key: 'deck4B:speedzone' }
+}
+
+
 
 
 export const regs: Section = {
@@ -348,6 +358,44 @@ export const regs: Section = {
         </>
       ),
     },
+    {
+      id: 'speed',
+      title: 'Speed limits and your wake',
+      body: (
+        <>
+          <p>
+            Rule 6 of the Collision Regulations says you must always go at a <strong>safe speed</strong>. On top of that, the <strong>Vessel Operation Restriction Regulations</strong> (VORR) and local rules restrict boats on particular waters in three ways:
+          </p>
+          <Legend
+            items={[
+              ['Prohibited vessel types', SPEED_TERMS.find(([t]) => t === 'Prohibited vessel types')![1]],
+              ['Speed limits', 'Standardized limits on particular waters, posted in km/h, plus the shoreline limit below.'],
+              ['Engine power limits', SPEED_TERMS.find(([t]) => t === 'Engine power limits')![1]],
+            ]}
+          />
+          <Callout tone="exam" title="The regulation’s name">
+            <p>Your 2014 slides call them the <strong>Boating Restriction Regulations</strong>. Those were replaced by the <strong>Vessel Operation Restriction Regulations</strong> in 2008. Either name should be understood, but the current one is the VORR.</p>
+          </Callout>
+          <h3>{SHORE_KMH} km/h within {SHORE_M} m of shore</h3>
+          <p>
+            The rule you’ll meet most around Ottawa: a power-driven or electric boat may not go faster than <strong>{SHORE_KMH} km/h within {SHORE_M} m of shore</strong>. It isn’t Canada-wide (Quebec isn’t on the list). It applies in:
+          </p>
+          <ul>
+            {SHORE_RULE_WATERS.map(w => (
+              <li key={w}>{w}</li>
+            ))}
+          </ul>
+          <p>
+            It <strong>doesn’t apply</strong> when towing a water-skier on a course straight out from shore, in <strong>rivers under 100 m wide</strong>, <strong>canals</strong> and <strong>buoyed channels</strong>, or where another speed limit is posted. Canals and narrow rivers usually have their own posted limits instead: on the Rideau Canal, Parks Canada posts the limits. A speed limit is shown on a sign or on a white <strong>control buoy</strong> with an orange circle and the limit in km/h.
+          </p>
+          <SpeedZone />
+          <h3>Your wake</h3>
+          <p>
+            You are <strong>responsible for your wake</strong> and any damage or injury it causes. Operating without due care and attention, or without reasonable consideration for others, is an offence under the Small Vessel Regulations. Slow down <strong>early</strong> near docks, marinas, swimmers, paddlers, anchored boats and shorelines: the waves you made a minute ago are still travelling. And slower isn’t always smaller: a powerboat pushing along just below planing speed, bow up, can throw a bigger wake than one on the plane.
+          </p>
+        </>
+      ),
+    },
   ],
   bank: {
     items: [
@@ -364,6 +412,28 @@ export const regs: Section = {
         mc('Where must the licence number be displayed?', 'Both sides of the bow, above the waterline', ['On the transom, under the boat’s name', 'Both sides of the stern, above the waterline', 'On the cabin top, readable from the air'], 'On both sides of the bow, as far forward as practical, above the waterline and where it can easily be seen.'),
         fill('Where on the boat must the licence number be displayed?', ['both sides of the bow', 'on both sides of the bow', 'both sides of the bow above the waterline', 'on both sides of the bow above the waterline', 'bow', 'on the bow', 'each side of the bow', 'either side of the bow'], 'On both sides of the bow, as far forward as practical, above the waterline, in block characters at least 7.5 cm high that contrast with the hull.', 'Where'),
         tf('A sailboat over 6 m with no engine will never need a pleasure craft licence.', false, 'Amendments to the Small Vessel Regulations (SOR/2025-272) require a licence for wind-powered pleasure craft over 6 m from 31 December 2027, whatever their engine power.'),
+      ]),
+      // Section IV Part B slides 9–10 (#197); the deck's "Boating Restriction Regulations" name is #194 item B5
+      ...inLesson('speed', [
+        speedZoneQ,
+        ...glossary(SPEED_TERMS, { noun: 'rule', fillable: false, groups: [['Shoreline speed limit', 'Exceptions to the shoreline limit']] }),
+        { ...num('In Ontario, what is the maximum speed within 30 m of shore (no other limit posted)?', SHORE_KMH, 'km/h', `${SHORE_KMH} km/h for power-driven and electric boats, under the Vessel Operation Restriction Regulations.`, 0), key: 'deck4B:shore-kmh' },
+        { ...num('The 10 km/h shoreline speed limit applies within how many metres of shore?', SHORE_M, 'm', `Within ${SHORE_M} m of shore, in all waters of Ontario, Manitoba, Saskatchewan and Alberta, rivers and lakes in BC and Nova Scotia, and other listed waters.`, 0), key: 'deck4B:shore-m' },
+        { ...tf('The 10 km/h within 30 m of shore rule applies in a canal.', false, `False. ${WATERS.canal.why}`), key: 'deck4B:canal' },
+        tf('Towing a water-skier on a course straight out from shore is an exception to the shoreline speed limit.', true, `True. ${WATERS.ski.why}`),
+        tf('The 10 km/h within 30 m of shore rule applies everywhere in Canada.', false, 'False. It applies in all waters of Ontario, Manitoba, Saskatchewan and Alberta, rivers and lakes in British Columbia and Nova Scotia, and other listed waters. Quebec isn’t on the list.'),
+        mc('In which province does the 10 km/h within 30 m of shore rule apply to all waters?', 'Ontario', ['Quebec', 'New Brunswick', 'Newfoundland and Labrador'], 'Ontario, along with Manitoba, Saskatchewan and Alberta. In British Columbia and Nova Scotia it covers rivers and lakes.'),
+        { ...mc('Your wake rocks a moored boat against the dock and damages it. Who is responsible?', 'You, the operator', ['The owner of the moored boat', 'The marina', 'Nobody: wakes are a normal hazard'], 'You are responsible for your wake and any damage or injury it causes. Operating without due care or reasonable consideration for others is an offence under the Small Vessel Regulations.'), key: 'deck4B:wake' },
+        tf('Slowing down from planing to just below planing speed always makes your wake smaller.', false, 'False. A boat pushing along just below planing speed, bow up, can throw a bigger wake than one on the plane. Slow right down, early.'),
+        list('Name the 3 kinds of restriction the Vessel Operation Restriction Regulations can set on particular waters.', [
+          ['Prohibited vessel types', 'prohibited vessels', 'prohibited vessel type', 'vessel types', 'types of vessel', 'banned vessel types', 'no motorboats', 'no motor zones', 'no power driven vessels', 'vessel prohibitions', 'prohibited types of vessels'],
+          ['Speed limits', 'speed limit', 'standardized speed limits', 'speed restrictions', 'speed', 'maximum speed'],
+          ['Engine power limits', 'maximum engine power', 'engine power', 'horsepower limits', 'horsepower', 'power limits', 'maximum power', 'engine power restrictions', 'horsepower restrictions', 'engine size limits', 'max engine power'],
+        ], 'Prohibited vessel types, standardized speed limits and maximum engine power, on particular waters (Section IV slide 10).', { noun: 'restriction', key: 'deck4B:vorr-three' }),
+        {
+          ...fill('Which regulations set speed limits, prohibited vessel types and engine power limits on particular Canadian waters?', ['vessel operation restriction regulations', 'vessel operation restriction regulation', 'vorr', 'the vorr', 'boating restriction regulations', 'boating restriction regulation'], 'The Vessel Operation Restriction Regulations (VORR). Your 2014 slides use the older name, the Boating Restriction Regulations, which the VORR replaced in 2008; both are accepted here.', 'Name the regulations'),
+          key: 'deck4B:vorr-name',
+        },
       ]),
       ...inLesson('acts', [
         ...glossary(ACTS, { noun: 'act or regulation', fillable: false }),

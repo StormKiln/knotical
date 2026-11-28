@@ -213,7 +213,7 @@ export const ACTS: [string, string][] = [
   ['Canada Shipping Act, 2001', 'The main federal law for shipping and boating, under which most boating regulations are made. Includes the duty to help people in danger.'],
   ['Small Vessel Regulations', 'Safety equipment, construction standards, capacity plates, licensing and safe operation of small boats.'],
   ['Collision Regulations', 'The rules of the road: lights, sound signals, and who gives way.'],
-  ['Vessel Operation Restriction Regulations', 'Local restrictions on specific waters, such as speed limits, no-motor zones and rules on towing.'],
+  ['Vessel Operation Restriction Regulations', 'Local restrictions on specific waters, such as speed limits, no-motor zones and rules on towing, including 10 km/h within 30 m of shore in many provinces. They replaced the Boating Restriction Regulations in 2008.'],
   ['Competency of Operators of Pleasure Craft Regulations', 'Proof of competency (such as the PCOC) and age and horsepower limits for operators.'],
   ['Contraventions Act', 'Lets officers issue tickets with fines for many regulatory offences instead of going to court.'],
   ['Criminal Code of Canada', 'Serious offences such as impaired or dangerous operation, and failing to stop and help at an accident.'],
@@ -227,6 +227,15 @@ export const VESSEL_TERMS: [string, string][] = [
   ['Capacity plate', 'A label on boats up to 6 m designed for a motor, showing the recommended maximum load, number of people and engine power.'],
   ['Compliance notice', 'A builder’s label stating that the boat met Canadian construction standards when built.'],
   ['Recommended safe limit of engine power', 'The largest engine the boat is designed to carry safely.'],
+]
+
+/** sectionsC lesson “speed” (Section IV Part B slide 10, #197). Figures pinned by speedRule.test.ts against src/visuals/speedRule.ts. */
+export const SPEED_TERMS: [string, string][] = [
+  ['Shoreline speed limit', '10 km/h within 30 m of shore for power-driven and electric boats: in all waters of Ontario, Manitoba, Saskatchewan and Alberta, rivers and lakes in British Columbia and Nova Scotia, and other listed waters.'],
+  ['Exceptions to the shoreline limit', 'Towing a water-skier on a course straight out from shore; rivers under 100 m wide, canals and buoyed channels; and waters with another posted speed limit.'],
+  ['Prohibited vessel types', 'Waters where some kinds of boat are banned outright, such as no motorboats or no power-driven vessels at all.'],
+  ['Engine power limits', 'Waters where engines over a set power (in kW or hp) are not allowed.'],
+  ['Your wake', 'The waves your boat makes. You are responsible for any damage or injury they cause; slow down early near docks, swimmers, paddlers, anchored boats and shorelines.'],
 ]
 
 /** sectionsC lesson “arcs” */

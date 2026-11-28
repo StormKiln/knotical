@@ -91,6 +91,8 @@ export type VisualSpec =
   | { type: 'turn'; heading: number; up: boolean }
   /** a compass rose with the wind blowing in from `from` */
   | { type: 'windfrom'; from: number }
+  /** a motorboat `dist` metres off an Ontario shore at `kmh` (the shoreline speed rule, #197) */
+  | { type: 'speedzone'; dist: number; kmh: number }
 
 /** A small harbour-entrance chart for the preferred-channel question: drawn returning from sea (bottom to top). */
 export interface ChannelSpec {

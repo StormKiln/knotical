@@ -18,6 +18,7 @@ import { BurningItem, FireTriangle, GasCutaway, RefuelScene } from './Fire'
 import { LatScaleReading } from './ChartPieces'
 import { LuffSection } from './LuffSection'
 import { TurnView, WindFromView } from './WindFigures'
+import { SpeedZoneQuizView } from './SpeedZone'
 
 export function PosView({ heading, size = 240 }: { heading: number; size?: number }) {
   return (
@@ -82,5 +83,7 @@ export function Visual({ spec }: { spec: VisualSpec }) {
       return <TurnView heading={spec.heading} up={spec.up} />
     case 'windfrom':
       return <WindFromView from={spec.from} />
+    case 'speedzone':
+      return <SpeedZoneQuizView dist={spec.dist} kmh={spec.kmh} />
   }
 }

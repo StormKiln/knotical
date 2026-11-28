@@ -30,7 +30,9 @@ export function RowView({ scenario, animate = true, avoid, label }: { scenario: 
     return () => cancelAnimationFrame(raf)
   }, [avoid, reduce, steps])
 
-  const aria = label ?? (avoid ? `Two boats seen from above, showing the avoiding action: ${avoid.movers.length > 1 ? 'both boats alter course to starboard' : `Boat ${avoid.movers[0]} alters course and keeps clear while the other holds its course`}` : 'Two boats converging, seen from above')
+  const base = avoid ? `Two boats seen from above, showing the avoiding action: ${avoid.movers.length > 1 ? 'both boats alter course to starboard' : `Boat ${avoid.movers[0]} alters course and keeps clear while the other holds its course`}` : 'Two boats converging, seen from above'
+  const extra = [scenario.you && `You are at the helm of Boat ${scenario.you}`, scenario.unsure && `you can’t see which tack Boat ${scenario.unsure} is on`].filter(Boolean).join('; ')
+  const aria = label ?? (extra ? `${base}. ${extra[0].toUpperCase()}${extra.slice(1)}.` : base)
   return (
     <svg viewBox="0 0 400 310" className="row-view" role="img" aria-label={aria}>
       <rect width="400" height="310" rx="12" fill="#cfe6f3" />
@@ -62,18 +64,32 @@ export function RowView({ scenario, animate = true, avoid, label }: { scenario: 
         const dx = Math.sin(r) * 34
         const dy = -Math.cos(r) * 34
         const p = avoid?.tracks[b.label]?.[Math.min(frame, steps - 1)] ?? b
+        const unsure = scenario.unsure === b.label
         return (
           <g key={b.label}>
+            {scenario.you === b.label && (
+              <g className="row-you">
+                <circle cx={b.x} cy={b.y} r="40" fill="none" stroke="#b0157a" strokeWidth="2.5" />
+                <text x={b.x} y={b.y + 56} textAnchor="middle" fontSize="14" fontWeight="700" fill="#b0157a" fontFamily="IBM Plex Sans Condensed">
+                  You
+                </text>
+              </g>
+            )}
+            {unsure && (
+              <text x={b.x + 30} y={b.y - 22} fontSize="22" fontWeight="700" fill="#d2232a" fontFamily="IBM Plex Sans Condensed">
+                ?
+              </text>
+            )}
             <line x1={b.x} y1={b.y} x2={b.x + dx * 3.2} y2={b.y + dy * 3.2} stroke="#0f3a5c" strokeDasharray="2 6" strokeWidth="2" strokeLinecap="round" opacity={avoid ? 0.3 : 0.55} />
             {avoid ? (
-              <TopBoat x={p.x} y={p.y} heading={p.heading} type={b.type} label={b.label} scale={1.15} hull={b.type === 'power' ? '#fdf1d8' : '#ffffff'} />
+              <TopBoat x={p.x} y={p.y} heading={p.heading} type={b.type} showSails={!unsure} label={b.label} scale={1.15} hull={b.type === 'power' ? '#fdf1d8' : '#ffffff'} />
             ) : (
               <motion.g
                 initial={{ x: 0, y: 0 }}
-                animate={animate && !reduce ? { x: [0, dx], y: [0, dy] } : { x: 0, y: 0 }}
+                animate={animate && !reduce && !scenario.you ? { x: [0, dx], y: [0, dy] } : { x: 0, y: 0 }}
                 transition={{ duration: 3.2, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' }}
               >
-                <TopBoat x={b.x} y={b.y} heading={b.heading} type={b.type} label={b.label} scale={1.15} hull={b.type === 'power' ? '#fdf1d8' : '#ffffff'} />
+                <TopBoat x={b.x} y={b.y} heading={b.heading} type={b.type} showSails={!unsure} label={b.label} scale={1.15} hull={b.type === 'power' ? '#fdf1d8' : '#ffffff'} />
               </motion.g>
             )}
           </g>

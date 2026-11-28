@@ -180,3 +180,41 @@ export const DECK4B_CASES: RowCase[] = [
     explain: 'Both have the wind over their starboard side, so they are on the same tack. B is further upwind, so B is the windward boat and keeps clear of A, the leeward boat (Rule 12(a)(ii)). B alters course early and passes astern of A.',
   },
 ]
+
+/* ---------- Section IV Part B deck, slides 14–16: "you are at the helm", another boat on a steady bearing ---------- */
+
+export interface HelmCase {
+  id: string
+  source: string
+  scenario: RowScenario
+  /** what you do */
+  answer: 'give way' | 'stand on'
+}
+
+/**
+ * Both boats are placed the same distance from the point where their courses meet, so at equal speeds they get there
+ * together: the bearing between them stays steady (Rule 7), as the slides say. You are Boat A.
+ */
+export const HELM_CASES: HelmCase[] = [
+  {
+    // slide 14: same tack (starboard), you to windward of the other boat
+    id: 'deck4B:helm-windward',
+    source: 'Course slide 14',
+    scenario: { boats: [boat('sail', 225, 120, 'A'), boat('sail', 300, 120, 'B')], you: 'A' },
+    answer: 'give way',
+  },
+  {
+    // slide 15: you on starboard tack, the other boat on port tack
+    id: 'deck4B:helm-starboard',
+    source: 'Course slide 15',
+    scenario: { boats: [boat('sail', 300, 120, 'A'), boat('sail', 60, 120, 'B')], you: 'A' },
+    answer: 'stand on',
+  },
+  {
+    // slide 16: you on port tack, the other boat to windward running before the wind, its tack unclear
+    id: 'deck4B:helm-unsure',
+    source: 'Course slide 16',
+    scenario: { boats: [boat('sail', 60, 120, 'A'), boat('sail', 185, 120, 'B')], you: 'A', unsure: 'B' },
+    answer: 'give way',
+  },
+]

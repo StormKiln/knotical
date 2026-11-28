@@ -9,6 +9,7 @@ import { DOCK_LINES } from '../visuals/DockLines'
 import { KNOTS } from '../components/widgets/Seamanship'
 import type { BuoyKind, ChartSym, VisualSpec } from '../visuals/spec'
 import { cardId } from '../quiz/itemId'
+import { CLOUDS } from '../content/clouds'
 import { shuffle } from '../lib/random'
 
 /**
@@ -78,6 +79,8 @@ const SOURCES: Record<string, () => Card[]> = {
   regs: () => [...pairs('regs', T.VESSEL_TERMS), ...pairs('regs', T.REG_TERMS, { lesson: 'registration' }), ...pairs('regs', T.ACTS, { termLabel: 'Act or regulation' }), ...pairs('regs', T.SPEED_TERMS, { lesson: 'speed', termLabel: 'Restriction' })],
   weather: () => [
     ...pairs('weather', T.WIND_WORDS, { lesson: 'wind', termLabel: 'Forecast words' }),
+    // each cloud card shows its close-up from the cloud atlas (#212)
+    ...CLOUDS.map((c): Card => ({ id: cardId('weather', c.name), sec: 'weather', lesson: 'clouds', term: c.name, meaning: c.def, picture: { type: 'visual', spec: { type: 'cloud', cloud: c.id } }, ask: 'Which cloud is this?', termLabel: 'Cloud' })),
     // the hazard table's rows (its fog row points to the fog lesson, whose Fog card has the same history id): how you identify it on the back, then its warning time and what to do
     ...T.WEATHER_HAZARDS.filter(h => h.hazard !== 'Fog').map((h): Card => ({ id: cardId('weather', h.hazard), sec: 'weather', lesson: 'local', term: h.hazard, meaning: h.signs, more: `Warning time: ${h.warning}. ${h.action}`, termLabel: 'Local hazard', meaningLabel: 'Identified by' })),
     ...pairs('weather', T.FOG_TERMS, { lesson: 'fog', termLabel: 'Fog term' }),

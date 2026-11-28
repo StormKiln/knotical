@@ -32,5 +32,10 @@ export const FurlExplainer = deferred(() => import('./FurlReef').then(m => ({ de
 export const JiffyReef = deferred(() => import('./FurlReef').then(m => ({ default: m.JiffyReef })), 820, 'the jiffy reef step-through')
 export const HeadsailWind = deferred(() => import('./FurlReef').then(m => ({ default: m.HeadsailWind })), 760, 'the headsail and wind explainer')
 
+/* cloud atlas and cumulus life cycle (#212) */
+export const CloudExplorer = deferred(() => import('./CloudAtlas').then(m => ({ default: m.CloudExplorer })), 900, 'the cloud atlas')
+export const CumulusLifeCycle = deferred(() => import('./CloudAtlas').then(m => ({ default: m.CumulusLifeCycle })), 640, 'the cumulus life cycle')
+/* thunderstorm / squall-line approach (#214) */
+export const SquallApproach = deferred(() => import('./Squall'), 900, 'the thunderstorm approach explainer')
 /* fog formation (#215) */
 export const FogFormation = deferred(() => import('./Fog'), 820, 'the fog formation explainer')

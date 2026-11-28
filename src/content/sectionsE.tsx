@@ -6,9 +6,12 @@ import { DOCK_LINES } from '../visuals/DockLines'
 import { fill, mc, multiFrom, num, tf } from '../quiz/helpers'
 import { between, pick, sample } from '../lib/random'
 import type { Question } from '../quiz/types'
-import { fmt } from '../visuals/tides'
+import { CURRENT_TABLE, fmt, TIDE_TABLE, toMin } from '../visuals/tides'
 
 /* ============ 15. Tides & currents ============ */
+
+/** accept both “0715” and “715” */
+const hhmm = (m: number) => [fmt(m), String(+fmt(m))]
 
 const depthQ = (): Question => {
   const c = between(2, 15)
@@ -18,13 +21,96 @@ const depthQ = (): Question => {
 
 const dstQ = (): Question => {
   const m = between(0, 22) * 60 + between(0, 59)
-  return fill(`A tide table printed in standard time gives ${fmt(m)}. What is that in daylight saving time? (24-hour, e.g. 1509)`, [fmt(m + 60)], `Add one hour: ${fmt(m)} + 1 h = ${fmt(m + 60)}.`, 'HHMM')
+  return fill(`A tide table printed in standard time gives ${fmt(m)}. What is that in daylight saving time? (24-hour, e.g. 1509)`, hhmm(m + 60), `Tables are printed in standard time; in summer add one hour: ${fmt(m)} + 1 h = ${fmt(m + 60)}.`, 'HHMM')
 }
 
+/** Daylight slack waters at Strong Water Pass in the handout’s table, PST. */
+const DAY_SLACKS: [number, string][] = [
+  [20, '0905'],
+  [20, '1552'],
+  [5, '0917'],
+  [5, '1545'],
+]
+
 const slackQ = (): Question => {
-  const slack = pick([10 * 60 + 5, 16 * 60 + 52])
+  const [day, t] = pick(DAY_SLACKS)
+  const pst = toMin(t)
+  const slack = pst + 60
   const early = Math.random() < 0.5
-  return fill(`Slack water at the pass is at ${fmt(slack)} DST. Using the course rule (start up to 30 minutes before slack and no later than 15 minutes after), what is the ${early ? 'earliest' : 'latest'} time to start through?`, [fmt(slack + (early ? -30 : 15))], `${early ? 'Earliest' : 'Latest'}: ${fmt(slack)} ${early ? '− 30 min' : '+ 15 min'} = ${fmt(slack + (early ? -30 : 15))}.`, 'HHMM')
+  const ans = slack + (early ? -30 : 15)
+  const given = Math.random() < 0.5
+  const intro = given ? `The Strong Water Pass table shows a turn (slack water) at ${t} PST on ${day} July.` : `Slack water at Strong Water Pass on ${day} July is at ${fmt(slack)} DST.`
+  return fill(
+    `${intro} Using the course rule (start up to 30 minutes before slack and no later than 15 minutes after), what is the ${early ? 'earliest' : 'latest'} time (DST) to start through?`,
+    hhmm(ans),
+    `${given ? `${t} PST + 1 h = ${fmt(slack)} DST. ` : ''}${early ? 'Earliest' : 'Latest'}: ${fmt(slack)} ${early ? '− 30 min' : '+ 15 min'} = ${fmt(ans)} DST.`,
+    'HHMM',
+  )
+}
+
+const tideTableQ = (): Question => {
+  const day = pick([14, 29] as const)
+  const e = pick(TIDE_TABLE[day])
+  const dst = toMin(e.t) + 60
+  if (Math.random() < 0.5) {
+    return fill(`Using the Point Perfection table, what time (DST) is the ${e.when} on ${day} July 2021?`, hhmm(dst), `The table gives ${e.t} PST; add an hour for daylight saving time: ${fmt(dst)} DST.`, 'HHMM')
+  }
+  return num(`Using the Point Perfection table (feet column), what is the height of the ${e.when} on ${day} July 2021?`, e.h, 'ft', `${e.h} ft above chart datum at ${e.t} PST (${fmt(dst)} DST).`, 0.05)
+}
+
+const tideDepthQ = (): Question => {
+  const day = pick([14, 29] as const)
+  const e = pick(TIDE_TABLE[day])
+  const c = between(4, 14)
+  const d = +(c + e.h).toFixed(1)
+  return num(`On ${day} July 2021 the charted depth where you are is ${c} ft. Using the Point Perfection table, how deep is the water at the ${e.when} (${fmt(toMin(e.t) + 60)} DST)?`, d, 'ft', `Charted depth + tide height = ${c} + ${e.h} = ${d} ft.`, 0.05)
+}
+
+const riseQ = (): Question => {
+  const day = pick([14, 29] as const)
+  const [, , low, high] = TIDE_TABLE[day]
+  const r = +(high.h - low.h).toFixed(1)
+  return num(`You anchor at the afternoon low on ${day} July 2021 (${fmt(toMin(low.t) + 60)} DST). Using the Point Perfection table, how much will the water rise by the evening high?`, r, 'ft', `Evening high ${high.h} ft − afternoon low ${low.h} ft = ${r} ft more water by ${fmt(toMin(high.t) + 60)} DST.`, 0.05)
+}
+
+const currentRateQ = (): Question => {
+  const day = pick([5, 20] as const)
+  const m = pick(CURRENT_TABLE[day].max)
+  const flood = m.rate > 0
+  const kn = Math.abs(m.rate).toFixed(1)
+  return mc(
+    `The Strong Water Pass table for ${day} July shows ${m.rate > 0 ? '+' : '−'}${kn} at ${m.t} PST. What is the current doing then?`,
+    `${flood ? 'Flooding' : 'Ebbing'} at its maximum, ${kn} knots, setting ${flood ? '090' : '270'}° true`,
+    [`${flood ? 'Ebbing' : 'Flooding'} at its maximum, ${kn} knots, setting ${flood ? '270' : '090'}° true`, `${flood ? 'Flooding' : 'Ebbing'} at ${kn} knots, setting ${flood ? '270' : '090'}° true`, 'Slack water, turning'],
+    `In the table “+” is flood (090° true) and “−” is ebb (270° true). The figure is the maximum rate in knots, reached at ${m.t} PST (${fmt(toMin(m.t) + 60)} DST${toMin(m.t) + 60 >= 1440 ? ' the next day' : ''}).`,
+  )
+}
+
+const phaseQ = (): Question => {
+  const day = pick([5, 20] as const)
+  const { turns, max } = CURRENT_TABLE[day]
+  // segments slack→max (speeding up) and max→slack (slowing), within the day
+  const segs: [number, number, number, boolean][] = []
+  for (let i = 0; i < turns.length; i++) {
+    const mx = max[i]
+    if (!mx) break
+    const s = toMin(turns[i])
+    const p = toMin(mx.t)
+    if (p < s || p + 60 >= 1440) continue
+    segs.push([s, p, mx.rate, true])
+    if (turns[i + 1] && toMin(turns[i + 1]) + 60 < 1440) segs.push([p, toMin(turns[i + 1]), mx.rate, false])
+  }
+  const [a, b, rate, up] = pick(segs)
+  const t = a + 20 + Math.floor(Math.random() * Math.max(1, b - a - 40))
+  const flood = rate > 0
+  const right = `${flood ? 'Flood' : 'Ebb'}, ${up ? 'speeding up' : 'slowing down'}`
+  const all = ['Flood, speeding up', 'Flood, slowing down', 'Ebb, speeding up', 'Ebb, slowing down']
+  return mc(
+    `Strong Water Pass, ${day} July 2021, ${fmt(t + 60)} DST. Is the current flooding or ebbing, and is it speeding up or slowing down?`,
+    right,
+    all.filter(x => x !== right),
+    `${fmt(t + 60)} DST is ${fmt(t)} PST, between the ${up ? 'turn' : 'maximum'} at ${fmt(a)} and the ${up ? 'maximum' : 'turn'} at ${fmt(b)} PST. The maximum there is ${rate > 0 ? '+' : '−'}${Math.abs(rate).toFixed(1)} kn, so it’s ${flood ? 'flood' : 'ebb'}, ${up ? 'building from slack towards the maximum' : 'easing from the maximum towards slack'}.`,
+  )
 }
 
 export const tides: Section = {
@@ -45,9 +131,9 @@ export const tides: Section = {
               <strong>Actual depth = charted depth + height of tide.</strong> Chart shows 11 ft and the tide is 9.2 ft? You have 20.2 ft of water.
             </p>
           </Callout>
-          <p>Tables are printed in <strong>standard time</strong>. In summer, add one hour for daylight saving time. Scrub along the curve below: it’s the handout’s Point Perfection table for 14 July 2021, plotted in feet (the curve between highs and lows is a smooth approximation).</p>
+          <p>Tables are printed in <strong>standard time</strong>. In summer, add one hour for daylight saving time; in winter (like the handout’s February Arran Rapids example) use the times as printed. Scrub along the curve below: it’s the handout’s Point Perfection table for 14 July 2021, plotted in feet (the curve between highs and lows is a smooth approximation).</p>
           <Callout tone="exam" title="Use the feet column">
-            <p>The handout’s practice table prints metres and feet side by side, but they don’t agree (3.1 m is not 9.2 ft, and 1.1 m is not 4.9 ft). The handout’s worked answers use feet, so this guide does too.</p>
+            <p>The handout’s practice table prints metres and feet side by side, but on 14 July they don’t agree (3.1 m is about 10.2 ft, not 9.2 ft; 3.7 m is about 12.1 ft, not 11.5 ft; 1.1 m is about 3.6 ft, not 4.9 ft). The 29 July columns do match. The handout’s worked answers use feet, so this guide does too.</p>
           </Callout>
           <TideExplorer />
           <Legend
@@ -57,6 +143,10 @@ export const tides: Section = {
               ['Range', 'The difference between a high and a low. On 14 July: 15.1 − 4.9 = 10.2 ft. That’s how much more water you’ll have by the evening high if you anchor at the afternoon low.'],
             ]}
           />
+          <p>
+            <strong>The handout’s anchoring example (14 July):</strong> anchor where the chart shows 10 ft at about 1400 PST (1500 DST) and you’re in 10 + 4.9 = 14.9 ft. By the evening high at 2127 PST (2227 DST) you’re in 10 + 15.1 = 25.1 ft. Staying overnight, you’d have 10 + 9.2 = 19.2 ft at the next low and 10 + 11.5 = 21.5 ft at the next high. (The handout’s working for that last figure says “10′ + 9.2′”, a typo; 21.5 ft is right.) Knowing the full range tells you whether you’ll stay afloat and whether you’ve let out enough rode.
+          </p>
+          <p>The table also prints 29 July: low 0350 (8.2 ft), high 0851 (11.2 ft), low 1452 (6.2 ft), high 2147 (14.8 ft), all PST. Practise on both days.</p>
         </>
       ),
     },
@@ -73,32 +163,43 @@ export const tides: Section = {
               ['Slack water (turn)', 'The moment the current stops and reverses. The safe time to go through a narrow pass.'],
             ]}
           />
-          <p>This is the handout’s Strong Water Pass table for 20 July 2021. The current builds from slack to a maximum, then slows back to slack, then turns the other way.</p>
+          <p>This is the handout’s Strong Water Pass table for 20 July 2021. The current builds from slack to a maximum, then slows back to slack, then turns the other way. Flood sets 090° true and ebb 270° true.</p>
           <CurrentExplorer />
           <Callout tone="exam" title="Worked answers from the handout">
-            <p>Maximum current on 20 July: 0619 PST, so <strong>0719 DST</strong>, +8.0 knots flood. Daylight slack water: <strong>1005</strong> and <strong>1652 DST</strong>. Start through between 30 minutes before and 15 minutes after each.</p>
+            <p>Maximum current on 20 July: 0619 PST, so <strong>0719 DST</strong>, +8.0 knots flood. Daylight slack water: <strong>1005</strong> and <strong>1652 DST</strong> (the 0347 and 2147 PST turns fall in the dark). Start through between 30 minutes before and 15 minutes after each.</p>
           </Callout>
+          <Callout tone="note" title="Handout typos">
+            <p>The handout’s notes say “between 1242 and 1552 PST the flood current is slowing”; it’s the <em>ebb</em> that is slowing then, as its next words say. Its Arran Rapids example is labelled Monday 1 February 2023, but the table shown is the 2021 table (1 February 2021 was the Monday).</p>
+          </Callout>
+          <p>The same table prints 5 July: turns at 0350, 0917, 1545 and 2131 PST, with maximums of +7.1 kn at 0623, −6.3 kn at 1217, +3.6 kn at 1859 and −5.7 kn at 2355.</p>
         </>
       ),
     },
   ],
   bank: {
     items: [
-      ...Array.from({ length: 4 }, () => depthQ),
-      ...Array.from({ length: 3 }, () => dstQ),
+      ...Array.from({ length: 3 }, () => depthQ),
+      ...Array.from({ length: 2 }, () => dstQ),
       ...Array.from({ length: 2 }, () => slackQ),
+      ...Array.from({ length: 2 }, () => tideTableQ),
+      tideDepthQ,
+      riseQ,
+      currentRateQ,
+      ...Array.from({ length: 2 }, () => phaseQ),
       fill('Using the Point Perfection table, what time (DST) is the lowest tide on 14 July 2021?', ['1509'], 'The low is at 1409 PST; add an hour for DST: 1509.', 'HHMM'),
       num('Using the Point Perfection table, what is the height of the lowest tide on 14 July 2021?', 4.9, 'ft', '4.9 ft above chart datum, the figure the answer key uses. (The practice table prints 1.1 m beside it, but its metre and foot columns don’t actually match.)'),
       num('At the 14 July low tide, the charted depth at your spot is 6 ft. How deep is the water?', 10.9, 'ft', '6.0 + 4.9 = 10.9 ft.'),
       num('What is the largest range between high and low tide on 14 July at Point Perfection?', 10.2, 'ft', '15.1 − 4.9 = 10.2 ft.'),
       fill('Using the Strong Water Pass table, what time (DST) is the maximum current on 20 July 2021?', ['0719', '719'], '0619 PST + 1 h = 0719 DST, +8.0 knots flood.', 'HHMM'),
-      mc('In a current table, what does a “+” rate mean?', 'Flood current', ['Ebb current', 'Slack water', 'A rising barometer']),
-      mc('What is slack water?', 'When the current turns and there’s no horizontal movement', ['The highest tide of the month', 'Water too shallow to sail', 'Calm weather']),
-      mc('Who publishes Canadian tide and current tables?', 'Fisheries and Oceans Canada', ['Environment Canada', 'Transport Canada', 'Sail Canada']),
-      mc('Tide tables are usually printed in…', 'Standard time; add one hour in summer', ['Daylight time; subtract one hour in winter', 'UTC only', 'Whatever time zone you are in']),
-      mc('Tide heights in the table are measured from…', 'Chart datum', ['Mean sea level', 'The top of the dock', 'The previous high tide']),
+      num('You anchor at about 1400 PST on 14 July where the chart shows 10 ft. Using the Point Perfection table, how deep will the water be at the evening high (2127 PST)?', 25.1, 'ft', 'The handout’s anchoring example: 10 ft charted + 15.1 ft tide = 25.1 ft at 2227 DST.'),
+      fill('The Arran Rapids current table (in standard time) shows maximum flood at 0332 on 1 February. What time is that on your watch that day? (24-hour)', ['0332', '332'], 'Daylight saving time isn’t in effect in February, so the standard time in the table is the clock time: 0332.', 'HHMM'),
+      mc('In a current table, what does a “+” rate mean?', 'Flood current', ['Ebb current', 'Slack water', 'A rising barometer'], '“+” is flood and “−” is ebb. At Strong Water Pass the flood sets 090° true and the ebb 270° true.'),
+      mc('What is slack water?', 'When the current turns and there’s no horizontal movement', ['The highest tide of the month', 'Water too shallow to sail', 'Calm weather'], 'Slack water (“turn”, or “renverse” in the French column) is when the current stops before reversing.'),
+      mc('Who publishes Canadian tide and current tables?', 'Fisheries and Oceans Canada', ['Environment Canada', 'Transport Canada', 'Sail Canada'], 'Fisheries and Oceans Canada (through the Canadian Hydrographic Service) publishes them.'),
+      mc('Tide tables are usually printed in…', 'Standard time; add one hour in summer', ['Daylight time; subtract one hour in winter', 'UTC only', 'Whatever time zone you are in'], 'The handout’s tables are in Pacific Standard Time (UTC−8); in summer, add one hour for daylight saving time.'),
+      mc('Tide heights in the table are measured from…', 'Chart datum', ['Mean sea level', 'The top of the dock', 'The previous high tide'], 'Tide heights are heights above chart datum, the same level charted depths are measured down from, so you can simply add them.'),
       tf('An ebb current flows towards the shore as the tide rises.', false, 'That’s a flood current. Ebb flows away from shore as the tide falls.'),
-      { kind: 'match', prompt: 'Match the term to its meaning.', pairs: [['Flood', 'Rising tide, water towards shore'], ['Ebb', 'Falling tide, water away from shore'], ['Slack', 'No movement while turning'], ['Chart datum', 'Reference level for depths']] },
+      { kind: 'match', prompt: 'Match the term to its meaning.', pairs: [['Flood', 'Rising tide, water towards shore'], ['Ebb', 'Falling tide, water away from shore'], ['Slack', 'No movement while turning'], ['Chart datum', 'Reference level for depths']], explain: 'Flood comes in, ebb goes out, slack is the pause between, and chart datum is the low reference level depths are measured from.' },
     ],
   },
 }

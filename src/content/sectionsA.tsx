@@ -4,9 +4,9 @@ import { DIRS, PFD_CARE, SAIL_ALIASES, SAIL_TERMS } from './terms'
 import { Callout, Figure, Legend, Recall, Steps } from '../components/ui'
 import { AnatomyExplorer, PointsOfSailDial, TackGybeDemo } from '../components/widgets/Sailing'
 import { EquipmentChecklist } from '../components/widgets/Safety'
-import { PARTS, MORE_TERMS } from './parts'
+import { PARTS, MORE_TERMS, PART_TERM_ALIASES } from './parts'
 import { fill, glossary, list, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
-import { labelBoat, labelPoints, labelSail, labelWind } from '../quiz/labels'
+import { labelBoat, labelPoints, labelRig, labelSail, labelWind } from '../quiz/labels'
 import { pick, sample, coin } from '../lib/random'
 import type { BankItem, Question } from '../quiz/types'
 import { POINTS, headingFor, norm, pointOfSail, tackOf, twa } from '../visuals/sailing'
@@ -43,9 +43,16 @@ const PART_LESSON: Record<string, string> = {
   'Spring line': 'rigging',
   'Breast line': 'rigging',
   Cunningham: 'rigging',
+  'Upper shrouds': 'rigging',
+  'Lower shrouds': 'rigging',
+  'Stemhead fitting': 'rigging',
+  'Shroud telltales': 'rigging',
 }
 
 const PART_TERMS: [string, string][] = [...PARTS.map(p => [p.name.replace(' (corner)', ''), p.def] as [string, string]), ...MORE_TERMS]
+
+/** Legend rows for these terms, worded as in parts.ts (one wording in one place). */
+const termsOf = (names: string[]): [string, string][] => names.map(n => PART_TERMS.find(t => t[0] === n) ?? (() => { throw new Error(`no part term ${n}`) })())
 
 export const parts: Section = {
   ...meta('parts'),
@@ -55,8 +62,15 @@ export const parts: Section = {
       title: 'Explore the boat',
       body: (
         <>
-          <p>Every part of a boat has a name, and on the water you need them to be instant. “Ease the vang”, “check the turnbuckle”, “fender off the pushpit” only help if everyone knows what they point at. Tap any dot, or pick a name from the list.</p>
+          <p>Every part of a boat has a name, and on the water you need them to be instant. “Ease the vang”, “check the turnbuckle”, “fender off the pushpit” only help if everyone knows what they point at. Sailing has a language of its own, and it matters most when conditions are poor: a crew that means exactly the same thing by each word works together faster and avoids accidents. Tap any dot, or pick a name from the list.</p>
           <AnatomyExplorer />
+          <p>Seen from above, the deck divides into areas you’ll hear named in every lesson, from bow to stern:</p>
+          <Legend items={termsOf(['Foredeck', 'Cabin', 'Hatch', 'Cockpit', 'Lazarette', 'Transom'])} />
+          <p>A few more words for the hull and deck:</p>
+          <Legend items={termsOf(['Beam', 'Ballast', 'Toe rail', 'Anchor locker', 'Bow roller', 'Sole', 'Cockpit drains'])} />
+          <Callout tone="note" title="Which kind of rudder?">
+            <p>The rudder on the diagram hangs on the transom on pintles and gudgeons: a <strong>transom-hung</strong> rudder, steered with a tiller. Your course materials call this a <em>spade rudder</em>. In most sailing texts a spade rudder is a different design: a blade on a stock under the hull, with no skeg or gudgeons. Ask your instructor which name the exam wants.</p>
+          </Callout>
         </>
       ),
     },
@@ -98,8 +112,23 @@ export const parts: Section = {
       body: (
         <>
           <p>
-            <strong>Standing rigging</strong> holds the mast up and stays put: shrouds (side to side), and stays (forestay and backstay, fore and aft). Each wire is attached to the mast at a <strong>tang</strong> (the shrouds pass over the tips of the <strong>spreaders</strong>), and at its lower end to a <strong>turnbuckle</strong> for adjusting tension and a <strong>chainplate</strong> bolted to the hull.
+            <strong>Standing rigging</strong> is the fixed wire that holds up the mast and the foresail. It doesn’t move while you sail, and it comes in three kinds: the <strong>forestay</strong> (from the bow), the <strong>backstay</strong> (from the stern) and the <strong>shrouds</strong> (from each side, for sideways support). <strong>Upper shrouds</strong> run to the top of the mast over the tips of the <strong>spreaders</strong>; <strong>lower shrouds</strong> join the mast part way down.
           </p>
+          <Recall title="Standing rigging: name all three" items={['Forestay', 'Backstay', 'Shrouds']} />
+          <p>Follow a shroud from the top of the mast down to the hull and you meet each fitting in turn:</p>
+          <Steps
+            items={[
+              <><strong>Tang</strong>: the fitting on the upper mast that holds the shroud’s top end.</>,
+              <><strong>Spreader</strong>: the strut that holds the shroud out from the mast.</>,
+              <><strong>Shroud</strong>: the wire itself.</>,
+              <><strong>Turnbuckle</strong>: turn its body to set the tension.</>,
+              <><strong>Chainplate</strong>: the stainless strap set into the hull. At the bow, the forestay’s chainplate is the <strong>stemhead fitting</strong>.</>,
+            ]}
+          />
+          <Callout tone="note" title="Course wording">
+            <p>Your course materials describe the mast as a spar that is part of the standing rig. Most texts call the mast a spar and keep “standing rigging” for the wires, so if you’re asked for the three kinds of standing rigging, the answer is forestay, backstay and shrouds. The course also defines <strong>telltales</strong> first as a pair of yarns tied to the shrouds (port and starboard) that show the wind; telltales on a sail are a trimming guide.</p>
+          </Callout>
+          <p>The spars and their fittings: the <strong>boom</strong> hangs off the mast on the <strong>gooseneck</strong>, which lets it swing side to side and tilt up and down; the <strong>boom vang</strong> pulls it down; the <strong>topping lift</strong> holds its end up when the main is lowered; the <strong>outhaul</strong> pulls the clew out along it to flatten the foot.</p>
           <p>
             <strong>Running rigging</strong> is everything you pull on: <strong>halyards</strong> raise sails, <strong>sheets</strong> trim them, and control lines like the <strong>outhaul</strong>, <strong>cunningham</strong>, <strong>boom vang</strong> and <strong>topping lift</strong> shape the sail and hold the boom.
           </p>
@@ -116,20 +145,28 @@ export const parts: Section = {
       ...inLesson('explore', Array.from({ length: 24 }, () => hotspot)),
       ...inLesson('explore', [labelBoat]),
       ...inLesson('sails', [labelSail]),
+      ...inLesson('rigging', [labelRig]),
       ...(() => {
         const items = glossary(PART_TERMS, {
           noun: 'part',
+          aliases: PART_TERM_ALIASES,
           groups: [
             ['Roller reefing', 'Roller furling', 'Jiffy (slab) reefing'],
             ['Jib', 'Genoa', 'Storm jib'],
-            ['Shrouds', 'Forestay', 'Backstay', 'Standing rigging'],
+            ['Shrouds', 'Forestay', 'Backstay', 'Standing rigging', 'Upper shrouds', 'Lower shrouds'],
+            ['Chainplate', 'Stemhead fitting'],
+            ['Hatch', 'Companionway'],
+            ['Cockpit', 'Cockpit drains', 'Self-bailing cockpit', 'Sole'],
+            ['Bow', 'Bow roller', 'Anchor locker'],
             ['Halyards', 'Sheets', 'Running rigging', 'Outhaul', 'Cunningham', 'Topping lift', 'Boom vang'],
             ['Hanks', 'Slides'],
-            ['Cockpit', 'Self-bailing cockpit'],
             ['Tiller', 'Wheel'],
             ['Cringles', 'Reef points'],
-            ['Hull', 'Keel'],
+            ['Hull', 'Keel', 'Ballast'],
             ['Pintle', 'Gudgeon'],
+            ['Telltales', 'Shroud telltales'],
+            ['Stern', 'Transom'],
+            ['Deck', 'Foredeck', 'Toe rail'],
           ],
         })
         return tagGlossary(PART_TERMS, items, t => PART_LESSON[t], 'explore')
@@ -220,7 +257,7 @@ export const sailing: Section = {
         <>
           <p>Directions on a boat are relative to the boat, not the compass. <strong>Forward</strong> and <strong>aft</strong> are directions on board. <strong>Ahead</strong>, <strong>astern</strong> and <strong>abeam</strong> describe things off the boat.</p>
           <Figure caption="Looking down on the boat: anything out to the side at right angles is abeam.">
-            <svg viewBox="0 0 460 270" className="dir-svg" role="img" aria-label="Ahead, abeam, astern, forward and aft">
+            <svg viewBox="0 0 460 270" className="dir-svg" role="img" aria-label="Ahead, abeam, astern, forward, amidships and aft">
               <rect width="460" height="270" rx="12" fill="#cfe6f3" />
               <TopBoat x={230} y={140} heading={0} scale={2.4} showSails={false} />
               <g className="dir-labels">
@@ -229,6 +266,7 @@ export const sailing: Section = {
                 <text x="44" y="145" textAnchor="middle">Abeam</text>
                 <text x="416" y="145" textAnchor="middle">Abeam</text>
                 <text x="276" y="92">Forward ↑</text>
+                <text x="276" y="122">Amidships</text>
                 <text x="276" y="198">Aft ↓</text>
                 <text x="186" y="145" textAnchor="end" className="port">Port</text>
                 <text x="274" y="145" className="starboard">Starboard</text>

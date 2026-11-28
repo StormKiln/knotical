@@ -6,6 +6,7 @@ import { SYMBOL_INFO } from '../visuals/ChartSymbol'
 import type { ChartSym } from '../visuals/spec'
 import { BOAT_BOUNDS, choosePins } from '../visuals/labelPins'
 import { POINTS, headingFor } from '../visuals/sailing'
+import { DOCK_LINES, FENDER_DEF } from '../visuals/DockLines'
 import { between, coin, sample, shuffle } from '../lib/random'
 import { sceneGeometry } from '../visuals/windGeometry'
 import { DIRS, SAIL_ALIASES, SAIL_TERMS } from '../content/terms'
@@ -31,17 +32,22 @@ const PART_ALIASES: Record<string, string[]> = {
   sheet: ['sheet', 'mainsheet', 'jib sheet'],
   fender: ['fender'],
   lifelines: ['lifeline', 'life line', 'guard rail', 'guardrail'],
-  telltales: ['telltale', 'tell tales', 'tell-tales'],
+  telltales: ['telltale', 'tell tales', 'tell-tales', 'sail telltales'],
+  shroudtelltales: ['telltales', 'telltale', 'tell tales', 'tell-tales', 'shroud telltale'],
+  toerail: ['toerail', 'toe-rail'],
+  foredeck: ['fore deck', 'fore-deck'],
   hanks: ['hank'],
   battens: ['batten'],
   shrouds: ['shroud'],
   genoa: ['genny', 'jenny', 'genoa jib'],
   companionway: ['companion way'],
   chainplate: ['chain plate'],
-  turnbuckle: ['rigging screw', 'bottlescrew', 'bottle screw'],
+  turnbuckle: ['rigging screw', 'bottlescrew', 'bottle screw', 'turn buckle'],
   toppinglift: ['topping-lift'],
   pulpit: ['bow pulpit'],
   pushpit: ['stern pulpit'],
+  gooseneck: ['goose neck'],
+  outhaul: ['out haul'],
   tiller: ['tiller'],
   hull: ['hull'],
 }
@@ -105,6 +111,22 @@ export function labelSail(): Label {
   const sails = PARTS.filter(p => p.group === 'sail')
   const placed = choosePins(sails as (Part & { x: number; y: number })[], between(8, 11), BOAT_BOUNDS)
   return build('sail', 'label:sail', 'Name each numbered part of the sails: corners, edges and fittings.', placed.map(partPin), BOAT_POOL, 'The three corners are the head (top), tack (lower front) and clew (lower back). The three edges are the luff (front), leech (back) and foot (bottom). The ones you missed are listed above.')
+}
+
+/**
+ * The course deck's structures diagram (Section I Part B, slides 6 and 23): the same eight pointers every time, so the
+ * deck's "label the diagram" quiz can be answered as a whole. Pointer 2 is the standing rigging, shown on the forestay.
+ */
+const RIG_SET = ['mast', 'standingrigging', 'gooseneck', 'toppinglift', 'outhaul', 'boom', 'vang', 'chainplate'] as const
+
+export function labelRig(): Label {
+  const forestay = PARTS.find(p => p.id === 'forestay')!
+  const stay: Part = { ...forestay, id: 'standingrigging', name: 'Standing rigging', def: 'The fixed wires that hold up the mast and the foresail: the forestay (shown here), the backstay and the shrouds.' }
+  const parts = RIG_SET.map(id => (id === 'standingrigging' ? stay : PARTS.find(p => p.id === id)!))
+  const placed = choosePins(parts as (Part & { x: number; y: number })[], parts.length, BOAT_BOUNDS)
+  const pins = placed.map(p => (p.id === 'standingrigging' ? { ...partPin(p), accept: ['Standing rigging', 'forestay', 'stay', 'stays', 'headstay', 'fore stay'] } : partPin(p)))
+  const pool = BOAT_POOL.filter(([t]) => !['Standing rigging', 'Forestay'].includes(t))
+  return build('rig', 'label:rig', 'Name the eight numbered structures of the rig: spars, standing rigging and the fittings that hold them.', pins, pool, 'The deck’s structures diagram: the mast and boom are spars; the standing rigging (forestay, backstay and shrouds) holds up the mast and the foresail; the gooseneck joins boom to mast; the topping lift holds up the end of the boom; the outhaul tensions the foot; the boom vang pulls the boom down; and the chainplates anchor the rigging to the hull. The ones you missed are listed above.')
 }
 
 const SYMBOL_NAMES: Record<ChartSym, string[]> = {
@@ -188,4 +210,28 @@ export function labelWind(): Label {
   ]
   const pool: Entry[] = [term('Heading up'), term('Bearing away'), term('Lee of shore'), term('Close-hauled'), ...DIRS.filter(d => d[0] === 'Abeam' || d[0] === 'Ahead')]
   return build('wind', 'label:wind', 'Name each numbered part of this picture. The wind blows from the top (north); the boat is steering east.', pins, pool, 'The side nearest the wind is the windward side, the far side the leeward side. Where the bow points is the heading; the track the boat actually makes, pushed downwind, is the course over ground, and the angle between them is leeway (Section I Part D). The ones you missed are listed above.', 3)
+}
+
+const BREAST = ['breast line', 'breast', 'brest line', 'brest', 'breast lines', 'brest lines']
+const SPRING = ['spring line', 'spring', 'spring lines']
+const dock = (id: string) => DOCK_LINES.find(l => l.id === id)!
+
+/** Label the lines and a fender on the alongside docking picture (Part B, "Docking terms"). */
+export function labelDock(): Label {
+  const f = sample([120, 205, 296], 1)[0]
+  const pins: LabelPin[] = [
+    { id: 'breastbow', accept: ['Bow breast line', 'Bow breast', 'Bow brest line', ...BREAST], def: dock('breastbow').def, x: 80, y: 64, dir: -1 },
+    { id: 'breaststern', accept: ['Stern breast line', 'Stern breast', 'Stern brest line', ...BREAST], def: dock('breaststern').def, x: 338, y: 64, dir: -1 },
+    { id: 'forwardspring', accept: ['Forward spring line', 'Forward spring', ...SPRING], def: dock('forwardspring').def, x: 170, y: 46, dir: -1 },
+    { id: 'aftspring', accept: ['Aft spring line', 'Aft spring', ...SPRING], def: dock('aftspring').def, x: 232, y: 46, dir: -1 },
+    { id: 'fender', accept: ['Fender', 'Fenders'], def: FENDER_DEF, x: f, y: 66, dir: 1 },
+  ]
+  const pool: Entry[] = [
+    ['Primary bow line', 'The bow-in line to the dock ahead on the finger side.'],
+    ['Secondary bow line', 'The bow-in line to the dock ahead on the other side, left on the dock.'],
+    ['Travelling stern line', 'A coiled stern line carried aboard.'],
+    ['Cleat', 'A fitting a line is made fast to.'],
+    ['Bumper board', 'A plank along the dock face.'],
+  ]
+  return build('dock', 'label:dock', 'Name each numbered line or fitting on the boat lying alongside the dock. (Bow is on the left.)', pins, pool, 'Breast lines run roughly square (about 90°) to the boat and hold it in against the dock. Spring lines run at an angle and cross, stopping the boat moving forward and back along the dock. Fenders are inflated cushions between hull and dock. The ones you missed are listed above.', 3)
 }

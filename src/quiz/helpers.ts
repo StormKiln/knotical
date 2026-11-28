@@ -67,9 +67,9 @@ const TERM_GROUP: Record<string, Part['group']> = (() => {
   for (const p of PARTS) m[key(p.name.replace(' (corner)', ''))] = p.group
   const extra: Record<Part['group'], string[]> = {
     sail: ['Jib', 'Storm jib', 'Spinnaker', 'Slides', 'Roller reefing', 'Roller furling', 'Cunningham'],
-    rig: ['Running rigging', 'Standing rigging'],
-    hull: ['Beam'],
-    deck: ['Self-bailing cockpit', 'Wheel', 'Spring line', 'Breast line'],
+    rig: ['Running rigging', 'Standing rigging', 'Upper shrouds', 'Lower shrouds', 'Stemhead fitting'],
+    hull: ['Beam', 'Ballast'],
+    deck: ['Self-bailing cockpit', 'Wheel', 'Spring line', 'Breast line', 'Anchor locker', 'Bow roller', 'Hatch', 'Lazarette', 'Sole', 'Cockpit drains'],
   }
   for (const [g, terms] of Object.entries(extra)) for (const t of terms) m[key(t)] ??= g as Part['group']
   return m
@@ -86,7 +86,18 @@ const NEAR_MISSES = [
   ['rudder', 'tiller', 'wheel', 'keel'],
   ['mast', 'boom', 'spreader'],
   ['cleat', 'winch', 'fairlead', 'shackle'],
-  ['pulpit', 'pushpit', 'stanchions', 'lifelines'],
+  ['pulpit', 'pushpit', 'stanchions', 'lifelines', 'toe rail'],
+  ['stern', 'transom'],
+  ['hatch', 'companionway', 'lazarette', 'anchor locker'],
+  ['upper shrouds', 'lower shrouds', 'spreader'],
+  ['stemhead fitting', 'chainplate', 'tang', 'turnbuckle'],
+  ['sole', 'deck', 'cockpit drains'],
+  ['bow roller', 'pulpit', 'fairlead'],
+  ['ballast', 'keel', 'beam'],
+  ['ahead', 'forward', 'amidships', 'abeam'],
+  ['astern', 'aft'],
+  ['foredeck', 'cockpit', 'cabin'],
+  ['telltales', 'shroud telltales'],
   ['spring line', 'breast line'],
   ['roller reefing', 'jiffy (slab) reefing', 'roller furling'],
   ['hanks', 'slides', 'cringles', 'reef points'],

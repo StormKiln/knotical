@@ -1,0 +1,331 @@
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { DockLines, DOCK_LINES } from '../../visuals/DockLines'
+import { Segmented } from '../ui'
+import { TopBoat, WindArrow } from '../../visuals/TopBoat'
+
+/* ---------- Anchoring scope ---------- */
+
+const SCOPES = { lunch: { r: 5, label: 'Lunch stop' }, overnight: { r: 7, label: 'Overnight' }, rough: { r: 10, label: 'Rough weather' } } as const
+
+export function ScopeCalculator() {
+  const [depth, setDepth] = useState(12)
+  const [bow, setBow] = useState(3)
+  const [kind, setKind] = useState<keyof typeof SCOPES>('overnight')
+  const ratio = SCOPES[kind].r
+  const total = depth + bow
+  const rode = total * ratio
+  // drawing
+  const W = 600
+  const s = Math.min(3.2, 520 / rode)
+  const seaY = 40
+  const bottomY = seaY + depth * s * 1.6 + 10
+  const boatX = 70
+  const horiz = Math.sqrt(Math.max(rode * rode - total * total, 1)) * s
+  const anchorX = Math.min(W - 30, boatX + horiz)
+  const chainSag = Math.min(60, (ratio - 3) * 10)
+  return (
+    <div className="widget scope">
+      <Segmented label="Situation" value={kind} onChange={setKind} options={Object.entries(SCOPES).map(([k, v]) => ({ value: k as keyof typeof SCOPES, label: `${v.label} ${v.r}:1` }))} />
+      <svg viewBox={`0 0 ${W} ${bottomY + 30}`} className="scope-svg" role="img" aria-label="Anchor rode from bow to seabed">
+        <rect width={W} height={seaY} fill="#f7fafb" />
+        <rect y={seaY} width={W} height={bottomY - seaY} fill="#7fb3d5" opacity=".5" />
+        <path d={`M0 ${bottomY} Q300 ${bottomY - 8} ${W} ${bottomY + 4} V${bottomY + 30} H0 Z`} fill="#c9a96b" />
+        <g transform={`translate(${boatX} ${seaY})`}>
+          <path d="M-50 -16 L40 -16 L30 6 L-40 6 Z" fill="#fff" stroke="#1c2733" strokeWidth="1.5" />
+          <line x1="-6" y1="-16" x2="-6" y2="-40" stroke="#1c2733" strokeWidth="2" />
+        </g>
+        <motion.path
+          d={`M${boatX + 38} ${seaY - 14} Q${(boatX + anchorX) / 2} ${bottomY - chainSag} ${anchorX - 10} ${bottomY - 4} L${anchorX} ${bottomY - 4}`}
+          fill="none"
+          stroke="#b0157a"
+          strokeWidth="2.5"
+          initial={false}
+          animate={{ d: `M${boatX + 38} ${seaY - 14} Q${(boatX + anchorX) / 2} ${bottomY - chainSag} ${anchorX - 10} ${bottomY - 4} L${anchorX} ${bottomY - 4}` }}
+        />
+        <g transform={`translate(${anchorX} ${bottomY - 6})`}>
+          <path d="M0 0 L14 -6 M0 0 L14 6 M0 0 L-6 0" stroke="#1c2733" strokeWidth="3" strokeLinecap="round" />
+        </g>
+        <line x1={boatX - 60} x2={boatX - 60} y1={seaY} y2={bottomY} stroke="#0f3a5c" strokeWidth="1.5" />
+        <text x={boatX - 56} y={(seaY + bottomY) / 2} className="axis-label">
+          {depth} ft
+        </text>
+      </svg>
+      <div className="scope-controls">
+        <label className="range">
+          <span>Depth at high water: {depth} ft</span>
+          <input type="range" min={6} max={40} value={depth} onChange={e => setDepth(+e.target.value)} />
+        </label>
+        <label className="range">
+          <span>Bow height above water: {bow} ft</span>
+          <input type="range" min={1} max={6} value={bow} onChange={e => setBow(+e.target.value)} />
+        </label>
+      </div>
+      <p className="scope-result" aria-live="polite">
+        Rode needed = ({depth} + {bow}) × {ratio} = <strong>{rode} ft</strong>
+      </p>
+    </div>
+  )
+}
+
+/* ---------- Knots ---------- */
+
+export const KNOTS = [
+  { id: 'figure-eight', name: 'Figure eight', use: 'A stopper knot in the end of a line, so it can’t pull out through a block or fairlead.' },
+  { id: 'reef', name: 'Reef knot', use: 'Joining two ends of the same line, or two lines of the same size, as when tying in a reef.' },
+  { id: 'sheet-bend', name: 'Double sheet bend', use: 'Joining two lines of different diameters. The extra turn makes it more secure than a single sheet bend.' },
+  { id: 'bowline', name: 'Bowline', use: 'A temporary loop in the end of a line that won’t slip yet is easy to untie, even after a load.' },
+  { id: 'clove', name: 'Clove hitch', use: 'Tying a line to a spar or post, or holding the tiller centred when docked or anchored.' },
+  { id: 'rt2hh', name: 'Round turn and two half hitches', use: 'Tying a dock line to a ring or rail, or hanging fenders from a lifeline.' },
+  { id: 'cleat', name: 'Belay to a cleat', use: 'Making a line fast on a cleat: a full turn round the base, figure eights over the horns, then a locking hitch.' },
+  { id: 'rolling', name: 'Rolling hitch', use: 'A friction hitch for attaching a line to a pole or another line under load, such as taking the strain off a jammed sheet.' },
+]
+
+export function KnotTimer() {
+  const [active, setActive] = useState<string | null>(null)
+  const [left, setLeft] = useState(30)
+  const [best, setBest] = useState<Record<string, number>>({})
+  const startRef = useRef(0)
+  useEffect(() => {
+    if (!active) return
+    const id = window.setInterval(() => {
+      const l = Math.max(0, 30 - (Date.now() - startRef.current) / 1000)
+      setLeft(l)
+      if (l <= 0) setActive(null)
+    }, 100)
+    return () => window.clearInterval(id)
+  }, [active])
+  const start = (k: string) => {
+    startRef.current = Date.now()
+    setLeft(30)
+    setActive(k)
+  }
+  const done = (k: string) => {
+    const t = (Date.now() - startRef.current) / 1000
+    setBest(b => ({ ...b, [k]: Math.min(b[k] ?? 99, t) }))
+    setActive(null)
+  }
+  return (
+    <div className="widget knots">
+      <p className="widget-sub">The afloat test asks you to tie each of these within 30 seconds. Grab a piece of rope and race the clock.</p>
+      <div className="knot-grid">
+        {KNOTS.map(k => {
+          const running = active === k.id
+          return (
+            <div key={k.id} className={`knot-card${running ? ' running' : ''}`}>
+              <p className="knot-name">{k.name}</p>
+              <p>{k.use}</p>
+              <div className="knot-actions">
+                {running ? (
+                  <>
+                    <span className="knot-clock" style={{ ['--p' as string]: `${(left / 30) * 100}%` }}>
+                      {left.toFixed(1)}s
+                    </span>
+                    <button className="btn" onClick={() => done(k.id)}>
+                      Tied it
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button className="btn-ghost" onClick={() => start(k.id)}>
+                      Start 30s timer
+                    </button>
+                  </>
+                )}
+              </div>
+              {best[k.id] !== undefined && <p className="knot-best">Best: {best[k.id].toFixed(1)}s</p>}
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+export function DockLinesExplorer() {
+  const [sel, setSel] = useState<string>('primarybow')
+  const line = DOCK_LINES.find(l => l.id === sel)!
+  return (
+    <div className="widget docking">
+      <DockLines highlight={sel} onPick={setSel} />
+      <div>
+        <div className="chips">
+          {DOCK_LINES.map(l => (
+            <button key={l.id} className={`chip${sel === l.id ? ' on' : ''}`} onClick={() => setSel(l.id)}>
+              {l.name}
+            </button>
+          ))}
+        </div>
+        <AnimatePresence mode="wait">
+          <motion.div key={sel} className="dock-detail" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+            <p className="buoy-name">{line.name}</p>
+            <p className="tag">{line.note}</p>
+            <p>{line.def}</p>
+          </motion.div>
+        </AnimatePresence>
+        <p className="widget-note">Fenders hang from the lifeline or stanchion base with a round turn and two half hitches, at the widest part of the hull, just clear of the water.</p>
+      </div>
+    </div>
+  )
+}
+
+/* ---------- Mayday ---------- */
+
+export function MaydayBuilder() {
+  const [boat, setBoat] = useState('Knotty Buoy')
+  const [where, setWhere] = useState('one mile north of Britannia Point')
+  const [what, setWhat] = useState('taking on water and sinking')
+  const [people, setPeople] = useState(4)
+  const b = boat || 'your boat'
+  return (
+    <div className="widget mayday">
+      <div className="mayday-form">
+        <label>
+          Boat name <input value={boat} onChange={e => setBoat(e.target.value)} />
+        </label>
+        <label>
+          Position <input value={where} onChange={e => setWhere(e.target.value)} />
+        </label>
+        <label>
+          What’s wrong <input value={what} onChange={e => setWhat(e.target.value)} />
+        </label>
+        <label>
+          People aboard <input type="number" min={1} max={20} value={people} onChange={e => setPeople(+e.target.value)} />
+        </label>
+      </div>
+      <div className="mayday-script" aria-live="polite">
+        <p className="radio-head">VHF channel 16. Press and hold the button, speak slowly.</p>
+        <p>
+          <strong>MAYDAY, MAYDAY, MAYDAY.</strong>
+        </p>
+        <p>
+          This is {b}, {b}, {b}.
+        </p>
+        <p>
+          <strong>MAYDAY</strong> {b}.
+        </p>
+        <p>My position is {where}.</p>
+        <p>We are {what}.</p>
+        <p>
+          {people} {people === 1 ? 'person' : 'people'} on board.
+        </p>
+        <p>We require immediate assistance.</p>
+        <p>(Description of the boat, e.g. 8 m white sailboat.)</p>
+        <p>
+          <strong>Over.</strong>
+        </p>
+      </div>
+    </div>
+  )
+}
+
+/* ---------- Engine ---------- */
+
+const ENGINE = [
+  { title: 'Pre-start', steps: ['Fuel tank at least ⅓ full', 'Open the vent on the fuel tank cap', 'Connect the fuel line to the engine (listen for the click)', 'Squeeze the primer bulb 2–3 times until firm', 'Attach the red kill cord to the kill switch'] },
+  { title: 'First start', steps: ['Throttle to the start position', 'Pull the choke all the way out', 'Make sure the engine is in neutral', 'Slowly pull the cord out about an arm’s length and check it for fraying', 'Let it recoil slowly', 'Start with a short, quick pull, no more than an arm’s length', 'Throttle back to minimum'] },
+  { title: 'Once running', steps: ['Push the choke in', 'Throttle to minimum', 'Still tied to the dock, try forward and reverse to check they work'] },
+  { title: 'Restarting', steps: ['Throttle at restart', 'Kill switch attached', 'Tank vent open', 'Bulb firm', 'Pull to start', 'Throttle to minimum'] },
+  { title: 'Flooded engine', steps: ['Check the tank vent is open', 'Disconnect the fuel line from the engine', 'Close the choke', 'Throttle to maximum', 'Pull the cord a few times to clear the fuel', 'If it starts, throttle down right away', 'Reconnect the fuel line'] },
+]
+
+export function EngineChecklist() {
+  const [tab, setTab] = useState(0)
+  const [done, setDone] = useState<Set<string>>(new Set())
+  const sec = ENGINE[tab]
+  const count = sec.steps.filter((_, i) => done.has(`${tab}-${i}`)).length
+  return (
+    <div className="widget engine">
+      <div className="tabs" role="tablist">
+        {ENGINE.map((e, i) => (
+          <button key={e.title} role="tab" aria-selected={tab === i} className={tab === i ? 'on' : ''} onClick={() => setTab(i)}>
+            {e.title}
+          </button>
+        ))}
+      </div>
+      <div className="engine-progress">
+        <motion.div className="engine-bar" animate={{ width: `${(count / sec.steps.length) * 100}%` }} />
+      </div>
+      <ol className="check-list">
+        {sec.steps.map((s, i) => {
+          const k = `${tab}-${i}`
+          const on = done.has(k)
+          return (
+            <li key={k}>
+              <button className={`check${on ? ' on' : ''}`} onClick={() => setDone(d => {
+                const n = new Set(d)
+                if (on) n.delete(k)
+                else n.add(k)
+                return n
+              })} aria-pressed={on}>
+                <span className="box" aria-hidden>
+                  {on ? '✓' : i + 1}
+                </span>
+                {s}
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+      {count === sec.steps.length && <p className="widget-note ok-text">Checklist complete.</p>}
+    </div>
+  )
+}
+
+/* ---------- Crew overboard: triangle method ---------- */
+
+const COB_STEPS = [
+  { cmd: '“Crew overboard!”', note: 'Shout the alarm, throw buoyant objects and a marker, and point. One person does nothing but watch the victim.', pts: [[178, 192]], h: 90 },
+  { cmd: '“Are you OK?”', note: 'Check on the person in the water while keeping them in sight.', pts: [[184, 192]], h: 90 },
+  { cmd: '“Adjust sheets for a beam reach”', note: 'Sail away on a beam reach for a few boat lengths, enough room to manoeuvre.', pts: [[184, 192], [290, 190]], h: 90 },
+  { cmd: '“Ready about… Helm’s a-lee”', note: 'Tack around onto the other tack.', pts: [[290, 190], [312, 170], [300, 150]], h: 270 },
+  { cmd: '“Bearing away, ease sheets for a broad reach”', note: 'Run back on a broad reach until you are downwind of the victim.', pts: [[300, 150], [211, 240]], h: 225 },
+  { cmd: '“Adjusting course to a close reach”', note: 'Turn up onto a close reach towards the person. Ease the sheets to slow down and stop with them alongside, on the leeward side.', pts: [[211, 240], [160, 211]], h: 300 },
+]
+
+export function COBTriangle() {
+  const [step, setStep] = useState(0)
+  const reduce = useReducedMotion()
+  const s = COB_STEPS[step]
+  const path = COB_STEPS.slice(0, step + 1).flatMap(c => c.pts)
+  const d = path.map((p, i) => `${i ? 'L' : 'M'}${p[0]} ${p[1]}`).join(' ')
+  const last = path[path.length - 1]
+  return (
+    <div className="widget cob">
+      <svg viewBox="0 0 420 300" className="cob-svg" role="img" aria-label="Triangle method of crew overboard recovery">
+        <rect width="420" height="300" rx="12" fill="#cfe6f3" />
+        <WindArrow x={30} y={20} len={50} />
+        <motion.path d={d} fill="none" stroke="#b0157a" strokeWidth="2.5" strokeDasharray="6 6" initial={false} animate={{ d }} transition={{ duration: reduce ? 0 : 0.6 }} />
+        <g transform="translate(150 205)">
+          <circle r="12" fill="#e8731a" opacity=".3" className="pulse" />
+          <circle r="5" fill="#e8731a" stroke="#fff" strokeWidth="2" />
+          <text x="10" y="22" className="axis-label">
+            COB
+          </text>
+        </g>
+        <motion.g initial={false} animate={{ x: last[0], y: last[1] }} transition={{ duration: reduce ? 0 : 0.6 }}>
+          <TopBoat heading={s.h} scale={1.1} />
+        </motion.g>
+      </svg>
+      <div className="cob-steps">
+        <AnimatePresence mode="wait">
+          <motion.div key={step} className="cob-bubble" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+            <p className="cob-n">
+              Step {step + 1} of {COB_STEPS.length}
+            </p>
+            <p className="cob-cmd">{s.cmd}</p>
+            <p>{s.note}</p>
+          </motion.div>
+        </AnimatePresence>
+        <div className="cob-nav">
+          <button className="btn-ghost" disabled={step === 0} onClick={() => setStep(x => x - 1)}>
+            Back
+          </button>
+          <button className="btn" onClick={() => setStep(x => (x + 1) % COB_STEPS.length)}>
+            {step === COB_STEPS.length - 1 ? 'Start over' : 'Next step'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}

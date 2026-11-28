@@ -1,0 +1,51 @@
+import type { VisualSpec } from '../visuals/spec'
+
+interface Base {
+  prompt: string
+  explain?: string
+  visual?: VisualSpec
+}
+
+export interface MCQ extends Base {
+  kind: 'mcq'
+  options: string[]
+  answer: number
+}
+export interface TrueFalse extends Base {
+  kind: 'tf'
+  answer: boolean
+}
+export interface Multi extends Base {
+  kind: 'multi'
+  options: string[]
+  answers: number[]
+}
+export interface Match extends Base {
+  kind: 'match'
+  pairs: [string, string][]
+}
+export interface Order extends Base {
+  kind: 'order'
+  /** items in the correct order */
+  items: string[]
+}
+export interface Fill extends Base {
+  kind: 'fill'
+  /** accepted answers (case/punctuation-insensitive) */
+  accept?: string[]
+  /** numeric answer with tolerance */
+  numeric?: { value: number; tol?: number; unit?: string }
+  placeholder?: string
+}
+export interface Hotspot extends Base {
+  kind: 'hotspot'
+  /** id of the part to find on the boat diagram */
+  target: string
+}
+
+export type Question = MCQ | TrueFalse | Multi | Match | Order | Fill | Hotspot
+export type BankItem = Question | (() => Question)
+
+export interface Bank {
+  items: BankItem[]
+}

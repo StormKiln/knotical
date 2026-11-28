@@ -1,0 +1,188 @@
+import { useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ArcDiagram, NightView } from '../../visuals/NavLights'
+import type { LightVessel } from '../../visuals/spec'
+import { RowView } from '../../visuals/RowView'
+import { rowCase, type RowCase } from '../../visuals/rightOfWay'
+import { Segmented } from '../ui'
+
+const VESSELS: { value: LightVessel; label: string }[] = [
+  { value: 'sail', label: 'Under sail' },
+  { value: 'power', label: 'Under power' },
+  { value: 'anchor', label: 'At anchor' },
+  { value: 'small', label: 'Small, unpowered' },
+]
+
+const VESSEL_NOTE: Record<LightVessel, string> = {
+  sail: 'Red and green sidelights plus a white sternlight. A sailboat under 20 m may combine them in one tricolour at the masthead, but only while sailing.',
+  power: 'A sailboat with its engine running is a power-driven vessel: add the white masthead (steaming) light, shining forward over 225°.',
+  anchor: 'One white all-round light (360°), where it can best be seen.',
+  small: 'A sailboat under 7 m, or a rowboat, may simply have a watertight flashlight ready to show in time to prevent a collision. Small Canadian boats under 6 m without a motor need at least that.',
+}
+
+export function LightsExplorer() {
+  const [vessel, setVessel] = useState<LightVessel>('power')
+  const [aspect, setAspect] = useState(30)
+  return (
+    <div className="widget lights">
+      <Segmented label="What is the vessel doing" value={vessel} options={VESSELS} onChange={setVessel} />
+      <div className="lights-grid">
+        <div>
+          <p className="widget-sub">From above: where each light can be seen</p>
+          <ArcDiagram vessel={vessel} observer={aspect} />
+        </div>
+        <div>
+          <p className="widget-sub">What you see from the magenta dot</p>
+          <NightView vessel={vessel} aspect={aspect} silhouette />
+          <label className="range">
+            <span>Move around the vessel</span>
+            <input type="range" min={0} max={359} value={aspect} onChange={e => setAspect(+e.target.value)} aria-label="Observer position around the vessel" />
+          </label>
+          <div className="chips">
+            {[
+              ['Ahead', 0],
+              ['Starboard bow', 45],
+              ['Starboard beam', 90],
+              ['Astern', 180],
+              ['Port beam', 270],
+            ].map(([l, a]) => (
+              <button key={l} className={`chip${aspect === a ? ' on' : ''}`} onClick={() => setAspect(a as number)}>
+                {l}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+      <p className="widget-note">{VESSEL_NOTE[vessel]}</p>
+    </div>
+  )
+}
+
+export function RowTrainer() {
+  const [c, setC] = useState<RowCase>(() => rowCase('opposite'))
+  const [pick, setPick] = useState<string | null>(null)
+  const [score, setScore] = useState({ right: 0, total: 0 })
+  const choose = (p: string) => {
+    if (pick) return
+    setPick(p)
+    setScore(s => ({ right: s.right + (p === c.answer ? 1 : 0), total: s.total + 1 }))
+  }
+  const next = () => {
+    setC(rowCase())
+    setPick(null)
+  }
+  const opts = c.kind === 'headon' ? ['A', 'B', 'both'] : ['A', 'B']
+  return (
+    <div className="widget row-trainer">
+      <div className="row-head">
+        <p className="widget-sub">{c.stem}</p>
+        <span className="score-pill">
+          {score.right}/{score.total}
+        </span>
+      </div>
+      <RowView scenario={c.scenario} />
+      <div className="row-opts">
+        {opts.map(o => (
+          <button key={o} className={`opt${pick ? (o === c.answer ? ' correct' : o === pick ? ' wrong' : ' dim') : ''}`} onClick={() => choose(o)}>
+            {o === 'both' ? 'Both alter to starboard' : `Boat ${o} keeps clear`}
+          </button>
+        ))}
+      </div>
+      <AnimatePresence>
+        {pick && (
+          <motion.div className={`feedback ${pick === c.answer ? 'ok' : 'no'}`} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0 }}>
+            <p>{c.explain}</p>
+            <button className="btn" onClick={next}>
+              Next scenario
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+/* ---------- Sound signals ---------- */
+
+type Blast = 's' | 'p'
+const SIGNALS: { name: string; when: string; pattern: Blast[]; bell?: boolean }[] = [
+  { name: 'One short', when: 'I am altering my course to starboard (power-driven, in sight of another vessel).', pattern: ['s'] },
+  { name: 'Two short', when: 'I am altering my course to port.', pattern: ['s', 's'] },
+  { name: 'Three short', when: 'I am operating astern propulsion (going in reverse).', pattern: ['s', 's', 's'] },
+  { name: 'Five or more short', when: 'Danger or doubt: I don’t understand your intentions.', pattern: ['s', 's', 's', 's', 's'] },
+  { name: 'One prolonged', when: 'In fog: power-driven vessel making way. Repeat at least every 2 minutes. Also used approaching a blind bend.', pattern: ['p'] },
+  { name: 'Two prolonged', when: 'In fog: power-driven vessel underway but stopped.', pattern: ['p', 'p'] },
+  { name: 'One prolonged, two short', when: 'In fog: sailing vessel (also vessels restricted, constrained, fishing or towing). Every 2 minutes.', pattern: ['p', 's', 's'] },
+  { name: 'Rapid bell for 5 seconds', when: 'In fog: vessel at anchor, every minute.', pattern: [], bell: true },
+]
+
+export function SoundSignals() {
+  const ctx = useRef<AudioContext | null>(null)
+  const [playing, setPlaying] = useState<string | null>(null)
+  const play = (sig: (typeof SIGNALS)[number]) => {
+    try {
+      ctx.current ??= new AudioContext()
+      const ac = ctx.current
+      let t = ac.currentTime + 0.05
+      const out = ac.createGain()
+      out.gain.value = 0.18
+      out.connect(ac.destination)
+      if (sig.bell) {
+        for (let i = 0; i < 20; i++) {
+          const o = ac.createOscillator()
+          const g = ac.createGain()
+          o.type = 'triangle'
+          o.frequency.value = 1320
+          g.gain.setValueAtTime(0.9, t)
+          g.gain.exponentialRampToValueAtTime(0.01, t + 0.22)
+          o.connect(g).connect(out)
+          o.start(t)
+          o.stop(t + 0.25)
+          t += 0.25
+        }
+      } else {
+        for (const b of sig.pattern) {
+          const len = b === 's' ? 0.9 : 4.5
+          for (const f of [196, 247]) {
+            const o = ac.createOscillator()
+            const g = ac.createGain()
+            o.type = 'sawtooth'
+            o.frequency.value = f
+            g.gain.setValueAtTime(0, t)
+            g.gain.linearRampToValueAtTime(0.5, t + 0.04)
+            g.gain.setValueAtTime(0.5, t + len - 0.06)
+            g.gain.linearRampToValueAtTime(0, t + len)
+            o.connect(g).connect(out)
+            o.start(t)
+            o.stop(t + len)
+          }
+          t += len + 0.7
+        }
+      }
+      setPlaying(sig.name)
+      window.setTimeout(() => setPlaying(p => (p === sig.name ? null : p)), (t - ac.currentTime) * 1000)
+    } catch {
+      /* audio unavailable */
+    }
+  }
+  return (
+    <div className="widget signals">
+      <p className="widget-sub">Short blast ≈ 1 second. Prolonged blast = 4 to 6 seconds. Tap to hear each one.</p>
+      <ul className="signal-list">
+        {SIGNALS.map(s => (
+          <li key={s.name}>
+            <button className={`signal${playing === s.name ? ' playing' : ''}`} onClick={() => play(s)} aria-label={`Play ${s.name}`}>
+              <span className="blasts" aria-hidden>
+                {s.bell ? <span className="bell">🔔</span> : s.pattern.map((b, i) => <span key={i} className={`blast ${b}`} />)}
+              </span>
+              <span className="signal-text">
+                <strong>{s.name}</strong>
+                <span>{s.when}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}

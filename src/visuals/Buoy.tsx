@@ -1,0 +1,205 @@
+import type { BuoyKind } from './spec'
+
+export const C = {
+  green: '#1f8a4c',
+  red: '#d2232a',
+  yellow: '#f2c230',
+  black: '#1c2733',
+  white: '#ffffff',
+  orange: '#e8731a',
+  ink: '#1c2733',
+}
+
+/** Light rhythm per buoy, as CSS animation names defined in styles.css */
+export const LIGHT: Partial<Record<BuoyKind, { color: string; anim: string; label: string }>> = {
+  port: { color: '#3ee07a', anim: 'fl4', label: 'Fl G 4s' },
+  starboard: { color: '#ff4d4d', anim: 'fl4', label: 'Fl R 4s' },
+  'port-bif': { color: '#3ee07a', anim: 'fl2-1', label: 'Fl(2+1) G' },
+  'starboard-bif': { color: '#ff4d4d', anim: 'fl2-1', label: 'Fl(2+1) R' },
+  fairway: { color: '#fff7d6', anim: 'moa', label: 'Mo(A) W' },
+  isolated: { color: '#fff7d6', anim: 'fl2', label: 'Fl(2) W' },
+  N: { color: '#fff7d6', anim: 'q', label: 'Q W' },
+  E: { color: '#fff7d6', anim: 'q3', label: 'Q(3) W 10s' },
+  S: { color: '#fff7d6', anim: 'q6', label: 'Q(6)+LFl W 15s' },
+  W: { color: '#fff7d6', anim: 'q9', label: 'Q(9) W 15s' },
+  cautionary: { color: '#ffd84a', anim: 'fl4', label: 'Fl Y 4s' },
+  anchorage: { color: '#ffd84a', anim: 'fl4', label: 'Fl Y 4s' },
+}
+
+interface Props {
+  kind: BuoyKind
+  num?: number
+  size?: number
+  lit?: boolean
+  className?: string
+}
+
+const Cone = ({ x, y, up, fill = C.black }: { x: number; y: number; up: boolean; fill?: string }) =>
+  up ? <path d={`M${x - 8} ${y + 7} L${x} ${y - 7} L${x + 8} ${y + 7} Z`} fill={fill} /> : <path d={`M${x - 8} ${y - 7} L${x} ${y + 7} L${x + 8} ${y - 7} Z`} fill={fill} />
+
+export function Buoy({ kind, num, size = 120, lit = true, className }: Props) {
+  const light = LIGHT[kind]
+  const id = `b${kind}${num ?? ''}`.replace(/[^a-z0-9]/gi, '')
+  return (
+    <svg viewBox="0 0 100 170" width={size * 0.6} height={size} className={className} role="img" aria-label={`${kind} buoy`}>
+      <defs>
+        <clipPath id={`${id}clip`}>
+          <rect x="0" y="0" width="100" height="137" />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#${id}clip)`}>{body(kind, num)}</g>
+      {/* water */}
+      <ellipse cx="50" cy="141" rx="46" ry="9" fill="#7fb3d5" opacity=".6" className="buoy-water" />
+      <path d="M14 141 Q24 136 34 141 T54 141 T74 141 T88 141" fill="none" stroke="#fff" strokeWidth="1.5" opacity=".85" />
+      {lit && light && (
+        <circle cx="50" cy={lightY(kind)} r="9" fill={light.color} className={`buoy-light anim-${light.anim}`} style={{ filter: `drop-shadow(0 0 6px ${light.color})` }} />
+      )}
+    </svg>
+  )
+}
+
+function lightY(kind: BuoyKind) {
+  if (kind === 'port' || kind === 'starboard' || kind === 'port-bif' || kind === 'starboard-bif') return 44
+  return 36
+}
+
+function body(kind: BuoyKind, num?: number) {
+  switch (kind) {
+    case 'port':
+    case 'port-bif':
+      return (
+        <g>
+          <rect x="28" y="58" width="44" height="82" rx="2" fill={C.green} stroke={C.ink} strokeWidth="1.5" />
+          {kind === 'port-bif' && <rect x="28" y="84" width="44" height="18" fill={C.red} />}
+          <rect x="28" y="58" width="44" height="6" fill="#00000022" />
+          {num !== undefined && kind === 'port' && (
+            <text x="50" y="104" textAnchor="middle" fontSize="22" fontWeight="700" fill="#fff" fontFamily="IBM Plex Sans Condensed">
+              {num}
+            </text>
+          )}
+        </g>
+      )
+    case 'starboard':
+    case 'starboard-bif':
+      return (
+        <g>
+          <path d="M28 140 V82 L50 46 L72 82 V140 Z" fill={C.red} stroke={C.ink} strokeWidth="1.5" strokeLinejoin="round" />
+          {kind === 'starboard-bif' && <rect x="28" y="92" width="44" height="18" fill={C.green} />}
+          {num !== undefined && kind === 'starboard' && (
+            <text x="50" y="112" textAnchor="middle" fontSize="22" fontWeight="700" fill="#fff" fontFamily="IBM Plex Sans Condensed">
+              {num}
+            </text>
+          )}
+        </g>
+      )
+    case 'fairway':
+      return (
+        <g>
+          <Pillar fills={[C.white]} />
+          {[0, 1, 2].map(i => (
+            <rect key={i} x={33 + i * 12} y="66" width="6" height="74" fill={C.red} />
+          ))}
+          <circle cx="50" cy="20" r="9" fill={C.red} />
+          <line x1="50" y1="29" x2="50" y2="42" stroke={C.ink} strokeWidth="2" />
+        </g>
+      )
+    case 'isolated':
+      return (
+        <g>
+          <Pillar fills={[C.black, C.red, C.black]} />
+          <circle cx="50" cy="8" r="6" fill={C.black} />
+          <circle cx="50" cy="22" r="6" fill={C.black} />
+          <line x1="50" y1="28" x2="50" y2="42" stroke={C.ink} strokeWidth="2" />
+        </g>
+      )
+    case 'N':
+    case 'S':
+    case 'E':
+    case 'W': {
+      const fills = { N: [C.black, C.yellow], S: [C.yellow, C.black], E: [C.black, C.yellow, C.black], W: [C.yellow, C.black, C.yellow] }[kind]
+      const cones = { N: [true, true], S: [false, false], E: [true, false], W: [false, true] }[kind]
+      return (
+        <g>
+          <Pillar fills={fills} />
+          <Cone x={50} y={9} up={cones[0]} />
+          <Cone x={50} y={25} up={cones[1]} />
+          <line x1="50" y1="32" x2="50" y2="42" stroke={C.ink} strokeWidth="2" />
+        </g>
+      )
+    }
+    case 'cautionary':
+    case 'anchorage':
+      return (
+        <g>
+          <Pillar fills={[C.yellow]} />
+          {kind === 'anchorage' && <Anchor x={50} y={100} />}
+          {kind === 'cautionary' && (
+            <g stroke={C.yellow} strokeWidth="5" strokeLinecap="round">
+              <line x1="42" y1="10" x2="58" y2="26" />
+              <line x1="58" y1="10" x2="42" y2="26" />
+            </g>
+          )}
+        </g>
+      )
+    case 'swimming':
+      return <rect x="40" y="40" width="20" height="100" rx="3" fill={C.white} stroke={C.ink} strokeWidth="1.5" />
+    case 'mooring':
+      return (
+        <g>
+          <path d="M20 140 Q20 112 50 108 Q80 112 80 140 Z" fill={C.white} stroke={C.ink} strokeWidth="1.5" />
+          <path d="M28 118 Q50 104 72 118 L70 112 Q50 98 30 112 Z" fill={C.orange} />
+          <circle cx="50" cy="100" r="5" fill="none" stroke={C.ink} strokeWidth="2" />
+        </g>
+      )
+    case 'hazard':
+    case 'keepout':
+    case 'control':
+    case 'information':
+      return (
+        <g>
+          <Pillar fills={[C.white]} />
+          <rect x="30" y="66" width="40" height="7" fill={C.orange} />
+          <rect x="30" y="128" width="40" height="7" fill={C.orange} />
+          <g transform="translate(50 100)" stroke={C.orange} strokeWidth="4" fill="none">
+            {kind === 'information' && <rect x="-11" y="-11" width="22" height="22" />}
+            {kind === 'control' && <circle r="12" />}
+            {kind === 'hazard' && <path d="M0 -15 L15 0 L0 15 L-15 0 Z" />}
+            {kind === 'keepout' && (
+              <>
+                <path d="M0 -15 L15 0 L0 15 L-15 0 Z" />
+                <path d="M-7 0 H7 M0 -7 V7" strokeWidth="4" />
+              </>
+            )}
+          </g>
+        </g>
+      )
+  }
+}
+
+function Pillar({ fills }: { fills: string[] }) {
+  const top = 62
+  const h = 78 / fills.length
+  return (
+    <g>
+      <rect x="42" y="30" width="16" height="34" fill="#9aa7b3" stroke={C.ink} strokeWidth="1.2" />
+      <line x1="42" y1="38" x2="58" y2="52" stroke={C.ink} strokeWidth="1" />
+      <line x1="58" y1="38" x2="42" y2="52" stroke={C.ink} strokeWidth="1" />
+      {fills.map((f, i) => (
+        <rect key={i} x="30" y={top + i * h} width="40" height={h + 0.5} fill={f} />
+      ))}
+      <rect x="30" y={top} width="40" height="78" fill="none" stroke={C.ink} strokeWidth="1.5" />
+      <path d="M22 140 L30 128 H70 L78 140 Z" fill={fills[fills.length - 1]} stroke={C.ink} strokeWidth="1.5" />
+    </g>
+  )
+}
+
+function Anchor({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`} stroke={C.ink} strokeWidth="3" fill="none" strokeLinecap="round">
+      <circle cy="-16" r="4" />
+      <line y1="-12" y2="14" />
+      <line x1="-8" y1="-6" x2="8" y2="-6" />
+      <path d="M-12 4 Q-10 16 0 16 Q10 16 12 4" />
+    </g>
+  )
+}

@@ -1,0 +1,46 @@
+# Knotical
+
+An interactive study guide for the **Sail Canada Basic Cruising** course, built for a small group of students in Ottawa.
+
+Twenty sections, one per buoy on a hand-drawn chart. Each section has short lessons with interactive diagrams, and a quiz that draws a fresh random set of questions every time. There's also a mock exam drawn from every section (the real exam pass mark is 70%).
+
+**Live site:** https://stormkiln.github.io/knotical/
+
+## What's inside
+
+- Parts of the boat (tap-the-diagram), points of sail dial, tacking and gybing animation
+- Transport Canada equipment checklists with a self-test mode
+- Cold water 1-10-1, hypothermia, CO, fire, refuelling, flares, float plans
+- Navigation lights explorer (walk around a vessel at night), right-of-way trainer with random scenarios, playable sound signals
+- Canadian regulations, weather and a live sea-state wind slider
+- Buoys (lateral, cardinal, special) with real light rhythms, chart symbols
+- Tide and current explorers built on the handout's Point Perfection and Strong Water Pass tables
+- Anchoring scope calculator, knots with 30-second timers, docking lines, Mayday script builder
+- Outboard engine checklists and the crew-overboard triangle method, step by step
+
+Question types: multiple choice, true/false, select-all, matching, ordering, fill-in (text and numeric), tap-the-diagram, and generated scenarios (right of way, night lights, tide depth, scope, DST conversion, buoy identification).
+
+Progress is saved in your browser only (localStorage). There's no backend.
+
+## Develop
+
+```bash
+npm install
+npm run dev      # local dev server
+npm run build    # production build into dist/
+```
+
+Pushing to `main` builds and deploys to GitHub Pages through `.github/workflows/pages.yml`.
+
+## Where things live
+
+- `src/content/` – lessons and question banks, one `Section` per buoy (`sectionsA`–`E`)
+- `src/quiz/` – question types, randomizing helpers, the quiz runner
+- `src/visuals/` – SVG diagrams: boat profile, top-down boats, buoys, lights, chart symbols, tide graphs
+- `src/components/widgets/` – the interactive lesson widgets
+
+To add a question, append to a section's `bank.items`. Use the helpers in `src/quiz/helpers.ts` (`mc`, `tf`, `multiFrom`, `fill`, `num`, `glossary`), or add a function that returns a new question each time it's called.
+
+## A note on the content
+
+Lessons are written from the Basic Cruising standard and the course's supplemental handout, rewritten in plain language and filled out with standard Canadian boating knowledge. This project isn't affiliated with Sail Canada or Advantage Boating. Where the handout's answer key differs from current official sources (for example the strong wind warning range), the lesson says so. When in doubt, your instructor's answer is the one that counts.

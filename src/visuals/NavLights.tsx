@@ -1,0 +1,137 @@
+import type { LightVessel } from './spec'
+import { norm } from './sailing'
+
+export interface Lamp {
+  id: 'red' | 'green' | 'stern' | 'masthead' | 'anchor' | 'torch'
+  color: string
+  px: number
+  py: number
+  h: number
+}
+
+const RED = '#ff3b3b'
+const GREEN = '#35f08a'
+const WHITE = '#fff8e0'
+
+/** Lights a vessel shows, in its own frame (x to starboard, y forward, h height). */
+export function lampsFor(v: LightVessel): Lamp[] {
+  if (v === 'anchor') return [{ id: 'anchor', color: WHITE, px: 0, py: 0, h: 10 }]
+  if (v === 'small') return [{ id: 'torch', color: WHITE, px: 0, py: 0, h: 2.5 }]
+  const base: Lamp[] = [
+    { id: 'red', color: RED, px: -2.2, py: 3, h: 1.6 },
+    { id: 'green', color: GREEN, px: 2.2, py: 3, h: 1.6 },
+    { id: 'stern', color: WHITE, px: 0, py: -4.5, h: 1.4 },
+  ]
+  if (v === 'power') base.push({ id: 'masthead', color: WHITE, px: 0, py: 1, h: 6 })
+  return base
+}
+
+/** Is a lamp visible from relative bearing b (deg clockwise from the bow)? */
+export function visible(id: Lamp['id'], b: number) {
+  b = norm(b)
+  switch (id) {
+    case 'green':
+      return b <= 112.5
+    case 'red':
+      return b >= 247.5 || b === 0
+    case 'stern':
+      return b >= 112.5 && b <= 247.5
+    case 'masthead':
+      return b <= 112.5 || b >= 247.5
+    default:
+      return true
+  }
+}
+
+interface ViewProps {
+  vessel: LightVessel
+  aspect: number
+  silhouette?: boolean
+  height?: number
+}
+
+/** What an observer sees at night looking at the vessel from relative bearing `aspect`. */
+export function NightView({ vessel, aspect, silhouette = false, height = 200 }: ViewProps) {
+  const b = (aspect * Math.PI) / 180
+  const rx = -Math.cos(b)
+  const ry = Math.sin(b)
+  const proj = (l: { px: number; py: number }) => l.px * rx + l.py * ry
+  const lamps = lampsFor(vessel).filter(l => visible(l.id, aspect))
+  const W = 320
+  const H = 200
+  const cx = W / 2
+  const groundY = 150
+  const s = 14
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} height={height} className="night-view" role="img" aria-label="Lights seen at night">
+      <defs>
+        <radialGradient id="nightsky" cx="50%" cy="20%" r="80%">
+          <stop offset="0" stopColor="#14304a" />
+          <stop offset="1" stopColor="#050d16" />
+        </radialGradient>
+      </defs>
+      <rect width={W} height={H} fill="url(#nightsky)" rx="10" />
+      {[...Array(18)].map((_, i) => (
+        <circle key={i} cx={(i * 73) % W} cy={(i * 37) % 90 + 6} r={i % 3 ? 0.7 : 1.1} fill="#fff" opacity={0.35} />
+      ))}
+      <path d={`M0 ${groundY} Q80 ${groundY - 3} 160 ${groundY} T320 ${groundY} V200 H0Z`} fill="#071a2b" />
+      {[...Array(6)].map((_, i) => (
+        <path key={i} d={`M${i * 60 - 20} ${groundY + 14 + (i % 2) * 14} q15 -4 30 0`} stroke="#28506e" strokeWidth="1.2" fill="none" className="glint" style={{ animationDelay: `${i * 0.4}s` }} />
+      ))}
+      {silhouette && vessel !== 'small' && (
+        <g opacity=".35" stroke="#7fb3d5" fill="none">
+          <line x1={cx} y1={groundY - (vessel === 'anchor' ? 10 : 6) * s} x2={cx} y2={groundY - 4} strokeWidth="1.5" />
+          <path d={`M${cx + Math.min(proj({ px: 0, py: 5 }), proj({ px: 0, py: -5 })) * s - 6} ${groundY - 6} L${cx + Math.max(proj({ px: 0, py: 5 }), proj({ px: 0, py: -5 })) * s + 6} ${groundY - 6} L${cx + Math.max(proj({ px: 0, py: 5 }), proj({ px: 0, py: -5 })) * s} ${groundY + 2} L${cx + Math.min(proj({ px: 0, py: 5 }), proj({ px: 0, py: -5 })) * s} ${groundY + 2} Z`} strokeWidth="1.5" />
+        </g>
+      )}
+      {lamps.map(l => {
+        const x = cx + proj(l) * s
+        const y = groundY - l.h * s
+        return (
+          <g key={l.id}>
+            <circle cx={x} cy={y} r="16" fill={l.color} opacity=".18" />
+            <circle cx={x} cy={y} r="5.5" fill={l.color} className="lamp" style={{ filter: `drop-shadow(0 0 8px ${l.color})` }} />
+            <line x1={x} y1={y + 8} x2={x} y2={groundY + 30} stroke={l.color} strokeWidth="2" opacity=".18" />
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+
+/** Top-down diagram of light arcs around a vessel. */
+export function ArcDiagram({ vessel, observer }: { vessel: LightVessel; observer?: number }) {
+  const R = 110
+  const wedge = (from: number, to: number, r: number) => {
+    const p = (a: number) => [Math.sin((a * Math.PI) / 180) * r, -Math.cos((a * Math.PI) / 180) * r]
+    const [x1, y1] = p(from)
+    const [x2, y2] = p(to)
+    const large = norm(to - from) > 180 ? 1 : 0
+    return `M0 0 L${x1} ${y1} A${r} ${r} 0 ${large} 1 ${x2} ${y2} Z`
+  }
+  const has = (id: Lamp['id']) => lampsFor(vessel).some(l => l.id === id)
+  return (
+    <svg viewBox="-150 -150 300 300" className="arc-diagram" role="img" aria-label="Arcs of visibility for navigation lights">
+      <circle r="140" fill="#0b1c2c" />
+      {(vessel === 'anchor' || vessel === 'small') && <circle r={R} fill={WHITE} opacity=".25" />}
+      {has('masthead') && <path d={wedge(247.5, 112.5, R + 22)} fill={WHITE} opacity=".16" />}
+      {has('green') && <path d={wedge(0, 112.5, R)} fill={GREEN} opacity=".42" />}
+      {has('red') && <path d={wedge(247.5, 360, R)} fill={RED} opacity=".42" />}
+      {has('stern') && <path d={wedge(112.5, 247.5, R)} fill={WHITE} opacity=".35" />}
+      <g fill="#cfe6f3" fontSize="10" fontFamily="IBM Plex Sans Condensed" textAnchor="middle">
+        {has('green') && <text x="58" y="-30">112.5°</text>}
+        {has('red') && <text x="-58" y="-30">112.5°</text>}
+        {has('stern') && <text x="0" y="78">135°</text>}
+        {has('masthead') && <text x="0" y="-118">masthead 225°</text>}
+        {vessel === 'anchor' && <text x="0" y="-118">all-round 360°</text>}
+      </g>
+      <path d="M0 -26 C8 -16 9 6 6 22 Q0 25 -6 22 C-9 6 -8 -16 0 -26 Z" fill="#f7fafb" />
+      {observer !== undefined && (
+        <g transform={`rotate(${observer})`}>
+          <circle cy={-132} r="7" fill="#b0157a" stroke="#fff" strokeWidth="2" />
+          <line y1={-124} y2={-34} stroke="#b0157a" strokeDasharray="3 4" strokeWidth="1.5" />
+        </g>
+      )}
+    </svg>
+  )
+}

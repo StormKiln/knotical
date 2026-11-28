@@ -1,0 +1,42 @@
+import type { VisualSpec } from './spec'
+import { Buoy } from './Buoy'
+import { NightView } from './NavLights'
+import { RowView } from './RowView'
+import { ChartSymbol, Flag } from './ChartSymbol'
+import { DockLines } from './DockLines'
+import { TopBoat, WindArrow } from './TopBoat'
+import { CurrentGraph, TideGraph } from './TideGraph'
+
+export function PosView({ heading, size = 240 }: { heading: number; size?: number }) {
+  return (
+    <svg viewBox="-120 -120 240 240" width={size} height={size} className="pos-view" role="img" aria-label="A sailboat seen from above with the wind from the top">
+      <circle r="112" fill="#cfe6f3" />
+      <circle r="112" fill="none" stroke="#7fb3d5" strokeDasharray="2 6" />
+      <WindArrow x={-90} y={-108} len={50} />
+      <TopBoat heading={heading} scale={2.2} />
+    </svg>
+  )
+}
+
+export function Visual({ spec }: { spec: VisualSpec }) {
+  switch (spec.type) {
+    case 'buoy':
+      return <Buoy kind={spec.buoy} num={spec.num} size={170} />
+    case 'lights':
+      return <NightView vessel={spec.vessel} aspect={spec.aspect} />
+    case 'pos':
+      return <PosView heading={spec.heading} />
+    case 'row':
+      return <RowView scenario={spec.scenario} />
+    case 'symbol':
+      return <ChartSymbol sym={spec.sym} size={130} />
+    case 'flag':
+      return <Flag flag={spec.flag} size={170} />
+    case 'docklines':
+      return <DockLines highlight={spec.highlight} />
+    case 'tidegraph':
+      return <TideGraph />
+    case 'currentgraph':
+      return <CurrentGraph />
+  }
+}

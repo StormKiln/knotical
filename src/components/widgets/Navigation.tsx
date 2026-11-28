@@ -1,0 +1,219 @@
+import { useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { Buoy, LIGHT } from '../../visuals/Buoy'
+import type { BuoyKind, ChartSym } from '../../visuals/spec'
+import { BUOYS } from '../../content/buoys'
+import { ChartSymbol, SYMBOL_INFO } from '../../visuals/ChartSymbol'
+import { CurrentGraph, TideGraph } from '../../visuals/TideGraph'
+import { currentAt, fmt, tideAt } from '../../visuals/tides'
+
+export function BuoyGallery({ kinds }: { kinds: BuoyKind[] }) {
+  const [sel, setSel] = useState<BuoyKind>(kinds[0])
+  const info = BUOYS[sel]
+  return (
+    <div className="widget buoys">
+      <div className="buoy-row" role="tablist">
+        {kinds.map((k, i) => (
+          <button key={k} role="tab" aria-selected={sel === k} className={`buoy-pick${sel === k ? ' on' : ''}`} onClick={() => setSel(k)} aria-label={BUOYS[k].name}>
+            <Buoy kind={k} num={k === 'port' ? 3 : k === 'starboard' ? 4 : undefined} size={84} lit={sel === k} />
+            <span>{BUOYS[k].name.replace(/ buoy$/, '')}</span>
+            <span className="sr-only">{i}</span>
+          </button>
+        ))}
+      </div>
+      <AnimatePresence mode="wait">
+        <motion.div key={sel} className="buoy-detail" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} transition={{ duration: 0.18 }}>
+          <div className="buoy-night">
+            <Buoy kind={sel} num={sel === 'port' ? 3 : sel === 'starboard' ? 4 : undefined} size={150} />
+          </div>
+          <div>
+            <p className="buoy-name">{info.name}</p>
+            <p>{info.desc}</p>
+            {info.pass && <p className="buoy-pass">{info.pass}</p>}
+            {LIGHT[sel] && <p className="buoy-light-label">Typical light: {LIGHT[sel]!.label}</p>}
+          </div>
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  )
+}
+
+export function CardinalExplorer() {
+  const [sel, setSel] = useState<'N' | 'E' | 'S' | 'W'>('N')
+  const pos = { N: [0, -110], E: [110, 0], S: [0, 110], W: [-110, 0] } as const
+  const mnemonic = {
+    N: 'Both cones point up, to the north. Black on top.',
+    S: 'Both cones point down, to the south. Black on the bottom.',
+    E: 'Cones point apart, like an egg on end. Black top and bottom.',
+    W: 'Cones point together, like a wineglass (or a W on its side). Black in the middle.',
+  }
+  return (
+    <div className="widget cardinal">
+      <svg viewBox="-170 -170 340 340" className="cardinal-svg" role="group" aria-label="Cardinal buoys around a danger">
+        <circle r="160" fill="#e6f1f8" />
+        <line x1="-150" y1="-150" x2="150" y2="150" stroke="#7fb3d5" strokeDasharray="4 5" />
+        <line x1="150" y1="-150" x2="-150" y2="150" stroke="#7fb3d5" strokeDasharray="4 5" />
+        {(['N', 'E', 'S', 'W'] as const).map(k => {
+          const [x, y] = pos[k]
+          const c = ({ N: 0, E: 90, S: 180, W: 270 } as const)[k]
+          const pt = (d: number) => `${Math.sin((d * Math.PI) / 180) * 160} ${-Math.cos((d * Math.PI) / 180) * 160}`
+          return (
+            <g key={k}>
+              {sel === k && <motion.path d={`M0 0 L${pt(c - 45)} A160 160 0 0 1 ${pt(c + 45)} Z`} fill="#1f8a4c" initial={{ opacity: 0 }} animate={{ opacity: 0.16 }} />}
+              <g transform={`translate(${x - 26} ${y - 52})`} onClick={() => setSel(k)} style={{ cursor: 'pointer' }} role="button" aria-label={`${k} cardinal`} tabIndex={0} onKeyDown={e => e.key === 'Enter' && setSel(k)}>
+                <Buoy kind={k} size={88} lit={sel === k} />
+              </g>
+              <text x={x * 1.33} y={y * 1.33 + 5} textAnchor="middle" className="dial-label strong">
+                {k}
+              </text>
+            </g>
+          )
+        })}
+        <path d="M0 -22 L22 0 L0 22 L-22 0 Z" fill="#f2c230" stroke="#1c2733" strokeWidth="1.5" />
+        <text y="4" textAnchor="middle" fontSize="8" fontWeight="700" fill="#1c2733" fontFamily="IBM Plex Sans Condensed">
+          DANGER
+        </text>
+      </svg>
+      <div className="cardinal-detail">
+        <p className="buoy-name">{BUOYS[sel].name}</p>
+        <p>{BUOYS[sel].desc}</p>
+        <p className="buoy-pass">{BUOYS[sel].pass}</p>
+        <p>{mnemonic[sel]}</p>
+        <p className="hint">Tap a buoy. The green wedge shows where the safe water is. Lights follow a clock face: 3 flashes east, 6 south, 9 west, continuous north.</p>
+      </div>
+    </div>
+  )
+}
+
+export function SymbolGallery({ syms }: { syms: ChartSym[] }) {
+  const [flipped, setFlipped] = useState<Set<ChartSym>>(new Set())
+  return (
+    <div className="widget symbols">
+      <p className="widget-sub">Guess each symbol, then tap to check.</p>
+      <div className="symbol-grid">
+        {syms.map(s => {
+          const on = flipped.has(s)
+          return (
+            <button key={s} className={`symbol-card${on ? ' on' : ''}`} onClick={() => setFlipped(f => {
+              const n = new Set(f)
+              if (n.has(s)) n.delete(s)
+              else n.add(s)
+              return n
+            })}>
+              <ChartSymbol sym={s} size={72} />
+              <span className="symbol-text">
+                {on ? (
+                  <>
+                    <strong>{SYMBOL_INFO[s].name}</strong>
+                    <span>{SYMBOL_INFO[s].meaning}</span>
+                  </>
+                ) : (
+                  <span className="recall-hidden">What is this?</span>
+                )}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+export function TideExplorer() {
+  const [time, setTime] = useState(14 * 60 + 9)
+  const [dst, setDst] = useState(true)
+  const [charted, setCharted] = useState(6)
+  const h = tideAt(time)
+  const depth = charted + h
+  const keel = 5.5
+  const scale = 9
+  return (
+    <div className="widget tide">
+      <div className="tide-top">
+        <label className="toggle">
+          <input type="checkbox" checked={dst} onChange={e => setDst(e.target.checked)} />
+          <span>Show daylight saving time (add 1 hour)</span>
+        </label>
+        <label className="num-input">
+          Charted depth
+          <input type="number" min={0} max={30} value={charted} onChange={e => setCharted(Math.max(0, Math.min(30, +e.target.value)))} /> ft
+        </label>
+      </div>
+      <TideGraph time={time} dst={dst} onTime={setTime} />
+      <input className="tide-range" type="range" min={0} max={1439} value={time} onChange={e => setTime(+e.target.value)} aria-label="Time of day" />
+      <div className="tide-section">
+        <svg viewBox="0 0 320 240" role="img" aria-label="Cross-section showing water depth">
+          <rect width="320" height="240" fill="#f7fafb" />
+          <rect x="0" y={200 - depth * scale} width="320" height={depth * scale + 40} fill="#7fb3d5" opacity=".6" />
+          <line x1="0" x2="320" y1={200 - charted * scale} y2={200 - charted * scale} stroke="#1c2733" strokeDasharray="5 4" />
+          <text x="6" y={200 - charted * scale - 5} className="axis-label">
+            chart datum
+          </text>
+          <path d="M0 200 Q160 196 320 204 V240 H0 Z" fill="#c9a96b" />
+          <g transform={`translate(160 ${200 - depth * scale})`}>
+            <path d="M-50 -14 L50 -14 L40 6 L-42 6 Z" fill="#fff" stroke="#1c2733" strokeWidth="1.5" />
+            <path d={`M-8 6 L8 6 L6 ${keel * scale - 6} L-6 ${keel * scale - 6} Z`} fill="#33475b" />
+            <line x1="0" y1="-14" x2="0" y2="-80" stroke="#1c2733" strokeWidth="2" />
+          </g>
+          <g>
+            <line x1="290" x2="290" y1={200 - depth * scale} y2="200" stroke="#0f3a5c" strokeWidth="2" />
+            <text x="284" y={200 - (depth * scale) / 2 + 14} textAnchor="end" className="pt-label">
+              {depth.toFixed(1)} ft
+            </text>
+          </g>
+        </svg>
+        <div className="tide-read" aria-live="polite">
+          <p className="big">{fmt(time + (dst ? 60 : 0))} {dst ? 'DST' : 'PST'}</p>
+          <p>
+            Tide height: <strong>{h.toFixed(1)} ft</strong> above chart datum
+          </p>
+          <p>
+            Actual depth = charted depth + tide height = {charted} + {h.toFixed(1)} = <strong>{depth.toFixed(1)} ft</strong>
+          </p>
+          {depth < keel + 1 && <p className="warn-text">Too shallow for a 5.5 ft keel!</p>}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function CurrentExplorer() {
+  const [time, setTime] = useState(10 * 60)
+  const [dst, setDst] = useState(true)
+  const r = currentAt(time)
+  const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  return (
+    <div className="widget current">
+      <label className="toggle">
+        <input type="checkbox" checked={dst} onChange={e => setDst(e.target.checked)} />
+        <span>Show daylight saving time</span>
+      </label>
+      <CurrentGraph time={time} dst={dst} onTime={setTime} />
+      <input className="tide-range" type="range" min={0} max={1439} value={time} onChange={e => setTime(+e.target.value)} aria-label="Time of day" />
+      <div className="current-read">
+        <svg viewBox="0 0 320 90" className="current-flow" role="img" aria-label="Water flow in the pass">
+          <rect width="320" height="90" rx="8" fill="#cfe6f3" />
+          <path d="M0 0 H320 V14 Q160 26 0 14 Z M0 90 H320 V76 Q160 64 0 76 Z" fill="#e9d5a1" />
+          {!reduce &&
+            Math.abs(r) > 0.3 &&
+            [...Array(7)].map((_, i) => (
+              <motion.path
+                key={`${Math.sign(r)}-${i}`}
+                d={r > 0 ? 'M0 0 l14 0 m-5 -5 l5 5 l-5 5' : 'M14 0 l-14 0 m5 -5 l-5 5 l5 5'}
+                stroke="#0f3a5c"
+                strokeWidth="2"
+                fill="none"
+                initial={{ x: r > 0 ? -20 : 340, y: 24 + (i % 4) * 14 }}
+                animate={{ x: r > 0 ? 340 : -20 }}
+                transition={{ duration: 6 / Math.max(1, Math.abs(r)), repeat: Infinity, delay: i * 0.4, ease: 'linear' }}
+              />
+            ))}
+        </svg>
+        <div aria-live="polite">
+          <p className="big">{fmt(time + (dst ? 60 : 0))} {dst ? 'DST' : 'PST'}</p>
+          <p>{Math.abs(r) < 0.3 ? 'Slack water: the current is turning.' : `${r > 0 ? 'Flood' : 'Ebb'} current, about ${Math.abs(r).toFixed(1)} knots, setting ${r > 0 ? '090° true' : '270° true'}.`}</p>
+        </div>
+      </div>
+    </div>
+  )
+}

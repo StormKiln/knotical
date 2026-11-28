@@ -1,4 +1,5 @@
 import type { Section } from './types'
+import { Link } from 'react-router-dom'
 import { meta } from './meta'
 import { ACTS, GIVE_WAY, LIGHT_TERMS, READING_LIGHTS, REG_TERMS, RULE_TERMS, VESSEL_TERMS, WEATHER_HAZARDS, WIND_WORDS } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
@@ -15,7 +16,7 @@ import { fill, glossary, list, mc, multiFrom, num, tf, inLesson } from '../quiz/
 import { coin, pick, sample } from '../lib/random'
 import type { Question } from '../quiz/types'
 import { LIGHT_CASES, lightWrongs } from '../visuals/lightCases'
-import { DECK4B_CASES, HELM_CASES, rowCase, type HelmCase, type RowCase, type RowKind } from '../visuals/rightOfWay'
+import { DECK4B_CASES, DECK4B_SLIDE13A, HELM_CASES, rowCase, type HelmCase, type RowCase, type RowKind } from '../visuals/rightOfWay'
 import { BALLOON, explainBoat, FOUR_POWER, giveWayList, randomFleet, standOnOverAll } from '../visuals/fleet'
 import type { FleetScenario } from '../visuals/spec'
 
@@ -251,7 +252,10 @@ export const rules: Section = {
             <strong>Big ships.</strong> The course slides say small craft are responsible for keeping clear of large commercial vessels. The Collision Regulations put it more precisely: a sailing vessel, or any vessel under 20 m, must not <em>impede</em> a vessel that can only navigate safely inside a narrow channel or that is following a traffic lane (Rules 9 and 10). In open water the usual rules apply (power gives way to sail), but a ship can’t stop or turn quickly, may not see you, and good seamanship (Rule 2) says keep well clear early.
           </p>
           <p>
-            <strong>Safe speed</strong> depends on: visibility; traffic density; how quickly your boat can stop and turn; background lights at night; wind, waves, current and nearby hazards; and your draft compared with the depth available.
+            <strong>Skipper and crew.</strong> The skipper is responsible for the safety of the boat and crew; the crew obey the skipper and help sail the boat safely (see <Link to={{ pathname: '/s/crew', search: '?lesson=duties' }}>Responsibilities</Link>). After a collision, offer help to the people on the other boat straight away, as long as it doesn’t endanger your own.
+          </p>
+          <p>
+            <strong>Safe speed.</strong> The course gives five factors (slide 9): visibility; traffic density; wind; sea and current; and nearby navigational hazards. Rule 6 itself is a little longer: visibility; traffic density; how quickly your boat can stop and turn; background lights at night; wind, waves, current and nearby hazards; and your draft compared with the depth available.
           </p>
         </>
       ),
@@ -308,6 +312,32 @@ export const rules: Section = {
         mc('How can you tell if risk of collision exists?', 'Its compass bearing stays steady as the range closes', ['Its compass bearing changes steadily as it closes', 'It sounds one short blast as it approaches', 'It is moving faster than you through the water'], 'Rule 7: a steady bearing with decreasing range means risk of collision. Even a changing bearing can be risky with a big ship, a tow, or at close range.'),
         mc('Action to avoid collision should be…', 'Early, large and obvious to the other vessel', ['Small and gradual, so as not to confuse anyone', 'Taken by the stand-on vessel at the last moment', 'Announced on VHF channel 16 before you turn'], 'Rule 8: positive, made in ample time and large enough to be readily apparent to the other vessel. Small, late changes of course are hard to see and confuse the other skipper.'),
         mc('In a narrow channel, which side should you keep to?', 'Starboard', ['Port', 'The middle', 'Whichever side is deeper'], 'Rule 9: keep as near to the starboard side of the channel as is safe and practicable, so oncoming traffic passes port to port.'),
+        list(
+          'Name the five factors the course gives for deciding a safe speed (Rule 6).',
+          [
+            ['visibility', 'state of visibility', 'the state of visibility', 'fog', 'poor visibility', 'restricted visibility'],
+            ['traffic', 'traffic density', 'boat traffic', 'amount of traffic', 'amount of boat traffic', 'other vessels', 'fishing vessels', 'concentrations of fishing vessels', 'density of traffic'],
+            ['wind', 'state of wind', 'the state of wind', 'wind conditions', 'wind strength'],
+            ['sea and current', 'sea', 'sea state', 'state of the sea', 'waves', 'current', 'currents', 'tide', 'tides', 'sea conditions', 'wind waves and current', 'waves and current', 'wind and sea'],
+            ['proximity of navigational hazards', 'navigational hazards', 'hazards', 'proximity of hazards', 'nearby hazards', 'hazards to navigation', 'shoals', 'rocks'],
+            ['manoeuvrability', 'maneuverability', 'stopping distance', 'turning ability', 'stopping distance and turning ability', 'how quickly your boat can stop and turn', 'stopping and turning'],
+            ['background lights', 'background lights at night', 'background light', 'shore lights', 'lights on shore'],
+            ['draft', 'draught', 'depth', 'draft compared with depth', 'draft and depth', 'draft vs depth', 'depth of water', 'draught and depth'],
+          ],
+          'The course (slide 9) gives five: the state of visibility; traffic density, including concentrations of fishing or other vessels; the state of wind; sea and current; and the proximity of navigational hazards. Rule 6 lists more, and they count here too: how your boat stops and turns, background lights at night, and your draft compared with the depth available.',
+          { noun: 'factor', key: 'deck4B:safe-speed-five', pick: 5 },
+        ),
+        { ...fill('Fill in the blank: a power-driven vessel is any vessel propelled by _____.', ['machinery', 'an engine', 'engine', 'engines', 'a motor', 'motor', 'motors', 'an engine or motor'], 'Machinery (course slide 7, Rule 3): any vessel propelled by machinery, including a sailboat with its engine running, is power-driven.', 'One word'), key: 'deck4B:power-driven' },
+        {
+          ...mc('You are involved in a collision with another boat. What must you do first?', 'Offer assistance to the people on the other boat, as far as you can without endangering your own', ['Leave the scene to report the collision to the police', 'Exchange insurance details before anything else', 'Return to your marina and photograph the damage'], 'Course slide 7: offer assistance to the occupants of the other vessel straight away, provided it doesn’t put the people on your own boat in danger. The Canada Shipping Act, 2001 requires it, and failing to stop and help after an accident is an offence under the Criminal Code.'),
+          key: 'deck4B:accident',
+        },
+        { ...tf('If your boat has working radar, the Collision Regulations expect you to use it to help avoid collisions.', true, 'True (course slide 8; Rules 5 and 7(b)): keep a lookout by all available means, and use radar properly if it is fitted and working.'), key: 'deck4B:radar' },
+        { ...tf('A proper lookout is only needed at night or in fog.', false, 'False (course slide 8; Rule 5): every vessel keeps a proper lookout by sight and hearing, and by all available means, at all times.'), key: 'deck4B:lookout' },
+        {
+          ...tf('A sailboat or any vessel under 20 m must not impede a large vessel that can navigate safely only within a narrow channel.', true, 'True (Rule 9(b); Rule 10(j) says the same for a vessel following a traffic lane). Course slide 8 puts it as recreational craft keeping clear of large commercial vessels; the regulation’s word is “not impede”, and in open water the ordinary rules apply, though good seamanship says give ships a wide berth.'),
+          key: 'deck4B:no-impede',
+        },
         multiFrom('Which are factors in deciding safe speed? (Select all that apply.)', ['Visibility', 'Traffic density', 'Your boat’s stopping distance and turning ability', 'Wind, waves and current', 'Background lights at night', 'Draft compared with available depth'], ['The colour of your hull', 'How many people are aboard', 'The age of your boat'], 'Rule 6: visibility, traffic, how your boat stops and turns, background lights, wind, sea, current and hazards, and draft versus depth.'),
       ]),
       ...inLesson('giveway', [
@@ -356,7 +386,29 @@ export const rules: Section = {
         mc('Which is the preferred side when overtaking another vessel?', 'Neither; the overtaking vessel just keeps clear', ['The port side, leaving the other boat to starboard', 'The starboard side, leaving the other boat to port', 'The windward side, so you stay out of its wind shadow'], 'Handout answer: there is none, you just need to keep clear. Rule 13 makes the overtaking vessel responsible until it is past and clear, whichever side it passes.'),
         fill('There is no stand-on vessel when two _____ vessels meet head-on (on reciprocal or nearly reciprocal courses).', ['power driven', 'power', 'power-driven', 'motor', 'powered'], 'Handout answer: power-driven vessels on reciprocal or nearly reciprocal courses. Both alter course to starboard and pass port to port (Rule 14).'),
         mc('When are you overtaking another vessel?', 'When you come up on it from more than 22.5° abaft its beam', ['When you come up on it from anywhere aft of its beam', 'Whenever you are faster and within about 100 m of it', 'When you approach from less than 22.5° abaft its beam'], 'Rule 13: approaching from more than 22.5° abaft the beam, where at night you would see only its sternlight. Once overtaking, you keep clear until past and clear.'),
-        mc('You are the stand-on vessel. What must you do?', 'Hold course and speed, but act if the give-way vessel doesn’t', ['Alter course early and boldly to make room for the other', 'Slow right down and let the give-way vessel decide', 'Turn to port, away from the give-way vessel, in good time'], 'Rule 17: hold course and speed so the give-way vessel can predict you. You may act once it’s clear the other vessel isn’t, and must act if collision can’t be avoided by its action alone.'),
+        {
+          ...mc('You are the stand-on vessel. What must you do?', 'Hold course and speed, but act if the give-way vessel doesn’t', ['Alter course early and boldly to make room for the other', 'Slow right down and let the give-way vessel decide', 'Turn to port, away from the give-way vessel, in good time'], 'Rule 17: hold course and speed so the give-way vessel can predict you. You may act once it’s clear the other vessel isn’t, and must act if collision can’t be avoided by its action alone. (Course slide 5 says the stand-on vessel is obliged to act as soon as the give-way vessel isn’t keeping clear; the regulation makes that a may, becoming a must only when the give-way vessel alone can no longer avoid a collision.)'),
+          key: 'deck4B:rule17',
+        },
+        {
+          ...mc(
+            'Course slide 13 (left), the deck quiz figure: wind from the top; A is heading up to the right with the wind over its port side, B up to the left with the wind over its starboard side. Which is stand-on and which give-way?',
+            'B stands on, A gives way',
+            ['A stands on, B gives way', 'Both alter course to starboard', 'Neither: no rule applies between two sailboats'],
+            'B is on starboard tack and A on port tack. On opposite tacks the port-tack boat keeps clear (Rule 12(a)(i)), so A is the give-way vessel and B the stand-on vessel. A alters early, here by bearing away, and passes astern of B.',
+            { type: 'row', scenario: DECK4B_SLIDE13A.scenario },
+          ),
+          key: 'deck4B:quiz-tacks',
+        },
+        {
+          ...fill('In the course slide 13 (left) figure, which boat is the give-way vessel? (Type its letter.)', ['a', 'boat a'], 'Boat A: it is on port tack (wind over its port side) and B is on starboard tack, so A keeps clear (Rule 12(a)(i)).', 'Boat letter'),
+          key: 'deck4B:quiz-tacks-letter',
+          visual: { type: 'row', scenario: DECK4B_SLIDE13A.scenario },
+        },
+        { ...fill('Which vessel must keep its course and speed: the stand-on or the give-way vessel?', ['stand-on', 'standon', 'stand on', 'stand-on vessel', 'stand on vessel', 'the stand-on vessel'], 'The stand-on vessel keeps its course and speed (Rule 17), so the give-way vessel can predict what it will do (course slide 5).', 'Stand-on or give-way'), key: 'deck4B:stand-on' },
+        { ...fill('Which vessel must take early and substantial action to keep well clear: the stand-on or the give-way vessel?', ['give-way', 'giveway', 'give way', 'give-way vessel', 'give way vessel', 'the give-way vessel'], 'The give-way vessel, so far as possible, takes early and substantial action to keep well clear (Rule 16, course slide 5).', 'Stand-on or give-way'), key: 'deck4B:give-way' },
+        { ...fill('Two power-driven vessels meet head-on. Both alter course to _____.', ['starboard', 'right', 'to starboard', 'the right', 'starboard side'], 'Starboard: each alters course to starboard so they pass port to port (Rule 14, course slide 11). Neither is the stand-on vessel.', 'Port or starboard'), key: 'deck4B:headon-turn' },
+        { ...fill('When crossing, the give-way vessel should avoid crossing ahead and pass _____ the stand-on vessel.', ['astern', 'astern of', 'behind', 'aft', 'astern of it', 'behind it', 'astern of the stand-on vessel'], 'Astern (behind) the stand-on vessel: Rule 15 says the give-way vessel should, if the circumstances allow, avoid crossing ahead. Course slides 11 to 13 show the give-way boat altering course and passing behind.', 'Where'), key: 'deck4B:pass-astern' },
         mc('You are on port tack and can’t tell whether a boat to windward is on port or starboard tack. What do you do?', 'Keep clear of it', ['Hold your course; it must keep clear', 'Hail it and wait', 'Tack immediately onto starboard'], 'Rule 12: if a port-tack vessel sees a vessel to windward and can’t determine which tack it’s on, it keeps out of the way.'),
         mc('A sailboat under sail meets a vessel engaged in fishing with nets. Who keeps clear?', 'The sailboat', ['The fishing vessel', 'Both alter to starboard', 'Whichever is to windward'], 'Rule 18: a sailing vessel keeps out of the way of vessels not under command, restricted in their ability to manoeuvre, and engaged in fishing (with gear that restricts manoeuvrability; trolling lines don’t count).'),
         tf('A sailboat motoring with its sails down is a power-driven vessel under the rules.', true, 'Any vessel propelled by machinery is power-driven, so it follows the power-driven rules and shows a masthead light.'),

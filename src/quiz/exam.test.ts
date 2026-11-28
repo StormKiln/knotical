@@ -66,6 +66,18 @@ describe('mock exam (#104)', () => {
   })
 })
 
+describe('Section IV Part B in the mock exam (#192)', () => {
+  it('the deck4B items are exam-eligible and get drawn', () => {
+    const rules = SECTIONS.find(s => s.id === 'rules')!
+    const items = rules.bank.items.filter(i => typeof i !== 'function' && i.key?.startsWith('deck4B:'))
+    expect(items.length).toBeGreaterThanOrEqual(20)
+    for (const i of items) expect(isLabelItem(i) || isHotspotItem(i), typeof i === 'function' ? '' : i.key).toBe(false)
+    let exams = 0
+    for (let i = 0; i < EXAMS; i++) if (buildExam(banks, 50).some(q => q.key?.startsWith('deck4B:'))) exams++
+    expect(exams).toBeGreaterThan(0)
+  })
+})
+
 describe('Section III Part A in the mock exam (#177)', () => {
   const safety = ['cold', 'hazards', 'distress'].map(id => SECTIONS.find(s => s.id === id)!)
 

@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { useMemo, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { BoatProfile } from '../../visuals/BoatProfile'
 import { PARTS, type Part } from '../../content/parts'
 import { TopBoat, WindArrow } from '../../visuals/TopBoat'
-import { BANDS, NO_GO, bandOf, norm, pointOfSail, tackOf, twa } from '../../visuals/sailing'
+import { BANDS, NO_GO, bandOf, norm, tackOf, trim, twa } from '../../visuals/sailing'
+import { sailAngle } from '../../visuals/windGeometry'
 import { Segmented } from '../ui'
 
 const GROUPS: { value: Part['group'] | 'all'; label: string }[] = [
@@ -74,6 +75,7 @@ const DIAL_LABELS = BANDS.filter(b => b.from > 0).map(b => [b.short, b.name === 
 /** Drag the boat around the wind to explore points of sail and tacks. */
 export function PointsOfSailDial() {
   const [heading, setHeading] = useState(110)
+  const [wing, setWing] = useState(false)
   const ref = useRef<SVGSVGElement>(null)
   const drag = (e: React.PointerEvent) => {
     if (e.type === 'pointermove' && e.buttons !== 1) return
@@ -86,6 +88,9 @@ export function PointsOfSailDial() {
   const name = band.name
   const tack = tackOf(heading)
   const angle = Math.round(twa(heading))
+  const nearRun = angle >= 160
+  const wingOnWing = wing && nearRun
+  const sail = sailAngle(heading)
   const arc = (a: number, b: number, r: number) => {
     const p = (d: number) => [Math.sin((d * Math.PI) / 180) * r, -Math.cos((d * Math.PI) / 180) * r]
     const [x1, y1] = p(a)
@@ -94,7 +99,7 @@ export function PointsOfSailDial() {
   }
   return (
     <div className="widget dial">
-      <svg ref={ref} viewBox="-170 -170 340 340" className="dial-svg" onPointerDown={drag} onPointerMove={drag} role="slider" aria-label="Boat heading relative to the wind" aria-valuenow={heading} aria-valuemin={0} aria-valuemax={359} aria-valuetext={`${name}${tack === 'none' ? '' : `, ${tack} tack`}, heading ${heading} degrees`} tabIndex={0} onKeyDown={e => {
+      <svg ref={ref} viewBox="-170 -170 340 340" className="dial-svg" onPointerDown={drag} onPointerMove={drag} role="slider" aria-label="Boat heading relative to the wind" aria-valuenow={heading} aria-valuemin={0} aria-valuemax={359} aria-valuetext={`${name}${tack === 'none' ? '' : `, ${tack} tack`}, wind ${angle} degrees off the bow`} tabIndex={0} onKeyDown={e => {
         if (e.key === 'ArrowRight' || e.key === 'ArrowUp') setHeading(h => norm(h + 5))
         if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') setHeading(h => norm(h - 5))
       }}>
@@ -116,18 +121,30 @@ export function PointsOfSailDial() {
           No-go zone
         </text>
         <WindArrow x={-150} y={-168} len={42} />
+        <text x="-166" y="164" className="dial-label tack-half stbd-half">
+          Starboard tack
+        </text>
+        <text x="166" y="164" textAnchor="end" className="dial-label tack-half port-half">
+          Port tack
+        </text>
         <motion.g animate={{ rotate: 0 }}>
           <line x1="0" y1="0" x2={Math.sin((heading * Math.PI) / 180) * 150} y2={-Math.cos((heading * Math.PI) / 180) * 150} stroke="#b0157a" strokeWidth="2" strokeDasharray="4 5" />
           <circle cx={Math.sin((heading * Math.PI) / 180) * 150} cy={-Math.cos((heading * Math.PI) / 180) * 150} r="9" fill="#b0157a" stroke="#fff" strokeWidth="3" className="dial-handle" />
         </motion.g>
-        <TopBoat heading={heading} scale={2.4} />
+        <TopBoat heading={heading} scale={2.4} wingOnWing={wingOnWing} />
       </svg>
       <div className="dial-readout" aria-live="polite">
         <p className="dial-pos">{name}</p>
         <p className="dial-range">{band.range}</p>
         <p>
-          {tack === 'none' ? 'Head to wind or dead downwind' : <>On <strong className={tack}>{tack} tack</strong></>}, with the wind {angle}° off the bow
+          {tack === 'none' ? (angle === 0 ? 'Head to wind' : <>Dead downwind: the tack is named opposite the boom, so <strong className={trim(heading).side > 0 ? 'port' : 'starboard'}>{trim(heading).side > 0 ? 'port' : 'starboard'} tack</strong></>) : <>On <strong className={tack}>{tack} tack</strong></>}, with the wind {angle}° off the bow
         </p>
+        <p>{sail === 0 ? 'Sails flapping, no drive.' : <>Sails eased about {sail}° off the centreline{wingOnWing ? ', jib out on the other side: wing on wing' : ''}.</>}</p>
+        {nearRun && (
+          <label className="dial-wing">
+            <input type="checkbox" checked={wing} onChange={e => setWing(e.target.checked)} /> Wing on wing (jib on the opposite side)
+          </label>
+        )}
         <p className="hint">Drag the magenta handle around the circle, or use the arrow keys.</p>
         <div className="chips">
           {[
@@ -143,58 +160,6 @@ export function PointsOfSailDial() {
           ))}
         </div>
       </div>
-    </div>
-  )
-}
-
-/** Animated comparison of tacking (bow through the wind) and gybing (stern through the wind). */
-export function TackGybeDemo() {
-  const [mode, setMode] = useState<'tack' | 'gybe'>('tack')
-  const [h, setH] = useState(45)
-  const reduce = useReducedMotion()
-  useEffect(() => {
-    const start = mode === 'tack' ? 45 : 140
-    const end = mode === 'tack' ? -45 : 220
-    if (reduce) return
-    let raf = 0
-    let t0 = 0
-    const dur = 4200
-    const loop = (t: number) => {
-      if (!t0) t0 = t
-      const p = ((t - t0) % (dur * 2)) / dur
-      const f = p < 1 ? p : 2 - p
-      const e = f < 0.25 ? 0 : f > 0.75 ? 1 : (1 - Math.cos(Math.PI * ((f - 0.25) / 0.5))) / 2
-      setH(start + (end - start) * e)
-      raf = requestAnimationFrame(loop)
-    }
-    raf = requestAnimationFrame(loop)
-    return () => cancelAnimationFrame(raf)
-  }, [mode, reduce])
-  const heading = reduce ? (mode === 'tack' ? 45 : 140) : h
-  return (
-    <div className="widget tackgybe">
-      <Segmented
-        label="Manoeuvre"
-        value={mode}
-        onChange={setMode}
-        options={[
-          { value: 'tack', label: 'Tacking' },
-          { value: 'gybe', label: 'Gybing' },
-        ]}
-      />
-      <svg viewBox="-140 -120 280 240" className="tg-svg" role="img" aria-label={mode === 'tack' ? 'A boat tacking: bow turns through the wind' : 'A boat gybing: stern turns through the wind'}>
-        <rect x="-140" y="-120" width="280" height="240" rx="12" fill="#cfe6f3" />
-        <WindArrow x={-120} y={-110} len={46} />
-        <TopBoat heading={norm(heading)} scale={2.6} />
-        <text x="0" y="108" textAnchor="middle" className="dial-label">
-          {pointOfSail(norm(heading)) === 'In irons (no-go zone)' ? 'Bow passing through the wind' : `${tackOf(norm(heading))} tack`}
-        </text>
-      </svg>
-      <p className="hint">
-        {mode === 'tack'
-          ? 'Tacking: the bow passes through the wind. Commands: “Ready about” / “Ready” / “Helm’s a-lee”.'
-          : 'Gybing: the stern passes through the wind and the boom swings across fast. Commands: “Ready to gybe” / “Ready” / “Gybe-ho”. Sheet the main in first and keep heads down.'}
-      </p>
     </div>
   )
 }

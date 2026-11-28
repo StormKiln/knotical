@@ -10,6 +10,8 @@ import { FURLER_PARTS, SAIL_PART_TERMS, SHEET_LEAD } from '../content/sails'
 import { POINTS, headingFor } from '../visuals/sailing'
 import { DOCK_LINES, FENDER_DEF } from '../visuals/DockLines'
 import { between, coin, sample, shuffle } from '../lib/random'
+import { sceneGeometry } from '../visuals/windGeometry'
+import { DIRS, SAIL_ALIASES, SAIL_TERMS } from '../content/terms'
 
 /**
  * Generators for label-the-diagram questions, in the handout's exam format (Section A Q1 boat parts, A4 points of
@@ -193,6 +195,23 @@ export function labelPoints(): Label {
     ['Heaving to', 'Parking the boat with the jib backed and the helm over.'],
   ]
   return build('points', 'label:points', 'Name the point of sail of each numbered boat. The wind blows from the top of the page.', pins, pool, 'A boat can’t sail straight into the wind (the no-go zone, about 45° either side), so it zig-zags close-hauled. As the wind moves aft the sails are let out: close reach, beam reach, broad reach, then running. The ones you missed are listed above.', 3)
+}
+
+const term = (t: string) => SAIL_TERMS.find(e => e[0] === t)!
+
+/** Label the wind relationships on one boat: its windward and leeward sides, heading, course over ground and leeway (Section I Part D). */
+export function labelWind(): Label {
+  const g = sceneGeometry()
+  const along = (from: { x: number; y: number }, to: { x: number; y: number }, f: number) => ({ x: +(from.x + (to.x - from.x) * f).toFixed(1), y: +(from.y + (to.y - from.y) * f).toFixed(1) })
+  const pins: LabelPin[] = [
+    { id: 'windward', accept: ['Windward side', 'windward', 'weather side', 'upwind side'], def: 'The side nearest the wind.', ...g.windwardSide, dir: -1 },
+    { id: 'leeward', accept: ['Leeward side', 'leeward', 'lee side', 'downwind side'], def: 'The side away from the wind.', ...g.leewardSide, dir: 1 },
+    { id: 'heading', accept: ['Heading', 'intended course', 'course steered'], def: term('Heading')[1], ...along(g.bow, g.headingEnd, 0.85), dir: -1 },
+    { id: 'cog', accept: ['Course over ground', ...SAIL_ALIASES['Course over ground'], 'actual track', 'actual course'], def: term('Course over ground')[1], ...along(g.bow, g.cogEnd, 0.8), dir: 1 },
+    { id: 'leeway', accept: ['Leeway', 'leeway angle'], def: term('Leeway')[1], ...g.arcMid, dir: -1 },
+  ]
+  const pool: Entry[] = [term('Heading up'), term('Bearing away'), term('Lee of shore'), term('Close-hauled'), ...DIRS.filter(d => d[0] === 'Abeam' || d[0] === 'Ahead')]
+  return build('wind', 'label:wind', 'Name each numbered part of this picture. The wind blows from the top (north); the boat is steering east.', pins, pool, 'The side nearest the wind is the windward side, the far side the leeward side. Where the bow points is the heading; the track the boat actually makes, pushed downwind, is the course over ground, and the angle between them is leeway (Section I Part D). The ones you missed are listed above.', 3)
 }
 
 const BREAST = ['breast line', 'breast', 'brest line', 'brest', 'breast lines', 'brest lines']

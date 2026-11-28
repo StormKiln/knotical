@@ -8,6 +8,7 @@ import { DockLines } from './DockLines'
 import { PIN_LIFT, PIN_R } from './labelPins'
 import { SailDiagram } from './SailDiagrams'
 import { SAIL_DIAGRAMS } from './sailGeometry'
+import { WindScene } from './WindFigures'
 
 /** How a pin looks: waiting, answered, being filled in now, or (after checking) right or wrong. `done` is answered with the verdict hidden. */
 export type PinState = 'idle' | 'filled' | 'active' | 'right' | 'wrong' | 'done'
@@ -25,7 +26,7 @@ const STATE_WORD: Record<PinState, string> = { idle: 'empty', filled: 'filled in
 
 /** What a screen reader hears for the whole picture; the numbered list beside it is the way in. */
 export const diagramName = (q: Label) => {
-  const what = { boat: 'a sailboat', sail: 'the sails of a sailboat', rig: 'the rig of a sailboat', symbols: 'chart symbols', points: 'boats on different points of sail', dock: 'a boat lying alongside a dock with its lines and fenders', sailplan: SAIL_DIAGRAMS.sailplan.title, furler: SAIL_DIAGRAMS.furler.title, sheetlead: SAIL_DIAGRAMS.sheetlead.title, reef: SAIL_DIAGRAMS.reef.title }[q.diagram]
+  const what = { boat: 'a sailboat', sail: 'the sails of a sailboat', rig: 'the rig of a sailboat', symbols: 'chart symbols', points: 'boats on different points of sail', dock: 'a boat lying alongside a dock with its lines and fenders', sailplan: SAIL_DIAGRAMS.sailplan.title, furler: SAIL_DIAGRAMS.furler.title, sheetlead: SAIL_DIAGRAMS.sheetlead.title, reef: SAIL_DIAGRAMS.reef.title, wind: 'a boat beam-on to the wind, with its heading and its course over ground' }[q.diagram]
   return `Diagram of ${what} with ${q.pins.length} numbered pins. Name each one in the list below.`
 }
 
@@ -93,6 +94,16 @@ export function LabelDiagram({ q, states, active, onPick }: Props) {
           <Pin key={p.id} n={i + 1} x={p.x ?? 0} y={p.y ?? 0} dir={p.dir ?? -1} state={state(i)} delay={i * 55} onPick={() => onPick?.(i)} />
         ))}
       </SailDiagram>
+    )
+  }
+
+  if (q.diagram === 'wind') {
+    return (
+      <WindScene labels={false} label={diagramName(q)}>
+        {q.pins.map((p, i) => (
+          <Pin key={p.id} n={i + 1} x={p.x ?? 0} y={p.y ?? 0} dir={p.dir ?? -1} state={state(i)} delay={i * 60} onPick={() => onPick?.(i)} />
+        ))}
+      </WindScene>
     )
   }
 

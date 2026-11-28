@@ -1,5 +1,6 @@
 import { SECTION_META } from '../content/meta'
 import { PARTS, MORE_TERMS } from '../content/parts'
+import { SAIL_PART_LESSON, SAIL_PART_TERMS } from '../content/sails'
 import { BUOYS, CARDINAL, LATERAL, SPECIAL } from '../content/buoys'
 import * as T from '../content/terms'
 import { EMERGENCIES, followUp } from '../content/seamanship'
@@ -50,9 +51,10 @@ const SOURCES: Record<string, () => Card[]> = {
       const term = p.name.replace(' (corner)', '')
       return { id: cardId('parts', term), sec: 'parts', term, meaning: p.def, picture: { type: 'part', id: p.id }, ask: 'Which part of the boat is marked?', termLabel: 'Part' }
     })
-    return [...onDiagram, ...pairs('parts', MORE_TERMS, { termLabel: 'Part' })]
+    const sails = SAIL_PART_TERMS.map(([term, meaning]): Card => ({ id: cardId('parts', term), sec: 'parts', lesson: SAIL_PART_LESSON[term], term, meaning, termLabel: 'Sail term' }))
+    return [...onDiagram, ...pairs('parts', MORE_TERMS, { termLabel: 'Part' }), ...sails]
   },
-  sailing: () => [...pairs('sailing', T.DIRS, { lesson: 'directions', termLabel: 'Direction' }), ...pairs('sailing', T.SAIL_TERMS)],
+  sailing: () => [...pairs('sailing', T.DIRS, { lesson: 'directions', termLabel: 'Direction' }), ...pairs('sailing', T.SAIL_TERMS), ...pairs('sailing', T.BY_THE_LEE, { lesson: 'bythelee' })],
   gear: () => pairs('gear', T.PFD_CARE, { lesson: 'pfd', termLabel: 'PFD care' }),
   cold: () => [
     ...pairs('cold', T.COLD_SHOCK, { lesson: 'shock' }),

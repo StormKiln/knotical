@@ -1,11 +1,15 @@
 import type { Section } from './types'
 import { meta } from './meta'
-import { DIRS, PFD_CARE, SAIL_ALIASES, SAIL_TERMS } from './terms'
+import { BY_THE_LEE, DIRS, PFD_CARE, SAIL_ALIASES, SAIL_TERMS } from './terms'
 import { Callout, Figure, Legend, Recall, Steps } from '../components/ui'
-import { AnatomyExplorer, PointsOfSailDial, TackGybeDemo } from '../components/widgets/Sailing'
+import { AnatomyExplorer, PointsOfSailDial } from '../components/widgets/Sailing'
+import { ManoeuvreSteps, TackGybe } from '../components/widgets/TackGybe'
+import { Link } from 'react-router-dom'
 import { EquipmentChecklist } from '../components/widgets/Safety'
 import { WindExplorer } from '../components/widgets/WindExplorer'
+import { ByTheLee } from '../components/widgets/ByTheLee'
 import { PARTS, MORE_TERMS, PART_TERM_ALIASES } from './parts'
+import { FURLER_PARTS, HANKED_VS_FURLING, HEADSAILS, MAINSAIL_FITTINGS, REEF_DEFINITION, REEF_TIGHTNESS, RIGS, SAIL_CATEGORIES, SAIL_CATEGORY_ANSWERS, SAIL_PART_ALIASES, SAIL_PART_GROUPS, SAIL_PART_LESSON, SAIL_PART_TERMS, SHEET_LEAD } from './sails'
 import { fill, glossary, list, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
 import { labelBoat, labelPoints, labelRig, labelSail, labelWind } from '../quiz/labels'
 import { pick, sample, coin } from '../lib/random'
@@ -34,9 +38,9 @@ const hotspot = (): Question => {
 
 /** Terms taught in the sails and rigging lessons rather than on the explorer. */
 const PART_LESSON: Record<string, string> = {
-  Jib: 'sails',
-  'Storm jib': 'sails',
-  Spinnaker: 'sails',
+  Jib: 'sailtypes',
+  'Storm jib': 'sailtypes',
+  Spinnaker: 'sailtypes',
   Slides: 'sails',
   'Running rigging': 'rigging',
   'Standing rigging': 'rigging',
@@ -51,7 +55,7 @@ const PART_LESSON: Record<string, string> = {
   'Shroud telltales': 'rigging',
 }
 
-const PART_TERMS: [string, string][] = [...PARTS.map(p => [p.name.replace(' (corner)', ''), p.def] as [string, string]), ...MORE_TERMS]
+const PART_TERMS: [string, string][] = [...PARTS.map(p => [p.name.replace(' (corner)', ''), p.def] as [string, string]), ...MORE_TERMS, ...SAIL_PART_TERMS]
 
 /** Legend rows for these terms, worded as in parts.ts (one wording in one place). */
 const termsOf = (names: string[]): [string, string][] => names.map(n => PART_TERMS.find(t => t[0] === n) ?? (() => { throw new Error(`no part term ${n}`) })())
@@ -77,16 +81,78 @@ export const parts: Section = {
       ),
     },
     {
+      id: 'sailtypes',
+      title: 'Sail types and headsails',
+      body: (
+        <>
+          <p>A cruising boat carries a whole wardrobe of sails, but every one of them belongs to one of three families. Anything more unusual you meet is a variation on one of these.</p>
+          <Recall
+            title="The three categories of sail"
+            items={SAIL_CATEGORIES.map(c => (
+              <>
+                <strong>{c.name}</strong>
+                {c.name === 'Mainsail' ? '' : ` (or ${c.also.join(', or ')})`}: {c.def.charAt(0).toLowerCase() + c.def.slice(1)}
+              </>
+            ))}
+          />
+          <h3>Genoa or working jib?</h3>
+          <p>
+            The space a headsail fills is the <strong>foretriangle</strong>: the triangle between the forestay, the front of the mast and the deck. A <strong>genoa</strong> is a big jib that is too large for that triangle, so it <strong>overlaps the mainsail</strong> (its clew reaches back past the mast). That extra area makes the boat <strong>faster in light to moderate winds</strong>. A <strong>working jib</strong> is smaller, fits inside the foretriangle, and is the sail for <strong>heavier winds</strong>.
+          </p>
+          <p>Headsails are rated as a <strong>percentage of the foretriangle</strong>, and numbered from the biggest down:</p>
+          <Legend items={HEADSAILS.map(h => [h.name, `${h.pct ? `${h.pct.charAt(0).toUpperCase()}${h.pct.slice(1)} of the foretriangle. ` : 'Much smaller again. '}${h.wind}`])} />
+          <Callout tone="exam" title="Two ways to say “genoa”">
+            <p>Your course materials say a genoa <strong>overlaps the mainsail</strong>; the handout says its clew <strong>reaches back past the mast</strong>. They describe the same sail, so recognise either wording.</p>
+          </Callout>
+          <Callout tone="note" title="How small is a working jib?">
+            <p>Your course materials put a working jib at <strong>about 85% of the foretriangle or less</strong>, and that is the answer to give on the exam. Many sailmakers call anything up to about 100–105% a working jib, so you may hear bigger figures on the dock.</p>
+          </Callout>
+          <h3>Masthead and fractional rigs</h3>
+          <Legend
+            items={[
+              ['Masthead rig', RIGS.masthead],
+              ['Fractional rig', RIGS.fractional],
+            ]}
+          />
+          <p>The boat in the parts diagram is a masthead rig. The boat in your course materials’ headsail picture is a fractional rig.</p>
+        </>
+      ),
+    },
+    {
+      id: 'headsailgear',
+      title: 'Hanked-on, roller furling and the jib sheet',
+      body: (
+        <>
+          <p>There are two ways to fix a headsail to the forestay, and each has its fans.</p>
+          <Legend
+            items={[
+              ['Hanked-on', HANKED_VS_FURLING.hanked],
+              ['Roller furling', HANKED_VS_FURLING.furling],
+            ]}
+          />
+          <p>The roller-furling gear, from the top of the forestay down:</p>
+          <Legend items={FURLER_PARTS} />
+          <p>Whichever kind of headsail you have, its sheet follows the same path from the sail to the crew’s hands:</p>
+          <Steps items={SHEET_LEAD.map(([t, d]) => (
+            <>
+              <strong>{t}</strong>: {d.charAt(0).toLowerCase() + d.slice(1)}
+            </>
+          ))} />
+          <p>Bending on (attaching) a hanked-on sail step by step is in Handling under sail.</p>
+        </>
+      ),
+    },
+    {
       id: 'sails',
-      title: 'Corners and edges of a sail',
+      title: 'Corners, edges and fittings of a sail',
       body: (
         <>
           <p>Every triangular sail has the same three corners and three edges, whether it’s a mainsail, jib or genoa.</p>
           <Legend
             items={[
               ['Head', 'Top corner. The halyard attaches here.'],
-              ['Tack', 'Lower front corner.'],
-              ['Clew', 'Lower back corner. The sheet (or outhaul) attaches here.'],
+              ['Tack', 'Lower front corner. On the mainsail it is fixed to the boom at the gooseneck.'],
+              ['Clew', 'Lower back corner. The sheet (jib) or outhaul (main) attaches here.'],
               ['Luff', 'Front edge. Hanks (jib) or slides (main) attach along it.'],
               ['Leech', 'Back edge. Battens sit in pockets along it.'],
               ['Foot', 'Bottom edge.'],
@@ -95,16 +161,15 @@ export const parts: Section = {
           <Callout tone="note" title="Memory hook">
             <p>The wind hits the <strong>luff</strong> first and leaves by the <strong>leech</strong>. “Tack” is used three ways in sailing: this corner of the sail, the manoeuvre of turning through the wind, and which side the wind is coming from (port or starboard tack).</p>
           </Callout>
-          <p>The sail wardrobe for a small cruiser:</p>
-          <Legend
-            items={[
-              ['Mainsail', 'Set behind the mast on the boom.'],
-              ['Jib', 'Headsail on the forestay that doesn’t reach past the mast.'],
-              ['Genoa', 'A big headsail whose clew overlaps the mast. The headsail on the diagram (and in the handout’s exam figure) is a genoa.'],
-              ['Storm jib', 'A tiny, heavy headsail for strong winds.'],
-              ['Spinnaker', 'A large, light, balloon-shaped downwind sail.'],
-            ]}
-          />
+          <h3>Mainsail fittings</h3>
+          <p>A <strong>cringle</strong> is a reinforced ring sewn into a sail. The mainsail has several, each named for its job:</p>
+          <Legend items={MAINSAIL_FITTINGS} />
+          <p>
+            <strong>Reefing</strong>: {REEF_DEFINITION.charAt(0).toLowerCase() + REEF_DEFINITION.slice(1)} With jiffy (slab) reefing, the first-reef cringles at the luff and leech become the new tack and clew, and the row of <strong>reef points</strong> between them gathers the loose sail. A second row of cringles and reef points higher up waits for a second reef. More in Seamanship, Reducing sail.
+          </p>
+          <Callout tone="exam" title="Loose points, tight corners">
+            <p>{REEF_TIGHTNESS.points} {REEF_TIGHTNESS.lines}</p>
+          </Callout>
         </>
       ),
     },
@@ -151,7 +216,7 @@ export const parts: Section = {
       ...(() => {
         const items = glossary(PART_TERMS, {
           noun: 'part',
-          aliases: PART_TERM_ALIASES,
+          aliases: { ...PART_TERM_ALIASES, ...SAIL_PART_ALIASES },
           groups: [
             ['Roller reefing', 'Roller furling', 'Jiffy (slab) reefing'],
             ['Jib', 'Genoa', 'Storm jib'],
@@ -166,12 +231,13 @@ export const parts: Section = {
             ['Cringles', 'Reef points'],
             ['Hull', 'Keel', 'Ballast'],
             ['Pintle', 'Gudgeon'],
+            ...SAIL_PART_GROUPS,
             ['Telltales', 'Shroud telltales'],
             ['Stern', 'Transom'],
             ['Deck', 'Foredeck', 'Toe rail'],
           ],
         })
-        return tagGlossary(PART_TERMS, items, t => PART_LESSON[t], 'explore')
+        return tagGlossary(PART_TERMS, items, t => PART_LESSON[t] ?? SAIL_PART_LESSON[t], 'explore')
       })(),
       ...inLesson('explore', [
         fill('Name the part: the pin, usually on the rudder, that drops into a socket to hang the rudder.', ['pintle', 'pintles'], 'Pintle: the pin. It drops into a gudgeon, the socket (eye), usually on the transom. Handout exam figure: pintle 1, gudgeon 16.', 'Type the part'),
@@ -188,6 +254,41 @@ export const parts: Section = {
         fill('Name the sail: a large headsail whose clew reaches back past the mast.', ['genoa', 'genny', 'jenny', 'genoa jib'], 'A genoa overlaps the mast; a jib doesn’t. The handout’s exam figure labels the headsail a genoa.', 'Type the sail'),
         mc('Which corner of a sail does the halyard attach to?', 'Head', ['Tack', 'Clew', 'Luff'], 'The halyard hoists the sail by its head, the top corner. The tack is the lower front corner and the clew the lower back corner; the luff is an edge, not a corner.'),
         mc('Battens are found along which edge of the sail?', 'Leech', ['Luff', 'Foot', 'Head'], 'Battens sit in pockets along the leech (back edge) to help it hold its shape.'),
+        fill('Name the fitting: the reinforced ring at the head of the mainsail that the main halyard attaches to.', ['head cringle', 'head ring'], 'The head cringle. Every corner of a sail has a cringle; the halyard shackles to the one at the head.', 'Type the fitting'),
+        fill('Name the fittings along the mainsail’s luff that run up a track on the mast.', ['slides', 'slide', 'sail slides', 'luff slides'], 'Slides. A jib’s luff clips to the forestay with hanks instead.', 'Type the fitting'),
+        mc('Short battens that sit only in pockets along the leech are called…', 'Partial battens', ['Full-length battens', 'Reef points', 'Telltales'], 'Partial battens stop short of the luff; full-length battens run right across the sail.'),
+        mc('On the mainsail, the outhaul attaches to which cringle?', 'The clew', ['The tack', 'The head', 'The Cunningham cringle'], 'The outhaul pulls the clew out along the boom. The tack is fixed at the gooseneck and the halyard is on the head.'),
+        mc('Where is the tack of the mainsail attached?', 'At the gooseneck, at the front of the boom', ['At the end of the boom, by the outhaul', 'To the main halyard', 'To the topping lift'], 'The tack cringle fixes the mainsail to the boom at the gooseneck. The clew is at the outboard end, on the outhaul.'),
+        fill('When you reef, which reinforced rings at the luff and leech are pulled down to the boom?', ['reef cringles', 'reef cringle', 'reefing cringles', 'cringles', 'cringle', 'grommets', 'grommet', 'reef grommets', 'reefing grommets'], 'The reef cringles, also called grommets: they become the new tack and clew of the reefed sail.', 'Type the fitting'),
+        mc('How tight should you tie the reef points?', 'Loosely, just cradling the loose sail', ['As tight as you can get them', 'Tighter than the luff and leech reef lines', 'Leave them untied'], `${REEF_TIGHTNESS.points} ${REEF_TIGHTNESS.lines}`),
+        tf('When you tie in a reef, the reef lines at the luff and leech should be as tight as you can get them.', true, `True. ${REEF_TIGHTNESS.why}`),
+      ]),
+      ...inLesson('sailtypes', [
+        list('What are the three main categories of sails?', SAIL_CATEGORY_ANSWERS, 'Mainsail; headsail (also called a foresail: jibs and genoas); and spinnaker (a downwind sail, nicknamed the kite). Other sails are variations of these three.', { noun: 'category', key: 'sail-categories-three' }),
+        mc('What are the three main categories of sails?', 'Mainsail, headsail and spinnaker', ['Mainsail, genoa and jib', 'Jib, genoa and storm jib', 'Mainsail, jib and storm jib'], 'Mainsail, headsail (foresail) and spinnaker (downwind sail, or kite). Jibs, genoas and storm jibs are all headsails.'),
+        fill('Sailors often call the spinnaker the _____.', ['kite'], 'Kite: the spinnaker, or downwind sail, is nicknamed the kite.', 'Type the nickname'),
+        fill('The headsail is also called the _____.', ['foresail', 'fore sail'], 'Headsail and foresail mean the same thing: any sail set in front of the mast.', 'Type the other name'),
+        mc('Choose the right word: a genoa’s larger surface area _____ the speed of the boat in light to moderate winds.', 'Increases', ['Decreases'], 'Increases: more sail area means more drive when there isn’t much wind. In heavier winds you change down to a smaller working jib.'),
+        fill('In light to moderate winds, which headsail gives more speed: the genoa or the working jib?', ['genoa', 'the genoa', 'genny', 'jenny'], 'The genoa: its bigger area gives more drive in light to moderate winds. The working jib is for heavier winds.', 'Type the sail'),
+        fill('Name the headsail: smaller than a genoa and normally used in heavier winds.', ['working jib', 'jib', '#3', '#3 jib', 'number 3', 'number 3 jib', '3 jib'], 'A working jib (the #3): about 85% of the foretriangle or less, for heavier winds.', 'Type the sail'),
+        fill('Name the area bounded by the forestay, the mast and the deck.', ['foretriangle', 'fore triangle', 'the foretriangle'], 'The foretriangle. Headsails are measured as a percentage of it.', 'Type the term'),
+        mc('Headsails are rated as a percentage of what?', 'The foretriangle', ['The mainsail’s area', 'The boat’s length', 'The height of the mast'], 'The foretriangle, the area between the forestay, mast and deck. A 100% headsail would just fill it; a #1 genoa is about 155%.'),
+        num('A #1 genoa is approximately what percentage of the foretriangle?', 155, '%', 'About 155%. A #2 genoa is about 125–140% and a working jib 85% or less.', 10),
+        mc('Approximately how big is a #2 genoa, as a percentage of the foretriangle?', '125–140%', ['About 155%', '85% or less', 'About 100%'], 'A #2 genoa is generally 125–140% of the foretriangle. The #1 is about 155%; a working jib is 85% or less.'),
+        mc('According to your course materials, a working jib is typically what size?', '85% of the foretriangle or less', ['About 155% of the foretriangle', '125–140% of the foretriangle', 'Exactly the size of the mainsail'], 'About 85% of the foretriangle or less. (Many sailmakers quote up to about 100–105%, but write 85% or less on the exam.)'),
+        { kind: 'order', prompt: 'Put the headsails in order from largest to smallest.', items: HEADSAILS.map(h => h.name), explain: 'Headsails are numbered from the biggest down: #1 genoa (about 155%), #2 genoa (125–140%), #3 working jib (85% or less), #4 storm jib.' },
+        { kind: 'match', prompt: 'Match each headsail number to its sail.', pairs: [['#1', 'Largest genoa'], ['#2', 'Smaller genoa'], ['#3', 'Working jib'], ['#4', 'Storm jib']], explain: 'Numbered from biggest to smallest: #1 and #2 genoas, #3 working jib, #4 storm jib.' },
+        mc('Which headsail overlaps the mainsail?', 'Genoa', ['Working jib', 'Storm jib', 'Spinnaker'], 'A genoa is a large jib that overlaps the mainsail (its clew reaches back past the mast). A working jib and storm jib fit inside the foretriangle.'),
+        tf('On a fractional rig, the forestay meets the mast some way below the top.', true, 'True. On a masthead rig the forestay runs all the way to the top of the mast.'),
+        fill('Name the kind of rig whose forestay meets the mast below the top of the mast.', ['fractional rig', 'fractional', 'fractional rigged'], 'A fractional rig. If the forestay runs to the very top, it’s a masthead rig.', 'Type the rig'),
+      ]),
+      ...inLesson('headsailgear', [
+        mc('Which kind of headsail usually performs better, because it sets a better airfoil shape?', 'Hanked-on', ['Roller furling'], 'Hanked-on sails usually set a better shape and perform better. Roller-furling sails are easier to handle.'),
+        mc('Which kind of headsail can be rolled up or let out from the cockpit?', 'Roller furling', ['Hanked-on'], 'Roller furling: pull the furling line to roll the sail up round the forestay, all from the cockpit. A hanked-on sail has to be raised and lowered by hand.'),
+        tf('A hanked-on headsail has to be raised and lowered by hand.', true, 'True: hanked-on sails are pulled up and down manually, usually from the foredeck.'),
+        { kind: 'order', prompt: 'Put the jib sheet’s path in order, from the sail to where it is made fast.', items: ['Shackle at the clew', 'Jib sheet', 'Fairlead', 'Winch', 'Cleat'], explain: 'The sheet is shackled (or tied) to the clew, runs aft through the fairlead, round the winch, and is made fast on the cleat.' },
+        fill('Name the part of a roller furler: the reel at the foot of the forestay that the furling line turns.', ['drum', 'furling drum'], 'The drum. Pulling the furling line turns it and rolls the sail round the foil.', 'Type the part'),
+        fill('Name the part of a roller furler: the fitting at the top of the sail that lets it turn without twisting the halyard.', ['swivel', 'halyard swivel'], 'The swivel: the sail and foil turn below it while the halyard stays still.', 'Type the part'),
       ]),
       ...inLesson('rigging', [
         list('Name the three kinds of standing rigging that support the mast.', [['forestay', 'fore stay', 'headstay'], ['backstay', 'back stay'], ['shrouds', 'shroud']], 'The forestay runs from the masthead to the bow, the backstay to the stern, and the shrouds down each side to the deck. Together they hold the mast up; they stay fixed while you sail.', { noun: 'kind', key: 'standing-rigging-three' }),
@@ -424,12 +525,56 @@ export const sailing: Section = {
       body: (
         <>
           <p>Both manoeuvres change you from one tack to the other. The difference is which end of the boat passes through the wind.</p>
-          <TackGybeDemo />
-          <Callout tone="warn" title="Gybes bite">
-            <p>In a gybe the wind gets behind the main and throws the boom across the cockpit. Control it: centre the mainsheet before the stern crosses the wind, then ease it out on the new side. An accidental gybe while sailing by the lee is how people get hit.</p>
+          <p>
+            <strong>Tacking</strong> turns the <strong>bow</strong> through the wind so the wind ends up on the other side. You normally tack from close-hauled to close-hauled: from port tack close-hauled to starboard tack close-hauled, say. <strong>Gybing</strong> starts on a broad reach or a run: you bear away gently until the <strong>stern</strong> passes through the wind. The boom and the jib both cross to the other side, and the bow turns through roughly 60–90°.
+          </p>
+          <p>Step through each manoeuvre below. Watch the tiller, the boom, the jib sheets on the winches, and who says what.</p>
+          <TackGybe />
+          <h3 className="lesson-sub">The tack, step by step</h3>
+          <ManoeuvreSteps mode="tack" />
+          <h3 className="lesson-sub">The gybe, step by step</h3>
+          <ManoeuvreSteps mode="gybe" />
+          <Callout tone="warn" title="Centre the boom before you turn">
+            <p>On a broad reach the boom is far out. Before the gybe, the main trimmer hauls it to the centreline at the “Prepare to gybe” call, before the boat changes course at all. When the stern crosses the wind the boom then only flicks a short way across, and the trimmer lets it out on the new side. An unplanned gybe with the boom all the way out is how people get hit.</p>
+          </Callout>
+          <Callout tone="note" title="Winching">
+            <ul>
+              <li>Wraps go on <strong>clockwise</strong>. Put at least one on the new winch before the tack or gybe starts.</li>
+              <li>To release a loaded sheet, pull it <strong>straight up</strong> off the top of the drum so the wraps come off together. Keep fingers clear of the drum.</li>
+              <li>To harden the new sheet, pull the slack in hand over hand while the sail is light, add one or two more wraps as the load comes on, then use the winch handle for the last bit.</li>
+              <li>Have someone show you on the boat before you try it: a loaded sheet can snatch.</li>
+            </ul>
+          </Callout>
+          <Callout tone="exam" title="Your course materials">
+            <p>
+              The Section I slides give these commands to the <strong>helm</strong>; on a boat where the skipper isn’t steering, the skipper may give them instead (see{' '}
+              <Link to={{ pathname: '/s/crew', search: '?lesson=commands' }}>Commands and responses</Link>). They also have the boom centred at the <strong>prepare</strong> call, before any course change. Some books and instructors centre it during the turn, just before the stern crosses the wind. For the exam, give the slides’ answer: centre the boom first.
+            </p>
           </Callout>
           <p>More vocabulary for the exam:</p>
-          <Legend items={SAIL_TERMS.filter(t => ['Leeway', 'Wash', 'Wake', 'Underway', 'No way', 'Luffing'].includes(t[0])).map(([a, b]) => [a, b])} />
+          <Legend items={SAIL_TERMS.filter(t => ['Wash', 'Wake', 'Underway', 'No way', 'Luffing'].includes(t[0])).map(([a, b]) => [a, b])} />
+        </>
+      ),
+    },
+    {
+      id: 'bythelee',
+      title: 'Sailing by the lee and the accidental gybe',
+      body: (
+        <>
+          <p>
+            Sailing downwind, the wind comes from behind you, but on the side <strong>opposite</strong> the boom. Let it creep across the stern onto the <strong>same side</strong> as the boom and you are <strong>sailing by the lee</strong>. It usually happens through inattention, or because waves keep pushing the stern round. In a seaway with bigger waves it happens easily if the helm isn’t watching the course.
+          </p>
+          <p>
+            The danger: at any moment the wind can get behind the mainsail and whip the boom across to the other side. That is an <strong>accidental</strong> or <strong>uncontrolled gybe</strong>, and it can damage the boat or injure someone in the boom’s path. New sailors and racers are most often caught out, but experienced sailors can be too if they stop paying attention.
+          </p>
+          <ByTheLee />
+          <Callout tone="warn" title="The fix: tiller towards the boom">
+            <p>If you find yourself by the lee, quickly move the tiller in the direction of the boom. The bow turns away from the boom side, the stern swings back under the wind, and the wind returns to the side opposite the boom before the main can gybe.</p>
+          </Callout>
+          <Legend items={BY_THE_LEE} />
+          <Callout tone="exam" title="On the exam">
+            <p>“What are the dangers of sailing by the lee?” An accidental (uncontrolled) gybe: the boom comes across without warning and can injure crew or damage the boat. “True or false: to get control before an uncontrolled gybe, move the tiller in the direction of the boom.” True.</p>
+          </Callout>
         </>
       ),
     },
@@ -441,6 +586,7 @@ export const sailing: Section = {
       ]),
       ...inLesson('wind', [
         labelWind,
+        fill('Name the term: the leeward motion of a boat caused by the wind.', ['leeway'], 'Leeway: the sideways drift to leeward caused by the wind. (Handout sample exam, Section A, question 2b.)'),
         nameTheWindQ,
         nameTheWindQ,
         turnQ,
@@ -518,6 +664,20 @@ export const sailing: Section = {
         fill('Name the term: altering course towards the wind.', ['heading up', 'head up', 'luffing up', 'luff up'], 'Heading up: turning towards the wind. Turning away from it is bearing away.'),
         tf('A boat with its boom out to starboard is on port tack.', true, 'The boom goes to leeward, so the wind is coming over the port side: port tack.'),
       ]),
+      ...inLesson('bythelee', [
+        multiFrom(
+          'Which are dangers of sailing by the lee? (Select all that apply.)',
+          ['An accidental (uncontrolled) gybe', 'The boom swinging across without warning', 'Injury to a crew member hit by the boom', 'Damage to the boat or rig'],
+          ['Being caught in irons', 'Too much weather helm', 'Losing steerage from leeway'],
+          'Section I Part F: by the lee, the wind can get behind the mainsail at any moment and throw it across, an accidental or uncontrolled gybe that can damage the boat or injure crew. Irons happens head to wind, not downwind.',
+        ),
+        fill('Sailing by the lee risks an ___ gybe.', ['accidental', 'uncontrolled', 'unplanned', 'accidental gybe', 'uncontrolled gybe'], 'An accidental (uncontrolled) gybe: the wind gets behind the main and whips the boom across, which can damage the boat or injure crew.', 'Type the word'),
+        tf('To get control before an uncontrolled gybe happens, the helm must quickly move the tiller in the direction of the boom.', true, 'True (Section I Part F quiz). Tiller towards the boom turns the bow away from the boom side, bringing the wind back to the side opposite the boom.'),
+        mc('You’re running and notice you’re sailing by the lee. Which way do you move the tiller?', 'Quickly towards the boom', ['Quickly away from the boom', 'Centre it and hold the course', 'Let go of it and duck'], 'Move the tiller towards the boom, quickly. That swings the stern back under the wind so the wind is on the side opposite the boom again.'),
+        fill('Name the term: running with the wind on the same side as the boom.', ['sailing by the lee', 'by the lee', 'running by the lee'], 'Sailing by the lee: the wind has crossed the stern onto the boom side, and an accidental gybe can follow at any moment.'),
+        mc('Sailing downwind, which side should the wind stay on?', 'The side opposite the boom', ['The same side as the boom', 'Dead astern, exactly on the centreline', 'It doesn’t matter on a run'], 'Keep the wind on the side opposite the boom. As it creeps round towards the stern, watch your course: once it crosses to the boom side you’re by the lee.'),
+        tf('In bigger waves an accidental gybe can happen easily if the helm isn’t watching the course.', true, 'Waves push the stern around. If the helm isn’t paying attention, the wind crosses to the boom side and the boom comes over.'),
+      ]),
       ...tagGlossary(
         SAIL_TERMS,
         glossary(SAIL_TERMS, {
@@ -538,8 +698,33 @@ export const sailing: Section = {
       ),
       ...inLesson('manoeuvres', [
         fill('Name the term: the bow passes through head to wind while underway.', ['tacking', 'tack', 'coming about', 'come about'], 'Tacking (coming about): the bow passes through the wind. When the stern passes through the wind it’s a gybe.'),
-        fill('Name the term: the leeward motion of a boat caused by the wind.', ['leeway'], 'Leeway: the sideways drift to leeward caused by the wind. (Handout sample exam, Section A, question 2b.)'),
         mc('In a gybe, which part of the boat passes through the wind?', 'The stern', ['The bow', 'The keel', 'The mast'], 'Gybing turns the stern through the wind, so the boom swings across. Tacking turns the bow through the wind.'),
+        fill('Fill in the blank: tacking is a manoeuvre that turns the ___ of the boat through the wind, so the wind ends up on the other side.', ['bow'], 'The bow (Section I Part F quiz). Tacking turns the bow through the wind; gybing turns the stern through it.', 'Type the part'),
+        fill('Fill in the blank: gybing turns the ___ of the boat through the wind.', ['stern'], 'The stern. You bear away from a broad reach or run until the stern passes through the wind and the boom and jib cross to the other side.', 'Type the part'),
+        mc('A tack is normally sailed from…', 'Close-hauled on one tack to close-hauled on the other', ['A run on one tack to a run on the other', 'A beam reach to a broad reach on the same tack', 'Close-hauled to a run on the same tack'], 'Tacking is generally done close-hauled to close-hauled, e.g. port tack close-hauled to starboard tack close-hauled (Section I Part F).'),
+        mc('A gybe starts from…', 'A broad reach or a run', ['Close-hauled', 'A close reach', 'Head to wind, in irons'], 'A gybe is bearing away from a broad reach or a run until the stern passes through the wind onto the other tack.'),
+        num('For a tack, about how many degrees off does the helm pick a target (on the windward beam)?', 95, '°', 'About 90–100°, on the windward beam: picked at the “Prepare to tack” call so the helm knows where to stop the turn.', 5),
+        num('In a gybe, about how many degrees does the bow turn?', 75, '°', 'About 60–90°: the helm picks a target that far off on the leeward beam at the “Prepare to gybe” call.', 15),
+        mc('At “Helm’s a-lee”, which way does the helm push the tiller?', 'To leeward', ['To windward', 'Towards the target', 'It stays centred'], 'Tiller to leeward turns the bow up into and through the wind. As the bow nears the target the tiller is centred, pushed briefly the other way to stop the turn, then centred.'),
+        mc('At “Gybe-ho”, which way does the helm push the tiller?', 'To windward, away from the boom', ['To leeward, towards the boom', 'Hard over to leeward', 'It stays centred'], 'In a gybe the helm gently pushes the tiller to windward (away from the boom) to bear away, pauses as the stern crosses the wind, then centres and counter-steers onto the target.'),
+        mc('When the helm calls “Prepare to gybe”, what does the main trimmer do?', 'Centres the boom, then answers “Ready”', ['Lets the boom out as far as it goes', 'Casts off the mainsheet', 'Answers “Ready” and waits for the boom to come across on its own'], 'Your course slides: on a broad reach the boom is far out, so the main trimmer centres it before the boat changes course at all, then says “Ready”.'),
+        tf('Your course slides say the boom must be centred before the boat makes any course change in a gybe.', true, 'True (Section I Part F, slide 12). Some books centre it during the turn, just before the stern crosses; for the exam, centre it first, at the “prepare” call.'),
+        tf('In a gybe both the boom and the foresail change sides.', true, 'True: the stern crosses the wind, so the main and the jib both come across to the new leeward side.'),
+        mc('Getting ready to tack, which way do the wraps go on the winch?', 'Clockwise', ['Anticlockwise', 'Either way, as long as there are three', 'No wraps until the jib has crossed'], 'At least one clockwise wrap goes on the new (windward) winch before the helm puts the tiller over.'),
+        mc('In a tack, how does the crew release the old jib sheet from its winch?', 'Pulls it straight up off the winch', ['Unwinds it one turn at a time', 'Lets go and lets the winch spin', 'Pulls it sideways towards the cockpit'], 'Once the jib starts to come across, pull the sheet straight up off the top of the drum so all the wraps come off together. The crew on the other side hardens the new sheet and adds one or two more wraps.'),
+        mc('After a gybe onto a broad reach, about how far out is the mainsail trimmed?', 'About 90° to the wind', ['Pulled in tight on the centreline', 'About 45° to the wind', 'All the way out, against the shrouds'], 'At “Trim for broad reach” the main trimmer sets the main at roughly 90° to the wind; the jib is eased to about 90° too, or until it luffs in the main’s wind shadow.'),
+        {
+          kind: 'order',
+          prompt: 'Put the steps of a tack in order.',
+          items: ['Helm picks a target about 90–100° off on the windward beam', 'Crew wraps the new sheet on the windward winch and says “Ready”', 'Helm calls “Helm’s a-lee” and pushes the tiller to leeward', 'Jib crosses; the old sheet comes straight up off its winch', 'New sheet hardened, with one or two more wraps', 'Tiller centred, briefly pushed the other way, centred again', '“Trim for close-hauled”: trim until the telltales fly'],
+          explain: 'Prepare (target, wrap, “Ready”), “Helm’s a-lee” with the tiller to leeward, release the old sheet once the jib comes across, harden the new one, stop the turn on the target, then “Trim for close-hauled” (Section I Part F, slides 7–9).',
+        },
+        {
+          kind: 'order',
+          prompt: 'Put the steps of a gybe in order.',
+          items: ['Helm picks a target about 60–90° off on the leeward beam', 'Main trimmer centres the boom; crew say “Ready”', 'Helm calls “Gybe-ho” and pushes the tiller to windward', 'Brief pause as the stern crosses the wind', 'Jib crosses and the new sheet is hardened', 'Main trimmer lets the boom out', '“Trim for broad reach”: main about 90° to the wind'],
+          explain: 'Prepare (target, boom centred, “Ready”), “Gybe-ho” with the tiller to windward, pause as the stern crosses, jib and main across and eased on the new side, then “Trim for broad reach” (Section I Part F, slides 12–16).',
+        },
       ]),
     ],
   },

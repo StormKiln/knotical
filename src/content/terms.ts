@@ -4,16 +4,17 @@
  */
 
 export const DIRS: [string, string][] = [
-  ['Ahead', 'In front of the boat, beyond the bow.'],
-  ['Astern', 'Behind the boat, beyond the stern.'],
-  ['Abeam', 'Directly out to the side, at right angles to the boat.'],
-  ['Forward', 'Towards the bow, on board.'],
-  ['Aft', 'Towards the stern, on board.'],
+  ['Ahead', 'The area in front of the boat, in the water beyond the bow.'],
+  ['Astern', 'The area behind the boat, in the water beyond the stern.'],
+  ['Abeam', 'Out to the side in the water, at right angles to the boat.'],
+  ['Forward', 'Towards the bow (the front), on board.'],
+  ['Amidships', 'On board, roughly in the middle of the boat: about where the mast and shrouds are.'],
+  ['Aft', 'Towards the stern (the back), on board.'],
 ]
 
 export const SAIL_TERMS: [string, string][] = [
-  ['Port', 'The left side of the boat when facing forward.'],
-  ['Starboard', 'The right side of the boat when facing forward.'],
+  ['Port', 'The left side of the boat as you face the bow. At night it shows a red sidelight.'],
+  ['Starboard', 'The right side of the boat as you face the bow. At night it shows a green sidelight.'],
   ['Windward', 'Towards the direction the wind is blowing from.'],
   ['Leeward', 'Away from the direction the wind is blowing from.'],
   ['Tacking', 'Turning the bow through the wind to change from one tack to the other.'],

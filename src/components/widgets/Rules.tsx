@@ -20,6 +20,12 @@ const VESSEL_NOTE: Record<LightVessel, string> = {
   small: 'A sailing vessel under 7 m, or a boat under oars, should show the sailing lights if practicable. If not, it must have a flashlight or lantern showing a white light ready to show in time to prevent a collision. That covers the unpowered boats under 6 m in the standard.',
 }
 
+/** Plain-English name for a bearing around the vessel, 0 = dead ahead, clockwise. */
+function aspectName(a: number) {
+  const names = ['Ahead', 'Starboard bow', 'Starboard beam', 'Starboard quarter', 'Astern', 'Port quarter', 'Port beam', 'Port bow']
+  return names[Math.round(a / 45) % 8]
+}
+
 export function LightsExplorer() {
   const [vessel, setVessel] = useState<LightVessel>('power')
   const [aspect, setAspect] = useState(30)
@@ -36,7 +42,7 @@ export function LightsExplorer() {
           <NightView vessel={vessel} aspect={aspect} silhouette />
           <label className="range">
             <span>Move around the vessel</span>
-            <input type="range" min={0} max={359} value={aspect} onChange={e => setAspect(+e.target.value)} aria-label="Observer position around the vessel" />
+            <input type="range" min={0} max={359} value={aspect} onChange={e => setAspect(+e.target.value)} aria-label="Observer position around the vessel" aria-valuetext={`${aspectName(aspect)}, ${aspect} degrees`} />
           </label>
           <div className="chips">
             {[
@@ -200,14 +206,14 @@ export function SoundSignals() {
       <ul className="signal-list">
         {SIGNALS.map(s => (
           <li key={s.name}>
-            <button className={`signal${playing === s.name ? ' playing' : ''}`} onClick={() => play(s)} aria-label={`Play ${s.name}`}>
+            <button className={`signal${playing === s.name ? ' playing' : ''}`} onClick={() => play(s)}>
               <span className="blasts" aria-hidden>
                 {s.bell ? <span className="bell">🔔</span> : s.pattern.map((b, i) => <span key={i} className={`blast ${b}`} />)}
               </span>
               <span className="signal-text">
-                <strong>{s.name}</strong>
-                <span>{s.when}</span>
+                <strong>{s.name}</strong> <span>{s.when}</span>
               </span>
+              <span className="sr-only">, play sound</span>
             </button>
           </li>
         ))}

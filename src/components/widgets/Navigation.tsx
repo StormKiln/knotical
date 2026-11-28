@@ -13,11 +13,13 @@ export function BuoyGallery({ kinds }: { kinds: BuoyKind[] }) {
   return (
     <div className="widget buoys">
       <div className="buoy-row" role="tablist">
-        {kinds.map((k, i) => (
-          <button key={k} role="tab" aria-selected={sel === k} className={`buoy-pick${sel === k ? ' on' : ''}`} onClick={() => setSel(k)} aria-label={BUOYS[k].name}>
-            <Buoy kind={k} num={k === 'port' ? 3 : k === 'starboard' ? 4 : undefined} size={84} lit={sel === k} />
+        {kinds.map(k => (
+          <button key={k} role="tab" aria-selected={sel === k} className={`buoy-pick${sel === k ? ' on' : ''}`} onClick={() => setSel(k)}>
+            <span aria-hidden>
+              <Buoy kind={k} num={k === 'port' ? 3 : k === 'starboard' ? 4 : undefined} size={84} lit={sel === k} />
+            </span>
             <span>{BUOYS[k].name.replace(/ buoy$/, '')}</span>
-            <span className="sr-only">{i}</span>
+            <span className="sr-only"> buoy</span>
           </button>
         ))}
       </div>
@@ -140,7 +142,7 @@ export function TideExplorer() {
         </label>
       </div>
       <TideGraph time={time} dst={dst} onTime={setTime} />
-      <input className="tide-range" type="range" min={0} max={1439} value={time} onChange={e => setTime(+e.target.value)} aria-label="Time of day" />
+      <input className="tide-range" type="range" min={0} max={1439} value={time} onChange={e => setTime(+e.target.value)} aria-label="Time of day for the tide explorer" aria-valuetext={`${fmt(time + (dst ? 60 : 0))} ${dst ? 'DST' : 'PST'}, tide ${tideAt(time + 5) >= h ? 'rising' : 'falling'}, ${h.toFixed(1)} ft`} />
       <div className="tide-section">
         <svg viewBox="0 0 320 240" role="img" aria-label="Cross-section showing water depth">
           <rect width="320" height="240" fill="#f7fafb" />
@@ -191,7 +193,7 @@ export function CurrentExplorer() {
         <span>Show daylight saving time</span>
       </label>
       <CurrentGraph time={time} dst={dst} onTime={setTime} />
-      <input className="tide-range" type="range" min={0} max={1439} value={time} onChange={e => setTime(+e.target.value)} aria-label="Time of day" />
+      <input className="tide-range" type="range" min={0} max={1439} value={time} onChange={e => setTime(+e.target.value)} aria-label="Time of day for the current explorer" aria-valuetext={`${fmt(time + (dst ? 60 : 0))} ${dst ? 'DST' : 'PST'}, ${Math.abs(r) < 0.3 ? 'slack water' : `${r > 0 ? 'flood' : 'ebb'} ${Math.abs(r).toFixed(1)} knots`}`} />
       <div className="current-read">
         <svg viewBox="0 0 320 90" className="current-flow" role="img" aria-label="Water flow in the pass">
           <rect width="320" height="90" rx="8" fill="#cfe6f3" />

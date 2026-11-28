@@ -4,6 +4,7 @@ import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-
 import confetti from 'canvas-confetti'
 import type { Question } from './types'
 import { QuestionView, answerText, type Answer } from './QuestionView'
+import { retryQuestions } from './helpers'
 import { PASS } from '../lib/progress'
 import { SECTIONS } from '../content'
 import type { Section } from '../content/types'
@@ -16,6 +17,8 @@ interface Props {
   onRestart: () => void
   backLabel: string
   onBack: () => void
+  /** a retry round of earlier misses: scores are not recorded */
+  practice?: boolean
 }
 
 const RIGHT = ['Right on.', 'Nailed it.', 'Spot on.', 'Correct.', 'That’s it.', 'Well sailed.']
@@ -43,10 +46,11 @@ function ReviewLink({ q, className = '' }: { q: Question; className?: string }) 
   )
 }
 
-export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, backLabel, onBack }: Props) {
+export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, backLabel, onBack, practice }: Props) {
   const [i, setI] = useState(0)
   const [answers, setAnswers] = useState<(Answer | null)[]>(() => questions.map(() => null))
   const [done, setDone] = useState(false)
+  const [retry, setRetry] = useState<{ round: number; questions: Question[] } | null>(null)
   const reduce = useReducedMotion()
   const top = useRef<HTMLDivElement>(null)
   const q = questions[i]
@@ -59,7 +63,7 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
   const next = () => {
     if (i + 1 >= questions.length) {
       setDone(true)
-      onFinish(pct)
+      if (!practice) onFinish(pct)
     } else setI(i + 1)
   }
 
@@ -73,6 +77,9 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
     }
   }, [done, pct, reduce])
 
+  if (done && retry) {
+    return <QuizRunner key={retry.round} questions={retry.questions} practice onFinish={() => {}} onRestart={onRestart} backLabel={backLabel} onBack={onBack} />
+  }
   if (done) {
     const missed = questions.map((qq, j) => ({ q: qq, a: answers[j] })).filter(x => !x.a?.correct)
     const pass = pct >= PASS
@@ -85,9 +92,10 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
           <motion.div className={`results-head ${pass ? 'pass' : 'fail'}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
             <ScoreRing pct={pct} reduce={!!reduce} />
             <div>
-              <p className="results-title">{pass ? 'Passed' : 'Keep practising'}</p>
+              <p className="results-title">{practice && missed.length === 0 ? 'All fixed' : pass ? 'Passed' : 'Keep practising'}</p>
               <p>
-                {score} of {questions.length} correct. The written exam pass mark is {PASS}%.
+                {score} of {questions.length} correct.{' '}
+                {practice ? 'This was practice, so your best score is unchanged.' : `The written exam pass mark is ${PASS}%.`}
               </p>
             </div>
           </motion.div>
@@ -140,7 +148,12 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
             </div>
           )}
           <div className="results-actions">
-            <button className="btn" onClick={onRestart}>
+            {missed.length > 0 && (
+              <button className="btn" onClick={() => setRetry({ round: (retry?.round ?? 0) + 1, questions: retryQuestions(missed.map(m => m.q)) })}>
+                Retry the {missed.length} I missed
+              </button>
+            )}
+            <button className={missed.length > 0 ? 'btn-ghost' : 'btn'} onClick={onRestart}>
               New quiz, fresh questions
             </button>
             <button className="btn-ghost" onClick={onBack}>
@@ -156,6 +169,7 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
   return (
     <MotionConfig reducedMotion="user">
       <div className="runner" ref={top}>
+        {practice && <p className="practice-note">Practice round: the questions you missed, reshuffled. Your best score is unchanged.</p>}
         <Passage total={questions.length} index={i} answers={answers} deferFeedback={deferFeedback} />
         <AnimatePresence mode="wait">
           <motion.div key={i} className="q-card" initial={reduce ? false : { opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={reduce ? undefined : { opacity: 0, x: -30 }} transition={{ duration: 0.22 }}>

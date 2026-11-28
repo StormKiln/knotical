@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { useRovingRadios } from '../lib/roving'
 
 export function Callout({ tone = 'note', title, children }: { tone?: 'note' | 'warn' | 'exam' | 'local'; title?: string; children: ReactNode }) {
   return (
@@ -83,10 +84,14 @@ export function Figure({ children, caption }: { children: ReactNode; caption?: R
 }
 
 export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string }) {
+  const roving = useRovingRadios(
+    options.findIndex(o => o.value === value),
+    true,
+  )
   return (
-    <div className="segmented" role="radiogroup" aria-label={label}>
-      {options.map(o => (
-        <button key={o.value} role="radio" aria-checked={value === o.value} className={value === o.value ? 'on' : ''} onClick={() => onChange(o.value)}>
+    <div className="segmented" role="radiogroup" aria-label={label} {...roving.group}>
+      {options.map((o, i) => (
+        <button key={o.value} role="radio" aria-checked={value === o.value} className={value === o.value ? 'on' : ''} onClick={() => onChange(o.value)} {...roving.item(i)}>
           {o.label}
         </button>
       ))}

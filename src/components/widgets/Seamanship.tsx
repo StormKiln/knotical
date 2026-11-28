@@ -54,11 +54,11 @@ export function ScopeCalculator() {
       <div className="scope-controls">
         <label className="range">
           <span>Depth at high water: {depth} ft</span>
-          <input type="range" min={6} max={40} value={depth} onChange={e => setDepth(+e.target.value)} />
+          <input type="range" min={6} max={40} value={depth} onChange={e => setDepth(+e.target.value)} aria-valuetext={`${depth} feet`} />
         </label>
         <label className="range">
           <span>Bow height above water: {bow} ft</span>
-          <input type="range" min={1} max={6} value={bow} onChange={e => setBow(+e.target.value)} />
+          <input type="range" min={1} max={6} value={bow} onChange={e => setBow(+e.target.value)} aria-valuetext={`${bow} feet`} />
         </label>
       </div>
       <p className="scope-result" aria-live="polite">

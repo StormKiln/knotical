@@ -60,7 +60,7 @@ export function AnatomyExplorer() {
 
 /** Drag the boat around the wind to explore points of sail and tacks. */
 export function PointsOfSailDial() {
-  const [heading, setHeading] = useState(52)
+  const [heading, setHeading] = useState(110)
   const ref = useRef<SVGSVGElement>(null)
   const drag = (e: React.PointerEvent) => {
     if (e.type === 'pointermove' && e.buttons !== 1) return
@@ -92,9 +92,9 @@ export function PointsOfSailDial() {
   }
   return (
     <div className="widget dial">
-      <svg ref={ref} viewBox="-170 -170 340 340" className="dial-svg" onPointerDown={drag} onPointerMove={drag} role="slider" aria-label="Boat heading relative to the wind" aria-valuenow={heading} aria-valuemin={0} aria-valuemax={359} tabIndex={0} onKeyDown={e => {
-        if (e.key === 'ArrowRight') setHeading(h => norm(h + 5))
-        if (e.key === 'ArrowLeft') setHeading(h => norm(h - 5))
+      <svg ref={ref} viewBox="-170 -170 340 340" className="dial-svg" onPointerDown={drag} onPointerMove={drag} role="slider" aria-label="Boat heading relative to the wind" aria-valuenow={heading} aria-valuemin={0} aria-valuemax={359} aria-valuetext={`${name}${tack === 'none' ? '' : `, ${tack} tack`}, heading ${heading} degrees`} tabIndex={0} onKeyDown={e => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') setHeading(h => norm(h + 5))
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') setHeading(h => norm(h - 5))
       }}>
         <circle r="160" fill="#e6f1f8" />
         {sectors.map((s, i) => (

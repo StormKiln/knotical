@@ -208,14 +208,14 @@ describe('keyboard operation', () => {
     }
     expect(check.disabled).toBe(false)
     await user.click(check)
-    expect(screen.getByRole('status').textContent).toMatch(/\w/)
+    expect(screen.getAllByRole('status').some(e => /\w/.test(e.textContent ?? ''))).toBe(true)
     expect(document.querySelector('.feedback.ok')).not.toBeNull()
   })
 
   it('answers a hotspot question from a list when the diagram is not usable', async () => {
     const q: Question = { kind: 'hotspot', prompt: 'Tap the bow', target: 'bow', source: A.bank }
     const { user } = setup([q])
-    const select = screen.getByLabelText('Or choose from a list')
+    const select = screen.getByLabelText(/Choose from the list/)
     const go = screen.getByRole('button', { name: 'Check answer' }) as HTMLButtonElement
     expect(go.disabled).toBe(true)
     await user.selectOptions(select, 'bow')
@@ -238,5 +238,92 @@ describe('reduced motion', () => {
     await user.click(screen.getByRole('radio', { name: /wrong one/ }))
     expect(screen.getByText(/Because/)).toBeTruthy()
     mm.mockRestore()
+  })
+})
+
+describe('retry the ones I missed (issue #35)', () => {
+  /** two fixed questions, plus a generator whose wording changes every call */
+  let n = 0
+  const gen = () => mcq(`Generated ${++n}`)
+  const miss = async (user: ReturnType<typeof userEvent.setup>, prompt: RegExp | string) => {
+    await screen.findByText(prompt)
+    await user.click(screen.getByRole('radio', { name: /wrong one/ }))
+    await user.click(screen.getByRole('button', { name: /Next question|See results/ }))
+  }
+
+  it('offers a retry with the count only when something was missed', async () => {
+    const { user } = setup([mcq('Q1')])
+    await user.click(screen.getByRole('radio', { name: /^right$/ }))
+    await user.click(screen.getByRole('button', { name: 'See results' }))
+    expect(screen.queryByRole('button', { name: /Retry the/ })).toBeNull()
+  })
+
+  it('retries exactly the missed questions, re-rolls generators, and leaves the recorded score alone', async () => {
+    const first = gen()
+    const q1: Question = { ...first, origin: gen }
+    const q2: Question = { ...mcq('Fixed one'), origin: mcq('Fixed one') }
+    const q3 = mcq('Got this')
+    const { user, onFinish } = setup([q1, q2, q3])
+    await miss(user, first.prompt)
+    await miss(user, 'Fixed one')
+    await screen.findByText('Got this')
+    await user.click(screen.getByRole('radio', { name: /^right$/ }))
+    await user.click(screen.getByRole('button', { name: 'See results' }))
+    expect(onFinish).toHaveBeenCalledTimes(1)
+    await user.click(screen.getByRole('button', { name: 'Retry the 2 I missed' }))
+    expect(screen.getByText(/Practice round/)).toBeTruthy()
+    // the generator question is a new scenario, not the same text
+    expect(screen.queryByText(first.prompt)).toBeNull()
+    expect(screen.getByText(/Generated \d+/).textContent).not.toBe(first.prompt)
+    await user.click(screen.getByRole('radio', { name: /^right$/ }))
+    await user.click(screen.getByRole('button', { name: 'Next question' }))
+    await screen.findByText('Fixed one')
+    await user.click(screen.getByRole('radio', { name: /^right$/ }))
+    await user.click(screen.getByRole('button', { name: 'See results' }))
+    expect(screen.getByText('All fixed')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Retry the/ })).toBeNull()
+    expect(screen.getByRole('button', { name: 'New quiz, fresh questions' })).toBeTruthy()
+    expect(onFinish).toHaveBeenCalledTimes(1) // practice never records a score
+  })
+
+  it('keeps offering a retry until every miss is fixed', async () => {
+    const { user } = setup([mcq('Only one')])
+    await miss(user, 'Only one')
+    await user.click(screen.getByRole('button', { name: 'Retry the 1 I missed' }))
+    await miss(user, 'Only one')
+    expect(screen.getByRole('button', { name: 'Retry the 1 I missed' })).toBeTruthy()
+  })
+})
+
+describe('keyboard: radio options and matching (issues #58, #59)', () => {
+  it('makes one option a Tab stop and moves focus with the arrow keys without answering', async () => {
+    const { user } = setup([mcq('Q1')])
+    const radios = screen.getAllByRole('radio')
+    expect(radios.map(r => r.getAttribute('tabindex'))).toEqual(['0', '-1', '-1'])
+    radios[0].focus()
+    await user.keyboard('{ArrowDown}')
+    expect(document.activeElement).toBe(radios[1])
+    expect(radios.map(r => r.getAttribute('tabindex'))).toEqual(['-1', '0', '-1'])
+    await user.keyboard('{ArrowUp}{ArrowUp}')
+    expect(document.activeElement).toBe(radios[2]) // wraps
+    await user.keyboard('{Home}')
+    expect(document.activeElement).toBe(radios[0])
+    expect(radios.every(r => r.getAttribute('aria-checked') === 'false')).toBe(true)
+    expect(screen.queryByText('Not quite.')).toBeNull()
+  })
+
+  it('exposes which items are paired, and announces pairing and unpairing', async () => {
+    const q: Question = { kind: 'match', prompt: 'Match', pairs: [['L1', 'R1'], ['L2', 'R2']], source: A.bank }
+    const { user } = setup([q])
+    await user.click(screen.getByRole('button', { name: 'R1' }))
+    expect(document.querySelector('p.sr-only[role="status"]')!.textContent).toMatch(/left first/)
+    await user.click(screen.getByRole('button', { name: 'L1' }))
+    await user.click(screen.getByRole('button', { name: 'R1' }))
+    expect(screen.getByRole('button', { name: /L1, matched with R1/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /R1, matched with L1/ })).toBeTruthy()
+    expect(document.querySelector('p.sr-only[role="status"]')!.textContent).toBe('L1 matched with R1.')
+    await user.click(screen.getByRole('button', { name: /R1, matched with L1/ }))
+    expect(document.querySelector('p.sr-only[role="status"]')!.textContent).toMatch(/no longer matched/)
+    expect(screen.queryByRole('button', { name: /matched with/ })).toBeNull()
   })
 })

@@ -48,7 +48,7 @@ export function Home() {
             <li>Closed-book written exam; you need {PASS}% to pass.</li>
             <li>Passing lets you apply for a Pleasure Craft Operator Card without another exam.</li>
           </ul>
-          <p className="fine">Each section on the chart is a buoy. Tap one to open its lessons, or jump straight to its quiz. Passed sections light up.</p>
+          <p className="fine">Each section on the chart is a buoy. Tap one to choose its lessons or its quiz. Passed sections light up.</p>
         </div>
         <p className="fine disclaimer">
           A study companion built from the Basic Cruising standard and course handout for a group of students. It isn’t affiliated with Sail Canada or Advantage Boating. Your instructor’s answer is the one that counts.{' '}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { DockLines, DOCK_LINES } from '../../visuals/DockLines'
+import { AnimatePresence, animate, motion, useReducedMotion } from 'framer-motion'
+import { DockLines, FENDER_DEF, FENDERS, linesOf, type DockLayout, type DockMove } from '../../visuals/DockLines'
+import { ALL_PARTS, MOVE_TEXT, boatTransform, freedMoves, scrapedAt } from '../../visuals/dockMoves'
 import { Segmented } from '../ui'
 import { TopBoat, WindArrow } from '../../visuals/TopBoat'
 
@@ -142,28 +143,105 @@ export function KnotTimer() {
   )
 }
 
+const FENDER_ITEM = { id: 'fender', name: 'Fender', note: 'Cushions the hull', def: FENDER_DEF }
+
 export function DockLinesExplorer() {
-  const [sel, setSel] = useState<string>('primarybow')
-  const line = DOCK_LINES.find(l => l.id === sel)!
+  const reduce = useReducedMotion()
+  const [layout, setLayout] = useState<DockLayout>('alongside')
+  const [mode, setMode] = useState<'look' | 'cast'>('look')
+  const [sel, setSel] = useState<string>('breastbow')
+  const [off, setOff] = useState<ReadonlySet<string>>(new Set())
+  const [cycle, setCycle] = useState({ k: '', n: 0 })
+  const [t, setT] = useState(0)
+
+  const lines = linesOf(layout)
+  const casting = layout === 'alongside' && mode === 'cast'
+  const present = new Set(ALL_PARTS.filter(id => !off.has(id)))
+  const moves: (DockMove | 'scrape')[] = casting ? [...freedMoves(present), ...(scrapedAt(present).length ? (['scrape'] as const) : [])] : []
+  const movesKey = moves.join()
+  const now = moves.length ? moves[(cycle.k === movesKey ? cycle.n : 0) % moves.length] : null
+
+  useEffect(() => {
+    if (reduce || !movesKey) return
+    // out, hold, back; then on to the next movement that is free
+    const run = animate(0, [0, 1, 1, 0], { duration: 3.2, times: [0, 0.4, 0.72, 1], ease: 'easeInOut', repeat: Infinity, repeatDelay: 0.2, onUpdate: setT, onRepeat: () => setCycle(c => ({ k: movesKey, n: (c.k === movesKey ? c.n : 0) + 1 })) })
+    return () => run.stop()
+  }, [movesKey, reduce])
+
+  const pick = (id: string) => {
+    if (casting) setOff(o => { const n = new Set(o); if (n.has(id)) n.delete(id); else n.add(id); return n })
+    else setSel(id.startsWith('fender') ? 'fender' : id)
+  }
+  const changeLayout = (l: DockLayout) => {
+    setLayout(l)
+    setMode('look')
+    setOff(new Set())
+    setSel(l === 'alongside' ? 'breastbow' : 'primarybow')
+  }
+  const shown = sel === 'fender' ? FENDER_ITEM : (lines.find(l => l.id === sel) ?? lines[0])
+  const pushMove = now && now !== 'scrape' ? now : null
+  const scrapes = scrapedAt(present)
+  const showScrape = casting && scrapes.length > 0 && (reduce || now === 'scrape')
+  const transform = casting && !reduce ? boatTransform(now === 'scrape' ? null : (now as DockMove | null), t, now === 'scrape' ? (12 * t * scrapes.length) / FENDERS.length : 0) : undefined
+  const parts = [...lines.map(l => ({ id: l.id, name: l.name })), ...(layout === 'alongside' ? FENDERS.map((f, i) => ({ id: f.id, name: `Fender ${i + 1}` })) : [])]
+
   return (
-    <div className="widget docking">
-      <DockLines highlight={sel} onPick={setSel} />
+    <div className={`widget docking${layout === 'alongside' ? ' docking-wide' : ''}`}>
+      <div className="docking-fig">
+        <DockLines layout={layout} highlight={casting ? undefined : sel} onPick={pick} removed={casting ? off : undefined} boatTransform={transform} scrapes={showScrape ? scrapes : []} push={pushMove} />
+      </div>
       <div>
-        <div className="chips">
-          {DOCK_LINES.map(l => (
-            <button key={l.id} className={`chip${sel === l.id ? ' on' : ''}`} onClick={() => setSel(l.id)}>
-              {l.name}
-            </button>
-          ))}
+        <div className="docking-controls">
+          <Segmented<DockLayout> label="Picture" value={layout} onChange={changeLayout} options={[{ value: 'alongside', label: 'Alongside' }, { value: 'bowin', label: 'Bow-in at a finger dock' }]} />
+          {layout === 'alongside' && <Segmented<'look' | 'cast'> label="What to do" value={mode} onChange={m => { setMode(m); setOff(new Set()) }} options={[{ value: 'look', label: 'Name the lines' }, { value: 'cast', label: 'Cast off a line' }]} />}
         </div>
-        <AnimatePresence mode="wait">
-          <motion.div key={sel} className="dock-detail" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-            <p className="buoy-name">{line.name}</p>
-            <p className="tag">{line.note}</p>
-            <p>{line.def}</p>
-          </motion.div>
-        </AnimatePresence>
-        <p className="widget-note">The handout says to tie fenders on with a round turn and two half hitches. Hang them where the hull will touch the dock, just clear of the water.</p>
+        <div className="chips">
+          {parts.map(l => {
+            const gone = off.has(l.id)
+            return casting ? (
+              <button key={l.id} className={`chip${gone ? ' on' : ''}`} aria-pressed={gone} onClick={() => pick(l.id)}>
+                {gone ? 'Put back' : 'Cast off'} {l.name.toLowerCase()}
+              </button>
+            ) : l.id.startsWith('fender') ? null : (
+              <button key={l.id} className={`chip${sel === l.id ? ' on' : ''}`} onClick={() => pick(l.id)}>
+                {l.name}
+              </button>
+            )
+          })}
+          {!casting && layout === 'alongside' && (
+            <button className={`chip${sel === 'fender' ? ' on' : ''}`} onClick={() => pick('fender')}>
+              Fenders
+            </button>
+          )}
+          {casting && off.size > 0 && (
+            <button className="btn-ghost" onClick={() => setOff(new Set())}>
+              Put everything back
+            </button>
+          )}
+        </div>
+        {casting ? (
+          <div className="dock-detail" aria-live="polite">
+            <p className="buoy-name">{moves.length ? 'What happens now' : 'Everything is holding'}</p>
+            {moves.length === 0 && <p>Tap a line, or a fender, in the picture to cast it off, and a gust or current will show the movement it was stopping. The breast lines stop the boat swinging off; the springs stop it moving forward and back; the fenders stop the hull knocking the dock.</p>}
+            {moves.map(m => (
+              <p key={m} className={m === now ? 'dock-now' : undefined}>
+                {m === 'scrape' ? `With ${scrapes.length === FENDERS.length ? 'no fenders' : 'a fender missing'}, the hull touches the dock where the cushion was.` : MOVE_TEXT[m]}
+              </p>
+            ))}
+            {reduce && moves.length > 0 && <p className="tag">Motion is off: the arrow shows the push instead.</p>}
+          </div>
+        ) : (
+          <AnimatePresence mode="wait">
+            <motion.div key={`${layout}${sel}`} className="dock-detail" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+              <p className="buoy-name">{shown.name}</p>
+              <p className="tag">{shown.note}</p>
+              <p>{shown.def}</p>
+            </motion.div>
+          </AnimatePresence>
+        )}
+        <p className="widget-note">
+          {layout === 'alongside' ? 'Names differ between schools: some call the two breast lines bow and stern lines, and a spring is named by which way it leads. Remember each by what it stops. Your course slides spell it “brest”; “breast” is the usual spelling and both are accepted.' : 'The handout says to tie fenders on with a round turn and two half hitches. Hang them where the hull will touch the dock, just clear of the water.'}
+        </p>
       </div>
     </div>
   )

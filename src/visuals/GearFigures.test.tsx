@@ -122,3 +122,27 @@ describe('label diagrams for the kit and the plate', () => {
     expect(r.container.querySelectorAll('.cp-call')).toHaveLength(0)
   })
 })
+
+describe('load it: can this boat take this load? (#200)', () => {
+  it('opens under the plate, checks the presets and lights the plate field for what changes', async () => {
+    render(<CapacityPlateExplorer />)
+    const toggle = screen.getByRole('button', { name: /Load it/ })
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    await userEvent.click(toggle)
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    const verdict = () => document.querySelector('.load-verdict') as HTMLElement
+    expect(verdict().getAttribute('aria-live')).toBe('polite')
+    expect(verdict().textContent).toContain('Within all three limits')
+    await userEvent.click(screen.getByRole('button', { name: 'Seven light friends' }))
+    expect(verdict().textContent).toContain('7 people: over the 6-person limit even though their weight fits.')
+    await userEvent.click(screen.getByRole('button', { name: /full tank/ }))
+    expect(verdict().textContent).toMatch(/Gross load 695 kg: over 680 kg\. The engine, fuel and gear count too/)
+    await userEvent.click(screen.getByRole('button', { name: 'More: Engine power' }))
+    expect(verdict().textContent).toContain('Over 2 limits')
+    expect(screen.getByRole('img').getAttribute('aria-label')).toContain('Showing: Recommended safe limit of engine power')
+    await userEvent.click(screen.getByRole('button', { name: 'Remove one' }))
+    expect(screen.getByRole('img').getAttribute('aria-label')).toContain('Showing: Maximum number of persons')
+    await userEvent.click(screen.getByRole('button', { name: 'More: Gasoline' }))
+    expect(screen.getByRole('img').getAttribute('aria-label')).toContain('Showing: Recommended gross load capacity')
+  })
+})

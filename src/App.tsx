@@ -4,6 +4,7 @@ import { Home, NotFound } from './pages'
 import { SECTION_META as SECTIONS } from './content/meta'
 import { PASS, useProgress } from './lib/progress'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { PwaPrompts } from './components/PwaPrompts'
 
 const SectionPage = lazy(() => import('./pages-section'))
 const QuizPage = lazy(() => import('./pages-quiz').then(m => ({ default: m.QuizPage })))
@@ -77,6 +78,7 @@ export default function App() {
       <main id="main" tabIndex={-1}>
         <RoutedPages />
       </main>
+      <PwaPrompts />
     </HashRouter>
   )
 }

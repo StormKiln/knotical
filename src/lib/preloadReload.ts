@@ -38,7 +38,12 @@ export function reloadOnce(reload: (marker?: number) => void, storage: Store | n
   return true
 }
 
-export function installPreloadReload() {
+/**
+ * `applyPendingUpdate` is the service-worker hook: precached chunks should never go stale, but if one
+ * fails while a new version is waiting, activating that version beats a plain reload (which would be
+ * answered by the old worker's old index.html). It reloads the page itself.
+ */
+export function installPreloadReload(applyPendingUpdate: () => boolean = () => false) {
   // drop the marker from the address bar once it can no longer matter
   if (markerFromSearch(window.location.search)) {
     window.setTimeout(() => {
@@ -48,6 +53,10 @@ export function installPreloadReload() {
     }, WINDOW_MS)
   }
   window.addEventListener('vite:preloadError', e => {
+    if (applyPendingUpdate()) {
+      e.preventDefault()
+      return
+    }
     let storage: Storage | null = null
     try {
       storage = window.sessionStorage

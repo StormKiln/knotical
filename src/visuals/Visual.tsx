@@ -19,6 +19,8 @@ import { LatScaleReading } from './ChartPieces'
 import { LuffSection } from './LuffSection'
 import { TurnView, WindFromView } from './WindFigures'
 import { SpeedZoneQuizView } from './SpeedZone'
+import { SquallScene } from './SquallScene'
+import { SQUALL_STAGES, squallMoment } from './squall'
 
 export function PosView({ heading, size = 240 }: { heading: number; size?: number }) {
   return (
@@ -85,5 +87,10 @@ export function Visual({ spec }: { spec: VisualSpec }) {
       return <WindFromView from={spec.from} />
     case 'speedzone':
       return <SpeedZoneQuizView dist={spec.dist} kmh={spec.kmh} />
+    case 'squall': {
+      const m = squallMoment(spec.step)
+      const st = SQUALL_STAGES[spec.step]
+      return <SquallScene step={spec.step} rig="sail" heel={m.heel} still label={`A sailboat under full sail on open water, seen from astern. To the west: ${st.sign}`} />
+    }
   }
 }

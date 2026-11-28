@@ -380,10 +380,34 @@ export const EXAM_LABEL_MARKS = 5
  * An exam of EXAM_LABEL_MIN or more holds exactly one label-the-diagram question, worth EXAM_LABEL_MARKS, which takes
  * the place of an ordinary question from its own bank so the sections stay balanced. Shorter exams hold none.
  */
+const hotspotItems = new WeakMap<BankItem, boolean>()
+/** Tap-the-part questions: good practice, but the written exam has none, so mock exams leave them out. */
+export function isHotspotItem(item: BankItem): boolean {
+  let is = hotspotItems.get(item)
+  if (is === undefined) {
+    is = (typeof item === 'function' ? item() : item).kind === 'hotspot'
+    hotspotItems.set(item, is)
+  }
+  return is
+}
+
+/** Every label item, grouped by the diagram it draws, so each diagram is equally likely whichever bank holds it. */
+function labelPool(banks: Bank[]) {
+  const byDiagram = new Map<string, { bank: Bank; item: BankItem }[]>()
+  for (const bank of banks)
+    for (const item of bank.items.filter(isLabelItem)) {
+      const q = typeof item === 'function' ? item() : item
+      const d = q.kind === 'label' ? q.diagram : 'other'
+      byDiagram.set(d, [...(byDiagram.get(d) ?? []), { bank, item }])
+    }
+  return [...byDiagram.values()]
+}
+
 export function buildExam(banks: Bank[], n: number): Question[] {
-  const qs = drawBalanced(banks, n, isLabelItem)
+  const qs = drawBalanced(banks, n, item => isLabelItem(item) || isHotspotItem(item))
   if (n >= EXAM_LABEL_MIN) {
-    const [chosen] = shuffle(banks.flatMap(bank => bank.items.filter(isLabelItem).map(item => ({ bank, item }))))
+    const group = pick(labelPool(banks))
+    const chosen = group && pick(group)
     const label = chosen && drawDistinct([chosen.item], chosen.bank, new Set(qs.map(questionKey)))
     if (label && label.kind === 'label') {
       const from = qs.flatMap((q, i) => (q.source === chosen.bank ? [i] : []))

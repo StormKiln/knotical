@@ -59,6 +59,8 @@ function answerKey(q: Question, collapse: (s: string) => string): string {
       return q.numeric ? `${q.gen ? '#' : q.numeric.value}${q.numeric.unit ?? ''}` : collapse(q.accept?.[0] ?? '')
     case 'hotspot':
       return q.target
+    case 'list':
+      return q.answers.map(a => collapse(a[0])).sort().join('|') // order-free, like the question
     case 'label':
       return q.pins.map(p => p.id).join(',') // generators set `key`, so this only matters for a fixed diagram
   }

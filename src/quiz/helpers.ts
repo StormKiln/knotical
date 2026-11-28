@@ -1,5 +1,5 @@
 import { sample, shuffle, coin, pick } from '../lib/random'
-import type { Bank, BankItem, MCQ, Multi, Question, Fill } from './types'
+import type { Bank, BankItem, ListQ, MCQ, Multi, Question, Fill } from './types'
 import { normalize } from './grade'
 import { PARTS, type Part } from '../content/parts'
 import type { VisualSpec } from '../visuals/spec'
@@ -30,6 +30,15 @@ export function multi(prompt: string, correct: string[], wrong: string[], explai
 
 export function fill(prompt: string, accept: string[], explain?: string, placeholder?: string): Fill {
   return { kind: 'fill', prompt, accept, explain, placeholder }
+}
+
+/**
+ * "Name the three …": typed blanks answered in any order. Each entry of `answers` is one blank's accepted spellings
+ * (first = the display name); the number of blanks is `answers.length`. `noun` names what each blank holds.
+ *   list('Name the three kinds of standing rigging.', [['forestay'], ['backstay'], ['shrouds', 'shroud']], 'why…', { noun: 'stay or wire' })
+ */
+export function list(prompt: string, answers: string[][], explain?: string, opts: { noun?: string; key?: string; visual?: VisualSpec } = {}): ListQ {
+  return { kind: 'list', prompt, answers, explain, noun: opts.noun, key: opts.key, visual: opts.visual }
 }
 
 export function num(prompt: string, value: number, unit: string, explain?: string, tol = 0.05): Fill {
@@ -126,9 +135,10 @@ export function pickDistractors(entry: Entry, candidates: Entry[], n: number, fi
  * Turn a glossary into many randomized question styles:
  * term → definition, definition → term, fill-in-the-term, matching, and true/false pairs.
  * Wrong answers are drawn from the same category and near-miss terms, not at random.
+ * `opts.aliases` maps a term to extra spellings the typed (fill) version accepts (see SAIL_ALIASES in terms.ts).
  * Every item it returns, in every style, carries its own explanation.
  */
-export function glossary(entries: [string, string][], opts: { noun?: string; fillable?: boolean; groups?: string[][] } = {}): BankItem[] {
+export function glossary(entries: [string, string][], opts: { noun?: string; fillable?: boolean; groups?: string[][]; aliases?: Record<string, string[]> } = {}): BankItem[] {
   const noun = opts.noun ?? 'term'
   const defOf = (t: string) => entries.find(e => e[0] === t)![1]
   /** terms that overlap in meaning are never used as each other's wrong answers */
@@ -152,7 +162,7 @@ export function glossary(entries: [string, string][], opts: { noun?: string; fil
         // the statement shown varies per draw, but it is one question about this term
         return { ...tf(`True or false: “${term}” means ${lowerFirst(shown)}`, shown === def, why), key: `tf:${key(term)}` }
       }
-      return fill(`Name the ${noun}: ${def}`, [term, ...aliases(term)], `${term}: ${sentence(def)}`, `Type the ${noun}`)
+      return fill(`Name the ${noun}: ${def}`, [term, ...aliases(term), ...(opts.aliases?.[term] ?? [])], `${term}: ${sentence(def)}`, `Type the ${noun}`)
     })
   }
   // matching rounds
@@ -236,6 +246,9 @@ export function questionKey(q: Question): string {
       break
     case 'label':
       body = q.pins.map(p => p.id).sort().join(',')
+      break
+    case 'list':
+      body = q.answers.map(a => normalize(a[0])).sort().join('|')
       break
     case 'fill':
       body = JSON.stringify([q.accept, q.numeric])

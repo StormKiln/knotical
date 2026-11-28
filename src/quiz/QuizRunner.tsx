@@ -5,6 +5,7 @@ import confetti from 'canvas-confetti'
 import type { Question } from './types'
 import { QuestionView, answerText, type Answer } from './QuestionView'
 import { LabelView } from './LabelView'
+import { ListView } from './ListView'
 import { earnedMarks, isPerfect, marksOf } from './grade'
 import { retryQuestions } from './helpers'
 import { recordQuestion } from './itemId'
@@ -36,6 +37,11 @@ function labelVerdict(pins: number, credit: number, marks: number) {
   const got = Math.round(credit * pins)
   const head = got === pins ? 'Every pin right.' : `${got} of ${pins} labels right.`
   return marks > 1 ? `${head} ${fmt(marks * credit)} of ${marks} marks.` : head
+}
+
+function listVerdict(blanks: number, credit: number) {
+  const got = Math.round(credit * blanks)
+  return got === blanks ? 'Every one right.' : `${got} of ${blanks} right.`
 }
 
 /** Where to send a student who missed `q`: its section, and the exact lesson when the question names one. */
@@ -156,6 +162,8 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
                       <p className="review-q">{mq.prompt}</p>
                       {mq.kind === 'label' && ma?.pins ? (
                         <LabelView q={mq} locked reveal initial={ma.pins} onAnswer={() => {}} />
+                      ) : mq.kind === 'list' && ma?.entries ? (
+                        <ListView q={mq} locked reveal initial={ma.entries} onAnswer={() => {}} />
                       ) : (
                         <>
                           <p className="review-a">
@@ -213,8 +221,8 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
               <AnimatePresence>
                 {showFeedback && (
                   <motion.div className={`feedback ${a!.correct ? 'ok' : 'no'}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-                    <p className="verdict">{q.kind === 'label' ? labelVerdict(q.pins.length, a!.credit ?? 0, marksOf(q)) : a!.correct ? RIGHT[i % RIGHT.length] : WRONG[i % WRONG.length]}</p>
-                    {!a!.correct && q.kind !== 'mcq' && q.kind !== 'tf' && q.kind !== 'label' && (
+                    <p className="verdict">{q.kind === 'label' ? labelVerdict(q.pins.length, a!.credit ?? 0, marksOf(q)) : q.kind === 'list' ? listVerdict(q.answers.length, a!.credit ?? 0) : a!.correct ? RIGHT[i % RIGHT.length] : WRONG[i % WRONG.length]}</p>
+                    {!a!.correct && q.kind !== 'mcq' && q.kind !== 'tf' && q.kind !== 'label' && q.kind !== 'list' && (
                       <p>
                         <strong>Answer:</strong> {answerText(q)}
                       </p>

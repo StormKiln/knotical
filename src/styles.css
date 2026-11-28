@@ -5411,3 +5411,16 @@ strong.starboard {
     margin: 0 -8px;
   }
 }
+
+/* ---- typed-list question (name the N …) ---- */
+.list-missed {
+  margin: 10px 0 0;
+}
+.list-missed ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.list-missed .label-fix {
+  margin: 2px 0;
+}

@@ -20,7 +20,7 @@ function mix(items: (typeof SECTIONS)[number]['bank']['items']) {
       const q = resolve(item)
       const w = 1 / reps
       draws += w
-      if (q.kind === 'fill') typed += w
+      if (q.kind === 'fill' || q.kind === 'list') typed += w
       if (q.kind === 'mcq' || q.kind === 'multi') options.push(...q.options)
       if (q.kind === 'mcq') {
         mcq += w

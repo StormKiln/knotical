@@ -19,6 +19,8 @@ export const ChartMeasure = deferred(() => import('./ChartMeasure'), 560, 'the c
 export const UnderPower = deferred(() => import('./UnderPower'), 620, 'the under-power sandbox')
 export const AnchorSequence = deferred(() => import('./AnchorSequence'), 520, 'the anchoring sequence')
 export const TelltaleTrim = deferred(() => import('./TelltaleTrim'), 480, 'the telltale trim tool')
+/* pre-departure walkthrough (#227) */
+export const BriefingWalkthrough = deferred(() => import('./Briefing'), 760, 'the pre-departure walkthrough')
 
 /* sail close-ups (#123) */
 export const SailPlanExplorer = deferred(() => import('./SailExplorer').then(m => ({ default: m.SailPlanExplorer })), 640, 'the headsail sizes diagram')

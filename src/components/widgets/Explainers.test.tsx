@@ -53,7 +53,8 @@ describe('under power sandbox', () => {
     const u = userEvent.setup()
     render(<UnderPower />)
     await u.click(screen.getByRole('radio', { name: 'Reverse' }))
-    expect(screen.getByText(/Prop walk is pulling the stern to port/)).toBeTruthy()
+    // the panel updates from the simulation tick, which can lag a click on slow CI runners
+    expect(await screen.findByText(/Prop walk is pulling the stern to port/, undefined, { timeout: 3000 })).toBeTruthy()
   })
 })
 

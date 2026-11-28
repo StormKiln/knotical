@@ -4,6 +4,7 @@ import { BoatProfile } from './BoatProfile'
 import { ChartSymbol } from './ChartSymbol'
 import type { ChartSym } from './spec'
 import { TopBoat, WindArrow } from './TopBoat'
+import { DockLines } from './DockLines'
 import { PIN_LIFT, PIN_R } from './labelPins'
 import { WindScene } from './WindFigures'
 
@@ -23,7 +24,7 @@ const STATE_WORD: Record<PinState, string> = { idle: 'empty', filled: 'filled in
 
 /** What a screen reader hears for the whole picture; the numbered list beside it is the way in. */
 export const diagramName = (q: Label) => {
-  const what = { boat: 'a sailboat', sail: 'the sails of a sailboat', symbols: 'chart symbols', points: 'boats on different points of sail', wind: 'a boat beam-on to the wind, with its heading and its course over ground' }[q.diagram]
+  const what = { boat: 'a sailboat', sail: 'the sails of a sailboat', rig: 'the rig of a sailboat', symbols: 'chart symbols', points: 'boats on different points of sail', dock: 'a boat lying alongside a dock with its lines and fenders', wind: 'a boat beam-on to the wind, with its heading and its course over ground' }[q.diagram]
   return `Diagram of ${what} with ${q.pins.length} numbered pins. Name each one in the list below.`
 }
 
@@ -91,6 +92,16 @@ export function LabelDiagram({ q, states, active, onPick }: Props) {
           <Pin key={p.id} n={i + 1} x={p.x ?? 0} y={p.y ?? 0} dir={p.dir ?? -1} state={state(i)} delay={i * 60} onPick={() => onPick?.(i)} />
         ))}
       </WindScene>
+    )
+  }
+
+  if (q.diagram === 'dock') {
+    return (
+      <DockLines layout="alongside" label={diagramName(q)}>
+        {q.pins.map((p, i) => (
+          <Pin key={p.id} n={i + 1} x={p.x ?? 0} y={p.y ?? 0} dir={p.dir ?? -1} state={state(i)} delay={i * 60} onPick={() => onPick?.(i)} />
+        ))}
+      </DockLines>
     )
   }
 

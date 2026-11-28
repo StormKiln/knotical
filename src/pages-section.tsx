@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useReducedMotion } from 'framer-motion'
 import { SECTIONS, sectionById, sectionIndex } from './content'
 import { Buoy } from './visuals/Buoy'
@@ -18,6 +18,12 @@ export default function SectionPage() {
       document.title = `${s.title}: Knotical`
     }
   }, [s])
+  // "Review this lesson" links from a quiz arrive as /s/<id>?lesson=<lessonId>.
+  const [params] = useSearchParams()
+  const lesson = params.get('lesson')
+  useEffect(() => {
+    if (lesson) document.getElementById(`lesson-${lesson}`)?.scrollIntoView({ behavior: 'auto', block: 'start' })
+  }, [s, lesson])
   if (!s) return <NotFound />
   const prev = SECTIONS[idx - 1]
   const next = SECTIONS[idx + 1]

@@ -43,3 +43,5 @@ export const SquallApproach = deferred(() => import('./Squall'), 900, 'the thund
 export const FogFormation = deferred(() => import('./Fog'), 820, 'the fog formation explainer')
 /* skipper-or-crew duty sorter (#226) */
 export const DutySorter = deferred(() => import('./DutySorter'), 520, 'the skipper-or-crew sorter')
+/* pick the anchorage (#241) */
+export const AnchoragePicker = deferred(() => import('./AnchoragePicker'), 900, 'the anchorage picker')

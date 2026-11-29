@@ -3,7 +3,9 @@ import { meta } from './meta'
 import { ANCHOR_TYPES, ANCHORAGE_EXTRAS, ANCHORAGE_FOUR, BOTTOM_LABEL, anchorType, type AnchorType, CHAIN_ADVANTAGES, COB_RECOVERY, COIL_SECURING, COIL_STYLES, CURRENT_TERMS, POWER_HANDLING, TIDE_TERMS, VHF_BASICS, VHF_CALLS, VHF_WORDS, SCOPE_EXAMPLE, SCOPE_RULES, ratio, rodeNeeded, scopeRule, scopeSummary } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { CurrentExplorer, TideExplorer } from '../components/widgets/Navigation'
-import { AnchorSequence, TelltaleTrim, UnderPower } from '../components/widgets/Explainers'
+import { AnchoragePicker, AnchorSequence, TelltaleTrim, UnderPower } from '../components/widgets/Explainers'
+import { BEST_CASES, BOAT, CONSIDERATIONS, CONSIDERATION_NAME, SINGLE_FAIL_CASES, TIDE_RANGE, type Conditions, type SpotResult } from '../visuals/anchorage'
+import { compass, COMPASS_WORD } from '../visuals/leeShore'
 import { COBTriangle, DockLinesExplorer, EngineChecklist, KnotTimer, KNOTS, MaydayBuilder, ScopeCalculator } from '../components/widgets/Seamanship'
 import { DOCK_LINES, FENDER_DEF } from '../visuals/DockLines'
 import { AnchorTypeCards, HoldingTable } from '../visuals/AnchorTypes'
@@ -254,6 +256,33 @@ export const HOLDING_QS: { prompt: string; test: (a: AnchorType) => boolean }[] 
 ]
 const holdingRow = (a: AnchorType) => (['mud', 'sand', 'weed', 'rock'] as const).map(b => `${BOTTOM_LABEL[b].toLowerCase()} ${a.bottoms[b] === 'no' ? '–' : a.bottoms[b]}`).join(', ')
 
+/* “Pick the anchorage” questions (#241): the cove chart with lettered spots */
+const setting = (c: Conditions) => `The wind is from the ${COMPASS_WORD[compass(c.wind)]}${c.level === 'tidal' ? ` and the tide range is ${TIDE_RANGE.tidal} ft` : ', with no tide'}. Your boat draws ${BOAT.draft} ft and carries ${BOAT.rode} ft of rode; use the course scope (${ratio(scopeRule(c.situation).course)} for ${scopeRule(c.situation).phrase}).`
+const whyNot = (s: SpotResult) => `Spot ${s.id}: ${s.check.verdicts.filter(v => v.status === 'fail').map(v => v.text).join(' ')}`
+
+export const anchorageBestQ = (): Question => {
+  const k = pick(BEST_CASES)
+  const single = k.bad.filter(b => b.fails.length === 1)
+  const others = sample(single.length >= 3 ? single : k.bad, 3)
+  const anchorName = anchorType(k.c.anchor).name
+  const letters = [k.best.id, ...others.map(o => o.id)].sort()
+  return {
+    ...mc(`${setting(k.c)} Which spot is best for ${scopeRule(k.c.situation).phrase} with a ${anchorName} anchor?`, `Spot ${k.best.id}`, others.map(o => `Spot ${o.id}`), `Spot ${k.best.id} passes all four of the course’s checks (depth, bottom, obstructions, swing room) and is sheltered. ${others.map(whyNot).join(' ')}`, { type: 'anchorage', letters, wind: k.c.wind }),
+    key: 'anchorage:best',
+  }
+}
+
+export const anchorageFailQ = (): Question => {
+  const k = pick(SINGLE_FAIL_CASES)
+  const fail = k.spot.fails[0]
+  const wrong = sample(CONSIDERATIONS.filter(x => x !== fail), 3).map(x => CONSIDERATION_NAME[x])
+  const anchorName = anchorType(k.c.anchor).name
+  return {
+    ...mc(`${setting(k.c)} You plan to anchor at spot ${k.spot.id} with a ${anchorName} anchor; its swing circle is drawn. Which consideration does it fail?`, CONSIDERATION_NAME[fail], wrong, k.spot.check.verdicts.find(v => v.id === fail)!.text + ' The rest check out.', { type: 'anchorage', letters: [k.spot.id], wind: k.c.wind, circle: { spot: k.spot.id, situation: k.c.situation, level: k.c.level } }),
+    key: 'anchorage:fails',
+  }
+}
+
 const holdingQ = (): Question => {
   const deck = ANCHOR_TYPES.filter(a => a.deck)
   const h = pick(HOLDING_QS)
@@ -317,6 +346,9 @@ export const anchoring: Section = {
               <strong>Channels</strong> and <strong>a clear way out</strong> if things change.
             </li>
           </ul>
+          <h3>Pick the anchorage</h3>
+          <p>Try it on a chart. Set the situation, the anchor you carry, the wind and the tide, then drop the anchor on a lettered spot or anywhere on the water. The swing circle uses the course scope; each consideration gets a verdict.</p>
+          <AnchoragePicker />
         </>
       ),
     },
@@ -456,6 +488,10 @@ export const anchoring: Section = {
         mc('Your anchor is dragging. What is the first action?', 'Increase scope (let out more rode)', ['Pull in some rode to tighten the pull', 'Raise the anchor and motor away at once', 'Drop a second anchor off the bow at once'], 'The handout’s first action is to increase scope. If it still drags, re-set or re-anchor, using the engine as needed.'),
       ]),
       ...inLesson('where', [
+        anchorageBestQ,
+        anchorageBestQ,
+        anchorageFailQ,
+        anchorageFailQ,
         list('What four things should you consider when selecting an anchorage site?', [...ANCHORAGE_FOUR, ...ANCHORAGE_EXTRAS].map(c => c.accept), `Course slide 11: ${ANCHORAGE_FOUR.map(c => c.name.toLowerCase()).join(', ')}. Shelter from wind, waves and current, the tide range and how other boats are anchored (slide 12) are worth naming too.`, { noun: 'consideration', key: 'deck7B:q1-anchorage', pick: 4 }),
         mc('Which of these is NOT one of the four considerations the course lists for picking an anchorage?', 'Distance to the nearest marina', ['Water depth', 'Bottom type', 'Swing room'], `Course slide 11: ${ANCHORAGE_FOUR.map(c => c.name.toLowerCase()).join(', ')}.`),
         fill('Name one feature of a secure anchorage.', ['shelter', 'shelter from wind', 'shelter from the wind', 'shelter from wind and waves', 'shelter from waves', 'protection from wind', 'protection from the wind and waves', 'good holding', 'good holding ground', 'holding ground', 'sand or mud bottom', 'sand', 'mud', 'room to swing', 'swinging room', 'enough room to swing', 'enough depth', 'enough depth at low tide', 'adequate depth', 'depth', 'no cables', 'no cables or pipelines', 'away from channels', 'out of the channel', 'a way out', 'an escape route', 'a clear way out', 'not too deep'], 'Shelter from wind and waves (including any forecast shift), good holding ground, enough depth at low tide but not too deep, room to swing, no cables, pipelines or channels, and a clear way out.', 'Type one feature'),

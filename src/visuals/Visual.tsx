@@ -24,6 +24,8 @@ import { SquallScene } from './SquallScene'
 import { LightCharBar } from './LightCharBar'
 import { SQUALL_STAGES, squallMoment } from './squall'
 import { AnchorPicture } from './AnchorTypes'
+import { AnchorageChart } from './AnchorageChart'
+import { depthAt, spotById, swingRadius } from './anchorage'
 
 export function PosView({ heading, size = 240 }: { heading: number; size?: number }) {
   return (
@@ -96,6 +98,11 @@ export function Visual({ spec }: { spec: VisualSpec }) {
       return <CloudPicture id={spec.cloud} />
     case 'anchor':
       return <AnchorPicture id={spec.id} size={170} />
+    case 'anchorage': {
+      const at = spec.circle ? spotById(spec.circle.spot).at : null
+      const radius = spec.circle && at ? swingRadius(depthAt(at), spec.circle) : 0
+      return <AnchorageChart wind={spec.wind} letters={spec.letters} chosen={spec.circle && at ? { at, radius, letter: spec.circle.spot } : null} label={`Chart of a cove open to the south, wind from the ${COMPASS_WORD[compass(spec.wind)]}, with soundings in feet, bottom letters, a wreck, a rock awash, a submarine cable and two anchored boats. Spots ${spec.letters.join(', ')} are marked.${spec.circle ? ` Spot ${spec.circle.spot} is shown with its swing circle, ${radius} feet.` : ''}`} />
+    }
     case 'squall': {
       const m = squallMoment(spec.step)
       const st = SQUALL_STAGES[spec.step]

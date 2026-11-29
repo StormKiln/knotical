@@ -2,6 +2,7 @@ import type { SailPlanId } from './heel'
 import type { EmergencyId } from '../content/seamanship'
 import type { CloudId } from '../content/clouds'
 import type { AnchorId } from '../content/terms'
+import type { Level, Situation } from './anchorage'
 
 export type BuoyKind =
   | 'port'
@@ -109,6 +110,8 @@ export type VisualSpec =
   | { type: 'squall'; step: number }
   /** a drawing of one anchor type, for “Which anchor is this?” (#232) */
   | { type: 'anchor'; id: AnchorId }
+  /** the “Pick the anchorage” cove with some lettered spots; `circle` draws one spot's swing circle (#241) */
+  | { type: 'anchorage'; letters: string[]; wind: number; circle?: { spot: string; situation: Situation; level: Level } }
 
 /** A small harbour-entrance chart for the preferred-channel question: drawn returning from sea (bottom to top). */
 export interface ChannelSpec {

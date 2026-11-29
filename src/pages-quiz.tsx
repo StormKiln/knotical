@@ -68,7 +68,7 @@ export function ExamPage() {
           <h1>Mock exam</h1>
         </div>
         <div className="q-card">
-          <p>Questions drawn from all twenty sections, weighted roughly by how much each section covers (its number of lessons; the real exam’s weighting is not published) and spread across each section’s lessons. The mix leans towards the paper: more naming, listing, ordering and matching than multiple choice. The real exam is closed book, and you need {PASS}% to pass. Exams of 40 or more questions include one label-the-diagram question, worth a mark for each pin (usually {EXAM_LABEL_MARKS} or more), as on the paper. Tap-the-part questions stay in practice quizzes; the paper has none.</p>
+          <p>Questions drawn from all twenty sections, weighted roughly by how much each section covers (its number of lessons; the real exam’s weighting is not published) and spread across each section’s lessons. The mix leans towards the paper: more naming, listing, ordering and matching than multiple choice. The real exam is closed book, and you need {PASS}% to pass. Exams of 40 or more questions include one label-the-diagram question, worth a mark for each pin (usually {EXAM_LABEL_MARKS} or more), as on the paper. Tap-the-part and set-the-figure questions stay in practice quizzes; the paper has none.</p>
           <div className="exam-opts">
             <div>
               <p className="opt-label">Length</p>

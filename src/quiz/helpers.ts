@@ -517,11 +517,12 @@ export const EXAM_LABEL_MARKS = 5
  * the place of an ordinary question from its own bank so the sections stay balanced. Shorter exams hold none.
  */
 const hotspotItems = new WeakMap<BankItem, boolean>()
-/** Tap-the-part questions: good practice, but the written exam has none, so mock exams leave them out. */
+/** Tap-the-part and set-the-figure questions: good practice, but the written exam has none, so mock exams leave them out. */
 export function isHotspotItem(item: BankItem): boolean {
   let is = hotspotItems.get(item)
   if (is === undefined) {
-    is = (typeof item === 'function' ? item() : item).kind === 'hotspot'
+    const kind = (typeof item === 'function' ? item() : item).kind
+    is = kind === 'hotspot' || kind === 'set'
     hotspotItems.set(item, is)
   }
   return is

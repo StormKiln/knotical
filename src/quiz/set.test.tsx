@@ -5,7 +5,8 @@ import userEvent from '@testing-library/user-event'
 import { SetView } from './SetView'
 import { answerText, gradeSet, setCentre, setMiss } from './grade'
 import { bandText, describeSet, minutesText, setControl, setValueText } from './set'
-import { resolve } from './helpers'
+import { buildExam, resolve } from './helpers'
+import { SECTIONS } from '../content'
 import { problems } from '../test/validate'
 import { headingBand, scopeSetItems, sailSetItems, tideSetItems, trimSetItems } from '../content/setQuestions'
 import { SCOPE_RULES, rodeNeeded } from '../content/terms'
@@ -228,5 +229,11 @@ describe('words for the answer', () => {
     const rows = [...document.querySelectorAll('ul.sr-only li')].map(li => li.textContent)
     expect(rows).toHaveLength(4)
     expect(rows[3]).toContain('High water 2127 PST (2227 DST), 15.1 feet')
+  })
+})
+
+describe('the mock exam', () => {
+  it('leaves set-the-figure questions out, like tap-the-part ones: the paper has none', () => {
+    for (let i = 0; i < 6; i++) expect(buildExam(SECTIONS.map(s => s.bank), 60).some(q => q.kind === 'set')).toBe(false)
   })
 })

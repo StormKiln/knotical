@@ -982,6 +982,13 @@ export const gear: Section = {
   ],
   bank: {
     items: [
+      // picture items (#341): name the required item from its icon
+      ...inLesson('tc', [
+        mc('Which required item is this?', 'Reboarding device', ['Manual propelling device', 'Heaving line', 'Bailer or manual bilge pump'], 'A reboarding device, such as a ladder, is required when the freeboard is over 0.5 m, so a person in the water can climb back aboard.', { type: 'kit', id: 'reboard' }),
+        mc('Which required item is this?', 'Bailer or manual bilge pump', ['Fire extinguisher', 'Reboarding device', 'Sound-signalling device'], 'A bailer or manual bilge pump gets water out without power. It is not needed on a boat that can’t hold enough water to capsize, or whose watertight compartments are sealed.', { type: 'kit', id: 'bailer' }),
+        mc('Which required item is this?', 'Fire extinguisher', ['Watertight flashlight', 'Flares', 'Radar reflector'], 'A 5BC extinguisher on a 6–9 m boat with a motor, and a second one if it has a fuel-burning stove, heater or fridge (10BC on a 9–12 m boat).', { type: 'kit', id: 'extinguisher' }),
+        mc('Which required item is this?', 'Radar reflector', ['Magnetic compass', 'Navigation lights', 'Sound-signalling device'], 'A radar reflector makes the boat show up on a ship’s radar. It is required, with exceptions, on boats under 20 m or built mostly of non-metallic materials.', { type: 'kit', id: 'radar' }),
+      ]),
       ...inLesson('tc', [
         labelKit,
         list('Name the 3 personal life-saving items a 6–9 m sailboat must carry.', [KIT_PFD, KIT_LINE, KIT_REBOARD], 'A properly sized PFD or lifejacket for each person; a 15 m buoyant heaving line or a lifebuoy on a 15 m line; and a reboarding device if the freeboard is over 0.5 m.', { noun: 'item', key: 'deck2:kit-personal' }),

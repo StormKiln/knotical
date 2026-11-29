@@ -66,7 +66,7 @@ export function Visual({ spec }: { spec: VisualSpec }) {
     case 'flag':
       return <Flag flag={spec.flag} size={170} />
     case 'kit':
-      return <KitIcon id={spec.id} size={150} />
+      return <KitIcon id={spec.id} size={150} title="An icon of one piece of safety equipment" />
     case 'docklines':
       return <DockLines highlight={spec.highlight} layout={spec.layout} />
     case 'tidegraph':

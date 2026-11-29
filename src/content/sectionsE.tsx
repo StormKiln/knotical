@@ -189,6 +189,17 @@ export const tides: Section = {
   ],
   bank: {
     items: [
+      // picture items (#341): read the tide and current graphs
+      ...inLesson('tides', [
+        mc('Read the tide graph. What is the height of the highest high water of the day?', '15.1 ft', ['11.5 ft', '9.2 ft', '4.9 ft'], 'The evening high, at 2127, is the highest point on the curve: 15.1 ft above chart datum. The morning high at 0712 is 11.5 ft.', { type: 'tidegraph' }),
+        mc('Read the tide graph. What is the lowest low water of the day, and when?', '4.9 ft at 1409', ['9.2 ft at 0249', '4.9 ft at 0712', '11.5 ft at 0712'], 'The afternoon low, at 1409, is the lowest point on the curve: 4.9 ft. The morning low at 0249 is 9.2 ft.', { type: 'tidegraph' }),
+        mc('On the tide graph, is the tide flooding or ebbing between the 0249 low and the 0712 high?', 'Flooding: the tide is rising', ['Ebbing: the tide is falling', 'Slack: the tide is not moving', 'It cannot be told from the graph'], 'From a low to the next high the curve climbs: the tide is rising, which is the flood. From a high to the next low it falls: the ebb.', { type: 'tidegraph' }),
+        { ...num('Read the tide graph. What is the range between the 1409 low and the 2127 high?', 10.2, 'ft', '15.1 ft − 4.9 ft = 10.2 ft: that much more water at the evening high than at the afternoon low.', 0.05), visual: { type: 'tidegraph' } },
+      ]),
+      ...inLesson('currents', [
+        mc('Read the current graph. Which is the strongest current of the day?', '8.0 knots flood, at 0619', ['7.0 knots ebb, at 1242', '4.3 knots flood, at 1911', '8.0 knots ebb, at 0619'], 'Above the zero line is flood (+), below it ebb (−). The strongest is the +8.0 kn flood at 0619; the strongest ebb is −7.0 kn at 1242.', { type: 'currentgraph' }),
+        mc('On the current graph, what is happening at 0905, where the line crosses zero?', 'Slack water: the current turns from flood to ebb', ['The strongest flood', 'The strongest ebb', 'The current is running at 4 knots'], 'Where the line crosses zero the current stops and reverses: slack water, the turn. Here the +8.0 kn flood ends and the ebb begins.', { type: 'currentgraph' }),
+      ]),
       ...inLesson('tides', [
         ...Array.from({ length: 3 }, () => depthQ),
         ...Array.from({ length: 2 }, () => dstQ),

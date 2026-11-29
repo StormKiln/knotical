@@ -640,6 +640,10 @@ export const distress: Section = {
         tf('A safety harness should be clipped to a jackline or strong point, not to a lifeline.', true, 'True. Lifelines and stanchions are a fence, not an anchor. Clip to a jackline or strong point.'),
         multiFrom('How should a safety harness be looked after? (Select all that apply.)', ['Adjust it to fit the person wearing it', 'Store it away from fuel and bilge water', 'Keep it out of the sun when not in use'], ['Store it in the bilge so it’s out of the way', 'Leave it on deck so it’s ready to grab', 'Buy it loose so anyone aboard can wear it'], 'It must fit, and fuel, bilge water and UV all weaken the webbing, so store it dry and out of the sun.'),
       ]),
+      // picture items (#341): the scene or icon is the question, so the options never name it
+      ...inLesson('flares', [
+        mc('This icon shows one of the visual-signal items a boat must carry. Which is it?', 'Flares', ['A watertight flashlight', 'A sound-signalling device', 'Navigation lights'], 'Flares are the pyrotechnic distress signals on the required list: six on a 6–9 m boat, twelve on a 9–12 m boat, in date and kept where you can reach them quickly.', { type: 'kit', id: 'flares' }),
+      ]),
       ...inLesson('flares', [
         // Section III Part B slides 14–20; numbers from FLARE_SPECS, the data the flare figure draws
         multiFrom('How should flares be stored aboard? (Select all that apply.)', ['In a cool, dry place', 'In a watertight container', 'Where you can reach them quickly'], ['In the bilge, where it stays cool', 'Locked away below, out of reach of the crew', 'Next to the engine, where they stay dry'], 'Section III Part B slide 14: cool, dry, in a watertight container, and readily accessible. They’re valid for 4 years from the date of manufacture.'),
@@ -665,6 +669,9 @@ export const distress: Section = {
         mc('A boat is flying an orange sheet showing a black square and a black circle. What does it mean?', 'It is in distress and needs help', ['It is racing and has right of way', 'It has a diver down; keep clear', 'It is at anchor in a channel'], 'The orange flag or sheet with a black square and circle is a recognized distress signal, visible from the air.'),
         fill('What is the international voice distress call, used on VHF channel 16 for grave and imminent danger?', ['mayday', 'mayday mayday mayday', 'may day'], 'Mayday (repeated three times) is for grave and imminent danger. Pan-Pan is urgency and Sécurité is a safety message.', 'The call'),
         fill('Which flare type is orange smoke, for daytime use only? (Type the letter.)', ['d', 'type d'], 'Type D: orange smoke, visible only by day. A is a rocket parachute, B multi-star, C hand-held.', 'Type letter'),
+      ]),
+      ...inLesson('capsize', [
+        mc('The boat in the picture has capsized. What is the first thing to do?', 'Count heads: confirm the crew are all there and safe', ['Swim for the nearest shore to raise the alarm', 'Take your PFD off so you can swim to the boat', 'Climb back in and bail it out at once'], 'Confirm the presence and safety of the crew first. Then stay with the boat (it floats and is easier to see than heads in the water) and signal for help.', { type: 'emergency', id: 'capsize' }),
       ]),
       ...inLesson('capsize', [
         mc('Your boat capsizes. What’s the best general advice?', 'Account for everyone and stay with the boat', ['Swim for shore together while you still can', 'Take off PFDs so you can climb back aboard', 'Split up so that someone can fetch help'], 'Handout answer: confirm the presence and safety of the crew. Then stay with the boat: it floats, it’s easier to spot than heads in the water, and climbing onto it gets you out of the cold water.'),

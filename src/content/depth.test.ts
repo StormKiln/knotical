@@ -5,12 +5,17 @@ import { lessonTag, resolve } from '../quiz/helpers'
 
 /** Lessons with at least 10 items (#345), a spread of question kinds (#343) and items that carry a lesson id and an explanation (#340). */
 const byLesson = () => {
-  const m = new Map<string, { kinds: string[]; n: number }>()
+  const m = new Map<string, { kinds: string[]; n: number; weights: number[] }>()
   for (const s of SECTIONS)
     for (const it of s.bank.items) {
       const k = `${s.id}/${lessonTag(it)}`
-      const e = m.get(k) ?? { kinds: [], n: 0 }
-      e.kinds.push(resolve(it).kind)
+      const e = m.get(k) ?? { kinds: [], n: 0, weights: [] }
+      // a generator that can draw several kinds counts as the mix of 6 draws, so one lucky draw cannot flip the test
+      const draws = typeof it === 'function' ? Array.from({ length: 6 }, () => resolve(it).kind) : [resolve(it).kind]
+      for (const kind of draws) {
+        e.kinds.push(kind)
+        e.weights.push(1 / draws.length)
+      }
       e.n++
       m.set(k, e)
     }
@@ -35,7 +40,7 @@ describe('question kinds (#343)', () => {
     for (const [k, v] of byLesson()) {
       if (v.n < 8) continue
       const counts = new Map<string, number>()
-      for (const kind of v.kinds) counts.set(kind, (counts.get(kind) ?? 0) + 1)
+      v.kinds.forEach((kind, i) => counts.set(kind, (counts.get(kind) ?? 0) + v.weights[i]))
       const [top, n] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]
       expect(n / v.n, `${k}: ${n} of ${v.n} are ${top}`).toBeLessThanOrEqual(0.7)
     }

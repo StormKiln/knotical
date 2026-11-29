@@ -54,13 +54,13 @@ export const MORE: Record<string, BankItem[]> = {
   ],
   sailing: [
     ...lesson('circle', [
-      mc('Your mark is dead upwind. How do you get there?', 'Sail close-hauled, tacking from one side to the other', ['Point straight at it with the sails flapping', 'Run downwind and come back', 'Wait for the wind to change'], 'A boat cannot sail inside the no-go zone, about 45° either side of the wind, so it sails close-hauled on alternate tacks to work upwind.'),
+      mc('Your mark is dead upwind. How do you get there?', 'Sail close-hauled, tacking from one side to the other', ['Point straight at it and keep the sails flapping until you arrive', 'Run downwind and come back', 'Wait for the wind to change'], 'A boat cannot sail inside the no-go zone, about 45° either side of the wind, so it sails close-hauled on alternate tacks to work upwind.'),
       mc('You are on a beam reach and want a run. Which point of sail do you pass through?', 'A broad reach', ['A close reach', 'Close-hauled', 'In irons'], 'The points of sail from the wind: close-hauled, close reach, beam reach, broad reach, run. Bearing away from a beam reach to a run passes through a broad reach.'),
     ]),
   ],
   charts: [
     ...lesson('symbols', [
-      mc('You plan to anchor where the chart shows “S” in the water. What does that tell you?', 'The bottom is sand, which usually gives good holding', ['The bottom is shell', 'There is a shoal', 'It is a sounding'], 'On a chart bottom abbreviations show the seabed: S sand, M mud, R rock, G gravel. Sand or mud usually gives the best holding.'),
+      mc('You plan to anchor where the chart shows “S” in the water. What does that tell you?', 'The bottom is sand: good holding', ['The bottom is shell', 'There is a shoal', 'It is a sounding in fathoms or metres'], 'On a chart bottom abbreviations show the seabed: S sand, M mud, R rock, G gravel. Sand or mud usually gives the best holding.'),
       list('Name the four seabed types the chart abbreviations S, M, R and G stand for.', [['sand'], ['mud'], ['rock', 'rocks'], ['gravel']], 'On a chart the bottom abbreviations are S (sand), M (mud), R (rock) and G (gravel). Sand or mud usually gives the best holding.', { noun: 'bottom type', key: 'chart:bottoms-four' }),
       fill('On a chart, a light marked “Fl” is what kind of light?', ['flashing', 'a flashing light', 'flashing light', 'flash'], 'Fl is flashing: its total light is shorter than its total dark (Chart 1).', 'Type the kind'),
       fill('On a chart, a light marked “Oc” is what kind of light?', ['occulting', 'an occulting light', 'occulting light'], 'Oc is occulting: a light that is on longer than it is off, broken by short eclipses (Chart 1).', 'Type the kind'),
@@ -70,15 +70,15 @@ export const MORE: Record<string, BankItem[]> = {
   ],
   tides: [
     ...lesson('currents', [
-      mc('You want to go through Strong Water Pass at slack water. When should you start through?', 'Between 30 minutes before and 15 minutes after slack', ['Exactly at the maximum current', 'An hour after slack', 'Whenever the tide is rising'], 'The course rule: start through between 30 minutes before and 15 minutes after each slack water, while the current is weakest.'),
+      mc('You want to go through Strong Water Pass at slack water. When should you start through?', 'Between 30 minutes before and 15 minutes after slack', ['Exactly at the maximum current', 'An hour after slack', 'Whenever the tide is rising, whatever the current is doing'], 'The course rule: start through between 30 minutes before and 15 minutes after each slack water, while the current is weakest.'),
     ]),
     ...lesson('tides', [
-      mc('The chart shows 6 ft where you want to anchor and the tide range today is 10 ft. At high water, will you have more or less water than the chart shows?', 'More: actual depth is charted depth plus the height of tide', ['Less: the tide takes water away from the chart', 'The same: the chart is always right', 'It depends only on the wind'], 'Actual depth = charted depth + height of tide, so at high water there is more than charted (and at low water, close to the charted depth).'),
+      mc('The chart shows 6 ft where you want to anchor and the tide range today is 10 ft. At high water, will you have more or less water than the chart shows?', 'More: charted depth plus the tide height', ['Less: the tide takes water away from the chart', 'The same: the chart is always right', 'It depends only on the wind and the barometer'], 'Actual depth = charted depth + height of tide, so at high water there is more than charted (and at low water, close to the charted depth).'),
     ]),
   ],
   gear: [
     ...lesson('tc', [
-      mc('Your flares were made five years ago and look fine. Can you count them towards the Transport Canada requirement?', 'No: flares expire four years after manufacture', ['Yes: they expire after ten years', 'Yes, if they have been kept dry', 'Only the smoke signals expire'], 'Pyrotechnic distress signals expire four years after manufacture (Small Vessel Regulations, s. 20; handout sample exam). Check the date stamped on each flare.'),
+      mc('Your flares were made five years ago and look fine. Can you count them towards the Transport Canada requirement?', 'No: flares expire four years after manufacture', ['Yes: they expire after ten years from the date of manufacture', 'Yes, if they have been kept dry', 'Only the smoke signals expire'], 'Pyrotechnic distress signals expire four years after manufacture (Small Vessel Regulations, s. 20; handout sample exam). Check the date stamped on each flare.'),
     ]),
   ],
   regs: [

@@ -80,7 +80,7 @@ describe('glossary()', () => {
     }
   })
   it('keeps acronyms capitalised in true/false statements', () => {
-    const g = glossary([['Radio', 'VHF radio used for distress calls.'], ['Flare', 'A signal.']], { fillable: false })
+    const g = glossary([['Mayday', 'VHF call used for distress.'], ['Flare', 'A signal.']], { fillable: false })
     let saw = false
     for (let r = 0; r < 100; r++) {
       const q = resolve(g[0])
@@ -99,7 +99,7 @@ describe('glossary()', () => {
       const q = resolve(g[r % 10])
       if (q.kind !== 'tf') continue
       const term = q.prompt.match(/“(.+?)” means/)![1]
-      const def = entry(term)[1].replace(/\.$/, '').toLowerCase()
+      const def = entry(term)[1].split(/\.\s/)[0].replace(/\.$/, '').toLowerCase() // a long statement is cut to its first sentence
       expect(q.prompt.toLowerCase().includes(def), q.prompt).toBe(q.answer)
     }
   })

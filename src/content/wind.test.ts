@@ -10,11 +10,10 @@ import type { Question } from '../quiz/types'
 /** Typed glossary answer list for a term, as the sailing bank builds it. */
 function acceptFor(term: string) {
   const items = glossary(SAIL_TERMS, { noun: 'term', aliases: SAIL_ALIASES })
-  const def = SAIL_TERMS.find(t => t[0] === term)![1]
   for (let i = 0; i < 400; i++) {
     for (const item of items) {
       const q = resolve(item)
-      if (q.kind === 'fill' && q.prompt.endsWith(def)) return q.accept ?? []
+      if (q.kind === 'fill' && q.explain?.startsWith(`${term}: `)) return q.accept ?? []
     }
   }
   throw new Error(`no fill for ${term}`)

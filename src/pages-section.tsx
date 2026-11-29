@@ -7,6 +7,7 @@ import { useSection } from './content/load'
 import { Buoy } from './visuals/Buoy'
 import { PASS, checkKey, markVisited, useProgress } from './lib/progress'
 import { LessonCheck } from './components/LessonCheck'
+import { LessonQuestionLink } from './components/LessonQuestionLink'
 import { NotFound } from './pages'
 import { deckSize } from './flash/decks'
 import { useCurrentLesson } from './lib/currentLesson'
@@ -33,14 +34,16 @@ export default function SectionPage() {
   const asked = params.get('lesson')
   // an old id (from before a lesson was split) scrolls to the lesson that took it over
   const lesson = s && asked ? (findLesson(s, asked)?.id ?? asked) : asked
-  const { key } = useLocation()
+  const { key, state } = useLocation()
+  const windowOnly = !!(state as { questionsOnly?: boolean } | null)?.questionsOnly
   useEffect(() => {
-    if (!lesson) return
+    // opening or closing the instructor-questions window changes only the address, not where the page is
+    if (!lesson || windowOnly) return
     const el = document.getElementById(`lesson-${lesson}`)
     if (!el) return
     el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
     if (key !== 'default') el.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true })
-  }, [s, lesson, key, reduce])
+  }, [s, lesson, key, reduce, windowOnly])
   const current = useCurrentLesson(s ? s.lessons.map(l => `lesson-${l.id}`) : [])
   if (!s) return <NotFound />
   const prev = SECTION_META[idx - 1]
@@ -106,6 +109,7 @@ export default function SectionPage() {
             <section key={l.id} id={`lesson-${l.id}`} className="lesson">
               <h2 tabIndex={-1}>{l.title}</h2>
               {l.body}
+              <LessonQuestionLink sectionId={s.id} lessonId={l.id} />
               <LessonCheck section={s} lesson={l} />
             </section>
           ))}

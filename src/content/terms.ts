@@ -402,10 +402,17 @@ export const CHART_MARKS: [string, string][] = [
 /** sectionsD lesson “symbols” */
 export const LIGHT_CHARACTERS: [string, string][] = [
         ['F', 'Fixed: a steady light that doesn’t flash.'],
-        ['Fl', 'Flashing: one flash, then a longer dark period.'],
-        ['Q (and VQ)', 'Quick flashing, about 60 flashes a minute (very quick: about 120).'],
+        ['Fl', 'Flashing: one flash, then a longer dark period. In every flashing light the total light is shorter than the total dark.'],
         ['Fl(3) or GpFl(3)', 'Group flashing: a group of 3 flashes, then a pause.'],
-        ['LFl, Mo(A)', 'A long flash; Morse code “A” (short-long), used on fairway buoys.'],
+        ['Fl(2+1)', 'Composite group flashing: a group of 2 flashes, a pause, 1 flash, then the long dark. Used on junction (bifurcation) buoys.'],
+        ['LFl, Mo(A)', 'Long flashing: one flash lasting 2 seconds or longer. Mo(A) is Morse code “A” (short-long), used on fairway buoys.'],
+        ['Q (and VQ)', 'Quick flashing, 50 to 79 flashes a minute, usually 50 or 60 (very quick: about 120). Canadian charts may print QkFl.'],
+        ['Q(3)', 'Group quick: a group of 3 quick flashes, then a pause. The east cardinal buoy’s light.'],
+        ['IQ or Int Qk Fl', 'Interrupted quick: quick flashes broken by a regular long dark spell.'],
+        ['Oc or Occ', 'Occulting: the light is on for longer than it is off. A steady light broken by short eclipses.'],
+        ['Oc(2) or GpOcc(2)', 'Group occulting: two short eclipses close together, then a long spell of light.'],
+        ['Oc(2+3)', 'Composite group occulting: a group of 2 eclipses, then a group of 3, then the long spell of light.'],
+        ['Iso or E Int', 'Isophase: light and dark last exactly as long as each other.'],
         ['R, G, W, Y', 'Colour: red, green, white, yellow. No letter usually means white.'],
         ['4s', 'Period: one complete cycle of the pattern takes 4 seconds. “Fl G 4s” is one green flash every 4 seconds.'],
 ]
@@ -520,6 +527,37 @@ export const ANCHORAGE_EXTRAS: { name: string; accept: string[] }[] = [
   { name: 'Tide (water-level) range', accept: ['tide', 'tides', 'tide range', 'tidal range', 'range of tide', 'tide height', 'water level'] },
   { name: 'How other boats are anchored', accept: ['other boats', 'other boats anchored', 'how other boats are anchored', 'other vessels', 'boats already anchored', 'traffic'] },
 ]
+
+/**
+ * Scope ratios: the one place they live (#233). `course` is the Section VII Part B deck's figure (slide 10) and the
+ * exam answer; `common` is the more conservative rule of thumb many sailors use, kept as a note. If the instructor
+ * keys different figures (#240, item B1), change them here.
+ */
+export interface ScopeRule {
+  id: 'lunch' | 'overnight' | 'rough'
+  /** short label, e.g. for a button */
+  label: string
+  /** for a sentence: “anchoring for …” */
+  phrase: string
+  course: number
+  common: number
+}
+export const SCOPE_RULES: ScopeRule[] = [
+  { id: 'lunch', label: 'Lunch stop', phrase: 'a lunch stop', course: 3, common: 5 },
+  { id: 'overnight', label: 'Overnight', phrase: 'an overnight stay', course: 5, common: 7 },
+  { id: 'rough', label: 'High wind and waves', phrase: 'high wind and waves', course: 7, common: 10 },
+]
+export const scopeRule = (id: ScopeRule['id']) => SCOPE_RULES.find(r => r.id === id)!
+/** “3:1” */
+export const ratio = (r: number) => `${r}:1`
+/** “lunch stop 3:1, overnight 5:1, high wind and waves 7:1” (or the conservative figures) */
+export const scopeSummary = (which: 'course' | 'common' = 'course') => SCOPE_RULES.map(r => `${r.label.toLowerCase()} ${ratio(r[which])}`).join(', ')
+/** The deck's worked example (slide 10): 20 ft charted + 5 ft tide + 5 ft to the bow chock = 30 ft. */
+export const SCOPE_EXAMPLE = { charted: 20, tide: 5, bow: 5 } as const
+/** Rode needed: (charted depth + tide or water-level rise + bow height) × ratio. */
+export const rodeNeeded = (charted: number, tide: number, bow: number, r: number) => (charted + tide + bow) * r
+/** The advantages of a chain rode (slide 10). */
+export const CHAIN_ADVANTAGES = ['It makes the pull on the anchor more horizontal', 'It acts as a snubber, damping the boat’s surges', 'It resists abrasion on the bottom'] as const
 
 /** sectionsE lesson “tides” */
 export const TIDE_TERMS: [string, string][] = [

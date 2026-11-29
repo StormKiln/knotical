@@ -1,6 +1,6 @@
 import type { Section } from './types'
 import { meta } from './meta'
-import { ANCHOR_TYPES, ANCHORAGE_EXTRAS, ANCHORAGE_FOUR, BOTTOM_LABEL, anchorType, type AnchorType, COB_RECOVERY, COIL_SECURING, COIL_STYLES, CURRENT_TERMS, POWER_HANDLING, TIDE_TERMS, VHF_BASICS, VHF_CALLS, VHF_WORDS } from './terms'
+import { ANCHOR_TYPES, ANCHORAGE_EXTRAS, ANCHORAGE_FOUR, BOTTOM_LABEL, anchorType, type AnchorType, CHAIN_ADVANTAGES, COB_RECOVERY, COIL_SECURING, COIL_STYLES, CURRENT_TERMS, POWER_HANDLING, TIDE_TERMS, VHF_BASICS, VHF_CALLS, VHF_WORDS, SCOPE_EXAMPLE, SCOPE_RULES, ratio, rodeNeeded, scopeRule, scopeSummary } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { CurrentExplorer, TideExplorer } from '../components/widgets/Navigation'
 import { AnchorSequence, TelltaleTrim, UnderPower } from '../components/widgets/Explainers'
@@ -261,23 +261,36 @@ const holdingQ = (): Question => {
   return mc(h.prompt, a.name, sample(deck.filter(d => d !== a), 3).map(d => d.name), `${a.name}: ${holdingRow(a)}${a.id === 'grapnel' ? ' (mainly dinghy use)' : ''}. ${a.good}`)
 }
 
-const scopeQ = (): Question => {
+/** The explanation's tail: the conservative alternative to the course figure (#233, #240 item B1). */
+const moreScope = (r: (typeof SCOPE_RULES)[number], height: number) => ` Many sailors use more, about ${ratio(r.common)} (${height * r.common} ft), when there’s room.`
+
+export const scopeQ = (): Question => {
   const d = between(8, 25)
   const b = between(2, 5)
-  const [r, label] = pick([
-    [5, 'a lunch stop'],
-    [7, 'an overnight stay'],
-    [10, 'rough weather'],
-  ] as [number, string][])
-  return num(`You’re anchoring for ${label} in ${d} ft of water (at high tide). Your bow is ${b} ft above the water. How much rode should you let out?`, (d + b) * r, 'ft', `Scope for ${label} is ${r}:1, measured from the bow down to the seabed at high tide. (${d} + ${b}) × ${r} = ${(d + b) * r} ft.`, 0)
+  const r = pick(SCOPE_RULES)
+  return num(`You’re anchoring for ${r.phrase} in ${d} ft of water (at high tide). Your bow is ${b} ft above the water. How much rode should you let out?`, (d + b) * r.course, 'ft', `The course’s scope for ${r.phrase} is ${ratio(r.course)}, measured from the bow down to the seabed at high tide. (${d} + ${b}) × ${r.course} = ${(d + b) * r.course} ft.${moreScope(r, d + b)}`, 0)
+}
+
+/** Slide 10's method: charted depth + tide rise + bow chock height, times the ratio. */
+export const scopeTideQ = (): Question => {
+  const c = between(6, 25)
+  const t = between(1, 8)
+  const b = between(2, 6)
+  const r = pick(SCOPE_RULES)
+  const rode = rodeNeeded(c, t, b, r.course)
+  return { ...num(`The chart shows ${c} ft, the tide will rise ${t} ft while you’re there, and your bow chock is ${b} ft above the water. Using the course figure for ${r.phrase}, how much rode do you let out?`, rode, 'ft', `Height = charted depth + tide + bow height = ${c} + ${t} + ${b} = ${c + t + b} ft. ${r.label}: × ${r.course} = ${rode} ft.${moreScope(r, c + t + b)}`, 0), key: 'scope:tide-height' }
 }
 
 const scopeRatioQ = (): Question => {
   const d = between(6, 20)
   const b = between(2, 5)
-  const r = pick([5, 7, 10])
-  return num(`You’re anchored in ${d} ft of water (high tide) with your bow ${b} ft above the water and ${(d + b) * r} ft of rode out. What scope is that? (Answer the first number of the ratio, e.g. 5 for 5:1.)`, r, ':1', `Scope = rode ÷ (depth + bow height) = ${(d + b) * r} ÷ (${d} + ${b}) = ${r}, so ${r}:1.`, 0)
+  const r = pick(SCOPE_RULES).course
+  return num(`You’re anchored in ${d} ft of water (high tide) with your bow ${b} ft above the water and ${(d + b) * r} ft of rode out. What scope is that? (Answer the first number of the ratio, e.g. 4 for 4:1.)`, r, ':1', `Scope = rode ÷ (depth + bow height) = ${(d + b) * r} ÷ (${d} + ${b}) = ${r}, so ${ratio(r)}.`, 0)
 }
+
+const EX = SCOPE_EXAMPLE
+const EX_H = EX.charted + EX.tide + EX.bow
+const OVERNIGHT = scopeRule('overnight')
 
 export const anchoring: Section = {
   ...meta('anchoring'),
@@ -335,14 +348,23 @@ export const anchoring: Section = {
             The <strong>rode</strong> is everything between the boat and the anchor. A good small-boat rode is a length of chain shackled to the anchor (roughly a boat length) and then nylon line. The chain keeps the pull low and resists chafe on the bottom; the nylon stretches to absorb shocks. Secure (mouse) the shackle pin with wire, tie the bitter end to the boat, and mark the rode every few metres so you know how much is out.
           </p>
           <p>
-            <strong>Scope</strong> is the ratio of rode length to the height from the seabed to your bow (water depth at high tide plus bow height). The more scope, the flatter the pull and the better the hold.
+            <strong>Chain next to the anchor</strong> earns its weight three ways: {CHAIN_ADVANTAGES.map(a => a.charAt(0).toLowerCase() + a.slice(1)).join('; ')}. The whole of the <strong>ground tackle</strong> (anchor, chain and line) has to suit the size and weight of your boat.
+          </p>
+          <p>
+            <strong>Scope</strong> is the ratio of rode length to the height from the seabed to your bow. Work the height out as the course does: <strong>charted depth + the tide (or water-level) rise + the height of the bow chock above the water</strong>, which is the deepest water you’ll see plus the bow. The more scope, the flatter the pull and the better the hold. A fluke (Danforth) anchor needs more scope than a plough or a claw.
+          </p>
+          <p>
+            <strong>The course’s worked example:</strong> {EX.charted} ft charted + {EX.tide} ft of tide + {EX.bow} ft to the chock = {EX_H} ft. {SCOPE_RULES.map(r => `${r.label}: × ${r.course} = ${EX_H * r.course} ft`).join('; ')}.
           </p>
           <p>
             <strong>Check the day’s tidal range first.</strong> The biggest difference between high and low water tells you two things: whether you’ll still be afloat at low tide, and whether the rode you let out will still give enough scope at high tide.
           </p>
           <ScopeCalculator />
-          <Callout tone="note" title="Rules of thumb">
-            <p>Lunch stop 5:1, overnight 7:1, rough weather 10:1. Always use the depth at high tide. Some instructors teach slightly different ratios; use theirs on the exam.</p>
+          <Callout tone="exam" title="Course figures">
+            <p>{scopeSummary('course').replace(/^./, c => c.toUpperCase())}. Always use the depth at high tide plus the bow height.</p>
+          </Callout>
+          <Callout tone="note" title="Many sailors use more">
+            <p>Plenty of references and skippers use more: about {SCOPE_RULES.map(r => `${ratio(r.common)} for ${r.phrase}`).join(', ')}, especially with a mostly rope rode. When in doubt and there’s room to swing, let out more. On the exam, give the course figures unless your instructor says otherwise.</p>
           </Callout>
         </>
       ),
@@ -371,6 +393,7 @@ export const anchoring: Section = {
     items: [
       ...inLesson('scope', [
         ...Array.from({ length: 3 }, () => scopeQ),
+        scopeTideQ,
         scopeRatioQ,
       ]),
       ...inLesson('types', [
@@ -380,7 +403,7 @@ export const anchoring: Section = {
         holdingQ,
       ]),
       ...inLesson('scope', [
-        { kind: 'match', prompt: 'Match the situation to the usual scope.', pairs: [['Lunch stop', '5:1'], ['Overnight', '7:1'], ['Rough weather', '10:1']], explain: 'The more time and wind, the more scope: about 5:1 for a lunch stop, 7:1 overnight and 10:1 in rough weather.' },
+        { kind: 'match', prompt: 'Match the situation to the scope the course uses.', pairs: SCOPE_RULES.map(r => [r.label, ratio(r.course)] as [string, string]), explain: `The more time and wind, the more scope: ${scopeSummary('course')}. Many sailors use more (${scopeSummary('common')}).` },
         mc('Scope is measured from which height?', 'Water depth at high tide plus bow height above water', ['Water depth at low tide plus bow height above water', 'Water depth at high tide only, ignoring the bow', 'Water depth at mid-tide plus the boat’s draft'], 'Scope is rode length divided by the height from the seabed to the bow fitting, using the deepest water you’ll see (high tide).'),
       ]),
       ...inLesson('where', [
@@ -399,7 +422,7 @@ export const anchoring: Section = {
         mc('Which anchor does the course recommend as a primary (working) anchor?', 'Plough (CQR, Delta)', ['Grapnel', 'Mushroom', 'Kedge (Fisherman)'], 'Course slide 6: the plough rights itself, holds in most bottoms and under big loads, and stows on the bow: a good primary anchor. The claw is another common choice.'),
       ]),
       ...inLesson('scope', [
-        mc('Why use some chain next to the anchor?', 'It keeps the pull low on the anchor and resists chafe on the bottom', ['It floats the rode up clear of rocks and weed on the bottom', 'It stretches to absorb the shock as the boat surges', 'It’s lighter to haul up than the same length of rope'], 'Chain’s weight keeps the pull on the anchor nearly horizontal, and it won’t chafe through on rocks or the anchor itself.'),
+        mc('Why use some chain next to the anchor?', 'It keeps the pull low on the anchor and resists chafe on the bottom', ['It floats the rode up clear of rocks and weed on the bottom', 'It means the rode never needs marking to show how much is out', 'It’s lighter to haul up than the same length of rope'], 'Chain’s weight keeps the pull on the anchor nearly horizontal, and it won’t chafe through on rocks or the anchor itself.'),
         mc('Why is nylon used for the rest of the rode?', 'It stretches to absorb shock loads', ['It sinks fast and lies flat on the bottom', 'It never chafes, even on rock or coral', 'It doesn’t stretch, so the boat swings less'], 'Nylon’s stretch cushions the snatch loads as the boat surges, which helps the anchor stay set.'),
       ]),
       ...inLesson('setting', [
@@ -412,7 +435,12 @@ export const anchoring: Section = {
         tf('You should throw the anchor as far as you can off the bow.', false, 'Lower it to the bottom under control, then pay out rode as the boat drifts back.'),
       ]),
       ...inLesson('scope', [
-        num('What scope do you usually use for an overnight stay? (Give the first number of the ratio, e.g. 5 for 5:1.)', 7, ':1', 'Lunch stop 5:1, overnight 7:1, rough weather 10:1. Use your instructor’s figures if they differ.', 0),
+        num('What scope does the course use for an overnight stay? (Give the first number of the ratio, e.g. 4 for 4:1.)', OVERNIGHT.course, ':1', `Course figures: ${scopeSummary('course')}. Many sailors use more (${scopeSummary('common')}); use your instructor’s figures if they differ.`, 0),
+        { ...num(`The chart shows ${EX.charted} ft, the tide will add ${EX.tide} ft, and your bow chock is ${EX.bow} ft above the water. How much rode do you let out for an overnight stay?`, EX_H * OVERNIGHT.course, 'ft', `The course’s worked example: ${EX.charted} + ${EX.tide} + ${EX.bow} = ${EX_H} ft, × ${OVERNIGHT.course} overnight = ${EX_H * OVERNIGHT.course} ft (lunch × ${scopeRule('lunch').course} = ${EX_H * scopeRule('lunch').course} ft; high wind and waves × ${scopeRule('rough').course} = ${EX_H * scopeRule('rough').course} ft).${moreScope(OVERNIGHT, EX_H)}`, 0), key: 'deck7B:slide10-example' },
+        mc('Which is one of the advantages of a chain rode the course lists?', CHAIN_ADVANTAGES[1], ['It stretches more than nylon, so the boat surges less', 'It floats clear of rocks and weed on the bottom', 'It lets you anchor at a shorter scope in any weather'], `The course lists three: ${CHAIN_ADVANTAGES.map(a => a.charAt(0).toLowerCase() + a.slice(1)).join('; ')}. Its weight sags in a curve that has to straighten before the anchor feels a jerk.`),
+        multiFrom('Advantages of a chain rode (Select all that apply.)', [...CHAIN_ADVANTAGES], ['It stretches more than nylon line', 'It floats clear of the bottom', 'It never needs a shackle to the anchor'], `The course’s three: ${CHAIN_ADVANTAGES.map(a => a.charAt(0).toLowerCase() + a.slice(1)).join('; ')}.`),
+        tf('A fluke (Danforth) anchor needs more scope than other types.', true, 'The course’s description of the pivoting twin-fluke anchor: light and high-holding in sand and mud, but it needs more scope than the others. It suits a lunch hook or second anchor.'),
+        fill('The ground tackle must be adequate for the _____ of the boat.', ['size', 'size and weight', 'weight', 'size and displacement', 'displacement', 'length'], 'Slide 10: ground tackle (anchor, chain and line) must suit the size of the boat.', 'Type one word'),
         tf('When calculating scope, use the depth at high tide.', true, 'Use the deepest water you’ll be in. If you use the low-tide depth, your scope shrinks as the tide rises.'),
       ]),
       ...inLesson('setting', [

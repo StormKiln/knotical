@@ -146,6 +146,7 @@ export function ChartMap() {
             </g>
             {' '}
             <circle cx={bx} cy={y} r="40" fill="transparent" />
+            <circle cx={bx} cy={y - 22} r="54" className="map-focus" aria-hidden />
             {(weakIds.has(s.id) || review.dueBySection[s.id] > 0) && (
               <circle cx={bx} cy={y - 22} r="34" className={`map-weak${weakIds.has(s.id) ? ' strong' : ''}`} aria-hidden />
             )}

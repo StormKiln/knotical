@@ -68,6 +68,11 @@
   --measure: 30em;
   /* outset of the dashed chart-frame border (.frame) */
   --frame-out: 7px;
+  /* the one selected state (#283): filled for chips, toggles and steps; tint for cards and rows with rich content */
+  --on-bg: var(--navy);
+  --on-fg: var(--white);
+  --on-border: var(--navy);
+  --on-tint: var(--shallow);
   color-scheme: light;
 }
 
@@ -242,6 +247,12 @@ strong {
   opacity: 0.4;
   cursor: not-allowed;
 }
+/* the one compact size (#283): 15px text, 40px tall (44px on touch screens) */
+.btn-sm {
+  min-height: 40px;
+  padding: 6px 14px;
+  font-size: var(--fs-ui);
+}
 .btn-text {
   background: none;
   border: 0;
@@ -273,10 +284,31 @@ strong {
 .chip:hover {
   border-color: var(--navy);
 }
-.chip.on {
-  background: var(--navy);
-  border-color: var(--navy);
-  color: var(--white);
+/* ---------- one selected state (#283) ---------- */
+/* filled: chips, toggle buttons, choices and the current step */
+.chip.on,
+.knot-pick button.on,
+.sq-choice.on,
+.firetri-actions .on,
+.light-switch.on,
+.step-dots .step-dot.on {
+  background: var(--on-bg);
+  border-color: var(--on-border);
+  color: var(--on-fg);
+}
+/* tint: cards and rows whose content must stay readable (pictures, sentences) */
+.symbol-card.on,
+.check-opt.on,
+.bw-rail li.on button,
+.bw-chip.on,
+.match-item.sel {
+  background: var(--on-tint);
+  border-color: var(--on-border);
+  color: var(--navy);
+}
+.knot-dots li.on,
+.engine-switch.on .engine-track {
+  background: var(--on-bg);
 }
 .segmented {
   display: inline-flex;
@@ -516,6 +548,16 @@ strong.starboard {
 }
 .map-buoy:focus-visible {
   outline: none;
+}
+/* keyboard focus ring (#305): solid navy, outside the magenta "next up" ring, never shown on hover */
+.map-focus {
+  fill: none;
+  stroke: none;
+  pointer-events: none;
+}
+.map-buoy:focus-visible .map-focus {
+  stroke: var(--navy);
+  stroke-width: 3;
 }
 .map-buoy:hover svg {
   transform: translateY(-3px);
@@ -1050,6 +1092,17 @@ strong.starboard {
 .hotspot:focus-visible {
   outline: none;
 }
+/* keyboard focus ring (#305): 3px magenta outside the active ring, with a white halo for dark diagram strokes */
+.hs-focus {
+  fill: none;
+  stroke: none;
+  pointer-events: none;
+}
+.hotspot:focus-visible .hs-focus {
+  stroke: var(--magenta);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 1.5px var(--white));
+}
 .hotspot.active .hs-dot {
   fill: var(--navy);
 }
@@ -1397,36 +1450,6 @@ strong.starboard {
 }
 
 /* buoys */
-.buoy-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding-bottom: 8px;
-  scrollbar-width: thin;
-}
-.buoy-pick {
-  flex: 0 0 auto;
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  width: 92px;
-  border: 1px solid transparent;
-  border-radius: var(--r-md);
-  background: none;
-  padding: 6px 4px;
-  cursor: pointer;
-  font-family: var(--ui);
-  font-size: var(--fs-xs);
-  line-height: 1.2;
-  text-align: center;
-}
-.buoy-pick:hover {
-  background: var(--paper);
-}
-.buoy-pick.on {
-  border-color: var(--navy);
-  background: var(--paper);
-}
 .buoy-detail {
   display: grid;
   grid-template-columns: 140px 1fr;
@@ -1492,10 +1515,6 @@ strong.starboard {
   background: var(--paper);
   cursor: pointer;
   min-height: 92px;
-}
-.symbol-card.on {
-  background: var(--white);
-  border-color: var(--navy);
 }
 .symbol-text {
   display: grid;
@@ -1594,12 +1613,6 @@ strong.starboard {
   gap: 10px;
   align-items: center;
 }
-.knot-actions .btn,
-.knot-actions .btn-ghost {
-  min-height: 38px;
-  padding: 6px 12px;
-  font-size: var(--fs-ui);
-}
 .knot-clock {
   font-family: var(--ui);
   font-weight: 700;
@@ -1691,31 +1704,111 @@ strong.starboard {
   color: #9cc3df;
 }
 
-/* engine */
+/* ---------- tabs (#283, #308): the segmented track, as a full-width row. <Tabs> in components/Tabs.tsx ---------- */
 .tabs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  border-bottom: 2px solid var(--line);
   margin-bottom: 12px;
 }
-.tabs button {
-  border: 0;
-  background: none;
-  padding: 8px 12px;
+/* picture tabs (buoy gallery) in the same track */
+.tabs-cards {
+  gap: 4px;
+}
+.tabs-cards button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 92px;
+  padding: 6px 4px;
+  font-size: var(--fs-xs);
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* ---------- step indicator (#283): <StepDots> in components/StepDots.tsx ---------- */
+.step-dots {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  margin: 10px 0;
+}
+.step-dot {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: var(--white);
   font-family: var(--ui);
-  font-weight: 500;
+  font-weight: 700;
   font-size: var(--fs-ui);
-  cursor: pointer;
-  border-bottom: 3px solid transparent;
-  margin-bottom: -2px;
-  color: var(--ink-2);
-}
-.tabs button.on {
-  border-bottom-color: var(--magenta);
+  font-variant-numeric: tabular-nums;
   color: var(--navy);
-  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
 }
+.step-dot:hover:not(:disabled) {
+  border-color: var(--navy);
+}
+.step-dot:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.step-dot.done {
+  border-color: var(--port);
+  color: var(--port-text);
+}
+.step-dot.extra {
+  border-style: dashed;
+}
+/* labelled: number plus title, in a grid of rows */
+.step-dots-labelled {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+}
+.step-dots-labelled .step-dot {
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-width: 1px;
+  border-radius: var(--r-md);
+  font-weight: 500;
+  font-size: var(--fs-sm);
+  line-height: 1.2;
+  text-align: left;
+  color: var(--ink);
+}
+.step-dot-n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--shallow);
+  color: var(--navy);
+  font: 700 var(--fs-xs)/1 var(--ui);
+}
+.step-dots-labelled .step-dot.done .step-dot-n {
+  background: var(--port-text);
+  color: var(--white);
+}
+.step-dots-labelled .step-dot.on .step-dot-n {
+  background: var(--white);
+  color: var(--navy);
+}
+.refuel-group .step-dots {
+  justify-content: center;
+  margin: 4px 0;
+}
+
 .engine-progress {
   height: 6px;
   background: var(--shallow);
@@ -1943,11 +2036,18 @@ strong.starboard {
   line-height: 1.35;
   transition: border-color 0.15s, background 0.15s;
 }
-.row-opts .opt {
+/* the two answer-button variants (#283): .opt for sentence answers (serif), .opt-short for short labels (Plex).
+   Rows of short choices (.row-opts, .drill-opts) use .opt-short. */
+.opt-short,
+.row-opts .opt,
+.drill-opts .opt {
   grid-template-columns: 1fr;
   text-align: center;
   font-family: var(--ui);
   font-weight: 600;
+  font-size: var(--fs-lg);
+  min-height: 48px;
+  padding: 8px 12px;
 }
 .opt:hover:not(:disabled) {
   border-color: var(--navy);
@@ -1968,10 +2068,6 @@ strong.starboard {
   font-weight: 700;
   font-size: var(--fs-ui);
   color: var(--navy);
-}
-.check-opt.on {
-  border-color: var(--navy);
-  background: var(--paper);
 }
 .check-opt.on .opt-box {
   background: var(--navy);
@@ -2069,9 +2165,7 @@ strong.starboard {
   line-height: 1.3;
 }
 .match-item.sel {
-  border-color: var(--magenta);
-  background: var(--sel-bg);
-  box-shadow: 0 0 0 3px rgba(176, 21, 122, 0.2);
+  box-shadow: 0 0 0 3px rgba(15, 58, 92, 0.2);
 }
 .match-item.right {
   background: var(--paper);
@@ -2621,6 +2715,51 @@ strong.starboard {
 }
 
 /* touch targets: at least 44px tall for the small controls (WCAG 2.5.8 asks for 24px) */
+/* shared controls on touch screens (#287): 44px targets; desktop sizes are unchanged */
+@media (pointer: coarse) {
+  .segmented button,
+  .btn-sm,
+  .btn-text,
+  .equip-item,
+  .topnav a,
+  .brand {
+    min-height: 44px;
+  }
+  .brand {
+    min-width: 44px;
+  }
+  .chip,
+  .btn-text,
+  .topnav a {
+    display: inline-flex;
+    align-items: center;
+  }
+  .chip {
+    min-height: 44px;
+    padding: 6px 14px;
+  }
+  .chip,
+  .btn-text,
+  .segmented button {
+    min-width: 44px;
+    justify-content: center;
+  }
+  .step-dots-dots .step-dot,
+  .order-btns button {
+    width: 44px;
+    height: 44px;
+  }
+  .order-btns {
+    gap: 8px;
+  }
+  .toggle {
+    min-height: 44px;
+  }
+  .toggle input {
+    width: 22px;
+    height: 22px;
+  }
+}
 .range input,
 .tide-range {
   min-height: 44px;
@@ -3058,11 +3197,6 @@ strong.starboard {
   align-items: center;
   margin: 4px 0 14px;
 }
-.hh-gust {
-  min-height: 44px;
-  padding: 6px 16px;
-  font-size: var(--fs-ui);
-}
 .hh-meters {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -3173,9 +3307,6 @@ strong.starboard {
 }
 .lee-side .chips {
   margin: 0 0 8px;
-}
-.lee-side .chip {
-  min-height: 36px;
 }
 .lee-actions {
   display: flex;
@@ -3989,10 +4120,6 @@ strong.starboard {
 .firetri-actions .side-heat {
   border-left-color: var(--stbd);
 }
-.firetri-actions .on {
-  background: var(--navy);
-  color: var(--white);
-}
 .fire-card {
   margin-top: 10px;
   padding: 12px 16px;
@@ -4104,35 +4231,6 @@ strong.starboard {
 }
 
 /* refuelling */
-.refuel-dots {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  justify-content: center;
-  margin: 12px 0;
-  padding: 0;
-  list-style: none;
-}
-.refuel-dots button {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 2px solid var(--line);
-  background: var(--white);
-  font-family: var(--ui);
-  font-weight: 600;
-  color: var(--ink-2);
-  cursor: pointer;
-}
-.refuel-dots button.done {
-  border-color: var(--port);
-  color: var(--port-text);
-}
-.refuel-dots button.on {
-  border-color: var(--navy);
-  background: var(--navy);
-  color: var(--white);
-}
 
 /* in quiz questions */
 .q-visual .body-view {
@@ -5901,42 +5999,6 @@ strong.starboard {
 .hsw-band {
   color: var(--ink-2);
   font-size: var(--fs-ui);
-}
-.jx-steps {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 12px;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 6px;
-}
-.jx-steps button {
-  width: 100%;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  text-align: left;
-  font-family: var(--ui);
-  font-size: var(--fs-sm);
-  padding: 6px 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--white);
-  cursor: pointer;
-}
-.jx-steps button.done {
-  background: var(--ok-bg);
-  border-color: var(--ok-line);
-}
-.jx-steps button.on {
-  border-color: var(--navy);
-  background: var(--navy);
-  color: var(--white);
-}
-.jx-n {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
 }
 .jx-stage {
   display: grid;

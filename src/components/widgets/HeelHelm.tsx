@@ -80,7 +80,7 @@ export function HeelHelm() {
       </label>
       <div className="hh-controls">
         <Segmented label="Sail plan" value={sail} onChange={setSail} options={SAIL_PLANS.map(p => ({ value: p.id, label: p.label }))} />
-        <button type="button" className="btn-ghost hh-gust" onClick={gustNow} disabled={gust}>
+        <button type="button" className="btn-ghost btn-sm hh-gust" onClick={gustNow} disabled={gust}>
           Send a gust
         </button>
       </div>

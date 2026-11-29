@@ -8,6 +8,7 @@ import { norm, pointOfSail } from '../../visuals/sailing'
 import '../../tackGybe.css'
 import '../../cob.css'
 import { useFocusRescue } from '../../lib/useFocusRescue'
+import { StepDots } from '../StepDots'
 
 const W = 420
 const H = 330
@@ -223,15 +224,7 @@ export function COBManoeuvre() {
         </div>
       </div>
 
-      <ol className="tg-dots" aria-label="Steps">
-        {sim.steps.map((x, i) => (
-          <li key={x.id}>
-            <button type="button" className={i === step ? 'on' : i < step ? 'past' : undefined} aria-current={i === step ? 'step' : undefined} aria-label={`Step ${i + 1}: ${x.title}`} onClick={() => go(i)} disabled={drill && i > step}>
-              {i + 1}
-            </button>
-          </li>
-        ))}
-      </ol>
+      <StepDots label="Steps" current={step} onPick={go} items={sim.steps.map((x, i) => ({ key: x.id, n: i + 1, label: `Step ${i + 1}: ${x.title}`, disabled: drill && i > step }))} />
 
       <div className="tg-caption" aria-live="polite">
         <p className="tg-step">

@@ -3,6 +3,8 @@ import { motion, useMotionValue, useTransform, type PanInfo } from 'framer-motio
 import { useReducedMotion } from '../lib/motion'
 import { BoatProfile } from '../visuals/BoatProfile'
 import { Visual } from '../visuals/Visual'
+import { BlastBars } from '../visuals/HornButton'
+import { glyphs, patternText } from '../lib/horn'
 import type { Card } from './decks'
 
 export type Direction = 'term' | 'meaning'
@@ -14,6 +16,14 @@ const SWIPE_VELOCITY = 520
 export function CardPictureView({ card }: { card: Card }) {
   const p = card.picture
   if (!p) return null
+  // a sound-signal card shows its blasts here; the Play button is outside the card (CardHorn), since a button can't sit in the flip button
+  if (p.type === 'visual' && p.spec.type === 'horn')
+    return (
+      <div className="fc-picture fc-picture-horn" aria-hidden>
+        <BlastBars pattern={p.spec.pattern} />
+        <span className="horn-glyphs">{glyphs(p.spec.pattern)}</span>
+      </div>
+    )
   return (
     <div className={`fc-picture fc-picture-${p.type === 'part' ? 'part' : p.spec.type}`} aria-hidden>
       {p.type === 'part' ? <BoatProfile anonymous show={new Set([p.id])} reveal={{ correct: p.id }} /> : <Visual spec={p.spec} />}
@@ -32,14 +42,16 @@ function Kicker({ children }: { children: ReactNode }) {
 export function faceText(card: Card, dir: Direction, side: 'front' | 'back'): string {
   const termSide = dir === 'term' ? 'front' : 'back'
   if (side === termSide) {
-    return card.picture && side === 'front' ? `${card.ask ?? 'Name what is pictured.'} (a picture card: flip to hear the answer, or switch to meaning first)` : card.term
+    const horn = card.picture?.type === 'visual' && card.picture.spec.type === 'horn' ? card.picture.spec.pattern : undefined
+    if (horn && side === 'front') return `${card.ask ?? 'Name this signal.'} The signal is ${patternText(horn)}. (Play it with the button or P, or flip for the answer.)`
+    return card.picture && side === 'front' && card.pictureSide !== 'back' ? `${card.ask ?? 'Name what is pictured.'} (a picture card: flip to hear the answer, or switch to meaning first)` : card.term
   }
   return card.meaning + (card.more ? ` ${card.more}` : '')
 }
 
 function TermFace({ card, showPicture }: { card: Card; showPicture: boolean }) {
   // a card with a picture asks for the name from the picture alone on the front; the name is what is on the back
-  return showPicture && card.picture ? (
+  return showPicture && card.picture && card.pictureSide !== 'back' ? (
     <>
       <Kicker>{card.termLabel ?? 'Term'}</Kicker>
       <CardPictureView card={card} />

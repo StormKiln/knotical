@@ -12,11 +12,6 @@ import { bestPlan } from './heel'
  * question; `Visual` swaps in the answered version and the pieces here draw what is added.
  */
 
-/** The answer the picture plays or draws, given the picked option (reserved: today the keyed state is always shown). */
-export interface Answered {
-  picked?: string
-}
-
 /** Does this picture have an answered state worth showing? */
 export function hasReveal(spec: VisualSpec): boolean {
   switch (spec.type) {

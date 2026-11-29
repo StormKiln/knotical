@@ -23,6 +23,8 @@ import { SpeedZoneQuizView } from './SpeedZone'
 import { CloudPicture } from './CloudAtlas'
 import { SquallScene } from './SquallScene'
 import { LightCharBar } from './LightCharBar'
+import { LampOnly, LampWatch } from './LampWatch'
+import { HornFigure } from './HornButton'
 import { SQUALL_STAGES, squallMoment } from './squall'
 import { RangeView } from './RangeView'
 import { AnchorPicture } from './AnchorTypes'
@@ -32,7 +34,8 @@ import { TackGybeFrame } from './TackGybeFrame'
 import { avoidingAction } from './avoid'
 import { useTween } from '../lib/useTween'
 import { useReducedMotion } from '../lib/motion'
-import { FleetArrows, PosOverlay, hasReveal, posRevealLabel, useSettled, type Answered } from './Reveal'
+import { FleetArrows, PosOverlay, hasReveal, posRevealLabel, useSettled } from './AnswerReveal'
+import { useRevealed } from './reveal'
 import { useMemo, useState, type ReactNode } from 'react'
 
 export function PosView({ heading, size = 240, label = 'A sailboat seen from above with the wind from the top', children }: { heading: number; size?: number; label?: string; children?: ReactNode }) {
@@ -48,10 +51,11 @@ export function PosView({ heading, size = 240, label = 'A sailboat seen from abo
 }
 
 /**
- * A quiz picture. Given `answered` (the question has been answered and its verdict is showing) a picture that can
+ * A quiz picture. Once the question has been answered and its verdict is showing (the `Revealed` context) a picture that can
  * show the answer plays it once, with a Play again button; the rest are drawn as asked (#379).
  */
-export function Visual({ spec, answered }: { spec: VisualSpec; answered?: Answered }) {
+export function Visual({ spec }: { spec: VisualSpec }) {
+  const answered = useRevealed()
   if (answered && hasReveal(spec)) return <RevealedVisual spec={spec} />
   return <Asked spec={spec} />
 }
@@ -147,7 +151,11 @@ function Asked({ spec }: { spec: VisualSpec }) {
     case 'symbol':
       return <ChartSymbol sym={spec.sym} size={130} />
     case 'lightchar':
+      if (spec.watch) return <LampWatch char={spec.char} />
+      if (spec.lampOnly) return <LampOnly char={spec.char} />
       return <LightCharBar char={spec.char} neutral className="light-rhythm-quiz" />
+    case 'horn':
+      return <HornFigure pattern={spec.pattern} mode={spec.mode} />
     case 'flag':
       return <Flag flag={spec.flag} size={170} />
     case 'docklines':

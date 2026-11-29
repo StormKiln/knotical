@@ -103,3 +103,20 @@
   margin-left: auto;
   color: var(--ink-soft, #4a5a68);
 }
+
+/* the review keeps its figures small (#381) */
+.review-figure .q-lights-reveal {
+  flex-wrap: nowrap;
+}
+.review-figure .q-lights-reveal .arc-diagram {
+  width: 120px;
+  height: 120px;
+  flex: none;
+}
+.review-figure .q-lights-reveal .night-view {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.review-item .seq-figure svg {
+  max-height: 180px;
+}

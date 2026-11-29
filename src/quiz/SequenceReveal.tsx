@@ -39,8 +39,9 @@ export function SequenceReveal({ items, frames }: { items: string[]; frames: Vis
           </li>
         ))}
       </ol>
-      <p className="sr-only" role="status" aria-live="polite">
-        Step {i + 1} of {items.length}: {items[i]}
+      {/* silent while playing; says the step on a manual move and when play stops */}
+      <p className="sr-only" role="status" aria-live={running ? 'off' : 'polite'}>
+        {running ? '' : `Step ${i + 1} of ${items.length}: ${items[i]}`}
       </p>
       <div className="seq-controls">
         <button type="button" className="btn-ghost" disabled={i === 0} onClick={() => { setPlaying(false); setI(i - 1) }}>

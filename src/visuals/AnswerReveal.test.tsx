@@ -8,7 +8,8 @@ import { QuizRunner } from '../quiz/QuizRunner'
 import { QuestionView } from '../quiz/QuestionView'
 import type { Question } from '../quiz/types'
 import { Visual } from './Visual'
-import { hasReveal } from './Reveal'
+import { Revealed } from './reveal'
+import { hasReveal } from './AnswerReveal'
 import { rowCase } from './rightOfWay'
 
 vi.mock('canvas-confetti', () => ({ default: vi.fn() }))
@@ -41,7 +42,7 @@ describe('quiz pictures show the answer (#379)', () => {
       const asked = render(<Visual spec={q.visual!} />)
       const before = asked.container.innerHTML
       asked.unmount()
-      const answered = render(<Visual spec={q.visual!} answered={{}} />)
+      const answered = render(<Revealed.Provider value><Visual spec={q.visual!} /></Revealed.Provider>)
       expect(answered.container.querySelector('svg'), q.visual!.type).not.toBeNull()
       expect(answered.container.innerHTML).not.toBe(before)
       expect(answered.container.innerHTML, q.visual!.type).not.toMatch(/NaN|undefined/)
@@ -51,7 +52,7 @@ describe('quiz pictures show the answer (#379)', () => {
   })
 
   it('does nothing for a picture with no answer to show', () => {
-    const { container } = render(<Visual spec={{ type: 'buoy', buoy: 'port' }} answered={{}} />)
+    const { container } = render(<Revealed.Provider value><Visual spec={{ type: 'buoy', buoy: 'port' }} /></Revealed.Provider>)
     expect(container.querySelector('.q-reveal')).toBeNull()
   })
 
@@ -70,7 +71,7 @@ describe('quiz pictures show the answer (#379)', () => {
   it('Play again replays the figure', () => {
     const c = rowCase('crossing')
     const spec = { type: 'row' as const, scenario: c.scenario, avoid: { kind: c.kind, answer: c.answer } }
-    const { container } = render(<Visual spec={spec} answered={{}} />)
+    const { container } = render(<Revealed.Provider value><Visual spec={spec} /></Revealed.Provider>)
     const first = container.querySelector('svg')
     fireEvent.click(screen.getByRole('button', { name: 'Play again' }))
     expect(container.querySelector('svg')).not.toBe(first)

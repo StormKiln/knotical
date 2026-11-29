@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import { useOnScreen, useReducedMotion } from '../lib/motion'
 import { Visual } from '../visuals/Visual'
+import { Revealed } from '../visuals/reveal'
 import { BoatProfile } from '../visuals/BoatProfile'
 import { PARTS } from '../content/parts'
 import confetti from 'canvas-confetti'
@@ -51,6 +52,11 @@ function labelVerdict(pins: number, credit: number, marks: number) {
 function listVerdict(blanks: number, credit: number) {
   const got = Math.round(credit * blanks)
   return got === blanks ? 'Every one right.' : `${got} of ${blanks} right.`
+}
+
+/** Select-all with some right picks but not a clean sheet: the net count that earned partial credit (right picks minus wrong ones). */
+function multiVerdict(answers: number, credit: number) {
+  return `Partly right: ${fmt(credit * answers)} of ${answers} counted.`
 }
 
 /** Where to send a student who missed `q`: its section, and the exact lesson when the question names one. */
@@ -247,7 +253,7 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
               <AnimatePresence>
                 {showFeedback && (
                   <motion.div className={`feedback ${a!.correct ? 'ok' : 'no'}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-                    <p className="verdict">{q.kind === 'label' ? labelVerdict(q.pins.length, a!.credit ?? 0, marksOf(q)) : q.kind === 'list' ? listVerdict(listBlanks(q), a!.credit ?? 0) : a!.correct ? RIGHT[i % RIGHT.length] : WRONG[i % WRONG.length]}</p>
+                    <p className="verdict">{q.kind === 'label' ? labelVerdict(q.pins.length, a!.credit ?? 0, marksOf(q)) : q.kind === 'list' ? listVerdict(listBlanks(q), a!.credit ?? 0) : q.kind === 'multi' && !a!.correct && (a!.credit ?? 0) > 0 ? multiVerdict(q.answers.length, a!.credit!) : a!.correct ? RIGHT[i % RIGHT.length] : WRONG[i % WRONG.length]}</p>
                     {!a!.correct && q.kind !== 'mcq' && q.kind !== 'tf' && q.kind !== 'label' && q.kind !== 'list' && (
                       <p>
                         <strong>Answer:</strong> {answerText(q)}
@@ -336,7 +342,9 @@ function ReviewFigure({ q, given }: { q: Question; given?: string }) {
   if (!q.visual || q.kind === 'label' || q.kind === 'list') return null
   return (
     <div className="review-figure" ref={ref}>
-      <Visual spec={q.visual} answered={seen ? {} : undefined} />
+      <Revealed.Provider value={seen}>
+        <Visual spec={q.visual} />
+      </Revealed.Provider>
     </div>
   )
 }

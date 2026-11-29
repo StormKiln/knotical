@@ -18,7 +18,7 @@ const windowFor = (p: number) => (p < 3 ? p * Math.ceil(10 / p) : p * 2.5)
 /**
  * `neutral` labels it by its spells of light and dark instead of naming the class, for questions that ask the class.
  */
-export function LightCharBar({ char, lamp = true, neutral = false, className }: { char: string; lamp?: boolean; neutral?: boolean; className?: string }) {
+export function LightCharBar({ char, lamp = true, neutral = false, bar = true, paused = false, className }: { char: string; lamp?: boolean; neutral?: boolean; bar?: boolean; paused?: boolean; className?: string }) {
   const c = parseCharacter(char)
   const p = cyclePeriod(c)
   const segs = segments(c)
@@ -29,7 +29,14 @@ export function LightCharBar({ char, lamp = true, neutral = false, className }: 
   const reduce = useReducedMotion()
   const lampRef = useRef<SVGCircleElement>(null)
   const headRef = useRef<SVGLineElement>(null)
+  const anims = useRef<Animation[]>([])
+  const pausedNow = useRef(paused)
+  useEffect(() => {
+    pausedNow.current = paused
+  })
 
+  // the lamp and the playhead start together, so they stay in step; `bar` is a dependency so the playhead
+  // that appears when a lamp-only question is answered starts in step with the lamp
   useEffect(() => {
     const el = lampRef.current
     const head = headRef.current
@@ -37,11 +44,20 @@ export function LightCharBar({ char, lamp = true, neutral = false, className }: 
     const opts = { duration: p * 1000, iterations: Infinity }
     const a = el.animate(blinkFrames(parseCharacter(char), 0.1), opts)
     const b = head?.animate([{ transform: 'translateX(0px)' }, { transform: `translateX(${p * k}px)` }], { ...opts, easing: 'linear' })
+    anims.current = b ? [a, b] : [a]
+    if (pausedNow.current) for (const x of anims.current) x.pause()
     return () => {
       a.cancel()
       b?.cancel()
+      anims.current = []
     }
-  }, [char, p, k, fixed, reduce])
+  }, [char, p, k, fixed, reduce, bar])
+  useEffect(() => {
+    for (const x of anims.current) {
+      if (paused) x.pause()
+      else x.play()
+    }
+  }, [paused])
 
   const rects: { x: number; w: number }[] = []
   if (fixed) rects.push({ x: 0, w: win })
@@ -58,14 +74,15 @@ export function LightCharBar({ char, lamp = true, neutral = false, className }: 
   const explicit = c.period !== undefined
   const narrow = p * k < 100
   return (
-    <svg viewBox={`0 0 ${W} ${fixed ? 46 : 70}`} className={`light-rhythm${className ? ` ${className}` : ''}`} role="img" aria-label={label}>
+    <svg viewBox={bar ? `0 0 ${W} ${fixed ? 46 : 70}` : '0 7 48 40'} className={`light-rhythm${bar ? '' : ' light-rhythm-lamponly'}${className ? ` ${className}` : ''}`} role="img" aria-label={label}>
       {lamp && (
         <g aria-hidden>
           <circle cx="24" cy={BAR_Y + BAR_H / 2} r="17" fill="#0f2233" />
           <circle ref={lampRef} cx="24" cy={BAR_Y + BAR_H / 2} r="10" fill={colour} style={{ filter: `drop-shadow(0 0 6px ${colour})` }} className="light-rhythm-lamp" />
         </g>
       )}
-      <g aria-hidden>
+      {bar && (
+      <g aria-hidden className={lamp && !reduce ? 'light-rhythm-bar-in' : undefined}>
         <rect x={BAR_X} y={BAR_Y} width={BAR_W} height={BAR_H} rx="2" fill="#1c2733" />
         {rects.map((r, i) => (
           <rect key={i} x={BAR_X + r.x * k} y={BAR_Y + 3} width={Math.max(1.2, r.w * k)} height={BAR_H - 6} rx="1" fill={colour} />
@@ -80,6 +97,7 @@ export function LightCharBar({ char, lamp = true, neutral = false, className }: 
           </>
         )}
       </g>
+      )}
     </svg>
   )
 }

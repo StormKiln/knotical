@@ -102,6 +102,8 @@ export const SHEET_LEAD: [string, string][] = [
 export const SAIL_PART_GROUPS: string[][] = [
   ['Spinnaker', 'Kite'],
   ['Headsail (foresail)', 'Jib', 'Genoa', 'Working jib', 'Storm jib'],
+  // a hanked-on headsail is a jib or genoa on hanks (#368)
+  ['Hanked-on headsail', 'Headsail (foresail)', 'Jib', 'Genoa', 'Working jib', 'Storm jib'],
   ['Reefing', 'Roller reefing', 'Jiffy (slab) reefing'],
   ['Cunningham', 'Cunningham cringle'],
   ['Cringles', 'Reef cringles (grommets)'],

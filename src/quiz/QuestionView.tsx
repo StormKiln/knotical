@@ -68,8 +68,10 @@ function Choices({ options, correct, locked, reveal, onPick }: { options: string
     <div className="choices" role="radiogroup" aria-label="Answer options" {...roving.group}>
       {options.map((o, i) => {
         let cls = 'opt'
+        // once revealed, right and wrong are a glyph and words as well as a colour (#302)
+        const mark = locked && reveal ? (correct.includes(i) ? 'right' : picked === i ? 'wrong' : null) : null
         if (locked) {
-          if (reveal && correct.includes(i)) cls += ' correct'
+          if (mark === 'right') cls += ' correct'
           else if (picked === i) cls += reveal ? ' wrong' : ' chosen'
           else cls += ' dim'
         }
@@ -87,9 +89,12 @@ function Choices({ options, correct, locked, reveal, onPick }: { options: string
             }}
           >
             <span className="opt-key" aria-hidden>
-              {numeric ? i + 1 : String.fromCharCode(65 + i)}
+              {mark === 'right' ? '✓' : mark === 'wrong' ? '✗' : numeric ? i + 1 : String.fromCharCode(65 + i)}
             </span>
-            <span>{o}</span>
+            <span>
+              {o}
+              {mark && <span className="sr-only">{mark === 'right' ? (picked === i ? ', your answer, correct' : ', correct answer') : ', your answer, wrong'}</span>}
+            </span>
           </button>
         )
       })}
@@ -110,6 +115,7 @@ function MultiView({ q, locked, reveal, onAnswer }: { q: Multi } & Omit<Props, '
           const isRight = q.answers.includes(i)
           let cls = `opt check-opt${on ? ' on' : ''}`
           if (locked && reveal) cls += isRight ? ' correct' : on ? ' wrong' : ' dim'
+          const mark = locked && reveal ? (isRight ? 'right' : on ? 'wrong' : null) : null
           return (
             <button
               key={i}
@@ -129,7 +135,15 @@ function MultiView({ q, locked, reveal, onAnswer }: { q: Multi } & Omit<Props, '
               <span className="opt-box" aria-hidden>
                 {on ? '✓' : ''}
               </span>
-              <span>{o}</span>
+              <span>
+                {o}
+                {mark && <span className="sr-only">{mark === 'right' ? (on ? ', correct' : ', correct answer, not chosen') : ', wrong'}</span>}
+              </span>
+              {mark && (
+                <span className={`opt-verdict ${mark}`} aria-hidden>
+                  {mark === 'right' ? (on ? 'Right' : 'Also right') : 'Wrong'}
+                </span>
+              )}
             </button>
           )
         })}
@@ -195,7 +209,18 @@ function MatchView({ q, locked, reveal, onAnswer }: { q: Match } & Omit<Props, '
                 )}
                 {l}
                 {paired && <span className="sr-only">, matched with {rights[pairs[i]]}</span>}
-                {ok === false && <span className="match-fix">→ {q.pairs[i][1]}</span>}
+                {ok === true && (
+                  <span className="match-mark" aria-hidden>
+                    ✓
+                  </span>
+                )}
+                {ok === true && <span className="sr-only">, right</span>}
+                {ok === false && (
+                  <span className="match-fix">
+                    <span aria-hidden>✗ </span>
+                    <span className="sr-only">, wrong. Answer: </span>→ {q.pairs[i][1]}
+                  </span>
+                )}
               </button>
             )
           })}

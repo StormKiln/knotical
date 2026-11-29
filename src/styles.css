@@ -1922,8 +1922,77 @@ strong.starboard {
   border-color: var(--navy);
   background: var(--paper);
 }
+/* revealed multi-select options name their verdict as well as colouring it (#302) */
+.check-opt {
+  grid-template-columns: 32px 1fr auto;
+}
+.opt-verdict {
+  font-family: var(--ui);
+  font-size: 14px;
+  font-weight: 700;
+}
+.opt-verdict.right {
+  color: var(--port);
+}
+.opt-verdict.wrong {
+  color: var(--stbd);
+}
+.opt-verdict.right::before {
+  content: '✓ ';
+}
+.opt-verdict.wrong::before {
+  content: '✗ ';
+}
 .opt.dim {
   opacity: 0.55;
+}
+/* Short screens (a phone in landscape): the top bar scrolls away instead of taking 15% of the height, and the quiz
+   heading and track tighten so a question and its first answers fit on the first screen (#291). */
+@media (max-height: 500px) {
+  html {
+    scroll-padding-top: 8px;
+  }
+  .topbar {
+    position: static;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  .quiz-page {
+    padding-top: 10px;
+  }
+  .quiz-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 16px;
+    margin-bottom: 8px;
+  }
+  .quiz-head h1 {
+    order: -1;
+    font-size: 1.5rem;
+    margin: 0;
+  }
+  .passage {
+    margin: 0 7px 10px;
+  }
+  .q-card {
+    padding: 12px 18px;
+  }
+  .q-count {
+    margin-bottom: 2px;
+  }
+  .q-prompt {
+    font-size: 1.15rem;
+    margin-bottom: 10px;
+  }
+  .choices {
+    gap: 6px;
+  }
+  .opt {
+    min-height: 44px;
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
 }
 .submit,
 .next {
@@ -2004,6 +2073,15 @@ strong.starboard {
 }
 .match-item.wrong {
   background: #fff1f0;
+}
+.match-mark {
+  margin-left: 6px;
+  font-family: var(--ui);
+  font-weight: 700;
+  color: var(--port);
+}
+.match-fix [aria-hidden] {
+  color: var(--stbd);
 }
 .pair-dot {
   position: absolute;

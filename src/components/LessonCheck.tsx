@@ -73,6 +73,7 @@ export function LessonCheck({ section, lesson }: { section: Section; lesson: Les
                     <strong>Answer:</strong> {answerText(questions[i])}
                   </p>
                 )}
+                {!a.correct && (questions[i].kind === 'mcq' || questions[i].kind === 'tf') && <p className="sr-only">Answer: {answerText(questions[i])}</p>}
                 {questions[i].explain && (
                   <p className="why">
                     <span className="why-label">Why</span> {questions[i].explain}

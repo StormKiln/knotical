@@ -31,6 +31,7 @@ import { AnchorPicture } from './AnchorTypes'
 import { AnchorageChart } from './AnchorageChart'
 import { depthAt, spotById, swingRadius } from './anchorage'
 import { TackGybeFrame } from './TackGybeFrame'
+import { AnchorSeqFrame } from './AnchorFrameView'
 import { avoidingAction } from './avoid'
 import { useTween } from '../lib/useTween'
 import { useReducedMotion } from '../lib/motion'
@@ -174,6 +175,8 @@ function Asked({ spec }: { spec: VisualSpec }) {
       return <PosView heading={spec.heading} />
     case 'tackgybe':
       return <TackGybeFrame mode={spec.mode} frame={spec.frame} />
+    case 'anchorseq':
+      return <AnchorSeqFrame phase={spec.phase} frame={spec.frame} />
     case 'row':
       return <RowView scenario={spec.scenario} />
     case 'fleet':

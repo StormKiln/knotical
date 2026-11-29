@@ -144,3 +144,11 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* the anchoring side view needs a width of its own inside a centred figure (#387) */
+.seq-figure .as-stage {
+  width: min(100%, 560px);
+}
+.seq-figure .as-bearings {
+  width: min(100%, 160px);
+}

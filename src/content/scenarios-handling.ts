@@ -46,7 +46,7 @@ export const leewayTrackQ = (): Question => {
   const lee = from === 'west' ? 'east' : 'west'
   return {
     ...mc(
-      `You steer due ${head} in a ${from}erly wind. With leeway, which describes the track you actually make over the water?`,
+      `You steer due ${head} in ${from === 'east' ? 'an' : 'a'} ${from}erly wind. With leeway, which describes the track you actually make over the water?`,
       `A little to the ${lee} of ${head}`,
       [`A little to the ${from} of ${head}`, `Exactly ${head}: leeway only changes the speed`, `Due ${from}`],
       `A ${from}erly wind blows from the ${from} towards the ${lee}. It pushes the boat sideways to leeward, away from the wind, so the track is a little to the ${lee} of the heading. The sideways slip is leeway (Course quiz, Section I Part D).`,
@@ -65,8 +65,8 @@ export const tackOrGybeQ = (): Question => {
       tack ? 'A tack, bow through the wind' : 'A gybe, stern through the wind',
       tack ? ['A gybe, stern through the wind', 'Heaving to, with the jib sheet left cleated', 'Sailing by the lee, with the boom out'] : ['A tack, bow through the wind', 'Heaving to, with the jib sheet left cleated', 'Heading up into irons to stop first'],
       tack
-        ? 'You normally tack from close-hauled to close-hauled: the bow turns through the wind and the wind ends up on the other side (Course slides, Section I Part F).'
-        : 'A gybe starts on a broad reach or a run: you bear away gently until the stern passes through the wind and the boom and jib cross to the other side (Course slides, Section I Part F).',
+        ? 'You normally tack from close-hauled to close-hauled: the bow turns through the wind and the wind ends up on the other side (Course slides, Section I Part F, slides 7–9).'
+        : 'A gybe starts on a broad reach or a run: you bear away gently until the stern passes through the wind and the boom and jib cross to the other side (Course slides, Section I Part F, slides 12–16).',
     ),
     key: `scenario-handling:tack-or-gybe:${tack}`,
   }
@@ -80,14 +80,13 @@ const KNOT_JOBS: Record<string, string[]> = {
   reef: ['You have lowered the mainsail and want to tie the two ends of a sail tie round it. Which knot joins the ends of the same line?'],
   'sheet-bend': [
     'Your dock line is too short and the only spare line is a good deal thinner. Which knot joins the two?',
-    'You must join two lines of different thickness. Which bend do you use?',
+    'You must join two lines of different thickness. Which knot do you use?',
   ],
   bowline: [
     'You are tying a jib sheet to the clew of the sail. You want a loop that will not slip and will still come undone after a gust loads it. Which knot?',
     'You need a loop in the end of a line that will not slip or jam, and that unties easily after a heavy load. Which knot?',
   ],
   clove: ['You are docked and want to hold the tiller centred in the cockpit. Which hitch do you use?'],
-  rolling: ['A loaded sheet has an override on the winch. Which hitch lets you take the load off it with a second line to another winch?'],
 }
 
 /** Which knot for the job? Option names always include a longer one than the key, so the key is never the longest option. */
@@ -98,7 +97,7 @@ export const knotJobQ = (): Question => {
   let wrong = sample(pool, 3).map(x => x.name)
   if (!wrong.some(w => w.length > k.name.length)) wrong = [pool.reduce((a, b) => (b.name.length > a.name.length ? b : a)).name, ...wrong.slice(1)]
   const lower = k.use.charAt(0).toLowerCase() + k.use.slice(1)
-  return { ...mc(pick(KNOT_JOBS[id]), k.name, wrong, `${k.name}: ${lower} (Course slides, Section VII Part D, slides 5–6)`), key: `scenario-handling:knot-job:${id}` }
+  return { ...mc(pick(KNOT_JOBS[id]), k.name, wrong, `${k.name}: ${lower} (Standard, afloat item 33)`), key: `scenario-handling:knot-job:${id}` }
 }
 
 /* ---------- items ---------- */
@@ -161,12 +160,6 @@ export const SCENARIOS_HANDLING: Record<string, BankItem[]> = {
         'It is smaller, so it overpowers the boat less',
         ['It is bigger than a genoa, so it catches more of the wind', 'Its overlap shelters the mainsail from the gusts', 'It is hanked on, so it cannot be furled in a squall'],
         'A working jib is about 85% of the foretriangle or less. Its smaller area means less force on the rig and less heeling when the wind builds (Course slides, Section I Part C, slides 8–9).',
-      ),
-      mc(
-        'A boat’s forestay meets the mast about 7/8 of the way up, not at the masthead. What rig is it?',
-        'A fractional rig',
-        ['A masthead rig', 'A spinnaker rig', 'A roller-furling rig'],
-        'On a masthead rig the forestay runs to the top of the mast. On a fractional rig it meets the mast at a fraction of its height, giving a smaller foretriangle and a bigger mainsail (Course slides, Section I Part C, slide 10).',
       ),
       ord(
         'Put the headsails in order, from the one you would set in the lightest air to the one for heavy weather.',
@@ -314,12 +307,6 @@ export const SCENARIOS_HANDLING: Record<string, BankItem[]> = {
       ),
     ]),
     ...lesson('sails', [
-      mc(
-        'During a crew-overboard drill you lose sight of the person and the marker for a minute, then find them again. Does the drill count as done correctly?',
-        'No: it must be done without losing sight of them',
-        ['Yes, because finding them again is all the standard asks for', 'Yes, because waves make it normal to lose sight of someone for a while', 'Yes, if the spotter and the helm change places for that minute'],
-        'Both crew-overboard drills must be done without losing sight of the victim or the marker. Losing sight of the person is the biggest danger in a real recovery (Standard, afloat item 18; Course slides, Section VIII, slide 7).',
-      ),
       ord(
         'You are about to hoist the sails. Put the steps in order.',
         ['Point the boat head to wind', 'Hoist the mainsail', 'Hoist the headsail'],
@@ -343,14 +330,14 @@ export const SCENARIOS_HANDLING: Record<string, BankItem[]> = {
         ['The sails fill more, which makes them easier to flake', 'The boom swings across and clears the cockpit', 'The halyards run best with the wind behind them'],
         'Head to wind the sails spill their wind, so they come down or furl easily; under power, at anchor or on a mooring (Standard, afloat item 20).',
       ),
-      mc(
-        'You have hoisted the main and see horizontal creases running out from the luff. What do you do?',
-        'Tension the halyard or cunningham until the creases go',
-        ['Ease the halyard right off until the creases pull out of the luff', 'Tighten the outhaul hard to flatten the foot and pull them out', 'Leave them alone: creases along the luff are quite normal'],
-        'Horizontal wrinkles along the luff show it is too slack. Tension the halyard (and cunningham) until they just disappear, and no further (Standard, afloat item 14).',
-      ),
     ]),
     ...lesson('cob', [
+      mc(
+        'During a crew-overboard drill you lose sight of the person and the marker for a minute, then find them again. Does the drill count as done correctly?',
+        'No: it must be done without losing sight of them',
+        ['Yes, because finding them again is all the standard asks for', 'Yes, because waves make it normal to lose sight of someone for a while', 'Yes, if the spotter and the helm change places for that minute'],
+        'Both crew-overboard drills must be done without losing sight of the victim or the marker. Losing sight of the person is the biggest danger in a real recovery (Standard, afloat item 18; Course slides, Section VIII, slide 7).',
+      ),
       mc(
         'You are the first to see a crew member fall overboard and you have shouted. What is your job from then on?',
         'Keep pointing at them, never losing sight',
@@ -364,13 +351,7 @@ export const SCENARIOS_HANDLING: Record<string, BankItem[]> = {
         'Standard, afloat item 18: sound the alarm, then deploy a marker and buoyant objects. Losing sight of the person is the biggest danger, and the marker still shows the spot (Standard, afloat item 18).',
       ),
       mc(
-        'You have practised crew overboard on your own boat. Today you are on a boat you have never sailed. What do you do?',
-        'Practise the drill on it to learn how it handles',
-        ['Nothing, since the drill is the same on every boat', 'Leave the practice for a real emergency', 'Use the engine and skip the sails'],
-        'Practise on any new or unfamiliar boat, to learn how she handles before anyone goes over. It happens to experienced sailors too (Course slides, Section VIII, slide 4).',
-      ),
-      mc(
-        'The only experienced sailor aboard is the one who has fallen over, and the two crew left are new. Which of the three factors that decide the method does this change?',
+        'The only experienced sailor aboard has fallen over and those left aboard have never sailed before. Which of the three factors that decide the method does this change?',
         'The competence of the crew left aboard',
         ['The boat’s manoeuvrability when under power', 'The speed of the current at the time', 'The depth of the water where you are'],
         'Your slides give three factors: the competence of the crew left aboard, the circumstances, and how manoeuvrable the boat is. Two new crew changes the first one (Course slides, Section VIII, slide 4).',
@@ -449,19 +430,19 @@ export const SCENARIOS_HANDLING: Record<string, BankItem[]> = {
         'You are skipper and see a distress signal from a boat nearby. Conditions are fine for you. What are you required to do?',
         'Go to their aid',
         ['Report it at the next marina you pass', 'Keep clear so you do not get involved', 'Wait to see whether another boat responds first'],
-        'The law requires you to go to the aid of a boater in distress, as long as you can do it without risking your life or your boat (Course slides, Section VI, slide 5; Canada Shipping Act, 2001).',
+        'The Canada Shipping Act, 2001 requires you to help anyone in danger as far as you can without serious danger to your own vessel and the people aboard. Your slides put it as going to their aid without risking your life or your boat (Course slides, Section VI, slide 5).',
       ),
       mc(
         'Your boat touches another boat while docking and nobody is hurt. What must you do?',
         'Stop, offer help and exchange details',
         ['Carry on if the other boat is not damaged', 'Leave quickly so you do not block the fairway', 'Wait until the other skipper asks you for your details'],
-        'If you are involved in a collision, stop, help, and exchange details. That is part of the skipper’s obligations on an accident (Canada Shipping Act, 2001; Course slides, Section VI, slide 5).',
+        'If you are involved in a collision, stop, help, and exchange details. That is part of the skipper’s obligations on an accident (Canada Shipping Act, 2001).',
       ),
       mc(
         'You are crew and notice a floating log ahead that the skipper has not seen. What do you do?',
         'Say so clearly, then do as the skipper decides',
         ['Take the helm yourself and steer round it at once', 'Say nothing, since only the skipper decides', 'Call a vote among the crew'],
-        'If you see something the skipper has not, say so clearly, but there is one decision-maker on a boat. The crew obey and assist the skipper (Course slides, Section VI, slide 9).',
+        'If you see something the skipper has not, say so clearly, but there is one decision-maker on a boat. The crew obey the skipper (Standard, item 26) and assist the skipper (Course slides, Section VI, slide 9).',
       ),
       mc(
         'Having passed Basic Cruising, which trip fits what the course prepares you for?',
@@ -471,23 +452,17 @@ export const SCENARIOS_HANDLING: Record<string, BankItem[]> = {
       ),
     ]),
     ...lesson('briefing', [
-      mc(
-        'It is spring on the Ottawa River and you are planning the day’s sail. Which check takes the place of the tide table?',
-        'The river’s water level and flow',
-        ['Only the wind speed, the one thing that varies on a river', 'The tide times at the nearest ocean port', 'The depth of the water at the marina fuel dock'],
-        'There are no tides to look up here. The tide table becomes a check of the river’s water level and flow, which the Ottawa River Regulating Committee publishes; high water in spring changes the currents, the depths and what is floating down the river (Course slides, Section VI, slide 6).',
-      ),
       ord(
         'Put the skipper’s preparation in order, from the first step.',
         ['Get the weather and decide if the trip suits this boat and crew', 'Check the boat: safety gear, bilge, engine, rigging, fuel', 'Brief the crew', 'Assign jobs: helm, sheets, lines and fenders, lookout', 'Confirm the boat and everyone aboard are fit for the trip'],
         'Weather and the boat check come first, because they decide whether and how you go. Then the briefing and the jobs, and last the confirmation that boat and crew are fit (Standard, afloat item 3).',
-        [[0, 2], [1, 2], [2, 4], [3, 4]],
+        [[0, 2], [1, 2], [2, 4], [3, 4], [0, 3], [1, 3]],
       ),
       mc(
         'You are heading out for the day. Who should know where you are going and when you expect to return?',
         'Someone ashore, who has your float plan',
         ['Only the crew aboard', 'The attendant at the fuel dock as you leave', 'Nobody, as long as you have a VHF radio'],
-        'Leave a float plan with someone ashore before you go, so they know your route and when to raise the alarm (Course slides, Section VI, slide 6).',
+        'Leave a float plan with someone ashore before you go, so they know your route and when to raise the alarm (Course slides, Section III).',
       ),
     ]),
     ...lesson('commands', [
@@ -501,7 +476,7 @@ export const SCENARIOS_HANDLING: Record<string, BankItem[]> = {
         'You are helming and call “Bear away”. What does the boat do, and what do the crew do with the sheets?',
         'The bow turns away from the wind, and the sheets are eased',
         ['The bow turns towards the wind, and the sheets are hardened', 'The bow turns towards the wind, and the sheets are eased', 'The bow turns away from the wind, and the sheets are hardened'],
-        'Bearing away turns the bow away from the wind and the sheets are eased (let out). Heading up turns it towards the wind, and the sheets are hardened (pulled in) (Course slides, Section I Part E).',
+        'Bearing away turns the bow away from the wind and the sheets are eased (let out). Heading up turns it towards the wind, and the sheets are hardened (pulled in) (Course slides, Section I Part D).',
       ),
     ]),
   ],

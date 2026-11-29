@@ -24,7 +24,7 @@ import { CloudPicture } from './CloudAtlas'
 import { SquallScene } from './SquallScene'
 import { LightCharBar } from './LightCharBar'
 import { LampOnly, LampWatch } from './LampWatch'
-import { HornFigure } from './HornButton'
+import { HornFigure, HornSet } from './HornButton'
 import { SQUALL_STAGES, squallMoment } from './squall'
 import { RangeView } from './RangeView'
 import { AnchorPicture } from './AnchorTypes'
@@ -186,6 +186,8 @@ function Asked({ spec }: { spec: VisualSpec }) {
       return <LightCharBar char={spec.char} neutral className="light-rhythm-quiz" />
     case 'horn':
       return <HornFigure pattern={spec.pattern} mode={spec.mode} />
+    case 'hornset':
+      return <HornSet patterns={spec.patterns} />
     case 'flag':
       return <Flag flag={spec.flag} size={170} />
     case 'docklines':

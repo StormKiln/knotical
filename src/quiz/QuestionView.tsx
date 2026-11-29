@@ -5,6 +5,7 @@ import { gradeFill, gradeMatch, gradeMulti, gradeOrder, gradeTf, multiCredit, or
 import { shuffle, shuffleMoved } from '../lib/random'
 import { useRovingRadios } from '../lib/roving'
 import { Visual } from '../visuals/Visual'
+import { OptionPlays } from '../visuals/HornButton'
 import { Given, Revealed } from '../visuals/reveal'
 import { BoatProfile } from '../visuals/BoatProfile'
 import { PARTS } from '../content/parts'
@@ -59,6 +60,7 @@ export function QuestionView({ q, locked, reveal, onAnswer: report, focusPrompt 
           </Revealed.Provider>
         </div>
       )}
+      {q.kind === 'mcq' && q.visual?.type === 'horn' && q.visual.mode === 'options' && <OptionPlays options={q.options} />}
       {q.kind === 'mcq' && <Choices options={q.options} correct={[q.answer]} locked={locked} reveal={reveal} onPick={i => onAnswer({ correct: i === q.answer, given: q.options[i] })} />}
       {q.kind === 'tf' && <Choices options={['True', 'False']} correct={[q.answer ? 0 : 1]} locked={locked} reveal={reveal} onPick={i => onAnswer({ correct: gradeTf(q.answer, i), given: i === 0 ? 'True' : 'False' })} />}
       {q.kind === 'multi' && <MultiView q={q} locked={locked} reveal={reveal} onAnswer={onAnswer} />}

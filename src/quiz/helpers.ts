@@ -48,8 +48,11 @@ export function multi(prompt: string, correct: string[], wrong: string[], explai
   }
 }
 
+/** One generic hint for a one-word answer, not six ("One word", "Name it", "Type one word"...) (#359). */
+const GENERIC_HINT = new Set(['One word', 'Type one word', 'Name it', 'Type the missing word'])
+
 export function fill(prompt: string, accept: string[], explain?: string, placeholder?: string): Fill {
-  return { kind: 'fill', prompt, accept, explain, placeholder }
+  return { kind: 'fill', prompt, accept, explain, placeholder: placeholder && GENERIC_HINT.has(placeholder) ? 'Type the word' : placeholder }
 }
 
 /**
@@ -171,7 +174,7 @@ export function pickDistractors(entry: Entry, candidates: Entry[], n: number, fi
 
 const MASK_STOP = new Set(['the', 'and', 'for', 'are', 'its', 'with', 'from', 'that', 'this', 'your', 'you', 'not', 'but', 'any', 'all', 'can', 'may'])
 /** Words too common to count as giving away a multi-word name ("bearing away", "port side"). */
-const MASK_COMMON = new Set(['away', 'over', 'boat', 'sail', 'side', 'line', 'part', 'when', 'what', 'into', 'onto', 'than'])
+const MASK_COMMON = new Set(['away', 'over', 'boat', 'sail', 'side', 'line', 'part', 'when', 'what', 'into', 'onto', 'than', 'cloud', 'weather', 'rule', 'term', 'wind'])
 /** A crude stem, so "gudgeons", "reefing" and "reef" meet: -ing, -es and -s come off. */
 const stemOf = (w: string) => {
   if (w.length > 5 && w.endsWith('ing')) return w.slice(0, -3).replace(/([^aeiou])\1$/, '$1')
@@ -184,8 +187,8 @@ const wordsOf = (s: string) => normalize(s).split(' ').filter(w => w.length >= 3
  * Hide the answer inside its own question (#354): the words of each of `names` (the term and its spellings) that
  * `text` uses become "…". A one-word name is hidden wherever it appears; of a longer name, the distinctive words
  * (4+ letters, not "away" or "side") and any whole phrase. The shared alias table is hidden only where its whole
- * phrase is written out, so "the floor of the cockpit" still reads as a question about the sole. `strict` hides the
- * common words too, for a stem whose options would otherwise share one with the answer alone.
+ * phrase is written out, so "the floor of the cockpit" still reads as a question about the sole. `strict` also hides the
+ * three-letter words of a longer name ("bow" of "bow roller").
  */
 export function maskTerm(text: string, names: readonly string[], strict = false): string {
   const norm = ` ${normalize(text)} `
@@ -196,7 +199,7 @@ export function maskTerm(text: string, names: readonly string[], strict = false)
   for (const n of names) {
     const ws = wordsOf(n)
     if (ws.length === 1) hide.add(stemOf(ws[0]))
-    else for (const w of ws) if (w.length >= 4 && (strict || !MASK_COMMON.has(w))) hide.add(stemOf(w))
+    else for (const w of ws) if (w.length >= (strict ? 3 : 4) && !MASK_COMMON.has(w)) hide.add(stemOf(w))
     hidePhrase(n)
     for (const a of aliasesOf(n)) hidePhrase(a)
   }
@@ -693,7 +696,7 @@ export function buildExam(banks: Bank[], n: number, weights?: number[]): Questio
     // a diagram that can ask EXAM_LABEL_MARKS pins does, so the marks are never few: re-draw a thin subset
     const chosen = pickExamLabel(banks)
     let label = chosen && drawDistinct([chosen.item], chosen.bank, new Set(qs.map(questionKey)))
-    for (let i = 0; i < 12 && chosen && label?.kind === 'label' && label.pins.length < EXAM_LABEL_MARKS; i++) {
+    for (let i = 0; i < 40 && chosen && label?.kind === 'label' && label.pins.length < EXAM_LABEL_MARKS; i++) {
       const again = drawDistinct([chosen.item], chosen.bank, new Set(qs.map(questionKey)))
       if (again?.kind === 'label' && again.pins.length > label.pins.length) label = again
     }

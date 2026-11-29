@@ -46,6 +46,9 @@ describe('the prompt does not contain the answer (#354)', () => {
     expect(maskTerm('Away from the wind; also called downwind or lee.', ['Leeward', 'downwind', 'lee'])).toBe('Away from the wind; also called … or ….')
     // a long name hides its distinctive words only, so the stem still reads
     expect(maskTerm('Turning the bow away from the wind.', ['Bearing away'])).toBe('Turning the bow away from the wind.')
+    // generic category words stay, so a cloud is still "a cloud" and a weather term still "weather"
+    expect(maskTerm('A heap cloud that can bring weather if it stays small.', ['Cumulus cloud'])).toBe('A heap cloud that can bring weather if it stays small.')
+    expect(maskTerm('Turning the bow away from the wind.', ['Bearing away'], true)).toBe('Turning the bow away from the wind.')
     // the shared alias table is hidden only as a whole phrase
     expect(maskTerm('The floor of the cockpit.', ['Sole'])).toBe('The floor of the cockpit.')
     expect(maskTerm('Sailing with the wind roughly across the boat, a close, beam or broad reach.', ['Reaching'])).toBe('Sailing with the wind roughly across the boat, a close, beam or broad ….')
@@ -135,6 +138,9 @@ describe('one style across generated and hand-written items (#359)', () => {
     for (const s of SECTIONS)
       for (const item of s.bank.items)
         for (const q of [resolve(item), resolve(item)]) if (q.kind === 'mcq' && /^Which (anchor is this|knot or hitch would you use for this)\?./s.test(q.prompt)) expect(q.prompt, `${s.id}: ${q.prompt}`).toMatch(/\n“.*”$/s)
+  })
+  it('a one-word answer has one generic hint', () => {
+    for (const s of SECTIONS) for (const item of s.bank.items) if (typeof item !== 'function' && item.kind === 'fill') expect(['One word', 'Type one word', 'Name it', 'Type the missing word'], `${s.id}: ${item.prompt}`).not.toContain(item.placeholder)
   })
   it('blanks are five underscores', () => {
     for (const s of SECTIONS) for (const item of s.bank.items) if (typeof item !== 'function' && item.kind === 'fill') expect(item.prompt, `${s.id}: ${item.prompt}`).not.toMatch(/(?<!_)_{2,4}(?!_)/)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { sectionById } from '../content'
+import { SECTIONS, sectionById } from '../content'
 import { SAIL_ALIASES } from '../content/terms'
 import { MORE_TERMS, PART_TERM_ALIASES } from '../content/parts'
 import { SAIL_PART_GROUPS, SAIL_PART_TERMS } from '../content/sails'
@@ -116,6 +116,42 @@ describe('keyword grading of open items (#350)', () => {
     accepts('weather', 'Name one reliable source of marine weather information', ['marine radio', 'the environment canada website', 'a weather app', 'airport weather office', 'the weather network on tv', 'phoning environment canada'], ['my uncle', 'a hunch', 'the colour of the sea'])
     accepts('charts', 'Name one thing you’ll find in a chart’s title block', ['the scale', 'projection', 'units for depths', 'the chart number', 'chart datum'], ['buoys', 'the tide table', 'a photograph'])
     accepts('rules', 'Name one action to take in reduced visibility', ['plot your position', 'put on the nav lights', 'slow down', 'post a lookout', 'sound the horn', 'avoid shipping lanes', 'anchor if you can'], ['speed up', 'turn off the lights', 'ignore it'])
+  })
+  it('rejects adversarial wrong answers (negations, opposites, the item’s own distractors) on every keyword item', () => {
+    const wrong: Record<string, string[]> = {
+      'Name one sign or symptom of cold-water shock': ['slow heartbeat', 'no panic', 'breathing slowly', 'feeling warm', 'low blood pressure'],
+      'Why keep your clothes on in cold water': ['they make you cold', 'to stay dry', 'they sink you', 'no warmth', 'they do not float'],
+      'Name one thing NOT to do when treating mild hypothermia': ['give a warm drink', 'wrap them in a blanket', 'put on dry clothes', 'wrap their arms in a warm blanket'],
+      'Name one sign of mild hypothermia': ['no shivering', 'stopped shivering', 'sweating', 'high fever', 'not numb'],
+      'Name the FIRST action you should take if the boat catches fire': ['ignore the alarm', 'turn off the alarm', 'no alarm', 'use the extinguisher', 'jump overboard', 'leave the crew behind'],
+      'Name one local hazard to plan around': ['calm wind', 'currently none', 'no bridges', 'away from shore', 'calm waves', 'deep water'],
+      'The compass should have a current deviation card': ['never', 'when no new equipment is added', 'when you remove the radio', 'every year on your birthday'],
+      'What action should you take when you see a flag denoting divers': ['speed up', 'do not slow down', 'ignore the flag', 'go closer to look', 'never keep clear'],
+      'Name one of the rules for keeping safe': ['fend off with your arms', 'drink alcohol', 'take off your pfd', 'ignore the weather', 'no float plan', 'dangle your hands outside'],
+      'Balance the load: where should heavy items': ['high and in the middle', 'not low but central', 'low at the side', 'high up in the centre'],
+      'Your boat capsizes. Name the FIRST thing you do': ['leave the crew there', 'swim to shore without the crew', 'ignore everyone', 'check the boat'],
+      'Name one item of information that belongs in a float plan': ['where', 'card number', 'no route', 'the weather forecast', 'favourite snack', 'nobody aboard'],
+      'When the wind is increasing, name one of the two signs': ['no heel', 'less heel', 'lee helm', 'light weather helm', 'flat boat'],
+      'In a word or two: what is the main danger of a lee shore': ['not aground', 'run away from the shore', 'sunburn', 'the wind is too light', 'sail away from the rocks'],
+      'Name one thing you’ll find in a chart’s title block': ['number of buoys', 'phone number', 'my name', 'the compass rose', 'a tide table', 'buoy names'],
+      'You’re staying at anchor overnight': ['red light', 'no anchor light', 'anchor light off', 'flashing white light', 'steaming light', 'green light'],
+      'Name one feature of a secure anchorage': ['on a lee shore', 'next to a cable', 'no shelter', 'no room to swing', 'too shallow', 'out in the channel', 'poor holding', 'exposed to the wind'],
+      'Name one action to take in reduced visibility': ['turn off the radar', 'dim the lights', 'raise anchor', 'switch off the depth sounder', 'take off your lifejacket', 'speed up', 'ignore the horn', 'no lookout'],
+      'Name one reliable source of marine weather information': ['a phone call to a friend', 'my uncle', 'the colour of the sea', 'turn off the radio', 'a cooking website', 'a tv show about cooking'],
+      'Name one hazard associated with thunderstorms': ['no wind', 'calm winds', 'no lightning', 'light rain', 'good visibility'],
+      'Name one sign of deteriorating weather': ['rising barometer', 'high pressure', 'veering wind', 'no halo', 'barometer not falling', 'clear blue sky'],
+      'What is advection fog and how is it caused': ['cold air over warm water', 'warm air over warm land', 'clear skies cooling the ground at night', 'cool air over cold water'],
+    }
+    const seen = new Set<string>()
+    for (const s of SECTIONS)
+      for (const item of s.bank.items) {
+        if (typeof item === 'function' || item.kind !== 'fill' || !item.keywords) continue
+        const start = Object.keys(wrong).find(k => item.prompt.startsWith(k))
+        expect(start, `${s.id}: “${item.prompt}” has no adversarial answers`).toBeDefined()
+        seen.add(start!)
+        for (const t of wrong[start!]) expect(gradeFill(item, t), `${s.id}: “${item.prompt}” must reject “${t}”`).toBe(false)
+      }
+    expect(seen.size).toBe(Object.keys(wrong).length)
   })
   it('keyword rules in isolation', () => {
     expect(gradeKeywords([['alarm|alert'], ['rais|sound', 'siren']], 'Sound the siren')).toBe(true)

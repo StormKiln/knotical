@@ -186,7 +186,7 @@ export function SquallScene({ step, rig, heel, phase = 0, still = false, label }
       </text>
 
       {/* AM radio static */}
-      <g transform="translate(18 260)" opacity={s.static ? 1 : 0.35} aria-hidden="true">
+      <g transform="translate(18 260)" opacity={s.static ? 1 : 0.7} aria-hidden="true">
         <rect width="58" height="34" rx="6" fill="#f7fafb" stroke={INK} strokeWidth="1.5" />
         <circle cx="16" cy="17" r="9" fill="none" stroke={INK} strokeWidth="1.5" />
         <text x="40" y="22" textAnchor="middle" fontSize="11" fontFamily="IBM Plex Sans Condensed" fontWeight="600" fill={INK}>

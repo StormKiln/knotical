@@ -106,10 +106,10 @@ function ChartBase() {
             {n}
           </text>
         ))}
-        <text x="300" y="66" fontSize="12" fill="#7a6430" fontFamily="IBM Plex Sans Condensed" letterSpacing="1">
+        <text x="300" y="66" fontSize="12" fill="#6a5628" fontFamily="IBM Plex Sans Condensed" letterSpacing="1">
           NORTH SHORE
         </text>
-        <text x="258" y="182" fontSize="10" fill="#7a6430" textAnchor="middle" fontFamily="IBM Plex Sans Condensed">
+        <text x="258" y="182" fontSize="10" fill="#6a5628" textAnchor="middle" fontFamily="IBM Plex Sans Condensed">
           Île Ronde
         </text>
         {/* compass rose */}

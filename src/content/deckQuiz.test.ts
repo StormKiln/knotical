@@ -37,7 +37,7 @@ describe('Section I Part A deck quiz (#103)', () => {
 
 describe('typed recall items accept the usual spellings (#103, #121)', () => {
   const cases: [string, string, string[]][] = [
-    ['parts', 'Name the part: the low rail', ['toe rail', 'Toerail', 'toe-rail']],
+    ['parts', 'Name the part: the low raised edge', ['toe rail', 'Toerail', 'toe-rail']],
     ['parts', 'Name the part: a storage locker under the cockpit seats', ['Lazarette', 'lazaret', 'lazarettes']],
     ['parts', 'Name the part: the deck at the front', ['foredeck', 'fore deck']],
     ['parts', 'Name the part: the sealable door', ['hatch', 'companionway hatch']],
@@ -857,7 +857,7 @@ describe('Section VII Part C: special buoys, junction daybeacons and the slide 2
         const b = q.visual.buoy
         if (q.prompt.startsWith('What should you do')) {
           action++
-          expect(q.options[q.answer]).toBe(BUOYS[b].pass)
+          expect(q.options[q.answer]).toBe(BUOYS[b].pass.replace(/\.$/, ''))
           expect(new Set(q.options).size).toBe(q.options.length)
         }
         if (q.prompt.includes('You want the preferred channel')) {

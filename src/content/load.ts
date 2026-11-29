@@ -53,52 +53,85 @@ export const loadedSections = (): Section[] => SECTION_META.map(m => loaded.get(
 /** A loaded section by id, or undefined if it is not loaded (or does not exist). */
 export const loadedSection = (id: string): Section | undefined => loaded.get(id)
 
-const pending = new Map<string, Promise<Section | undefined>>()
+/**
+ * A promise that also records its outcome on itself (`status`/`value`, the fields React reads from a thenable), so
+ * `use()` on it returns at once when it has already settled instead of suspending again.
+ */
+type Tracked<T> = Promise<T>
+type Outcome = { status: 'pending' | 'fulfilled' | 'rejected'; value?: unknown; reason?: unknown }
+const outcome = (p: Promise<unknown>) => p as unknown as Outcome
+function track<T>(p: Promise<T>): Tracked<T> {
+  outcome(p).status = 'pending'
+  p.then(
+    v => Object.assign(outcome(p), { status: 'fulfilled', value: v }),
+    e => Object.assign(outcome(p), { status: 'rejected', reason: e }),
+  )
+  return p
+}
+function settled<T>(v: T): Tracked<T> {
+  const p = Promise.resolve(v)
+  Object.assign(outcome(p), { status: 'fulfilled', value: v })
+  return p
+}
 
-/** Load one section's content; undefined for an unknown id. The same promise is returned until it settles. */
-export function loadSection(id: string): Promise<Section | undefined> {
+const pending = new Map<string, Tracked<Section | undefined>>()
+
+/** Load one section's content; undefined for an unknown id. The same promise is returned for every call. */
+export function loadSection(id: string): Tracked<Section | undefined> {
   let p = pending.get(id)
   if (!p) {
     const file = FILE_OF[id]
-    p = file
-      ? FILES[file]().then(
-          m => {
-            const s = m[id] as Section | undefined
-            if (s) registerSection(s)
-            return s
-          },
-          err => {
-            pending.delete(id) // let a later visit retry (offline, then back online)
-            throw err
-          },
+    const ready = loaded.get(id)
+    p = ready || !file
+      ? settled(ready) // already registered (imported up front), or no such section
+      : track(
+          FILES[file]().then(
+            m => {
+              const s = m[id] as Section | undefined
+              if (s) registerSection(s)
+              return s
+            },
+            err => {
+              pending.delete(id) // let a later visit retry (offline, then back online)
+              throw err
+            },
+          ),
         )
-      : Promise.resolve(undefined)
     pending.set(id, p)
   }
   return p
 }
 
-let every: Promise<Section[]> | undefined
-/** Load every section, in course order. */
-export function loadSections(): Promise<Section[]> {
-  every ??= Promise.all(SECTION_META.map(m => loadSection(m.id))).then(
-    all => all.filter((s): s is Section => !!s),
-    err => {
-      every = undefined
-      throw err
-    },
-  )
+let every: Tracked<Section[]> | undefined
+/** Load every section, in course order. The same promise is returned for every call. */
+export function loadSections(): Tracked<Section[]> {
+  if (!every) {
+    const all = loadedSections()
+    every =
+      all.length === SECTION_META.length
+        ? settled(all)
+        : track(
+            Promise.all(SECTION_META.map(m => loadSection(m.id))).then(
+              xs => xs.filter((s): s is Section => !!s),
+              err => {
+                every = undefined
+                throw err
+              },
+            ),
+          )
+  }
   return every
 }
 
-/** A section's content, suspending the component until it has loaded; undefined for an unknown id. */
-export const useSection = (id: string): Section | undefined => (loaded.has(id) ? loaded.get(id) : use(loadSection(id)))
+/**
+ * A section's content, suspending the component until it has loaded; undefined for an unknown id. `use()` is
+ * always called, on the one cached promise per section, so a render that suspended and the render that resumes
+ * call the same hooks (React requires that; skipping `use()` once the data is in breaks the retry).
+ */
+export const useSection = (id: string): Section | undefined => use(loadSection(id))
 
-/** Every section, suspending until all are loaded. */
-export const useSections = (): Section[] => {
-  const all = loadedSections()
-  return all.length === SECTION_META.length ? all : use(loadSections())
-}
+/** Every section, suspending until all are loaded (same rule: always `use()`, on one cached promise). */
+export const useSections = (): Section[] => use(loadSections())
 
 let prefetching = false
 /**

@@ -13,7 +13,7 @@ const AHEAD = 'Its bearing is drawing ahead, so it should cross ahead of you'
 const AFT = 'Its bearing is drawing aft, so it should pass astern of you'
 const UNSURE = 'You can’t tell until it is closer'
 
-const SAFE = ' Even so, Rule 7(d)(ii): a changing bearing does not rule out risk with a very large vessel, a tow, or at close range, and if there is any doubt, risk is deemed to exist (Rule 7(a)).'
+const SAFE = ' Even so, Rule 7(d)(ii): a changing bearing does not rule out risk with a very large vessel, a tow, or at close range, and if there is any doubt, risk is deemed to exist (Collision Regulations, Rule 7(a)).'
 
 const watchSpec = (drift: number): WatchSpec => ({ side: coin() ? 'starboard' : 'port', start: between(36, 58), drift })
 
@@ -60,8 +60,8 @@ export const bearingActQ = (): Question => {
       right,
       wrong,
       giveWay
-        ? 'B is on your starboard bow and its bearing is steady, so there is risk of collision (Rule 7(d)(i)). Two power-driven vessels crossing: the one that has the other on her starboard side keeps out of the way (Rule 15) and takes early, substantial action (Rule 16), avoiding crossing ahead of the other. Turn to starboard and pass astern.'
-        : 'B is on your port bow and its bearing is steady, so there is risk of collision (Rule 7(d)(i)). B has you on its starboard side, so B keeps out of the way (Rule 15). You are the stand-on vessel: keep your course and speed (Rule 17(a)(i)), and watch B in case it does not act.',
+        ? 'B is on your starboard bow and its bearing is steady, so there is risk of collision (Collision Regulations, Rule 7(d)(i)). Two power-driven vessels crossing: the one that has the other on her starboard side keeps out of the way (Collision Regulations, Rule 15) and takes early, substantial action (Collision Regulations, Rule 16), avoiding crossing ahead of the other. Turn to starboard and pass astern.'
+        : 'B is on your port bow and its bearing is steady, so there is risk of collision (Collision Regulations, Rule 7(d)(i)). B has you on its starboard side, so B keeps out of the way (Collision Regulations, Rule 15). You are the stand-on vessel: keep your course and speed (Collision Regulations, Rule 17(a)(i)), and watch B in case it does not act.',
       { type: 'bearing', ...spec },
     ),
     key: 'rule7-watch-act',
@@ -86,7 +86,7 @@ const TURN_VESSELS: LightVessel[] = ['sail', 'power', 'tricolour']
 const other = (d: Dir): Dir => (d === 'port' ? 'starboard' : 'port')
 const turnWhy = (v: LightVessel, from: number, to: number) => {
   const sees = (a: number) => (a === 0 ? 'both sidelights' : a < 120 ? 'its green (starboard) side' : a > 240 ? 'its red (port) side' : 'its sternlight')
-  return `You went from seeing ${sees(from)} to ${sees(to)}. Green is visible only from the vessel’s starboard side and red only from its port side (each sidelight shows 112.5° from dead ahead, Rule 21), and both only dead ahead. ${v === 'power' ? 'The white masthead light shows only over the bow arc (225°, Rule 21(a)), so it is lit whenever you can see its bow side, and the vessel is power-driven the whole time (Rule 23). ' : v === 'tricolour' ? 'The tricolour shows the same arcs from the top of the mast (Rule 25(b)). ' : ''}Its aspect to you is growing when it turns to port and shrinking when it turns to starboard, so this vessel has turned to`
+  return `You went from seeing ${sees(from)} to ${sees(to)}. Green is visible only from the vessel’s starboard side and red only from its port side (each sidelight shows 112.5° from dead ahead, Rule 21), and both only dead ahead. ${v === 'power' ? 'The white masthead light shows only over the bow arc (225°, Rule 21(a)), so it is lit whenever you can see its bow side, and the vessel is power-driven the whole time (Collision Regulations, Rule 23). ' : v === 'tricolour' ? 'The tricolour shows the same arcs from the top of the mast (Collision Regulations, Rule 25(b)). ' : ''}Its aspect to you is growing when it turns to port and shrinking when it turns to starboard, so this vessel has turned to`
 }
 
 /** "Watch the lights for a few seconds. What did the vessel do?": the aspect changes smoothly and the visible lamps change with it. */
@@ -117,12 +117,12 @@ interface Switch {
   rule: string
 }
 export const SWITCHES: Switch[] = [
-  { from: 'sail', to: 'power', group: 'engine on', did: 'It started its engine: it is now a power-driven vessel', rule: 'A sailing vessel shows only sidelights and a sternlight (Rule 25); once the engine is in use it is a power-driven vessel (Rule 3(c)) and shows the masthead light as well (Rule 23).' },
-  { from: 'tricolour', to: 'power', group: 'engine on', did: 'It started its engine: it is now a power-driven vessel', rule: 'The tricolour is for sailing only (Rule 25(b)); once the engine is in use the vessel is power-driven and shows the Rule 23 lights: masthead light, sidelights and sternlight.' },
-  { from: 'redgreen', to: 'power', group: 'engine on', did: 'It started its engine: it is now a power-driven vessel', rule: 'Red over green says “I am sailing” (Rule 25(c)); once the engine is in use the vessel is power-driven (Rule 3(c)) and shows the masthead light (Rule 23).' },
-  { from: 'power', to: 'sail', group: 'engine off', did: 'It stopped its engine and is now under sail alone', rule: 'With the engine no longer in use it is a sailing vessel (Rule 3(c)), which shows no masthead light (Rule 25).' },
-  { from: 'power', to: 'anchor', group: 'anchored', did: 'It stopped and anchored', rule: 'A vessel at anchor shows an all-round white light where it can best be seen (Rule 30), instead of its running lights.' },
-  { from: 'sail', to: 'tricolour', group: 'rearranged', did: 'It switched its sailing lights to the masthead tricolour', rule: 'A sailing vessel under 20 m may combine its sidelights and sternlight in one tricolour at the masthead (Rule 25(b)): a different arrangement of the same arcs, not a change from sail to power.' },
+  { from: 'sail', to: 'power', group: 'engine on', did: 'It started its engine: it is now a power-driven vessel', rule: 'A sailing vessel shows only sidelights and a sternlight (Collision Regulations, Rule 25); once the engine is in use it is a power-driven vessel (Collision Regulations, Rule 3(c)) and shows the masthead light as well (Collision Regulations, Rule 23).' },
+  { from: 'tricolour', to: 'power', group: 'engine on', did: 'It started its engine: it is now a power-driven vessel', rule: 'The tricolour is for sailing only (Collision Regulations, Rule 25(b)); once the engine is in use the vessel is power-driven and shows the Rule 23 lights: masthead light, sidelights and sternlight.' },
+  { from: 'redgreen', to: 'power', group: 'engine on', did: 'It started its engine: it is now a power-driven vessel', rule: 'Red over green says “I am sailing” (Collision Regulations, Rule 25(c)); once the engine is in use the vessel is power-driven (Collision Regulations, Rule 3(c)) and shows the masthead light (Collision Regulations, Rule 23).' },
+  { from: 'power', to: 'sail', group: 'engine off', did: 'It stopped its engine and is now under sail alone', rule: 'With the engine no longer in use it is a sailing vessel (Collision Regulations, Rule 3(c)), which shows no masthead light (Collision Regulations, Rule 25).' },
+  { from: 'power', to: 'anchor', group: 'anchored', did: 'It stopped and anchored', rule: 'A vessel at anchor shows an all-round white light where it can best be seen (Collision Regulations, Rule 30), instead of its running lights.' },
+  { from: 'sail', to: 'tricolour', group: 'rearranged', did: 'It switched its sailing lights to the masthead tricolour', rule: 'A sailing vessel under 20 m may combine its sidelights and sternlight in one tricolour at the masthead (Collision Regulations, Rule 25(b)): a different arrangement of the same arcs, not a change from sail to power.' },
 ]
 
 /** What an observer at `aspect` sees of a vessel, as a map from lamp key to its name. */

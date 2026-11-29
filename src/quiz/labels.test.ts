@@ -205,11 +205,13 @@ describe('label questions in the course', () => {
     for (const { s, item } of labelItems) expect(buildLessonCheck(s.bank, resolve(item).lesson!, 10).some(q => q.kind === 'label')).toBe(false)
   })
   const banks = SECTIONS.map(s => s.bank)
-  it.each([40, 60])('a %i-question exam has exactly one, worth several marks', n => {
+  it.each([40, 60])('a %i-question exam has exactly one, worth a mark a pin', { timeout: 60_000 }, n => {
     for (let i = 0; i < 6; i++) {
       const labels = buildExam(banks, n).filter((q): q is Label => q.kind === 'label')
       expect(labels).toHaveLength(1)
-      expect(labels[0].marks).toBe(EXAM_LABEL_MARKS)
+      // a mark a pin, and at least EXAM_LABEL_MARKS pins unless the diagram has fewer (lights has 4)
+      expect(labels[0].marks).toBe(labels[0].pins.length)
+      expect(labels[0].pins.length).toBeGreaterThanOrEqual(Math.min(EXAM_LABEL_MARKS, 4))
     }
   })
   it.each([20, 25, 33])('a %i-question exam has none', n => {

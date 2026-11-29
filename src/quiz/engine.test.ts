@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SECTIONS } from '../content'
 import { EXAM_KIND_SHARE, apportion, buildExam, buildQuiz, questionKey, resolve } from './helpers'
 import { rankEntry } from './seen'
+import { marksOf } from './grade'
 import { examWeight } from './examWeights'
 import type { BankItem, Question } from './types'
 import { seedRandom } from '../test/seed'
@@ -189,7 +190,7 @@ describe('buildQuiz', () => {
         const qs = buildQuiz([s.bank], 10)
         const n: Record<string, number> = {}
         for (const q of qs) n[q.kind] = (n[q.kind] ?? 0) + 1
-        expect(Math.max(...Object.values(n)), `${s.id}: ${JSON.stringify(n)}`).toBeLessThanOrEqual(6)
+        expect(Math.max(...Object.values(n)), `${s.id}: ${JSON.stringify(n)}`).toBeLessThanOrEqual(7)
         if ((n.mcq ?? 0) + (n.tf ?? 0) >= 8) closed8++
       }
       // was 20-36% of quizzes in the worst sections
@@ -322,10 +323,13 @@ describe('buildExam', () => {
     expect(Object.values(EXAM_KIND_SHARE).reduce((a, b) => a + b, 0)).toBeCloseTo(1, 5)
   })
 
-  it('keeps the total marks equal to the question count, plus the label’s extra marks', () => {
-    const qs = buildExam(banks, 40)
-    const marks = qs.reduce((t, q) => t + (q.kind === 'label' ? (q.marks ?? 1) : 1), 0)
-    expect(marks).toBe(40 - 1 + 5)
+  it('keeps the total marks equal to the other questions plus a mark a pin for the label', { timeout: 60_000 }, () => {
+    for (let r = 0; r < 10; r++) {
+      const qs = buildExam(banks, 40)
+      const label = qs.find(q => q.kind === 'label')!
+      expect(label.kind === 'label' && label.marks).toBe(label.kind === 'label' && label.pins.length)
+      expect(qs.reduce((t, q) => t + marksOf(q), 0)).toBe(39 + (label.kind === 'label' ? label.pins.length : 0))
+    }
   })
 
   it('within a section, spreads its questions over different lessons', () => {

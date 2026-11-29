@@ -363,15 +363,21 @@ function badness(q: Question, bank: Bank, t: Tally, opts: DrawOpts): number {
  * Next question from `pool` (best candidates at the end): the best of the last few by `badness`, skipping any whose key
  * is in `seen`. A template already at its cap is deferred, not dropped: it is drawn only when nothing else is left.
  */
-function drawBest(pool: BankItem[], bank: Bank, seen: Set<string>, t: Tally, opts: DrawOpts): Question | undefined {
-  const cands: { item: BankItem; q: Question; key: string; score: number }[] = []
+/** A bank item in a draw's pool with its question once generated, so each item is generated at most once per draw. */
+interface PoolEntry {
+  item: BankItem
+  q?: Question
+}
+
+function drawBest(pool: PoolEntry[], bank: Bank, seen: Set<string>, t: Tally, opts: DrawOpts): Question | undefined {
+  const cands: { e: PoolEntry; q: Question; key: string; score: number }[] = []
   const take = (count: number) => {
     while (pool.length && count > 0) {
-      const item = pool.pop()!
-      const q = resolve(item)
+      const e = pool.pop()!
+      const q = (e.q ??= resolve(e.item))
       const key = questionKey(q)
       if (seen.has(key)) continue
-      cands.push({ item, q, key, score: badness(q, bank, t, opts) })
+      cands.push({ e, q, key, score: badness(q, bank, t, opts) })
       count--
     }
   }
@@ -385,20 +391,23 @@ function drawBest(pool: BankItem[], bank: Bank, seen: Set<string>, t: Tally, opt
   })
   const [chosen] = cands.splice(best, 1)
   // the others go back, best-ranked last, to be weighed again next time
-  for (const c of cands.reverse()) pool.push(c.item)
+  for (const c of cands.reverse()) pool.push(c.e)
   seen.add(chosen.key)
   const fam = familyOf(chosen.q)
   if (fam) t.families.set(fam, (t.families.get(fam) ?? 0) + 1)
   t.kinds.set(chosen.q.kind, (t.kinds.get(chosen.q.kind) ?? 0) + 1)
   t.n++
-  return { ...chosen.q, source: bank, origin: chosen.item }
+  return { ...chosen.q, source: bank, origin: chosen.e.item }
 }
 
 /** A lesson's items, shuffled; with a `rank`, best-to-ask-first at the END (it is popped from there). */
-function orderPool(items: BankItem[], bank: Bank, rank?: DrawOpts['rank']): BankItem[] {
-  if (!rank) return shuffle(items)
-  const keyed = items.map(item => ({ item, k: rank({ ...resolve(item), source: bank }, bank) + Math.random() * 0.001 }))
-  return keyed.sort((a, b) => b.k - a.k).map(x => x.item)
+function orderPool(items: BankItem[], bank: Bank, rank?: DrawOpts['rank']): PoolEntry[] {
+  if (!rank) return shuffle(items).map(item => ({ item }))
+  const keyed = items.map(item => {
+    const q = resolve(item)
+    return { item, q, k: rank({ ...q, source: bank }, bank) + Math.random() * 0.001 }
+  })
+  return keyed.sort((a, b) => b.k - a.k).map(({ item, q }) => ({ item, q }))
 }
 
 /**
@@ -581,17 +590,22 @@ export function buildExam(banks: Bank[], n: number, weights?: number[]): Questio
   const quota = apportion(weights ?? groups.map(g => g.length), n)
   const seen = new Set<string>()
   const tally = newTally()
-  const opts: DrawOpts = { kindShare: EXAM_KIND_SHARE, window: 12 }
+  const opts: DrawOpts = { kindShare: EXAM_KIND_SHARE, window: 6 }
   // banks take turns in a random order, so no section gets first pick of the rarer kinds
   const qs = shuffle(groups.map((g, i) => ({ g, i }))).flatMap(({ g, i }) => drawRoundRobin(g, quota[i], seen, tally, opts))
   // a bank that ran short (too few distinct items) is topped up from the rest, still lesson by lesson
   if (qs.length < n) qs.push(...drawRoundRobin(groups.flat(), n - qs.length, seen, tally, opts))
   if (n >= EXAM_LABEL_MIN) {
+    // a diagram that can ask EXAM_LABEL_MARKS pins does, so the marks are never few: re-draw a thin subset
     const chosen = pickExamLabel(banks)
-    const label = chosen && drawDistinct([chosen.item], chosen.bank, new Set(qs.map(questionKey)))
-    if (label && label.kind === 'label') {
+    let label = chosen && drawDistinct([chosen.item], chosen.bank, new Set(qs.map(questionKey)))
+    for (let i = 0; i < 12 && chosen && label?.kind === 'label' && label.pins.length < EXAM_LABEL_MARKS; i++) {
+      const again = drawDistinct([chosen.item], chosen.bank, new Set(qs.map(questionKey)))
+      if (again?.kind === 'label' && again.pins.length > label.pins.length) label = again
+    }
+    if (chosen && label && label.kind === 'label') {
       const from = qs.flatMap((q, i) => (q.source === chosen.bank ? [i] : []))
-      const marked = { ...label, marks: EXAM_LABEL_MARKS }
+      const marked = { ...label, marks: label.pins.length } // a mark a pin, so "3.3 of 5" cannot happen
       if (from.length) qs[pick(from)] = marked
       else qs.push(marked) // only when its own bank gave nothing, which a full-size exam never does
     }

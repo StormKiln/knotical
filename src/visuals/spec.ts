@@ -46,6 +46,7 @@ export type ChartSym =
   | 'wreck'
   | 'dangerwreck'
   | 'light'
+  | 'islet'
 
 export interface RowBoat {
   x: number
@@ -96,6 +97,8 @@ export type VisualSpec =
   | SafetyVisual
   /** dividers laid on a chart's latitude scale, points at minutes `from` and `to` past 45° N */
   | { type: 'latscale'; from: number; to: number }
+  /** a chart compass rose, inner (magnetic) ring turned by `variation` degrees (west negative) (#236) */
+  | { type: 'compassrose'; variation: number }
   /** a slice through the jib luff showing which telltale is streaming */
   | { type: 'telltales'; state: 'both' | 'windward' | 'leeward' }
   /** a boat with an arrow turning it towards (heading up) or away from (bearing away) the wind */

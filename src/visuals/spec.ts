@@ -91,6 +91,8 @@ export type VisualSpec =
   | { type: 'pos'; heading: number; labels?: boolean }
   /** one still frame (index into FRAMES) of the tack or gybe animation (#387) */
   | { type: 'tackgybe'; mode: 'tack' | 'gybe'; frame: number }
+  /** one frame of the anchoring side view: setting the anchor (STEPS) or weighing it (WEIGH) (#387) */
+  | { type: 'anchorseq'; phase: 'set' | 'weigh'; frame: number }
   /** `avoid` is the case's kind and answer, so the quiz can play the avoiding action once the question is answered (#379) */
   | { type: 'row'; scenario: RowScenario; avoid?: { kind: RowKind; answer: 'A' | 'B' | 'both' } }
   | { type: 'fleet'; scenario: FleetScenario; focus?: string }
@@ -98,7 +100,9 @@ export type VisualSpec =
   /** a light character as a Chart 1 period bar with a blinking lamp, e.g. `Oc(2) R 8s` (lightRhythm.ts, #234); `watch` is the lamp alone with a stopwatch, the bar slides in once answered, `lampOnly` just the lamp (#383) */
   | { type: 'lightchar'; char: string; lampOnly?: boolean; watch?: boolean }
   /** a sound signal with a Play button (never autoplays); `listen` hides the pattern until answered, `after` shows the signal only once answered (#382) */
-  | { type: 'horn'; pattern: HornPattern; mode?: 'listen' | 'after' }
+  | { type: 'horn'; pattern: HornPattern; mode?: 'listen' | 'after' | 'options' }
+  /** several signals to hear, one Play button each (#382) */
+  | { type: 'hornset'; patterns: HornPattern[] }
   | { type: 'flag'; flag: 'diver' | 'alpha' }
   /** the icon of one required safety item (PFD, heaving line, flares ...), from the safety-kit figure */
   | { type: 'kit'; id: KitId }

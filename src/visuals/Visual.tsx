@@ -25,13 +25,14 @@ import { CloudPicture } from './CloudAtlas'
 import { SquallScene } from './SquallScene'
 import { LightCharBar } from './LightCharBar'
 import { LampOnly, LampWatch } from './LampWatch'
-import { HornFigure } from './HornButton'
+import { HornFigure, HornSet } from './HornButton'
 import { SQUALL_STAGES, squallMoment } from './squall'
 import { RangeView } from './RangeView'
 import { AnchorPicture } from './AnchorTypes'
 import { AnchorageChart } from './AnchorageChart'
 import { depthAt, spotById, swingRadius } from './anchorage'
 import { TackGybeFrame } from './TackGybeFrame'
+import { AnchorSeqFrame } from './AnchorFrameView'
 import { avoidingAction } from './avoid'
 import { useTween } from '../lib/useTween'
 import { useReducedMotion } from '../lib/motion'
@@ -175,6 +176,8 @@ function Asked({ spec }: { spec: VisualSpec }) {
       return <PosView heading={spec.heading} />
     case 'tackgybe':
       return <TackGybeFrame mode={spec.mode} frame={spec.frame} />
+    case 'anchorseq':
+      return <AnchorSeqFrame phase={spec.phase} frame={spec.frame} />
     case 'row':
       return <RowView scenario={spec.scenario} />
     case 'fleet':
@@ -187,6 +190,8 @@ function Asked({ spec }: { spec: VisualSpec }) {
       return <LightCharBar char={spec.char} neutral className="light-rhythm-quiz" />
     case 'horn':
       return <HornFigure pattern={spec.pattern} mode={spec.mode} />
+    case 'hornset':
+      return <HornSet patterns={spec.patterns} />
     case 'flag':
       return <Flag flag={spec.flag} size={170} />
     case 'kit':

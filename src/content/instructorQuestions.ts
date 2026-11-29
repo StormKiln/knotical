@@ -1072,6 +1072,17 @@ export const INSTRUCTOR_QUESTIONS: readonly InstructorQuestion[] = [
     lessons: ['charts:chart'],
   },
   {
+    id: 'vii-speed-distance-time-compass-course',
+    section: 'VII',
+    source: 'Section VII slides and the course handout',
+    course: 'The slides teach chart scale, soundings, symbols, the compass rose with its true and magnetic rings, and the deviation card. They do not work through speed, distance and time, or converting a true course to a compass course with variation and deviation.',
+    rule: 'The Sail Canada Basic Cruising standard is the reference for what a student must be able to do; this material does not say whether those calculations are examined at this level.',
+    app: 'The quiz has no speed, distance and time or compass-course calculation items, since nothing in the lessons teaches them.',
+    question: 'Are speed, distance and time, or converting a true course to a compass course (variation and deviation), examinable in the written exam? If so, which method and which worked examples should students use?',
+    category: 'unclear',
+    lessons: ['charts:chart'],
+  },
+  {
     id: 'vii-a-rock-2m',
     section: 'VII',
     source: 'Section VII Part A slides',

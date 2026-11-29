@@ -52,13 +52,13 @@ export function clampSet(q: Pick<SetQ, 'figure' | 'scene' | 'target'>, v: number
 const side = (tack: string) => (tack === 'port' ? 'port' : 'starboard')
 
 /** Geometry of a heading, in words, without naming the point of sail: "wind 130 degrees off the bow, on the starboard side". */
-export function windAngleText(heading: number, wind = 0): string {
+export function windAngleText(heading: number, wind = 0, showSide = true): string {
   const h = norm(heading - wind)
   const a = Math.round(twa(h))
   const t = tackOf(h)
   if (a === 0) return 'wind dead ahead'
   if (a === 180) return 'wind dead astern'
-  return `wind ${a} degrees off the bow, on the ${side(t)} side`
+  return `wind ${a} degrees off the bow${showSide ? `, on the ${side(t)} side` : ''}`
 }
 
 /** What the student set, in words, for the verdict and the results ("Broad reach, starboard tack (wind 95° off the bow)"). */
@@ -95,11 +95,11 @@ export function describeSet(q: SetQ, v: number): string {
 }
 
 /** The spoken value of the control: geometry only, never the answer's name (a point of sail, a good trim). */
-export function setValueText(q: SetQ, v: number): string {
+export function setValueText(q: SetQ, v: number, answered = false): string {
   const s = q.scene ?? {}
   switch (q.figure) {
     case 'pos':
-      return `${windAngleText(v, s.wind)}; heading ${Math.round(v)} degrees`
+      return `${windAngleText(v, s.wind, !s.hideSide || answered)}; heading ${Math.round(v)} degrees`
     case 'wind':
       return `wind arrow set to blow from ${Math.round(v)} degrees, ${COMPASS_WORD[compass(v)]}`
     case 'trim':
@@ -137,14 +137,14 @@ export function bandText(q: SetQ): string {
 }
 
 /** The line under the figure while the student works: what the control stands at, without naming the answer. */
-export function readoutText(q: SetQ, v: number): string {
+export function readoutText(q: SetQ, v: number, answered = false): string {
   const s = q.scene ?? {}
   switch (q.figure) {
     case 'pos': {
       const h = norm(v - (s.wind ?? 0))
       const a = Math.round(twa(h))
       const t = tackOf(h)
-      return a === 0 ? 'Wind dead ahead' : a === 180 ? 'Wind dead astern' : `Wind ${a}° off the bow, on the ${side(t)} side`
+      return a === 0 ? 'Wind dead ahead' : a === 180 ? 'Wind dead astern' : `Wind ${a}° off the bow${s.hideSide && !answered ? '' : `, on the ${side(t)} side`}`
     }
     case 'wind':
       return `Arrow starts at ${Math.round(norm(v))}°`

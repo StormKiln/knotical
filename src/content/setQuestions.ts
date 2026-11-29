@@ -101,6 +101,7 @@ const setTackQ = (): Question => {
     target: { min, max, side: to },
     answer: `${name(p)}, ${tackWord(to)} (the wind over the ${to} side, about ${approx(p)} off the bow)`,
     explain: `The tack is the side the wind comes over. To change from ${tackWord(from)} to ${tackWord(to)} the boat turns ${through}, so the wind ends up over the ${to} side at about the same angle (${bandOfPoint(p).range}).`,
+    scene: { hideSide: true },
     key: 'set-tack',
   })
 }

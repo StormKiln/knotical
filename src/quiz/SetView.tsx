@@ -74,7 +74,7 @@ export function SetView({ q, locked, reveal, onAnswer }: Props) {
       <div className="q-visual set-figure">
         {q.figure === 'pos' || q.figure === 'wind' ? <Dial {...fig} /> : q.figure === 'trim' ? <TrimFigure {...fig} /> : q.figure === 'tide' ? <TideFigure {...fig} /> : <ScopeFigure {...fig} />}
       </div>
-      <p className="set-readout">{readoutText(q, revealed ? value : shown)}</p>
+      <p className="set-readout">{readoutText(q, revealed ? value : shown, revealed)}</p>
       {!circular && (
         <div className="set-track" style={revealed ? ({ '--from': pct(lo), '--to': pct(hi) } as React.CSSProperties) : undefined} data-band={revealed || undefined}>
           <input
@@ -88,7 +88,7 @@ export function SetView({ q, locked, reveal, onAnswer }: Props) {
             onChange={e => set(c.invert ? c.invert - +e.target.value : +e.target.value)}
             onKeyDown={onKey}
             aria-label={{ trim: 'Jib sheet', steer: 'Boat course', tide: 'Time of day', scope: 'Rode paid out' }[q.figure === 'trim' && q.scene?.steer ? 'steer' : (q.figure as 'trim' | 'tide' | 'scope')]}
-            aria-valuetext={`${readoutText(q, value)}`}
+            aria-valuetext={readoutText(q, value, revealed)}
           />
           {c.invert && (
             <span className="up-scale" aria-hidden>

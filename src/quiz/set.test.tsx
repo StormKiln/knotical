@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { SetView } from './SetView'
 import { answerText, gradeSet, setCentre, setMiss } from './grade'
-import { bandText, describeSet, minutesText, setControl, setValueText } from './set'
+import { bandText, describeSet, minutesText, readoutText, setControl, setValueText } from './set'
 import { buildExam, resolve } from './helpers'
 import { SECTIONS } from '../content'
 import { problems } from '../test/validate'
@@ -235,5 +235,15 @@ describe('words for the answer', () => {
 describe('the mock exam', () => {
   it('leaves set-the-figure questions out, like tap-the-part ones: the paper has none', () => {
     for (let i = 0; i < 6; i++) expect(buildExam(SECTIONS.map(s => s.bank), 60).some(q => q.kind === 'set')).toBe(false)
+  })
+})
+
+describe('tack questions do not give the side away', () => {
+  const q: SetQ = { kind: 'set', prompt: 'p', figure: 'pos', start: 300, target: { min: 100, max: 160 }, answer: 'x', scene: { hideSide: true } }
+  it('leaves the side out of the spoken value and the readout until answered', () => {
+    expect(setValueText(q, 300)).not.toMatch(/side/)
+    expect(readoutText(q, 300)).not.toMatch(/side/)
+    expect(readoutText(q, 300, true)).toMatch(/starboard side/)
+    expect(setValueText({ ...q, scene: {} }, 300)).toMatch(/starboard side/)
   })
 })

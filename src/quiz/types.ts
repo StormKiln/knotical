@@ -123,6 +123,8 @@ export interface SetScene {
   sheet?: number
   /** trim: the control steers the boat (value = angle off the wind) instead of trimming the sheet (value = sheet angle) */
   steer?: boolean
+  /** pos: leave the side the wind is on out of the readout and the spoken value until answered, because the side is what is asked (a change-of-tack question) */
+  hideSide?: boolean
   /** tide and scope: charted depth at the spot, in feet */
   charted?: number
   /** scope: bow height above the water and the tide's rise, in feet, and the ratio the answer is worked from */

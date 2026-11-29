@@ -59,7 +59,7 @@ export function Dial({ q, value, mine, revealed, locked, onChange, onKey }: Figu
       aria-valuemin={0}
       aria-valuemax={359}
       aria-valuenow={Math.round(norm(value))}
-      aria-valuetext={setValueText(q, norm(value))}
+      aria-valuetext={setValueText(q, norm(value), revealed)}
       aria-disabled={locked}
       tabIndex={0}
       onKeyDown={onKey}

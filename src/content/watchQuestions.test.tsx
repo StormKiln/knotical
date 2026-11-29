@@ -2,7 +2,7 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { act, cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { bearingActQ, bearingWatchQ, nightSwitchQ, nightTurnQ } from './watchQuestions'
+import { SWITCHES, bearingActQ, bearingWatchQ, nightSwitchQ, nightTurnQ, switchAskable, switchWhy, visibleChange } from './watchQuestions'
 import { problems } from '../test/validate'
 import { resolve } from '../quiz/helpers'
 import type { MCQ, Question } from '../quiz/types'
@@ -144,6 +144,42 @@ describe('night watch', () => {
     expect(l).toContain('Before: green sidelight.')
     expect(l).toContain('After: green sidelight and white masthead light.')
     expect(l).not.toMatch(/engine|turn|power/i)
+  })
+})
+
+describe('night switch: what is seen identifies the key', () => {
+  it('at every aspect, an askable change looks different from every other switch, and shows its cue', () => {
+    let askable = 0
+    for (let a = 0; a < 360; a++) {
+      for (const s of SWITCHES) {
+        if (!switchAskable(s, a)) continue
+        askable++
+        const k = visibleChange(s, a).key
+        for (const o of SWITCHES) if (o !== s) expect(visibleChange(o, a).key, `${s.did} vs ${o.did} at ${a}`).not.toBe(k)
+        if (s.group.startsWith('engine')) expect([...visibleChange(s, a).gone, ...visibleChange(s, a).came].some(([id]) => id.startsWith('masthead@'))).toBe(true)
+      }
+    }
+    expect(askable).toBeGreaterThan(300)
+  })
+  it('from astern an engine start is not asked (the masthead light cannot be seen), and a move up the mast is explained as one', () => {
+    for (const s of SWITCHES) if (s.group.startsWith('engine')) expect(switchAskable(s, 180), s.did).toBe(false)
+    expect(switchWhy(SWITCHES.find(x => x.to === 'anchor')!, 180)).toBe('From where you are, the white sternlight went out and the all-round white light came on. ' + SWITCHES.find(x => x.to === 'anchor')!.rule)
+  })
+  it('every draw is askable at its own aspect, and its explanation names only lamps that were seen to change', () => {
+    for (const q of draws(nightSwitchQ, 400)) {
+      const v = q.visual as Extract<NonNullable<MCQ['visual']>, { type: 'nightwatch' }>
+      const s = SWITCHES.find(x => x.from === v.vessel && x.to === v.to.vessel)!
+      expect(switchAskable(s, v.aspect), `${s.did} at ${v.aspect}`).toBe(true)
+      expect(q.options[q.answer]).toBe(s.did)
+      expect(q.explain).toBe(switchWhy(s, v.aspect))
+      const c = visibleChange(s, v.aspect)
+      for (const [, name] of [...c.gone, ...c.came]) expect(q.explain).toContain(name)
+    }
+  })
+  it('does not claim red went out when red was never in view', () => {
+    const s = SWITCHES.find(x => x.to === 'anchor')!
+    expect(switchWhy(s, 60)).not.toMatch(/red/)
+    expect(switchWhy(s, 60)).toMatch(/green sidelight/)
   })
 })
 

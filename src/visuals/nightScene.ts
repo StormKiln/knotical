@@ -26,9 +26,12 @@ const NAME: Record<Lamp['id'], string> = {
 }
 const MAST_NAME: Partial<Record<Lamp['id'], string>> = { red: 'red light at the masthead', green: 'green light at the masthead', stern: 'white light at the masthead' }
 
+/** One lamp in words, for a vessel (a tricolour's red is a light at the masthead, not a sidelight). */
+export const lampName = (vessel: LightVessel, l: Lamp) => (vessel === 'tricolour' ? MAST_NAME[l.id] : undefined) ?? NAME[l.id]
+
 /** The lamps visible from `aspect`, in words: "red sidelight and green sidelight". */
 export function lampWords(vessel: LightVessel, aspect: number): string {
-  const names = seenFrom(vessel, aspect).map(l => (vessel === 'tricolour' ? MAST_NAME[l.id] : undefined) ?? NAME[l.id])
+  const names = seenFrom(vessel, aspect).map(l => lampName(vessel, l))
   if (names.length === 0) return 'no lights'
   return names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
 }

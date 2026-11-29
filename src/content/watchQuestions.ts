@@ -2,7 +2,8 @@ import type { Question } from '../quiz/types'
 import { mc } from '../quiz/helpers'
 import { between, coin, pick } from '../lib/random'
 import type { LightVessel } from '../visuals/spec'
-import { changes } from '../visuals/nightScene'
+import { seenFrom } from '../visuals/NavLights'
+import { changes, lampName } from '../visuals/nightScene'
 import { bearingTrend, type WatchSpec } from '../visuals/bearingScene'
 
 /* ---------- Rule 7 by eye (#386) ---------- */
@@ -85,7 +86,7 @@ const TURN_VESSELS: LightVessel[] = ['sail', 'power', 'tricolour']
 const other = (d: Dir): Dir => (d === 'port' ? 'starboard' : 'port')
 const turnWhy = (v: LightVessel, from: number, to: number) => {
   const sees = (a: number) => (a === 0 ? 'both sidelights' : a < 120 ? 'its green (starboard) side' : a > 240 ? 'its red (port) side' : 'its sternlight')
-  return `You went from seeing ${sees(from)} to ${sees(to)}. Green is visible only from the vessel’s starboard side and red only from its port side (each sidelight shows 112.5° from dead ahead, Rule 21), and both only dead ahead. ${v === 'power' ? 'The masthead light is on throughout (Rule 23), so it is a power-driven vessel the whole time. ' : v === 'tricolour' ? 'The tricolour shows the same arcs from the top of the mast (Rule 25(b)). ' : ''}Its aspect to you is growing when it turns to port and shrinking when it turns to starboard, so this vessel has turned to`
+  return `You went from seeing ${sees(from)} to ${sees(to)}. Green is visible only from the vessel’s starboard side and red only from its port side (each sidelight shows 112.5° from dead ahead, Rule 21), and both only dead ahead. ${v === 'power' ? 'The white masthead light shows only over the bow arc (225°, Rule 21(a)), so it is lit whenever you can see its bow side, and the vessel is power-driven the whole time (Rule 23). ' : v === 'tricolour' ? 'The tricolour shows the same arcs from the top of the mast (Rule 25(b)). ' : ''}Its aspect to you is growing when it turns to port and shrinking when it turns to starboard, so this vessel has turned to`
 }
 
 /** "Watch the lights for a few seconds. What did the vessel do?": the aspect changes smoothly and the visible lamps change with it. */
@@ -112,35 +113,69 @@ interface Switch {
   to: LightVessel
   group: 'engine on' | 'engine off' | 'anchored' | 'rearranged'
   did: string
-  why: string
+  /** the rule that makes the change mean this; what was seen is added from the aspect (see switchWhy) */
+  rule: string
 }
-const SWITCHES: Switch[] = [
-  { from: 'sail', to: 'power', group: 'engine on', did: 'It started its engine: it is now a power-driven vessel', why: 'A white masthead light has come on above the sidelights. A sailing vessel shows only sidelights and a sternlight (Rule 25); once the engine is in use it is a power-driven vessel (Rule 3(c)) and shows the masthead light as well (Rule 23).' },
-  { from: 'tricolour', to: 'power', group: 'engine on', did: 'It started its engine: it is now a power-driven vessel', why: 'The tricolour at the top of the mast has gone off and the white masthead light, with sidelights and a sternlight low down, has come on. The tricolour is for sailing only (Rule 25(b)); once the engine is in use the vessel is power-driven and shows the Rule 23 lights.' },
-  { from: 'redgreen', to: 'power', group: 'engine on', did: 'It started its engine: it is now a power-driven vessel', why: 'The all-round red over green has gone off and the white masthead light has come on. Red over green says “I am sailing” (Rule 25(c)); once the engine is in use the vessel is power-driven (Rule 3(c)) and shows the masthead light.' },
-  { from: 'power', to: 'sail', group: 'engine off', did: 'It stopped its engine and is now under sail alone', why: 'The white masthead light has gone out and only the sidelights and sternlight remain. With the engine no longer in use it is a sailing vessel (Rule 3(c)), which shows no masthead light (Rule 25).' },
-  { from: 'power', to: 'anchor', group: 'anchored', did: 'It stopped and anchored', why: 'The red, green and masthead lights have all gone out and one all-round white light shows instead. A vessel at anchor shows an all-round white light where it can best be seen (Rule 30).' },
-  { from: 'sail', to: 'tricolour', group: 'rearranged', did: 'It switched its sailing lights to the masthead tricolour', why: 'The red and green are now at the top of the mast, with no lights below, and the hull sidelights and sternlight are off. A sailing vessel under 20 m may combine them in one tricolour at the masthead (Rule 25(b)); it is a different arrangement of the same arcs, not a change from sail to power.' },
+export const SWITCHES: Switch[] = [
+  { from: 'sail', to: 'power', group: 'engine on', did: 'It started its engine: it is now a power-driven vessel', rule: 'A sailing vessel shows only sidelights and a sternlight (Rule 25); once the engine is in use it is a power-driven vessel (Rule 3(c)) and shows the masthead light as well (Rule 23).' },
+  { from: 'tricolour', to: 'power', group: 'engine on', did: 'It started its engine: it is now a power-driven vessel', rule: 'The tricolour is for sailing only (Rule 25(b)); once the engine is in use the vessel is power-driven and shows the Rule 23 lights: masthead light, sidelights and sternlight.' },
+  { from: 'redgreen', to: 'power', group: 'engine on', did: 'It started its engine: it is now a power-driven vessel', rule: 'Red over green says “I am sailing” (Rule 25(c)); once the engine is in use the vessel is power-driven (Rule 3(c)) and shows the masthead light (Rule 23).' },
+  { from: 'power', to: 'sail', group: 'engine off', did: 'It stopped its engine and is now under sail alone', rule: 'With the engine no longer in use it is a sailing vessel (Rule 3(c)), which shows no masthead light (Rule 25).' },
+  { from: 'power', to: 'anchor', group: 'anchored', did: 'It stopped and anchored', rule: 'A vessel at anchor shows an all-round white light where it can best be seen (Rule 30), instead of its running lights.' },
+  { from: 'sail', to: 'tricolour', group: 'rearranged', did: 'It switched its sailing lights to the masthead tricolour', rule: 'A sailing vessel under 20 m may combine its sidelights and sternlight in one tricolour at the masthead (Rule 25(b)): a different arrangement of the same arcs, not a change from sail to power.' },
 ]
+
+/** What an observer at `aspect` sees of a vessel, as a map from lamp key to its name. */
+const visibleLamps = (v: LightVessel, aspect: number) => new Map(seenFrom(v, aspect).map(l => [`${l.id}@${l.h}`, lampName(v, l)]))
+
+/** The lamps that went out and the lamps that came on, as the observer at `aspect` sees them. */
+export function visibleChange(s: Pick<Switch, 'from' | 'to'>, aspect: number) {
+  const before = visibleLamps(s.from, aspect)
+  const after = visibleLamps(s.to, aspect)
+  return {
+    gone: [...before].filter(([k]) => !after.has(k)),
+    came: [...after].filter(([k]) => !before.has(k)),
+    key: `${[...before.keys()].sort().join('|')}>${[...after.keys()].sort().join('|')}`,
+  }
+}
+
+/**
+ * Can this change be asked about from `aspect`? Something visible must change, the cue the keyed answer rests on must
+ * be on view (the masthead light for an engine start or stop), and no other switch may look exactly the same, so no
+ * wrong option can also be true of what was seen.
+ */
+export function switchAskable(s: Switch, aspect: number): boolean {
+  const c = visibleChange(s, aspect)
+  if (!c.gone.length && !c.came.length) return false
+  if ((s.group === 'engine on' || s.group === 'engine off') && ![...c.gone, ...c.came].some(([k]) => k.startsWith('masthead@'))) return false
+  return SWITCHES.every(o => o === s || visibleChange(o, aspect).key !== c.key)
+}
+
+const list = (xs: string[]) => (xs.length < 2 ? xs[0] : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`)
+/** The explanation, from what was actually visible: what went out, what came on, then the rule. */
+export function switchWhy(s: Switch, aspect: number): string {
+  const c = visibleChange(s, aspect)
+  const parts = [c.gone.length ? `the ${list(c.gone.map(g => g[1]))} went out` : '', c.came.length ? `the ${list(c.came.map(g => g[1]))} came on` : ''].filter(Boolean)
+  return `From where you are, ${parts.join(' and ')}. ${s.rule}`
+}
 
 /** "The lights change. What changed aboard?": the vessel keeps its heading and its lights are switched. */
 export const nightSwitchQ = (): Question => {
   let s = pick(SWITCHES)
-  let aspect = 0
-  for (let i = 0; i < 30; i++) {
+  let aspect = 60
+  for (let i = 0; i < 200; i++) {
     s = pick(SWITCHES)
-    aspect = pick([0, between(20, 100), between(260, 340), between(120, 240)])
-    if (changes(s.from, aspect, { vessel: s.to })) break
+    aspect = pick([0, between(10, 105), between(255, 350), between(0, 359)])
+    if (switchAskable(s, aspect)) break
   }
-  // a wrong answer must not also be true of what was seen, so each comes from a different group
+  // each wrong answer comes from a different group, and none looks the same as the right one (switchAskable)
   const groups = [...new Set(SWITCHES.map(x => x.group))].filter(g => g !== s.group)
   const picked = groups.map(g => pick(SWITCHES.filter(x => x.group === g)))
   return {
-    ...mc('You are watching a vessel at night. It holds the same heading, but its lights change. What changed aboard?', s.did, picked.map(x => x.did), s.why, { type: 'nightwatch', vessel: s.from, aspect, to: { vessel: s.to } }),
+    ...mc('You are watching a vessel at night. It holds the same heading, but its lights change. What changed aboard?', s.did, picked.map(x => x.did), switchWhy(s, aspect), { type: 'nightwatch', vessel: s.from, aspect, to: { vessel: s.to } }),
     key: 'night-switch',
   }
 }
 
-/** For the quiz banks: the Rule 7 items (lesson "risk") and the lights items. */
-export const bearingWatchItems = [bearingWatchQ, bearingWatchQ, bearingActQ]
+/** For the quiz banks: the lights items. */
 export const nightWatchItems = [nightTurnQ, nightSwitchQ]

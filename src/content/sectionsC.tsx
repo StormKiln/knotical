@@ -297,7 +297,9 @@ export const rules: Section = {
           </p>
           <Legend items={GIVE_WAY} />
           <Callout tone="warn" title="Sail doesn’t always win">
-            <p>A sailboat with its engine running is power-driven. Any sailing vessel, and any vessel under 20 m, must not impede a vessel that can only navigate safely inside a narrow channel. And size counts in practice: a freighter can’t stop or turn for you.</p>
+            <p>
+              A sailboat with its engine running is power-driven. And near big ships in a channel or traffic lane, a sailboat must not impede them: see <Link to={{ pathname: '/s/rules', search: '?lesson=conduct' }}>Rules 9 and 10</Link>.
+            </p>
           </Callout>
           <p>Practise on the course slides’ figures (slides 11 to 13), then on random situations. Wind is from the top of the picture. After you answer, watch the avoiding action: the give-way boat alters course early and by a lot, and passes astern of the stand-on boat, which holds its course and speed.</p>
           <RowTrainer />

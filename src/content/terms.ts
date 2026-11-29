@@ -57,6 +57,24 @@ export const SAIL_ALIASES: Record<string, string[]> = {
 }
 
 /** sectionsA lesson “pfd” */
+/** Putting on a PFD in the water (afloat item 1a). One list for gear/pfd and the quiz items that order it (#273). */
+export const PFD_IN_WATER: { short: string; long: string }[] = [
+  { short: 'Hug it to your chest and get your breathing under control', long: 'Grab it and hug it to your chest so it floats you, and get your breathing under control first.' },
+  { short: 'Spread it open in front of you, inside facing you, collar up', long: 'Spread it open in front of you, inside facing you and the collar up by your chin.' },
+  { short: 'Put your arms through the armholes', long: 'Put one arm through its armhole, then the other (or lean back into it).' },
+  { short: 'Fasten the zips and buckles and tighten the straps', long: 'Fasten every zip and buckle and tighten the straps; get help from a crewmate if your fingers are numb.' },
+  { short: 'Adopt the HELP position and wait for pickup', long: 'Then stay still in the HELP position, or huddle with the others, and wait for pickup.' },
+]
+
+/** Using a heaving line (afloat item 1b). Taught in undersail/prelims; gear/pfd and the COB lesson link to it (#273). */
+export const HEAVING_LINE: string[] = [
+  'Coil or flake the line so it runs free; many people split it into two coils, one to throw and one to pay out.',
+  'Keep hold of the bitter end, or stand on it, so you don’t throw the whole line away.',
+  'Shout to get the person’s attention.',
+  'Throw past them and upwind (or up-current), so the line drifts down onto them.',
+  'Once they have it, pull them in steadily, hand over hand.',
+]
+
 export const PFD_CARE: [string, string][] = [
         ['Fit', 'Snug when fastened. Lift it by the shoulders: it shouldn’t ride up past your ears or chin.'],
         ['Inspect', 'Look for rips, tears, broken zips or buckles, and waterlogged or hardened foam. Inflatables: check the cylinder and indicator.'],
@@ -724,11 +742,11 @@ export const RECOMMENDED_GEAR: [string, string][] = [
   ['Tools and spare parts', 'Spares of the parts you can’t do without. A good multi-tool saves space.'],
   ['Softwood plugs', 'Tapered bungs, one tied to each through-hull, ready to hammer into a failed fitting.'],
   ['Safety harness and tether', 'For strong wind or waves, at night, or alone on deck. It must fit you, and be stored away from fuel, bilge water and sunlight.'],
-  ['Radar reflector, well mounted', 'At least 4 m above the deck, in the catch-rain position. On a small boat a sectional panel type works best and folds flat.'],
+  ['Radar reflector, well mounted', 'High in the rigging, in the catch-rain position. On a small boat a sectional panel type works best and folds flat.'],
   ['Emergency steering', 'Know where it is and how it fits. Try it before you need it, and improve an awkward setup.'],
   ['Charts and publications', 'A large-scale chart of your area, Sailing Directions, Chart 1, the Canadian Aids to Navigation System, the List of Lights, Buoys and Fog Signals, Radio Aids to Marine Navigation, and the Collision Regulations.'],
   ['VHF radio', 'One that receives the Coast Guard weather broadcast. The operator needs a ROC(M) certificate by law.'],
-  ['Compass and deviation card', 'Keep a current deviation card, and check it again whenever new equipment is installed.'],
+  ['Compass and deviation card', 'A compass with a current deviation card for the boat.'],
   ['Depth sounder or lead line', 'Electronics are fine, but a lead line works too if you know how to use it.'],
   ['A qualified crew member', 'At least one other person aboard who can sail the boat and help in an emergency.'],
 ]

@@ -6,6 +6,9 @@ import { BUOYS } from '../../content/buoys'
 import { ChartSymbol, SYMBOL_INFO } from '../../visuals/ChartSymbol'
 import { CurrentGraph, TideGraph } from '../../visuals/TideGraph'
 import { currentAt, CURRENT_SPAN, fmt, inCurrentTable, tideAt } from '../../visuals/tides'
+import { ChannelChart } from '../../visuals/Channel'
+import { RangeView } from '../../visuals/RangeView'
+import { rangeCaption, rangeView } from '../../visuals/range'
 
 export function BuoyGallery({ kinds }: { kinds: BuoyKind[] }) {
   const [sel, setSel] = useState<BuoyKind>(kinds[0])
@@ -224,6 +227,56 @@ export function CurrentExplorer() {
           </p>
         </div>
       </div>
+    </div>
+  )
+}
+
+/**
+ * Ranges (#238): move the boat across the leading line and watch the plan view and the helm's-eye view together.
+ * The steering advice comes from the geometry in range.ts, not a lookup table.
+ */
+export function RangeExplorer() {
+  const [offset, setOffset] = useState(-30)
+  const [night, setNight] = useState(false)
+  const v = rangeView(offset)
+  const where = offset === 0 ? 'on the line' : `${Math.abs(offset)} m ${offset < 0 ? 'left' : 'right'} of the line`
+  const advice =
+    v.steer === 'hold'
+      ? 'On the range: the rear mark sits directly above the front one. Hold your course.'
+      : `The rear mark appears to the ${v.gap < 0 ? 'left' : 'right'} of the front one, towards your side of the line. Steer ${v.steer}, towards the front mark, until the rear is directly above it.`
+  return (
+    <div className="widget range-explorer">
+      <div className="range-ex-views">
+        <figure>
+          <ChannelChart spec={{ bif: 'GRG', routes: [], range: { offset }, symbols: 'chart' }} size={300} />
+          <figcaption>On the chart</figcaption>
+        </figure>
+        <figure>
+          <div className="range-ex-helm">
+            <RangeView offset={offset} night={night} size={340} />
+          </div>
+          <figcaption>From the helm, looking up the range{night ? ' at night' : ''}</figcaption>
+        </figure>
+      </div>
+      <div className="range-ex-controls">
+        <label className="range">
+          <span>
+            Your boat: <strong>{where}</strong>
+          </span>
+          <input type="range" min={-60} max={60} step={5} value={offset} onChange={e => setOffset(+e.target.value)} aria-valuetext={where} />
+        </label>
+        <div className="segmented" role="group" aria-label="Time of day">
+          <button type="button" className={night ? '' : 'on'} aria-pressed={!night} onClick={() => setNight(false)}>
+            Day: boards
+          </button>
+          <button type="button" className={night ? 'on' : ''} aria-pressed={night} onClick={() => setNight(true)}>
+            Night: lights
+          </button>
+        </div>
+      </div>
+      <p className={`range-ex-caption ${v.steer}`} aria-live="polite">
+        <strong>{rangeCaption(offset)}.</strong> {advice}
+      </p>
     </div>
   )
 }

@@ -59,10 +59,33 @@ describe('deck size and drawing', () => {
     expect(d).toHaveLength(10)
     expect(new Set(d.map(c => c.id)).size).toBe(10)
   })
-  it('puts cards missed last time into a short draw', () => {
+  it('puts cards missed last time first, up to half the session (#376)', () => {
     const missed = new Set(cards.slice(0, 5).map(c => c.id))
-    const d = drawCards(cards, 5, id => (missed.has(id) ? false : true))
-    expect(d.every(c => missed.has(c.id))).toBe(true)
+    const lastOk = (id: string) => (missed.has(id) ? false : undefined)
+    const d = drawCards(cards, 6, lastOk)
+    expect(d.filter(c => missed.has(c.id))).toHaveLength(3)
+    expect(drawCards(cards, 4, lastOk).filter(c => missed.has(c.id))).toHaveLength(2)
+  })
+  it('a long not-yet list cannot crowd out new cards (#376)', () => {
+    const missed = new Set(cards.slice(0, 40).map(c => c.id))
+    const d = drawCards(cards, 20, id => (missed.has(id) ? false : undefined))
+    expect(d.filter(c => missed.has(c.id))).toHaveLength(10)
+    expect(d.filter(c => !missed.has(c.id))).toHaveLength(10)
+  })
+  it('prefers unseen cards, then the longest ago (#376)', () => {
+    const seenAt = new Map(cards.slice(0, cards.length - 5).map((c, i) => [c.id, 1000 + i]))
+    const lastSeen = (id: string) => seenAt.get(id)
+    const lastOk = (id: string) => (seenAt.has(id) ? true : undefined)
+    const unseen = cards.slice(-5).map(c => c.id)
+    const d = drawCards(cards, 8, lastOk, lastSeen)
+    for (const id of unseen) expect(d.some(c => c.id === id)).toBe(true)
+    // the other three are the three seen longest ago
+    const oldest = cards.slice(0, 3).map(c => c.id)
+    for (const id of oldest) expect(d.some(c => c.id === id)).toBe(true)
+  })
+  it('degrades to a plain random draw with no history (#376)', () => {
+    const d = drawCards(cards, 10, () => undefined, () => undefined)
+    expect(new Set(d.map(c => c.id)).size).toBe(10)
   })
 })
 

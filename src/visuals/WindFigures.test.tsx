@@ -35,7 +35,7 @@ describe('wind figures', () => {
   })
 
   it('the wind label diagram draws a numbered pin per blank', () => {
-    const q = labelWind()
+    const q = labelWind(true)
     const { container } = render(<LabelDiagram q={q} states={q.pins.map(() => 'idle')} />)
     expect(container.querySelectorAll('.lp')).toHaveLength(5)
     expect(screen.getByRole('img', { name: /5 numbered pins/ })).toBeTruthy()

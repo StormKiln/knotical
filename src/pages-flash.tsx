@@ -118,7 +118,7 @@ function FlashDeck({ id }: { id: string }) {
   if (!deck || deck.length === 0) return <NotFound />
 
   const begin = (cards: Card[]) => setPhase(p => ({ kind: 'run', round: (p.kind === 'run' ? p.round : 0) + 1, dealt: cards, session: startSession(cards) }))
-  const deal = () => begin(drawCards(deck, size, cid => getItemHistory(cid)?.lastOk))
+  const deal = () => begin(drawCards(deck, size, cid => getItemHistory(cid)?.lastOk, cid => getItemHistory(cid)?.last))
 
   return (
     <div className="page-narrow quiz-page flash-page">

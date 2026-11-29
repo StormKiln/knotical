@@ -23,6 +23,7 @@ import { CloudPicture } from './CloudAtlas'
 import { SquallScene } from './SquallScene'
 import { LightCharBar } from './LightCharBar'
 import { SQUALL_STAGES, squallMoment } from './squall'
+import { RangeView } from './RangeView'
 import { AnchorPicture } from './AnchorTypes'
 
 export function PosView({ heading, size = 240 }: { heading: number; size?: number }) {
@@ -62,6 +63,8 @@ export function Visual({ spec }: { spec: VisualSpec }) {
       return <CurrentGraph />
     case 'channel':
       return <ChannelChart spec={spec.channel} />
+    case 'range':
+      return <RangeView offset={spec.offset} night={spec.night} />
     case 'heel': {
       const s = heelState(spec.kn, spec.sail)
       return <HeelScene kn={spec.kn} sail={spec.sail} heel={s.heel} helm={s.helm} leeway={s.leeway} label={`A boat close-hauled with ${plan(spec.sail).label.toLowerCase()}, seen from astern heeled ${Math.round(s.heel)} degrees, and from above with the tiller held ${Math.round(s.helm)} degrees to windward`} />

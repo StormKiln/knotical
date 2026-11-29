@@ -3,7 +3,7 @@ import { meta } from './meta'
 import { BEFORE_DOCK, CHART_MARKS, COMMANDS, COMMAND_WORDS, CREW_DUTIES, INCIDENT_FACTORS, LIGHT_CHARACTERS, SKIPPER_DUTIES } from './terms'
 import { Callout, Figure, Legend, Recall, Steps } from '../components/ui'
 import { Link } from 'react-router-dom'
-import { BuoyGallery, CardinalExplorer, LightCharExplorer, SymbolGallery } from '../components/widgets/Navigation'
+import { BuoyGallery, CardinalExplorer, LightCharExplorer, RangeExplorer, SymbolGallery } from '../components/widgets/Navigation'
 import { BriefingWalkthrough, ChartMeasure, DutySorter, JiffyReef } from '../components/widgets/Explainers'
 import { fill, inLesson, list, mc, multi, multiFrom, num, tf } from '../quiz/helpers'
 import { between, coin, pick, sample, shuffle } from '../lib/random'
@@ -15,6 +15,7 @@ import { SYMBOL_INFO } from '../visuals/ChartSymbol'
 import { CompassRose } from '../visuals/ChartPieces'
 import { describe, family, parseCharacter } from '../visuals/lightRhythm'
 import { LIGHT } from '../visuals/Buoy'
+import { rangeView } from '../visuals/range'
 import { REEF_DEFINITION, REEF_TIGHTNESS } from './sails'
 import { CANT_FREE_EXTRA, CANT_FREE_STEPS, EMERGENCIES, HEEL_COSTS, HEEL_COSTS_PROSE, LEE_SHORE, REEF_SIGNS, REEF_STEPS, STEERING_LAST, STEERING_METHODS, WEATHER_HELM, firstActionDistractors, followUp, lower } from './seamanship'
 import { COMPASS_WORD, SIDE_LETTER, compass, downwind, norm, sideFor } from '../visuals/leeShore'
@@ -676,7 +677,7 @@ export const charts: Section = {
             Chart 1 lists two abbreviations for each: the international one and a national one. Newer Canadian charts print the international form, but older ones (and some light lists) still use the national: GpFl(3) for Fl(3), Occ for Oc, E Int for Iso, QkFl for Q, Int Qk Fl for IQ. They mean the same light.
           </p>
           <p>
-            <strong>Leading lights</strong> (lights in line, or range lights) are two lights, one behind and above the other. Steer so they stay lined up, one directly above the other, and you’re on the safe course into a channel or harbour.
+            <strong>Leading lights</strong> (lights in line, or range lights) are two lights, one behind and above the other. Steer so they stay lined up, one directly above the other, and you’re on the safe course into a channel or harbour. How to steer back onto one: <Link to={{ pathname: '/s/buoys', search: '?lesson=ranges' }}>ranges and leading lights</Link>.
           </p>
         </>
       ),
@@ -903,6 +904,31 @@ const channelQ = (): Question => {
   )
 }
 
+const STEER_OPTS = { left: 'Steer left', right: 'Steer right', hold: 'Hold your course' } as const
+
+/** Helm's-eye view of a range at a random offset: which way do you steer? The answer comes from the geometry (range.ts). */
+const rangeQ = (): Question => {
+  const offset = pick([0, -10, 10, -25, 25, -50, 50])
+  const night = coin()
+  const v = rangeView(offset)
+  const why =
+    v.steer === 'hold'
+      ? 'The rear mark is directly above the front one, so you are on the leading line: hold your course.'
+      : `The rear (higher) ${night ? 'light' : 'board'} appears to the ${v.gap < 0 ? 'left' : 'right'} of the front one. The rear always looks displaced towards your own side of the line, so you are ${v.gap < 0 ? 'left' : 'right'} of the range: steer ${v.steer}, towards the front mark, until the rear sits directly above it.`
+  return { ...mc(`You are heading in towards this range${night ? ' at night' : ''}. Which way do you steer?`, STEER_OPTS[v.steer], Object.values(STEER_OPTS).filter(o => o !== STEER_OPTS[v.steer]), why, { type: 'range', offset, night }), key: 'range-steer' }
+}
+
+/** Plan view: the boat is off (or on) the leading line on the chart. Which way back? */
+const rangeChartQ = (): Question => {
+  const offset = pick([0, -20, 20, -40, 40])
+  const v = rangeView(offset)
+  const why =
+    v.steer === 'hold'
+      ? 'The boat is on the magenta leading line, so the two range marks are lined up: hold your course.'
+      : `The boat is ${v.side} of the leading line, so steer ${v.steer} to get back onto it. From the helm you would see the rear mark displaced ${v.side} of the front one. Steer towards the front mark until they line up.`
+  return { ...mc('On the chart, where is the boat, and what should it do?', offset === 0 ? 'On the range: hold your course' : `${v.side === 'left' ? 'Left' : 'Right'} of the range: steer ${v.steer}`, offset === 0 ? ['Left of the range: steer right', 'Right of the range: steer left'] : [`${v.side === 'left' ? 'Left' : 'Right'} of the range: steer ${v.steer === 'left' ? 'right' : 'left'}`, 'On the range: hold your course'], why, { type: 'channel', channel: { bif: 'GRG', routes: [], range: { offset }, symbols: 'chart' } }), key: 'range-chart' }
+}
+
 export const buoys: Section = {
   ...meta('buoys'),
   lessons: [
@@ -961,6 +987,24 @@ export const buoys: Section = {
         </>
       ),
     },
+    {
+      id: 'ranges',
+      title: 'Ranges and leading lights',
+      body: (
+        <>
+          <p>
+            A <strong>range</strong> is two fixed marks, one behind the other, set up so that when you line them up you are on a safe track, usually into a harbour or along a dredged channel. The <strong>rear mark is higher and farther away</strong> than the front one. By day they are boards (often red or orange with a vertical stripe); at night they are lights, called <strong>leading lights</strong>, range lights or lights in line. Keep the rear one directly above the front one and you are on the line.
+          </p>
+          <RangeExplorer />
+          <Callout tone="exam" title="Off the range: which way?">
+            <p>The rear mark appears displaced towards <strong>your</strong> side of the line. If it looks left of the front mark, you are left of the line: steer right, towards the front mark, until the rear sits directly above it again. Rear to the right: you are right of the line, so steer left.</p>
+          </Callout>
+          <Callout tone="note" title="Only as far as the chart says">
+            <p>A range is safe only for the stretch shown on the chart, drawn as a solid magenta leading line; where it turns dashed, or at a buoy or turning mark, you leave it. Follow it too far and it can lead you aground. Check the chart for where to turn off, and for the bearing of the line.</p>
+          </Callout>
+        </>
+      ),
+    },
   ],
   bank: {
     items: [
@@ -969,6 +1013,15 @@ export const buoys: Section = {
       ]),
       ...inLesson('cardinal', [
         ...Array.from({ length: 2 }, () => buoyQ(CARDINAL)),
+      ]),
+      ...inLesson('ranges', [
+        ...Array.from({ length: 3 }, () => rangeQ),
+        ...Array.from({ length: 2 }, () => rangeChartQ),
+        mc('What is a range (two leading marks) for?', 'Lining them up keeps you on a safe track into a harbour or channel', ['They mark the two ends of a measured mile for checking your speed', 'They show the edges of a channel: keep between them', 'They mark an area you must stay out of'], 'A range is two fixed marks, the rear higher and farther away. Keep the rear directly above the front and you are on the leading line, the safe track shown on the chart.'),
+        mc('Of the two marks in a range, which one is higher?', 'The rear (farther) one', ['The front (nearer) one', 'They are always the same height', 'Whichever is lit'], 'The rear mark stands higher and farther back, so you can see it above the front one when they are lined up.'),
+        fill('Approaching a range, you see the rear board to the LEFT of the front board. Which way do you steer: left or right?', ['right', 'steer right', 'to the right', 'starboard', 'to starboard', 'turn right', 'go right'], 'Right. The rear mark appears on your own side of the line, so with the rear to the left you are left of the line. Steer right, towards the front mark, until the rear sits directly above it.', 'Left or right'),
+        tf('A range is safe to follow all the way to the shore marks.', false, 'Only for the stretch shown on the chart (the solid leading line). Check where to turn off; past that point the line can lead you into danger.'),
+        fill('At night, the two lights of a range are called _____ lights.', ['leading', 'range', 'leading lights', 'range lights', 'lights in line', 'in line'], 'Leading lights, also called range lights or lights in line. Keep one directly above the other.', 'Type the word'),
       ]),
       ...inLesson('special', [
         ...Array.from({ length: 3 }, () => buoyQ(SPECIAL)),

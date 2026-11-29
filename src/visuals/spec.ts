@@ -114,6 +114,8 @@ export type VisualSpec =
   | { type: 'cloud'; cloud: CloudId }
   /** one stage of the thunderstorm / squall-line approach (index into SQUALL_STAGES), under full sail (#214) */
   | { type: 'squall'; step: number }
+  /** the helm's-eye view of a range's two marks, `offset` metres off the line (negative left), by day or night (#238) */
+  | { type: 'range'; offset: number; night?: boolean }
   /** a drawing of one anchor type, for “Which anchor is this?” (#232) */
   | { type: 'anchor'; id: AnchorId }
 
@@ -123,6 +125,10 @@ export interface ChannelSpec {
   bif: 'RGR' | 'GRG'
   /** candidate routes, labelled A, B, C in this order */
   routes: ChannelRoute[]
+  /** draw a range (leading line) up the entrance, with a boat `offset` metres off it: negative left, positive right (#238) */
+  range?: { offset: number }
+  /** draw the marks as small pictures (default) or as paper-chart symbols: leaning buoy outlines, daybeacon squares and triangles, magenta light flares */
+  symbols?: 'pictures' | 'chart'
 }
 
 /** left: up the left-hand branch; right: up the right-hand branch; outside: wrong side of the fairway buoy and the entrance marks */

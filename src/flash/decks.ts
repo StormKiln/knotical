@@ -47,6 +47,30 @@ interface Opts {
 
 const pairs = (sec: string, rows: readonly Pair[], o: Opts = {}): Card[] => rows.map(([term, meaning]) => ({ id: cardId(sec, term), sec, term, meaning, ...o }))
 
+/** Ranges (#238): one picture card on the line, one off it. */
+const RANGE_CARDS: Card[] = [
+  {
+    id: cardId('buoys', 'On the range'),
+    sec: 'buoys',
+    lesson: 'ranges',
+    term: 'On the range',
+    meaning: 'The rear (higher, farther) mark sits directly above the front one: you are on the leading line. Hold your course.',
+    picture: { type: 'visual', spec: { type: 'range', offset: 0 } },
+    ask: 'Where are you, and what do you do?',
+    termLabel: 'Range',
+  },
+  {
+    id: cardId('buoys', 'Left of the range: steer right'),
+    sec: 'buoys',
+    lesson: 'ranges',
+    term: 'Left of the range: steer right',
+    meaning: 'The rear mark appears left of the front one, towards your side of the line, so you are left of it. Steer right, towards the front mark, until they line up.',
+    picture: { type: 'visual', spec: { type: 'range', offset: -30 } },
+    ask: 'Where are you, and what do you do?',
+    termLabel: 'Range',
+  },
+]
+
 const SOURCES: Record<string, () => Card[]> = {
   parts: () => {
     const onDiagram: Card[] = PARTS.map(p => {
@@ -150,7 +174,7 @@ const SOURCES: Record<string, () => Card[]> = {
         ask: 'Which buoy or beacon is this?',
         termLabel: 'Buoy',
       }),
-    )
+    ).concat(RANGE_CARDS)
   },
   tides: () => [...pairs('tides', T.TIDE_TERMS, { lesson: 'tides' }), ...pairs('tides', T.CURRENT_TERMS, { lesson: 'currents' })],
   anchoring: () =>

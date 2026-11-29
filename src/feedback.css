@@ -1,0 +1,178 @@
+/*
+ * Answer micro-feedback (#385). All CSS: the choice buttons already get .correct / .wrong when an answer is revealed,
+ * so a quiz, a lesson check and a drill share it with no code in the question view. Reduced motion (the OS setting and the
+ * site's "Pause animations" switch) shortens every animation to nothing in styles.css and no-motion.css, and the
+ * ✓ / ✗ glyphs and verdict words carry the result without any of it.
+ */
+@keyframes fb-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes fb-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+@keyframes fb-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fb-ripple {
+  from {
+    transform: scale(0.6);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+.opt.correct .opt-key {
+  animation: fb-pop 180ms ease-out;
+}
+.opt.wrong {
+  animation: fb-shake 260ms ease-in-out;
+}
+/* after a miss the right answer's ✓ fades in once the shake is done */
+.choices:has(.opt.wrong) .opt.correct .opt-key {
+  animation: fb-fade-in 200ms ease-out 260ms backwards;
+}
+
+.passage-mark.ok::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2px solid var(--port-text);
+  pointer-events: none;
+  animation: fb-ripple 450ms ease-out forwards;
+}
+
+/* streak chip: small, quiet, easy to dismiss */
+.streak-slot {
+  /* pinned just under the top bar while the quiz is on screen, so it is never scrolled out of sight */
+  position: sticky;
+  top: 72px;
+  z-index: 3;
+  margin: 0 7px;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+.streak-chip {
+  pointer-events: auto;
+  margin-bottom: 8px;
+}
+.streak-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--white);
+  color: var(--navy);
+  font: 600 var(--fs-sm) var(--ui);
+}
+.streak-n {
+  font-variant-numeric: tabular-nums;
+}
+.streak-hide {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: var(--navy);
+  opacity: 0.6;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font: 700 16px/1 var(--ui);
+  cursor: pointer;
+}
+.streak-hide:hover,
+.streak-hide:focus-visible {
+  opacity: 1;
+  background: var(--paper);
+}
+
+/* quick drill */
+.qd-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.qd-card {
+  display: block;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--white);
+  color: var(--navy);
+  text-decoration: none;
+}
+.qd-card:hover,
+.qd-card:focus-visible {
+  border-color: var(--navy);
+}
+.qd-card h2 {
+  margin: 0 0 4px;
+  font-size: var(--fs-lg);
+}
+.qd-card p {
+  margin: 0;
+}
+.qd-meta {
+  margin-top: 6px !important;
+}
+.qd-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.qd-tally {
+  margin: 0;
+  font: 600 var(--fs-md) var(--ui);
+  font-variant-numeric: tabular-nums;
+}
+.qd-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.qd-actions .btn,
+.qd-actions .btn-ghost {
+  flex: 1 1 140px;
+}
+.qd-link {
+  display: inline-block;
+  margin-top: 8px;
+}
+.qd-pref {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0;
+}

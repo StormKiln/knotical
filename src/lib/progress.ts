@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { parseDay, parseHistory, type History } from './srs'
+import { parseDrill, type DrillStats } from './drillStats'
 
 export interface Progress {
   best: Record<string, number>
@@ -15,6 +16,8 @@ export interface Progress {
   examBest?: number
   /** mock exam attempts, oldest first (epoch ms and percent); the last EXAM_LOG_MAX are kept. Feeds the readiness score. */
   exams?: ExamAttempt[]
+  /** quick-drill totals and best streaks (see lib/drillStats.ts); absent until the student has a streak or drills */
+  drill?: DrillStats
 }
 
 export interface ExamAttempt {
@@ -64,6 +67,8 @@ export function parseProgress(raw: string | null): Progress {
   if (exam !== undefined) p.examBest = exam
   const exams = parseExams(data.exams)
   if (exams.length) p.exams = exams
+  const drill = parseDrill(data.drill)
+  if (drill) p.drill = drill
   return p
 }
 

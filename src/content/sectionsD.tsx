@@ -3,7 +3,7 @@ import { meta } from './meta'
 import { BEFORE_DOCK, CHART_MARKS, COMMANDS, COMMAND_WORDS, CREW_DUTIES, INCIDENT_FACTORS, LIGHT_CHARACTERS, SKIPPER_DUTIES } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { Link } from 'react-router-dom'
-import { BuoyGallery, CardinalExplorer, SymbolGallery } from '../components/widgets/Navigation'
+import { BuoyGallery, CardinalExplorer, LightCharExplorer, SymbolGallery } from '../components/widgets/Navigation'
 import { BriefingWalkthrough, ChartMeasure, DutySorter, JiffyReef } from '../components/widgets/Explainers'
 import { fill, inLesson, list, mc, multi, multiFrom, num, tf } from '../quiz/helpers'
 import { between, coin, pick, sample, shuffle } from '../lib/random'
@@ -12,6 +12,7 @@ import type { Question } from '../quiz/types'
 import { BUOYS, CARDINAL, LATERAL, SPECIAL } from './buoys'
 import type { BuoyKind, ChannelRoute, ChartSym } from '../visuals/spec'
 import { SYMBOL_INFO } from '../visuals/ChartSymbol'
+import { describe, family, parseCharacter } from '../visuals/lightRhythm'
 import { LIGHT } from '../visuals/Buoy'
 import { REEF_DEFINITION, REEF_TIGHTNESS } from './sails'
 import { EMERGENCIES, HEEL_COSTS, HEEL_COSTS_PROSE, LEE_SHORE, REEF_SIGNS, REEF_STEPS, WEATHER_HELM, firstActionDistractors, followUp, lower } from './seamanship'
@@ -451,33 +452,98 @@ const symQ = (): Question => {
 }
 
 /** Light characteristics, as printed beside the magenta flare: rhythm, colour, period. */
-type Rhythm = 'F' | 'Fl' | 'Q' | 'Fl(2)' | 'Fl(3)'
+type Rhythm = 'F' | 'Fl' | 'Q' | 'Fl(2)' | 'Fl(3)' | 'Fl(2+1)' | 'LFl' | 'Q(3)' | 'IQ' | 'Oc' | 'Oc(2)' | 'Iso'
+const RHYTHMS: Rhythm[] = ['F', 'Fl', 'Q', 'Fl(2)', 'Fl(3)', 'Fl(2+1)', 'LFl', 'Q(3)', 'IQ', 'Oc', 'Oc(2)', 'Iso']
 const COLOUR_WORD: Record<string, string> = { R: 'red', G: 'green', W: 'white', Y: 'yellow' }
-const lightAbbr = (r: Rhythm, c: string, p: number) => (r === 'F' || r === 'Q' ? `${r} ${c}` : `${r} ${c} ${p}s`)
+/** Rhythms printed without a period: their pattern alone says how often they flash. */
+const NO_PERIOD: Rhythm[] = ['F', 'Q', 'IQ']
+/** Periods each rhythm is drawn with (a 4-second long flash would be nearly isophase). */
+const PERIODS: Partial<Record<Rhythm, number[]>> = { LFl: [8, 10, 12], 'Fl(2+1)': [6, 10], 'Q(3)': [10, 15], 'Oc(2)': [6, 8, 10] }
+const periodsOf = (r: Rhythm) => PERIODS[r] ?? [4, 6, 10]
+const lightAbbr = (r: Rhythm, c: string, p: number) => (NO_PERIOD.includes(r) ? `${r} ${c}` : `${r} ${c} ${p}s`)
 const lightDesc = (r: Rhythm, c: string, p: number) => {
   const col = COLOUR_WORD[c]
-  if (r === 'F') return `A steady ${col} light that doesn’t flash`
-  if (r === 'Q') return `A ${col} light flashing quickly, about once a second`
-  if (r === 'Fl') return `One ${col} flash every ${p} seconds`
-  return `A group of ${r === 'Fl(2)' ? 2 : 3} ${col} flashes every ${p} seconds`
+  switch (r) {
+    case 'F':
+      return `A steady ${col} light that doesn’t flash`
+    case 'Q':
+      return `A ${col} light flashing quickly, about once a second`
+    case 'IQ':
+      return `Quick ${col} flashes broken by a regular long dark spell`
+    case 'Fl':
+      return `One ${col} flash every ${p} seconds`
+    case 'LFl':
+      return `One long ${col} flash (2 seconds or more) every ${p} seconds`
+    case 'Fl(2+1)':
+      return `Two ${col} flashes, a pause, then one more, every ${p} seconds`
+    case 'Q(3)':
+      return `A group of 3 quick ${col} flashes every ${p} seconds`
+    case 'Oc':
+      return `A ${col} light that is on longer than off, with one short eclipse every ${p} seconds`
+    case 'Oc(2)':
+      return `A ${col} light that is on longer than off, with two short eclipses every ${p} seconds`
+    case 'Iso':
+      return `A ${col} light on and off for equal times, a full cycle every ${p} seconds`
+    default:
+      return `A group of ${r === 'Fl(2)' ? 2 : 3} ${col} flashes every ${p} seconds`
+  }
+}
+const RHYTHM_WORD: Record<Rhythm, string> = {
+  F: 'F is fixed (steady)',
+  Q: 'Q is quick flashing (50 to 79 a minute, usually 60)',
+  IQ: 'IQ is interrupted quick: quick flashes with a regular long dark spell',
+  Fl: 'Fl is flashing (less light than dark)',
+  LFl: 'LFl is long flashing, a flash of 2 seconds or more',
+  'Fl(2)': 'Fl(2) is group flashing, 2 flashes then a pause (also written GpFl(2))',
+  'Fl(3)': 'Fl(3) is group flashing, 3 flashes then a pause (also written GpFl(3))',
+  'Fl(2+1)': 'Fl(2+1) is composite group flashing: 2 flashes, then 1',
+  'Q(3)': 'Q(3) is group quick: 3 quick flashes then a pause',
+  Oc: 'Oc is occulting: more light than dark, broken by an eclipse (also written Occ)',
+  'Oc(2)': 'Oc(2) is group occulting: two eclipses close together (also written GpOcc(2))',
+  Iso: 'Iso is isophase: light and dark equal (also written E Int)',
 }
 
 const lightCharQ = (): Question => {
-  const rhythms: Rhythm[] = ['F', 'Fl', 'Q', 'Fl(2)', 'Fl(3)']
-  const r = pick(rhythms)
+  const r = pick(RHYTHMS)
   const c = pick(['R', 'G', 'W', 'Y'])
-  const p = pick([4, 6, 10])
+  const p = pick(periodsOf(r))
   const right = lightDesc(r, c, p)
   // distractors change one thing at a time: the rhythm, the colour or the period
   const wrong = new Set<string>()
-  for (const r2 of rhythms) if (r2 !== r) wrong.add(lightDesc(r2, c, p))
+  for (const r2 of RHYTHMS) if (r2 !== r) wrong.add(lightDesc(r2, c, p))
   for (const c2 of ['R', 'G', 'W', 'Y']) if (c2 !== c) wrong.add(lightDesc(r, c2, p))
-  if (r !== 'F' && r !== 'Q') for (const p2 of [4, 6, 10]) if (p2 !== p) wrong.add(lightDesc(r, c, p2))
+  if (!NO_PERIOD.includes(r)) for (const p2 of [4, 6, 8, 10, 12, 15]) if (p2 !== p) wrong.add(lightDesc(r, c, p2))
   wrong.delete(right)
   const abbr = lightAbbr(r, c, p)
-  const n = r === 'Fl(2)' ? 2 : 3
-  const rhythmWord = r === 'F' ? 'F is fixed (steady)' : r === 'Q' ? 'Q is quick flashing (about 60 a minute)' : r === 'Fl' ? 'Fl is flashing' : `${r} is group flashing, ${n} flashes then a pause (also written GpFl(${n}))`
-  return mc(`A light on the chart is labelled “${abbr}”. What does it show?`, right, sample([...wrong], 3), `Read it as rhythm, colour, period: ${rhythmWord}, ${c} is ${COLOUR_WORD[c]}${r === 'F' || r === 'Q' ? '' : `, and ${p}s is how long one full cycle takes`}.`)
+  return mc(`A light on the chart is labelled “${abbr}”. What does it show?`, right, sample([...wrong], 3), `Read it as rhythm, colour, period: ${RHYTHM_WORD[r]}, ${c} is ${COLOUR_WORD[c]}${NO_PERIOD.includes(r) ? '' : `, and ${p}s is how long one full cycle takes`}.`)
+}
+
+/** Chart 1 period bars (the deck's slides 13–14): show the bar, name the character. */
+const BAR_PATTERNS = ['F', 'Fl', 'Fl(2)', 'Fl(3)', 'Fl(2+1)', 'LFl', 'Q', 'Q(3)', 'IQ', 'Oc', 'Oc(2)', 'Oc(2+3)', 'Iso'] as const
+type BarPattern = (typeof BAR_PATTERNS)[number]
+/** Pairs too alike in a small drawing to be fair distractors for each other. */
+const BAR_CLOSE: [BarPattern, BarPattern][] = [['Fl(3)', 'Q(3)'], ['Fl(2)', 'Fl(2+1)']]
+const BAR_PERIODS: Record<BarPattern, number[]> = { F: [], Q: [], IQ: [], Fl: [4, 5, 6], 'Fl(2)': [6, 8, 10], 'Fl(3)': [10, 12, 15], 'Fl(2+1)': [10, 12], LFl: [8, 10, 12], 'Q(3)': [10, 15], Oc: [4, 5, 6], 'Oc(2)': [8, 10, 12], 'Oc(2+3)': [15, 20], Iso: [4, 6, 8] }
+const barText = (pat: BarPattern, col: string, p?: number) => (BAR_PERIODS[pat].length && p !== undefined ? `${pat} ${col} ${p}s` : `${pat} ${col}`)
+
+const lightBarQ = (): Question => {
+  const pat = pick(BAR_PATTERNS.filter(x => x !== 'F'))
+  const col = pick(['R', 'G', 'W', 'Y'])
+  const p = BAR_PERIODS[pat].length ? pick(BAR_PERIODS[pat]) : undefined
+  const right = barText(pat, col, p)
+  const close = (a: BarPattern, b: BarPattern) => BAR_CLOSE.some(([x, y]) => (x === a && y === b) || (x === b && y === a))
+  // one thing changed: a different class or group with the same colour (and period where it takes one) …
+  const others = BAR_PATTERNS.filter(x => x !== pat && !close(x, pat)).map(x => barText(x, col, BAR_PERIODS[x].includes(p ?? -1) ? p : BAR_PERIODS[x][0]))
+  // … or the same pattern with another period
+  const periods = BAR_PERIODS[pat].filter(x => x !== p).map(x => barText(pat, col, x))
+  const wrong = [...sample(others, periods.length ? 2 : 3), ...sample(periods, periods.length ? 1 : 0)]
+  const ch = parseCharacter(right)
+  const fam = family(ch)
+  const why = fam === 'flashing' ? 'the light spells are shorter than the dark ones, so it’s in the flashing family' : fam === 'occulting' ? 'the light spells are longer than the dark ones, so it’s occulting' : 'light and dark are equal, so it’s isophase'
+  return {
+    ...mc('Chart 1 draws a light’s rhythm as a bar: dark band, light spells cut out, a bracket under one period. Which light is this?', right, wrong, `${describe(ch)}. Over one period ${why}.${p !== undefined ? ` The bracket marks the ${p}-second period.` : ''}`, { type: 'lightchar', char: right }),
+    key: 'light-char-bar',
+  }
 }
 
 const BOTTOMS: [string, string[]][] = [
@@ -544,7 +610,16 @@ export const charts: Section = {
           <p>
             <strong>Lights.</strong> A magenta teardrop (flare) marks a lit aid. The abbreviation beside it gives the light’s character: rhythm, then colour, then period.
           </p>
+          <Callout tone="exam" title="Flashing, occulting or isophase?">
+            <p>
+              Compare the light with the dark over one period. <strong>Flashing</strong>: less light than dark. <strong>Occulting</strong>: more light than dark (a steady light broken by short eclipses). <strong>Isophase</strong>: exactly equal. A <strong>long flash</strong> lasts 2 seconds or more; <strong>quick</strong> is 50 to 79 flashes a minute, usually 50 or 60.
+            </p>
+          </Callout>
+          <LightCharExplorer />
           <Legend items={LIGHT_CHARACTERS} />
+          <p>
+            Chart 1 lists two abbreviations for each: the international one and a national one. Newer Canadian charts print the international form, but older ones (and some light lists) still use the national: GpFl(3) for Fl(3), Occ for Oc, E Int for Iso, QkFl for Q, Int Qk Fl for IQ. They mean the same light.
+          </p>
           <p>
             <strong>Leading lights</strong> (lights in line, or range lights) are two lights, one behind and above the other. Steer so they stay lined up, one directly above the other, and you’re on the safe course into a channel or harbour.
           </p>
@@ -584,6 +659,15 @@ export const charts: Section = {
         mc('What does this chart symbol show?', 'Dangerous underwater rock', ['Rock awash at chart datum', 'Rock that covers and uncovers', 'Dangerous wreck, depth unknown'], 'A plain cross inside the dotted danger line is a dangerous underwater rock of unknown depth (the handout’s symbol 10). Add a dot in each corner of the cross and it’s a rock awash (symbol 7). On some charts the dangerous rock is a plain cross without the circle.', { type: 'symbol', sym: 'rock' }),
         mc('What does this chart symbol show?', 'Rock awash at chart datum', ['Dangerous underwater rock', 'Rock that covers and uncovers', 'Dangerous wreck, depth unknown'], 'The dots in the four corners of the cross make it a rock awash (the handout’s symbol 7): its top is about level with chart datum. Without the dots it’s a dangerous underwater rock (symbol 10).', { type: 'symbol', sym: 'awash' }),
         ...Array.from({ length: 2 }, () => lightCharQ),
+        ...Array.from({ length: 3 }, () => lightBarQ),
+        mc('Over one period, a light is on for longer than it is off: a steady light broken by short eclipses. What class of light is it?', 'Occulting (Oc)', ['Flashing (Fl)', 'Isophase (Iso)', 'Quick flashing (Q)'], 'Chart 1’s rule: occulting means the total light is longer than the total dark. Flashing is the reverse (less light than dark), and isophase is exactly equal.'),
+        mc('A light whose light and dark spells are exactly equal is called…', 'Isophase (Iso)', ['Occulting (Oc)', 'Long flashing (LFl)', 'Fixed (F)'], 'Isophase: equal light and dark. Older Canadian charts may print it as E Int (equal interval).'),
+        mc('What makes a light “flashing” rather than occulting, by Chart 1’s definition?', 'Its total light is shorter than its total dark', ['Its total light is longer than its total dark', 'It shows a colour other than white', 'It repeats more than 50 times a minute'], 'Flashing: light shorter than dark. Occulting: light longer than dark. Isophase: equal. Quick (50 to 79 a minute) is one kind of flashing.'),
+        fill('A long flash (LFl) lasts at least how many seconds?', ['2', 'two', '2 s', '2 seconds', 'two seconds', '2 sec', '2s'], 'Chart 1: a long flash is one of 2 seconds or longer, as on a fairway buoy’s LFl W 10s.', 'Seconds'),
+        mc('A quick-flashing light (Q) repeats how often?', '50 to 79 flashes a minute, usually 50 or 60', ['About 20 to 30 flashes a minute', 'Once every 4 seconds', 'Exactly 120 flashes a minute'], 'Quick: 50 to 79 a minute, usually 50 or 60, so about one a second. Very quick (VQ) is faster, usually 100 or 120.'),
+        mc('A light is labelled “IQ G”. What will you see?', 'Quick green flashes, broken by a regular long dark spell', ['A green light that is on longer than off', 'Green flashes in groups of 1 and 2', 'A steady green light'], 'IQ is interrupted quick (national form Int Qk Fl): quick flashes with a regular eclipse breaking the run.'),
+        mc('A light is labelled “Oc(2+3) W 15s”. What is it?', 'Composite group occulting: 2 eclipses, then 3, every 15 seconds', ['Composite group flashing: 2 flashes, then 3, every 15 seconds', 'Group quick: 5 quick flashes every 15 seconds', 'Isophase: on and off for 2 to 3 seconds at a time'], 'Oc means the light is mostly on and the groups count eclipses: here a group of 2, then a group of 3, in each 15-second period.'),
+        { kind: 'match', prompt: 'Older Canadian charts may print the national abbreviation. Match each to the international one.', pairs: [['GpFl(3)', 'Fl(3)'], ['Occ', 'Oc'], ['E Int', 'Iso'], ['QkFl', 'Q'], ['Int Qk Fl', 'IQ']], explain: 'Chart 1 lists both forms: group flashing, occulting, isophase (equal interval), quick flashing and interrupted quick. They describe the same light.' },
         { kind: 'match', prompt: 'Match each light abbreviation to what you see.', pairs: [['F R', 'A steady red light'], ['Fl G 4s', 'One green flash every 4 seconds'], ['Q W', 'Quick white flashes, about one a second'], ['Fl(3) R 10s', 'Three red flashes, then a pause, every 10 seconds']], explain: 'F fixed, Fl flashing, Q quick flashing, Fl(3) (or GpFl(3)) a group of three. The letter is the colour and the figure with “s” is the period of one full cycle.' },
         fill('Two lights, one behind and above the other, that you keep lined up to stay on a safe course are called _____.', ['leading lights', 'lights in line', 'range lights', 'leading light', 'range', 'a range', 'leads', 'leading line', 'transit lights'], 'The handout calls them leading lights, or lights in line. Keep one directly above the other and you’re on the leading line.', 'Type the name'),
         num('On an older imperial chart, a sounding is printed 3₄ (a small 4). How deep is that, in feet?', 22, 'ft', 'It’s fathoms and feet, not a fraction: 3 fathoms 4 feet = 3 × 6 + 4 = 22 ft. A chart never shows fractions of a foot.', 0),

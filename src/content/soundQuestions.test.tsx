@@ -23,16 +23,18 @@ describe('sound-signal questions (#382)', () => {
       expect(q.explain).toMatch(/Rule 3[45]/)
       seen.add(q.options[q.answer])
     }
-    expect(seen.size).toBe(8) // every signal gets asked
+    expect(seen.size).toBe(11) // every signal gets asked
   })
 
   it('listening distractors come from the same Rule, so the situation in the prompt settles it', () => {
+    const overtaking = /overtake/
     for (const q of draw(hornListenQ)) {
-      const fog = /fog/.test(q.prompt)
       const right = q.options[q.answer]
       const manoeuvre = /altering|astern|Doubt/.test(right)
-      expect(fog).toBe(!manoeuvre)
-      for (const o of q.options) expect(/altering|astern|Doubt/.test(o)).toBe(manoeuvre)
+      const overtake = overtaking.test(right) || /you may overtake/.test(right)
+      expect(/fog/.test(q.prompt)).toBe(!manoeuvre && !overtake)
+      expect(/narrow channel/.test(q.prompt)).toBe(overtake)
+      if (!overtake) for (const o of q.options) expect(/altering|astern|Doubt/.test(o)).toBe(manoeuvre)
     }
   })
 

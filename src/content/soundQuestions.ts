@@ -18,17 +18,20 @@ const BLIND_BEND = ' One prolonged blast is also what a vessel sounds approachin
 
 const explainFor = (s: Signal) => `${s.rule}. ${SHORT_PROLONGED}${s.name === 'One prolonged' ? BLIND_BEND : ''}`
 
+/** Wrong options come from the same Rule. The three overtaking signals borrow the doubt signal as a fourth option. */
+const poolFor = (s: Signal) => (s.group === 'overtake' ? [...SIGNALS.filter(x => x.group === 'overtake' && x !== s), SIGNALS.find(x => x.name === 'Five or more short')!] : SIGNALS.filter(x => x.group === s.group && x !== s))
+
 /** Listen, then say what the signal means. The pattern is shown only after answering. */
 export const hornListenQ = (): Question => {
   const s = pick(SIGNALS)
-  const pool = SIGNALS.filter(x => x.group === s.group && x !== s)
-  const lead = s.group === 'fog' ? 'You hear this signal in fog.' : 'A power-driven vessel in sight of you sounds this signal.'
+  const pool = poolFor(s)
+  const lead = s.group === 'fog' ? 'You hear this signal in fog.' : s.group === 'overtake' ? 'You are in a narrow channel, where one vessel is overtaking another, and you hear this signal.' : 'A power-driven vessel in sight of you sounds this signal.'
   return mc(`Tap Play and listen. ${lead} What does it mean?`, s.means, sample(pool, 3).map(x => x.means), explainFor(s), { type: 'horn', pattern: patternOf(s), mode: 'listen' })
 }
 
 /** Read what a vessel is doing, then pick the signal it sounds; hear the right one after answering. */
 export const hornReverseQ = (): Question => {
   const s = pick(SIGNALS)
-  const pool = SIGNALS.filter(x => x.group === s.group && x !== s)
+  const pool = poolFor(s)
   return mc(s.ask, optionFor(s), sample(pool, 3).map(optionFor), explainFor(s), { type: 'horn', pattern: patternOf(s), mode: 'after' })
 }

@@ -32,9 +32,10 @@ afterEach(() => {
 })
 
 describe('sound signals (Rules 32, 34, 35)', () => {
-  it('has the eight signals: four manoeuvring (Rule 34) and four fog (Rule 35), each citing its Rule', () => {
-    expect(SIGNALS).toHaveLength(8)
-    expect(SIGNALS.filter(s => s.group === 'manoeuvre').map(s => s.rule.slice(0, 7))).toEqual(['Rule 34', 'Rule 34', 'Rule 34', 'Rule 34'])
+  it('has eleven signals: four manoeuvring and three overtaking (Rule 34) and four fog (Rule 35), each citing its Rule', () => {
+    expect(SIGNALS).toHaveLength(11)
+    expect(SIGNALS.filter(s => s.group !== 'fog').every(s => s.rule.startsWith('Rule 34'))).toBe(true)
+    expect(SIGNALS.filter(s => s.group === 'overtake').map(s => s.pattern.join(''))).toEqual(['pps', 'ppss', 'psps'])
     expect(SIGNALS.filter(s => s.group === 'fog').every(s => s.rule.startsWith('Rule 35'))).toBe(true)
   })
 

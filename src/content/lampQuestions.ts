@@ -20,15 +20,19 @@ export const LAMP_PERIODS: Record<Pattern, number[]> = {
   'Fl(2+1)': [10, 12],
   LFl: [8, 10, 12],
   Q: [],
-  'Q(3)': [10, 15],
+  'Q(3)': [10],
   'Q(9)': [15],
   'Q(6)+LFl': [15],
   IQ: [],
   Oc: [4, 5, 6, 8, 10],
-  'Oc(2)': [8, 10, 12],
+  'Oc(2)': [8, 10, 12, 15],
   'Oc(2+3)': [15],
   Iso: [4, 6, 8, 10],
 }
+/** the cardinal characters: cardinal lights are always white (buoys.ts), so these are never drawn in another colour */
+const WHITE_ONLY: Pattern[] = ['Q(3)', 'Q(9)', 'Q(6)+LFl']
+const whiteOnly = (x: Pattern) => WHITE_ONLY.includes(x)
+
 /** pairs too alike to tell apart by watching for a cycle or two */
 const CLOSE: [Pattern, Pattern][] = [
   ['Fl(3)', 'Q(3)'],
@@ -43,25 +47,25 @@ const otherColours = (c: Colour): Colour[] => (c === 'W' ? ['R', 'G'] : ['W'])
 
 export const lampText = (pat: Pattern, col: Colour, p?: number) => `${pat} ${col}${p !== undefined ? ` ${p}s` : ''}`
 
-export const LAMP_CHARACTERS: string[] = PATTERNS.flatMap(pat => (['R', 'G', 'W'] as Colour[]).flatMap(col => (LAMP_PERIODS[pat].length ? LAMP_PERIODS[pat].map(p => lampText(pat, col, p)) : [lampText(pat, col)])))
+export const LAMP_CHARACTERS: string[] = PATTERNS.flatMap(pat => (whiteOnly(pat) ? (['W'] as Colour[]) : (['R', 'G', 'W'] as Colour[])).flatMap(col => (LAMP_PERIODS[pat].length ? LAMP_PERIODS[pat].map(p => lampText(pat, col, p)) : [lampText(pat, col)])))
 
 export const lampQ = (): Question => {
   const pat = pick([...PATTERNS])
-  const col = pick<Colour>(['R', 'G', 'W'])
+  const col = whiteOnly(pat) ? 'W' : pick<Colour>(['R', 'G', 'W'])
   const periods = LAMP_PERIODS[pat]
   const p = periods.length ? pick(periods) : undefined
   const right = lampText(pat, col, p)
   // one property changed at a time: the colour, the period, or the class or group (a pattern that is also drawn with this period)
-  const colours = otherColours(col).map(c => lampText(pat, c, p))
+  const colours = (whiteOnly(pat) ? [] : otherColours(col)).map(c => lampText(pat, c, p))
   const periodsOther = periods.filter(x => x !== p).map(x => lampText(pat, col, x))
-  const classes = PATTERNS.filter(x => x !== pat && !near(x, pat) && (p === undefined ? LAMP_PERIODS[x].length === 0 : LAMP_PERIODS[x].includes(p))).map(x => lampText(x, col, p))
+  const classes = PATTERNS.filter(x => x !== pat && !near(x, pat) && (col === 'W' || !whiteOnly(x)) && (p === undefined ? LAMP_PERIODS[x].length === 0 : LAMP_PERIODS[x].includes(p))).map(x => lampText(x, col, p))
   const wrong = [...sample(colours, 1), ...sample(periodsOther, 1), ...sample(classes, 3)].slice(0, 3)
   // short of options (a pattern with no period, or a period few patterns share): top up one property at a time
   const spare = sample([...colours, ...periodsOther].filter(x => !wrong.includes(x)), 3)
   wrong.push(...spare.slice(0, 3 - wrong.length))
   // a pattern with no period has too few single-property neighbours: borrow patterns that carry their usual period
   while (wrong.length < 3) {
-    const x = pick(PATTERNS.filter(y => y !== pat && !near(y, pat)))
+    const x = pick(PATTERNS.filter(y => y !== pat && !near(y, pat) && (col === 'W' || !whiteOnly(y))))
     const t = lampText(x, col, LAMP_PERIODS[x][0])
     if (!wrong.includes(t)) wrong.push(t)
   }

@@ -93,6 +93,14 @@ describe('watch-the-light questions (#383)', () => {
   })
 })
 
+describe('cardinal lights are white (buoys.ts)', () => {
+  it('Q(3), Q(9) and Q(6)+LFl are never red, green or yellow, as answers or distractors, and Q(3) is 10 s', () => {
+    for (const q of draw(600)) for (const o of q.options) if (/^Q\((3|9|6)\)/.test(o)) expect(o).toMatch(/ W( |$)/)
+    expect(LAMP_CHARACTERS.filter(c => c.startsWith('Q(3)'))).toEqual(['Q(3) W 10s'])
+    expect(LAMP_CHARACTERS.filter(c => /^Q\((3|9|6)\)/.test(c)).every(c => c.includes(' W '))).toBe(true)
+  })
+})
+
 describe('stopwatch (#383)', () => {
   it('shows the seconds between two taps', async () => {
     const { Stopwatch } = await import('../visuals/LampWatch')

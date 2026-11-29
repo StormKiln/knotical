@@ -11,30 +11,46 @@ export function BlastBars({ pattern }: { pattern: HornPattern }) {
   )
 }
 
-/** Play/Stop for one signal. Never plays by itself; a signal longer than 3 seconds can be stopped (WCAG 1.4.2). */
-export function PlayHorn({ pattern, label = 'Play signal', className }: { pattern: HornPattern; label?: string; className?: string }) {
+/**
+ * Play and stop one signal. Shared by the button and by keyboard shortcuts (P on a card), so a shortcut press
+ * toggles the same state the button shows. Silences the signal when the pattern changes or the component unmounts.
+ */
+export function useHorn(pattern: HornPattern | undefined) {
   const [playing, setPlaying] = useState(false)
   const stop = useRef<() => void>(undefined)
-  // leaving the page silences this button's signal (but not one another button has since started)
-  useEffect(() => () => stop.current?.(), [])
+  useEffect(
+    () => () => {
+      stop.current?.()
+      stop.current = undefined
+    },
+    [pattern],
+  )
+  const toggle = () => {
+    if (!pattern) return
+    if (stop.current && playing) {
+      stop.current()
+      return
+    }
+    setPlaying(true)
+    stop.current = playHorn(pattern, () => setPlaying(false))
+  }
+  return { playing, toggle }
+}
+
+/** The Play/Stop button for a signal held by `useHorn`. A signal longer than 3 seconds can be stopped (WCAG 1.4.2). */
+export function HornPlayButton({ pattern, playing, toggle, label = 'Play signal', className }: { pattern: HornPattern; playing: boolean; toggle: () => void; label?: string; className?: string }) {
   const long = hornSeconds(pattern) > 3
   return (
-    <button
-      type="button"
-      className={`horn-play btn-ghost${playing ? ' playing' : ''}${className ? ` ${className}` : ''}`}
-      aria-pressed={playing}
-      onClick={() => {
-        if (playing) {
-          stop.current?.()
-          return
-        }
-        setPlaying(true)
-        stop.current = playHorn(pattern, () => setPlaying(false))
-      }}
-    >
+    <button type="button" className={`horn-play btn-ghost${playing ? ' playing' : ''}${className ? ` ${className}` : ''}`} aria-pressed={playing} onClick={toggle}>
       <span aria-hidden>{playing ? '■' : '▶'}</span> {playing && long ? 'Stop' : playing ? 'Playing' : label}
     </button>
   )
+}
+
+/** Play/Stop for one signal. Never plays by itself. */
+export function PlayHorn({ pattern, label, className }: { pattern: HornPattern; label?: string; className?: string }) {
+  const h = useHorn(pattern)
+  return <HornPlayButton pattern={pattern} playing={h.playing} toggle={h.toggle} label={label} className={className} />
 }
 
 /**

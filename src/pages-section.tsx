@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { useReducedMotion } from 'framer-motion'
-import { SECTIONS, sectionById, sectionIndex } from './content'
+import { SECTIONS, findLesson, lessonIds, sectionById, sectionIndex } from './content'
 import { Buoy } from './visuals/Buoy'
 import { PASS, checkKey, markVisited, useProgress } from './lib/progress'
 import { LessonCheck } from './components/LessonCheck'
@@ -27,7 +27,9 @@ export default function SectionPage() {
   // keying on it makes a second tap scroll again. A fresh visit (key "default") scrolls but leaves focus alone; an
   // in-app jump also moves focus to the lesson heading so the next Tab lands inside the chosen lesson.
   const [params] = useSearchParams()
-  const lesson = params.get('lesson')
+  const asked = params.get('lesson')
+  // an old id (from before a lesson was split) scrolls to the lesson that took it over
+  const lesson = s && asked ? (findLesson(s, asked)?.id ?? asked) : asked
   const { key } = useLocation()
   useEffect(() => {
     if (!lesson) return
@@ -41,7 +43,8 @@ export default function SectionPage() {
   const prev = SECTIONS[idx - 1]
   const next = SECTIONS[idx + 1]
   const best = p.best[s.id]
-  const checked = s.lessons.filter(l => p.checks[checkKey(s.id, l.id)] !== undefined).length
+  const checkOf = (id: string) => lessonIds(s.lessons.find(l => l.id === id)!).map(k => p.checks[checkKey(s.id, k)]).find(v => v !== undefined)
+  const checked = s.lessons.filter(l => checkOf(l.id) !== undefined).length
   return (
     <article className="section-page">
       <header className="section-head">
@@ -71,7 +74,7 @@ export default function SectionPage() {
           </p>
           <ol>
             {s.lessons.map(l => {
-              const c = p.checks[checkKey(s.id, l.id)]
+              const c = checkOf(l.id)
               return (
                 <li key={l.id}>
                   <Link to={{ pathname: `/s/${s.id}`, search: `?lesson=${l.id}` }} replace aria-current={current === `lesson-${l.id}` ? 'location' : undefined}>

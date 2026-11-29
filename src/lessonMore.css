@@ -1,0 +1,17 @@
+/* A collapsed "in words" / "more detail" block inside a lesson (#272): the text version of a step-through, or the
+ * detail behind an at-a-glance grid, kept out of the way so the lesson isn't the same list twice. */
+.lesson-more {
+  margin: 10px 0;
+}
+.lesson-more summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-family: var(--ui);
+  font-weight: 600;
+  color: var(--navy);
+}
+.lesson-more[open] summary {
+  margin-bottom: 6px;
+}

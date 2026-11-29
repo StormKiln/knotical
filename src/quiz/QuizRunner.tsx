@@ -10,7 +10,7 @@ import { earnedMarks, isPerfect, listBlanks, marksOf } from './grade'
 import { retryQuestions } from './helpers'
 import { recordQuestion } from './itemId'
 import { PASS } from '../lib/progress'
-import { SECTIONS } from '../content'
+import { SECTIONS, findLesson } from '../content'
 import type { Section } from '../content/types'
 
 interface Props {
@@ -50,7 +50,7 @@ function listVerdict(blanks: number, credit: number) {
 function lessonTarget(q: Question) {
   const section = sectionOf(q)
   if (!section) return null
-  const lesson = q.lesson ? section.lessons.find(l => l.id === q.lesson) : undefined
+  const lesson = q.lesson ? findLesson(section, q.lesson) : undefined
   return { section, lesson, to: { pathname: `/s/${section.id}`, search: lesson ? `?lesson=${lesson.id}` : '' } }
 }
 

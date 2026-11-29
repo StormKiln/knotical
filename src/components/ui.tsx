@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useRovingRadios } from '../lib/roving'
 import '../hazards.css'
 import '../examToday.css'
+import '../lessonMore.css'
 
 export function Callout({ tone = 'note', title, children }: { tone?: 'note' | 'warn' | 'exam' | 'local'; title?: string; children: ReactNode }) {
   return (

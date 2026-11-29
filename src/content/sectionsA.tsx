@@ -6,7 +6,6 @@ import { AnatomyExplorer, PointsOfSailDial } from '../components/widgets/Sailing
 import { RigExplorer } from '../components/widgets/RigExplorer'
 import { ManoeuvreSteps, TackGybe } from '../components/widgets/TackGybe'
 import { Link } from 'react-router-dom'
-import { EquipmentChecklist } from '../components/widgets/Safety'
 import { SafetyKit } from '../visuals/SafetyKit'
 import { PfdFigure } from '../visuals/PfdTypes'
 import { labelKit } from '../quiz/labels'
@@ -78,10 +77,12 @@ export const parts: Section = {
         <>
           <p>Every part of a boat has a name, and on the water you need them to be instant. “Ease the vang”, “check the turnbuckle”, “fender off the pushpit” only help if everyone knows what they point at. Sailing has a language of its own, and it matters most when conditions are poor: a crew that means exactly the same thing by each word works together faster and avoids accidents. Tap any dot, or pick a name from the list.</p>
           <AnatomyExplorer />
+          <h3>The deck from above</h3>
           <p>Seen from above (switch the explorer to <strong>Top</strong>), the deck divides into areas you’ll hear named in every lesson, from bow to stern:</p>
           <Legend items={termsOf(['Foredeck', 'Cabin', 'Hatch', 'Cockpit', 'Lazarette', 'Transom'])} />
           <p>A few more words for the hull and deck:</p>
           <Legend items={termsOf(['Beam', 'Ballast', 'Toe rail', 'Anchor locker', 'Bow roller', 'Sole', 'Cockpit drains'])} />
+          <h3>The tiller and rudder</h3>
           <p>Steering with a tiller: push or pull it and the rudder swings the other way, because tiller and blade are one lever pivoting at the transom. Try it, then switch to a wheel.</p>
           <TillerDemo />
           <ExamVsToday
@@ -148,10 +149,12 @@ export const parts: Section = {
               ['Roller furling', HANKED_VS_FURLING.furling],
             ]}
           />
+          <h3>Roller furling</h3>
           <p>Pull the furling line and the sail rolls up round the forestay; partly furled, it is a reefed headsail:</p>
           <FurlExplainer />
           <p>The roller-furling gear, from the top of the forestay down. The circle is a slice through the foil, showing how the sail is held in it.</p>
           <FurlerExplorer />
+          <h3>The jib sheet</h3>
           <p>Whichever kind of headsail you have, its sheet follows the same path from the sail to the crew’s hands:</p>
           <Steps items={SHEET_LEAD.map(([t, d]) => (
             <>
@@ -206,6 +209,7 @@ export const parts: Section = {
           <Recall title="Standing rigging: name all three" items={['Forestay', 'Backstay', 'Shrouds']} />
           <p>Seen from ahead, the shrouds make a tall triangle each side of the mast. Switch to the side view for the stays, boom and fittings.</p>
           <AnatomyExplorer views={['front', 'side']} group="rig" />
+          <h3>Shroud fittings</h3>
           <p>Follow a shroud from the top of the mast down to the hull and you meet each fitting in turn:</p>
           <Steps
             items={[
@@ -223,9 +227,11 @@ export const parts: Section = {
           >
             <p>The course also defines <strong>telltales</strong> first as a pair of yarns tied to the shrouds (port and starboard) that show the wind; telltales on a sail are a trimming guide.</p>
           </ExamVsToday>
+          <h3>Spars and their fittings</h3>
           <p>The spars and their fittings: the <strong>boom</strong> hangs off the mast on the <strong>gooseneck</strong>, which lets it swing side to side and tilt up and down; the <strong>boom vang</strong> pulls it down; the <strong>topping lift</strong> holds its end up when the main is lowered; the <strong>outhaul</strong> pulls the clew out along it to flatten the foot.</p>
           <p>Try the three moving parts of the rig: turn a turnbuckle and watch the mast straighten, swing the boom on its gooseneck, and compare what the vang and the topping lift each do.</p>
           <RigExplorer />
+          <h3>Running rigging</h3>
           <p>
             <strong>Running rigging</strong> is everything you pull on: <strong>halyards</strong> raise sails, <strong>sheets</strong> trim them, and control lines like the <strong>outhaul</strong>, <strong>cunningham</strong>, <strong>boom vang</strong> and <strong>topping lift</strong> shape the sail and hold the boom.
           </p>
@@ -401,8 +407,8 @@ const ORDER = ['Close-hauled', 'Close reach', 'Beam reach', 'Broad reach', 'Runn
 const SAIL_LESSON: Record<string, string> = {
   Port: 'directions',
   Starboard: 'directions',
-  Tacking: 'manoeuvres',
-  Gybing: 'manoeuvres',
+  Tacking: 'tacking',
+  Gybing: 'gybing',
   Windward: 'wind',
   Leeward: 'wind',
   Leeway: 'wind',
@@ -411,11 +417,11 @@ const SAIL_LESSON: Record<string, string> = {
   'Lee of shore': 'wind',
   'Heading up': 'wind',
   'Bearing away': 'wind',
-  Wash: 'manoeuvres',
-  Wake: 'manoeuvres',
-  Underway: 'manoeuvres',
-  'No way': 'manoeuvres',
-  Luffing: 'manoeuvres',
+  Wash: 'tacking',
+  Wake: 'tacking',
+  Underway: 'tacking',
+  'No way': 'tacking',
+  Luffing: 'tacking',
 }
 
 /** Two boats on the same tack, one clearly further downwind (handout sample exam, Section A, question 6). */
@@ -550,6 +556,7 @@ export const sailing: Section = {
           <Figure caption="The wind is named for where it comes from. The side of the boat nearest it is the windward side; the far side is the leeward side.">
             <WindSidesFigure />
           </Figure>
+          <h3>Leeway</h3>
           <p>
             The wind pushes sideways on the sails and the hull, so over time a boat slides to leeward as well as forward. That sideways slip is <strong>leeway</strong>. Your <strong>heading</strong> is where the bow points (the course you mean to steer); your <strong>course over ground</strong> is the track you actually make, a little downwind of it. The slower you move through the water, the more leeway you make.
           </p>
@@ -559,6 +566,7 @@ export const sailing: Section = {
           <Callout tone="warn" title="Lee shore: know where you’d drift">
             <p>A <strong>lee shore</strong> is whatever is downwind of you: the shore, but also another boat, a dock, a large buoy or a shipping lane. Leeway (and, near land, breaking waves) carries you onto it. Being <strong>in the lee of the shore</strong> is the opposite: the land is upwind of you (a <strong>weather shore</strong>) and shelters you from big waves. More in Seamanship, “The lee shore”.</p>
           </Callout>
+          <h3>Heading up and bearing away</h3>
           <p>
             Turning the bow towards the wind is <strong>heading up</strong>; turning it away is <strong>bearing away</strong> (also <strong>bearing off</strong>). Head up as far as you can while the sails still drive the boat and you are <strong>close-hauled</strong>. Any further and you stop: in irons.
           </p>
@@ -578,6 +586,7 @@ export const sailing: Section = {
         <>
           <p>The <strong>sailing circle</strong> is an imaginary circle drawn round the boat, with the wind blowing from the top. It shows where a boat can and can’t sail, and gives each direction a name.</p>
           <p>A boat can’t sail straight into the wind. The area about 45° either side of the wind, roughly a quarter of the circle (about 90° in all), is the <strong>no-go zone</strong>. Keep heading up into it and the sails stop driving the boat: you’re <strong>in irons</strong>, head to wind. Sailing as close to the edge of it as you can, about 40–45° off the wind on a typical cruising boat, with the sails pulled in near the centreline, is <strong>close-hauled</strong>.</p>
+          <h3>The points of sail</h3>
           <p>
             There are <strong>five points of sail on each tack</strong>: close-hauled, close reach, beam reach, broad reach and run, the same on both sides of the circle. Boats on the right of it have the wind over their port side and are on <strong>port tack</strong>; boats on the left are on <strong>starboard tack</strong>.
           </p>
@@ -594,6 +603,7 @@ export const sailing: Section = {
           <p>Bear away from close-hauled and you ease the sails out point by point until, past the run, the boom gybes across and you are on the other tack. Head back up and you trim them in again until they are close to the centreline and you are close-hauled.</p>
           <PointsStrip />
           <PointsOfSailDial />
+          <h3>Port and starboard tack</h3>
           <p>
             Which <strong>tack</strong> you’re on depends on which side the wind comes over. Wind over the starboard side: <strong>starboard tack</strong>, with the boom out to port. Wind over the port side: <strong>port tack</strong>, boom out to starboard. On a run, when the wind is dead astern, the tack is named for the side <em>opposite</em> the boom: boom out to starboard, port tack. Often the jib is set out on the other side from the main to catch more wind; that’s sailing <strong>wing on wing</strong>.
           </p>
@@ -615,23 +625,19 @@ export const sailing: Section = {
       ),
     },
     {
-      id: 'manoeuvres',
-      title: 'Tacking and gybing',
+      id: 'tacking',
+      aliases: ['manoeuvres'],
+      title: 'Tacking',
       body: (
         <>
           <p>Both manoeuvres change you from one tack to the other. The difference is which end of the boat passes through the wind.</p>
           <p>
             <strong>Tacking</strong> turns the <strong>bow</strong> through the wind so the wind ends up on the other side. You normally tack from close-hauled to close-hauled: from port tack close-hauled to starboard tack close-hauled, say. <strong>Gybing</strong> starts on a broad reach or a run: you bear away gently until the <strong>stern</strong> passes through the wind. The boom and the jib both cross to the other side, and the bow turns through roughly 60–90°.
           </p>
-          <p>Step through each manoeuvre below. Watch the tiller, the boom, the jib sheets on the winches, and who says what.</p>
+          <p>Step through the tack below (or switch to the gybe). Watch the tiller, the jib sheets on the winches, and who says what.</p>
           <TackGybe />
           <h3 className="lesson-sub">The tack, step by step</h3>
           <ManoeuvreSteps mode="tack" />
-          <h3 className="lesson-sub">The gybe, step by step</h3>
-          <ManoeuvreSteps mode="gybe" />
-          <Callout tone="warn" title="Centre the boom before you turn">
-            <p>On a broad reach the boom is far out. Before the gybe, the main trimmer hauls it to the centreline at the “Prepare to gybe” call, before the boat changes course at all. When the stern crosses the wind the boom then only flicks a short way across, and the trimmer lets it out on the new side. An unplanned gybe with the boom all the way out is how people get hit.</p>
-          </Callout>
           <Callout tone="note" title="Winching">
             <ul>
               <li>Wraps go on <strong>clockwise</strong>. Put at least one on the new winch before the tack or gybe starts.</li>
@@ -639,6 +645,23 @@ export const sailing: Section = {
               <li>To harden the new sheet, pull the slack in hand over hand while the sail is light, add one or two more wraps as the load comes on, then use the winch handle for the last bit.</li>
               <li>Have someone show you on the boat before you try it: a loaded sheet can snatch.</li>
             </ul>
+          </Callout>
+          <p>More vocabulary for the exam:</p>
+          <Legend items={SAIL_TERMS.filter(t => ['Wash', 'Wake', 'Underway', 'No way', 'Luffing'].includes(t[0])).map(([a, b]) => [a, b])} />
+        </>
+      ),
+    },
+    {
+      id: 'gybing',
+      title: 'Gybing',
+      body: (
+        <>
+          <p>The gybe takes you from a broad reach or a run onto the other tack, stern through the wind (how it compares with a tack is in <Link to={{ pathname: '/s/sailing', search: '?lesson=tacking' }}>Tacking</Link>). The boom swings right across, so it is the one to control carefully.</p>
+          <TackGybe initial="gybe" />
+          <h3 className="lesson-sub">The gybe, step by step</h3>
+          <ManoeuvreSteps mode="gybe" />
+          <Callout tone="warn" title="Centre the boom before you turn">
+            <p>On a broad reach the boom is far out. Before the gybe, the main trimmer hauls it to the centreline at the “Prepare to gybe” call, before the boat changes course at all. When the stern crosses the wind the boom then only flicks a short way across, and the trimmer lets it out on the new side. An unplanned gybe with the boom all the way out is how people get hit.</p>
           </Callout>
           <ExamVsToday
             topic="When to centre the boom"
@@ -650,8 +673,6 @@ export const sailing: Section = {
               <Link to={{ pathname: '/s/crew', search: '?lesson=commands' }}>Commands and responses</Link>).
             </p>
           </ExamVsToday>
-          <p>More vocabulary for the exam:</p>
-          <Legend items={SAIL_TERMS.filter(t => ['Wash', 'Wake', 'Underway', 'No way', 'Luffing'].includes(t[0])).map(([a, b]) => [a, b])} />
         </>
       ),
     },
@@ -810,29 +831,31 @@ export const sailing: Section = {
         t => SAIL_LESSON[t],
         'circle',
       ),
-      ...inLesson('manoeuvres', [
+      ...inLesson('tacking', [
         fill('Name the term: the bow passes through head to wind while underway.', ['tacking', 'tack', 'coming about', 'come about'], 'Tacking (coming about): the bow passes through the wind. When the stern passes through the wind it’s a gybe.'),
-        mc('In a gybe, which part of the boat passes through the wind?', 'The stern', ['The bow', 'The keel', 'The mast'], 'Gybing turns the stern through the wind, so the boom swings across. Tacking turns the bow through the wind.'),
         fill('Fill in the blank: tacking is a manoeuvre that turns the ___ of the boat through the wind, so the wind ends up on the other side.', ['bow'], 'The bow (Section I Part F quiz). Tacking turns the bow through the wind; gybing turns the stern through it.', 'Type the part'),
-        fill('Fill in the blank: gybing turns the ___ of the boat through the wind.', ['stern'], 'The stern. You bear away from a broad reach or run until the stern passes through the wind and the boom and jib cross to the other side.', 'Type the part'),
         mc('A tack is normally sailed from…', 'Close-hauled on one tack to close-hauled on the other', ['A run on one tack to a run on the other', 'A beam reach to a broad reach on the same tack', 'Close-hauled to a run on the same tack'], 'Tacking is generally done close-hauled to close-hauled, e.g. port tack close-hauled to starboard tack close-hauled (Section I Part F).'),
-        mc('A gybe starts from…', 'A broad reach or a run', ['Close-hauled', 'A close reach', 'Head to wind, in irons'], 'A gybe is bearing away from a broad reach or a run until the stern passes through the wind onto the other tack.'),
         num('For a tack, about how many degrees off does the helm pick a target (on the windward beam)?', 95, '°', 'About 90–100°, on the windward beam: picked at the “Prepare to tack” call so the helm knows where to stop the turn.', 5),
-        num('In a gybe, about how many degrees does the bow turn?', 75, '°', 'About 60–90°: the helm picks a target that far off on the leeward beam at the “Prepare to gybe” call.', 15),
         mc('At “Helm’s a-lee”, which way does the helm push the tiller?', 'To leeward', ['To windward', 'Towards the target', 'It stays centred'], 'Tiller to leeward turns the bow up into and through the wind. As the bow nears the target the tiller is centred, pushed briefly the other way to stop the turn, then centred.'),
-        mc('At “Gybe-ho”, which way does the helm push the tiller?', 'To windward, away from the boom', ['To leeward, towards the boom', 'Hard over to leeward', 'It stays centred'], 'In a gybe the helm gently pushes the tiller to windward (away from the boom) to bear away, pauses as the stern crosses the wind, then centres and counter-steers onto the target.'),
-        mc('When the helm calls “Prepare to gybe”, what does the main trimmer do?', 'Centres the boom, then answers “Ready”', ['Lets the boom out as far as it goes', 'Casts off the mainsheet', 'Answers “Ready” and waits for the boom to come across on its own'], 'Your course slides: on a broad reach the boom is far out, so the main trimmer centres it before the boat changes course at all, then says “Ready”.'),
-        tf('Your course slides say the boom must be centred before the boat makes any course change in a gybe.', true, 'True (Section I Part F, slide 12). Some books centre it during the turn, just before the stern crosses; for the exam, centre it first, at the “prepare” call.'),
-        tf('In a gybe both the boom and the foresail change sides.', true, 'True: the stern crosses the wind, so the main and the jib both come across to the new leeward side.'),
         mc('Getting ready to tack, which way do the wraps go on the winch?', 'Clockwise', ['Anticlockwise', 'Either way, as long as there are three', 'No wraps until the jib has crossed'], 'At least one clockwise wrap goes on the new (windward) winch before the helm puts the tiller over.'),
         mc('In a tack, how does the crew release the old jib sheet from its winch?', 'Pulls it straight up off the winch', ['Unwinds it one turn at a time', 'Lets go and lets the winch spin', 'Pulls it sideways towards the cockpit'], 'Once the jib starts to come across, pull the sheet straight up off the top of the drum so all the wraps come off together. The crew on the other side hardens the new sheet and adds one or two more wraps.'),
-        mc('After a gybe onto a broad reach, about how far out is the mainsail trimmed?', 'About 90° to the wind', ['Pulled in tight on the centreline', 'About 45° to the wind', 'All the way out, against the shrouds'], 'At “Trim for broad reach” the main trimmer sets the main at roughly 90° to the wind; the jib is eased to about 90° too, or until it luffs in the main’s wind shadow.'),
         {
           kind: 'order',
           prompt: 'Put the steps of a tack in order.',
           items: ['Helm picks a target about 90–100° off on the windward beam', 'Crew wraps the new sheet on the windward winch and says “Ready”', 'Helm calls “Helm’s a-lee” and pushes the tiller to leeward', 'Jib crosses; the old sheet comes straight up off its winch', 'New sheet hardened, with one or two more wraps', 'Tiller centred, briefly pushed the other way, centred again', '“Trim for close-hauled”: trim until the telltales fly'],
           explain: 'Prepare (target, wrap, “Ready”), “Helm’s a-lee” with the tiller to leeward, release the old sheet once the jib comes across, harden the new one, stop the turn on the target, then “Trim for close-hauled” (Section I Part F, slides 7–9).',
         },
+      ]),
+      ...inLesson('gybing', [
+        mc('In a gybe, which part of the boat passes through the wind?', 'The stern', ['The bow', 'The keel', 'The mast'], 'Gybing turns the stern through the wind, so the boom swings across. Tacking turns the bow through the wind.'),
+        fill('Fill in the blank: gybing turns the ___ of the boat through the wind.', ['stern'], 'The stern. You bear away from a broad reach or run until the stern passes through the wind and the boom and jib cross to the other side.', 'Type the part'),
+        mc('A gybe starts from…', 'A broad reach or a run', ['Close-hauled', 'A close reach', 'Head to wind, in irons'], 'A gybe is bearing away from a broad reach or a run until the stern passes through the wind onto the other tack.'),
+        num('In a gybe, about how many degrees does the bow turn?', 75, '°', 'About 60–90°: the helm picks a target that far off on the leeward beam at the “Prepare to gybe” call.', 15),
+        mc('At “Gybe-ho”, which way does the helm push the tiller?', 'To windward, away from the boom', ['To leeward, towards the boom', 'Hard over to leeward', 'It stays centred'], 'In a gybe the helm gently pushes the tiller to windward (away from the boom) to bear away, pauses as the stern crosses the wind, then centres and counter-steers onto the target.'),
+        mc('When the helm calls “Prepare to gybe”, what does the main trimmer do?', 'Centres the boom, then answers “Ready”', ['Lets the boom out as far as it goes', 'Casts off the mainsheet', 'Answers “Ready” and waits for the boom to come across on its own'], 'Your course slides: on a broad reach the boom is far out, so the main trimmer centres it before the boat changes course at all, then says “Ready”.'),
+        tf('Your course slides say the boom must be centred before the boat makes any course change in a gybe.', true, 'True (Section I Part F, slide 12). Some books centre it during the turn, just before the stern crosses; for the exam, centre it first, at the “prepare” call.'),
+        tf('In a gybe both the boom and the foresail change sides.', true, 'True: the stern crosses the wind, so the main and the jib both come across to the new leeward side.'),
+        mc('After a gybe onto a broad reach, about how far out is the mainsail trimmed?', 'About 90° to the wind', ['Pulled in tight on the centreline', 'About 45° to the wind', 'All the way out, against the shrouds'], 'At “Trim for broad reach” the main trimmer sets the main at roughly 90° to the wind; the jib is eased to about 90° too, or until it luffs in the main’s wind shadow.'),
         {
           kind: 'order',
           prompt: 'Put the steps of a gybe in order.',
@@ -868,13 +891,31 @@ export const gear: Section = {
   lessons: [
     {
       id: 'tc',
-      title: 'Transport Canada requirements',
+      title: 'The required list (Transport Canada)',
       body: (
         <>
           <p>The Small Vessel Regulations set minimum safety equipment by boat type and length. You’re expected to list it from memory for the boat you sail. Basic Cruising boats are 6–10 m, so most students need the 6–9 m list; a boat over 9 m needs the 9–12 m list.</p>
+          <h3>The 6–9 m list</h3>
           <SafetyKit />
-          <EquipmentChecklist />
+          <h3>Check a boat</h3>
+          <p>Then check it against a boat: the checker below lists what your boat must carry, item by item, and what it can leave off.</p>
           <KitBuilder />
+          <h3>Numbers and extinguishers</h3>
+          <Callout tone="exam" title="Numbers that come up">
+            <p>Flares are valid for <strong>4 years</strong> from the date of manufacture. Heaving lines are <strong>15 m</strong>. Anchor rode is <strong>15 m</strong> (6–9 m) or <strong>30 m</strong> (9–12 m). A reboarding device is needed when freeboard is over <strong>0.5 m</strong>.</p>
+          </Callout>
+          <p>Fire extinguisher ratings: <strong>B</strong> is for flammable liquids and gases, <strong>C</strong> is for electrical fires. The number is its rating: a 10BC can put out a larger fire than a 5BC. Boats 6–9 m need 5BC; 9–12 m need 10BC. You need one if the boat has a motor (it is then a power-driven vessel), and a second one if it has a fuel-burning stove, heater or fridge, so an auxiliary sailboat with a propane stove carries two.</p>
+          <p>
+            Several items come with conditions, and the handout and the regulations differ in places: see <Link to={{ pathname: '/s/gear', search: '?lesson=tc-conditions' }}>Conditions, exemptions and where the handout differs</Link>.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: 'tc-conditions',
+      title: 'Conditions, exemptions and where the handout differs',
+      body: (
+        <>
           <p>Several items on the 6–9 m list come with conditions. <strong>Navigation lights</strong> are only required if you operate between sunset and sunrise or in reduced visibility. A <strong>radar reflector</strong> is for boats under 20 m or built mostly of non-metallic materials, which covers almost every Basic Cruising boat; it can be left off if the boat is too small to fit or use one, or operates away from radar navigation, or sails only in limited traffic, by day and in good conditions, where a reflector isn’t essential to its safety. A <strong>bailer or manual bilge pump</strong> isn’t needed on a boat that can’t hold enough water to capsize, or whose watertight compartments are sealed and not readily accessible.</p>
           <p>
             <strong>Why the watertight flashlight matters:</strong> almost every boat must carry one or flares, and if the electrics fail it may be your only way to signal for help at night. The flare types, and when to fire each, are in the{' '}
@@ -883,10 +924,6 @@ export const gear: Section = {
           <p>
             <strong>Where flares are required:</strong> the exemption only covers a river, canal or lake where you can never be more than 1 nm from shore. As a rule of thumb, you need them on any ocean, and on a navigable river that flows into open water where you could be more than 1 nm from shore.
           </p>
-          <Callout tone="exam" title="Numbers that come up">
-            <p>Flares are valid for <strong>4 years</strong> from the date of manufacture. Heaving lines are <strong>15 m</strong>. Anchor rode is <strong>15 m</strong> (6–9 m) or <strong>30 m</strong> (9–12 m). A reboarding device is needed when freeboard is over <strong>0.5 m</strong>.</p>
-          </Callout>
-          <p>Fire extinguisher ratings: <strong>B</strong> is for flammable liquids and gases, <strong>C</strong> is for electrical fires. The number is its rating: a 10BC can put out a larger fire than a 5BC. Boats 6–9 m need 5BC; 9–12 m need 10BC. You need one if the boat has a motor (it is then a power-driven vessel), and a second one if it has a fuel-burning stove, heater or fridge, so an auxiliary sailboat with a propane stove carries two.</p>
           <ExamVsToday
             topic="Where the course and the regulations differ"
             rows={[
@@ -941,6 +978,7 @@ export const gear: Section = {
         <>
           <p>A PFD only works if it fits and floats. Look it over every time you put it on, and test it in the water regularly, as the manufacturer recommends. Transport Canada doesn’t consider a ripped or badly worn device approved.</p>
           <PfdFigure />
+          <h3>Care and checks</h3>
           <Legend items={PFD_CARE} />
           <PfdCheck />
           <Callout tone="note" title="Testing buoyancy">
@@ -948,6 +986,7 @@ export const gear: Section = {
           </Callout>
           <ExamVsToday topic="How deep to test it" exam="Your Section II slides say waist-deep water." today="Chest-deep water is the usual advice; the idea is the same: bend your knees and see how well it floats you." />
           <p>The same habit applies to all required gear: check expiry dates on flares, the gauge on extinguishers, the batteries in the flashlight, and that the heaving line isn’t tangled.</p>
+          <h3>In the water</h3>
           <p>
             <strong>Putting on a PFD in the water</strong> is much harder than on the dock, especially in cold water, in waves or in heavy clothes, which is the best argument for wearing it before you need it. If you do have to:
           </p>
@@ -999,7 +1038,6 @@ export const gear: Section = {
           ['12 flares', 'twelve flares', '12'],
           ['10BC extinguishers', '10bc', '10bc extinguisher', '10bc fire extinguisher', '10 bc'],
         ], 'Over 9 m: both a heaving line and a lifebuoy (not either), an anchor with 30 m of rode (no paddle option), 12 flares instead of 6, and 10BC extinguishers instead of 5BC. Navigation lights and the compass also lose their small-boat exceptions.', { noun: 'difference', key: 'deck2:kit-large' }),
-        fill('Flares aren’t required on a river, canal or lake where you can never be more than what distance from shore?', ['1 nm', '1 nautical mile', 'one nautical mile', 'one nm', '1 mile', 'one mile', '1.852 km', '1852 m'], 'One nautical mile (1.852 km). The other exemption is a boat with no sleeping quarters in, or preparing for, an official competition.', 'Distance'),
         num('Distress flares are valid for how many years from the date of manufacture?', 4, 'years', 'Four years from the date of manufacture (handout sample exam, Section A, question 8). Check the date stamped on each flare.', 0),
         num('How long must the buoyant heaving line be?', 15, 'm', 'At least 15 m. On a 6–9 m boat a lifebuoy attached to a 15 m buoyant line can replace it; a 9–12 m boat needs both.', 0),
         num('How many flares must a 6–9 m sailboat carry (where flares are required)?', 6, 'flares', 'Six flares of Type A, B, C or D, no more than two of them Type D (smoke).', 0),
@@ -1010,18 +1048,21 @@ export const gear: Section = {
         mc('A 9–12 m sailboat has an inboard engine and a propane stove. What fire extinguishers does it need?', 'Two 10BC extinguishers', ['One 5BC extinguisher', 'One 10BC extinguisher', 'None; sailboats are exempt'], 'One 10BC because it has a motor, and another 10BC because it has a fuel-burning cooking appliance (handout p. 13; Small Vessel Regulations s. 208).'),
         mc('What do the letters B and C on a fire extinguisher mean?', 'B: flammable liquids and gas; C: electrical', ['B: ordinary combustibles; C: cooking oils', 'B: burning metals; C: chemical spills', 'B: wood and paper; C: combustible metals'], 'Class B fires are flammable liquids and gases (fuel, propane); Class C fires are electrical. The number in front (5 or 10) is the size of fire it can handle.'),
         mc('When is a reboarding device required?', 'When the freeboard is over 0.5 m', ['When the freeboard is over 1 m', 'On every boat over 6 m long', 'Only when sailing beyond 1 nm'], 'A reboarding device (such as a ladder) is required only when the freeboard, the height from the water to the deck you climb onto, is more than 0.5 m.'),
+        tf('A 6–9 m sailboat may carry a manual propelling device (such as a paddle) instead of an anchor and 15 m of rode.', true, 'On the 6–9 m list it’s either a manual propelling device or an anchor with 15 m of rode. A 9–12 m boat must carry the anchor with 30 m of rode.'),
+        tf('A 9–12 m sailboat may carry either a heaving line or a lifebuoy, like a 6–9 m boat.', false, 'Over 9 m you need both: a 15 m buoyant heaving line and a lifebuoy attached to a 15 m buoyant line. Under 9 m, either one is enough.'),
+        multiFrom('Which are on the Transport Canada list for a 6–9 m sailboat? (Select all that apply.)', ['A properly sized PFD or lifejacket for each person', 'A watertight flashlight', 'A bailer or manual bilge pump', 'A sound-signalling device'], ['A life raft', 'A VHF radio', 'An EPIRB', 'A 30 m anchor rode'], 'The 6–9 m list: PFDs, heaving line or lifebuoy, reboarding device (freeboard over 0.5 m), paddle or anchor with 15 m rode, bailer or manual pump, watertight flashlight, 6 flares, sound-signalling device, navigation lights, compass, radar reflector, and 5BC extinguisher(s). A VHF, EPIRB and life raft aren’t required.'),
+        { kind: 'match', prompt: 'Match each item to its 6–9 m requirement.', pairs: [['Heaving line', 'Buoyant, 15 m (or a lifebuoy on a 15 m line)'], ['Flares', '6 (no more than 2 smoke)'], ['Fire extinguisher', '5BC'], ['Anchor', '15 m of rode (or a paddle instead)']], explain: '6–9 m sailboat: a 15 m buoyant heaving line or a lifebuoy on a 15 m line; 6 flares, no more than 2 of them smoke; a 5BC extinguisher if it has a motor; an anchor with 15 m of rode or a manual propelling device.' },
+      ]),
+      ...inLesson('tc-conditions', [
+        fill('Flares aren’t required on a river, canal or lake where you can never be more than what distance from shore?', ['1 nm', '1 nautical mile', 'one nautical mile', 'one nm', '1 mile', 'one mile', '1.852 km', '1852 m'], 'One nautical mile (1.852 km). The other exemption is a boat with no sleeping quarters in, or preparing for, an official competition.', 'Distance'),
         mc('When can a boat of 8 m or less skip carrying a magnetic compass?', 'When operating within sight of navigation lights', ['When it carries a working GPS chartplotter', 'When it stays within 1 nm of the shore', 'When it only operates in daylight hours'], 'Handout (exam) answer: in sight of navigation lights. The Small Vessel Regulations (s. 215) actually say within sight of seamarks, meaning navigation marks such as buoys and beacons, by day or night. GPS is no substitute.'),
         mc('When are flares NOT required?', 'On a lake, river or canal, never more than 1 nm from shore', ['In daylight, on a boat that never goes out after dark', 'On a boat under 9 m that carries a VHF radio', 'Within sight of a Coast Guard station or marina'], 'Flares aren’t required where you can never be more than 1 nm from shore on a river, canal or lake, or on a boat with no sleeping quarters in an official competition. A two-way radio only lets a boat over 6 m reduce the number by up to half.'),
         mc('When does a 6–9 m sailboat have to carry navigation lights?', 'Only if it operates between sunset and sunrise or in reduced visibility', ['At all times, by day and night, whenever it is underway', 'Only if it has an engine and operates after sunset', 'Only if it ever operates more than 1 nm from shore'], 'Handout checklist (6–9 m): navigation lights are only required if the boat operates before sunrise, after sunset or in periods of reduced visibility. A 9–12 m boat must carry them.'),
         tf('A radar reflector may be left off a small boat that only sails in limited traffic, by day and in good conditions, where it isn’t essential to safety.', true, 'Handout checklist (both lengths): not required if the boat is too small to fit or use one, operates away from radar navigation, or is used in limited traffic, daylight and favourable conditions where a reflector isn’t essential to its safety.'),
-        tf('A 6–9 m sailboat may carry a manual propelling device (such as a paddle) instead of an anchor and 15 m of rode.', true, 'On the 6–9 m list it’s either a manual propelling device or an anchor with 15 m of rode. A 9–12 m boat must carry the anchor with 30 m of rode.'),
-        tf('A 9–12 m sailboat may carry either a heaving line or a lifebuoy, like a 6–9 m boat.', false, 'Over 9 m you need both: a 15 m buoyant heaving line and a lifebuoy attached to a 15 m buoyant line. Under 9 m, either one is enough.'),
-        multiFrom('Which are on the Transport Canada list for a 6–9 m sailboat? (Select all that apply.)', ['A properly sized PFD or lifejacket for each person', 'A watertight flashlight', 'A bailer or manual bilge pump', 'A sound-signalling device'], ['A life raft', 'A VHF radio', 'An EPIRB', 'A 30 m anchor rode'], 'The 6–9 m list: PFDs, heaving line or lifebuoy, reboarding device (freeboard over 0.5 m), paddle or anchor with 15 m rode, bailer or manual pump, watertight flashlight, 6 flares, sound-signalling device, navigation lights, compass, radar reflector, and 5BC extinguisher(s). A VHF, EPIRB and life raft aren’t required.'),
         mc('When is a bailer or manual bilge pump NOT required?', 'When the boat can’t hold enough water to capsize, or its watertight compartments are sealed', ['When the boat has an electric bilge pump fitted', 'When the boat stays within 1 nm of shore', 'When the boat only sails by day in good weather'], 'Two exceptions (Section II slide 7): a boat that can’t hold enough water to make it capsize, or one whose watertight compartments are sealed and not readily accessible. An electric pump doesn’t replace the manual one.'),
         tf('The radar reflector requirement applies to boats under 20 m, or built mostly of non-metallic materials.', true, 'Section II slide 7: under 20 m or mostly non-metallic, which covers almost every Basic Cruising boat. Then the exceptions apply: too small or far from radar navigation for one to be practical, or light traffic, daylight and good conditions.'),
         mc('Why carry a watertight flashlight even on a boat with electric lights?', 'If the electrics fail, it may be your only way to signal for help', ['Transport Canada inspects it in place of navigation lights', 'It is needed to read the compass in daylight', 'It replaces the flares on boats under 9 m'], 'After an electrical failure the watertight flashlight may be your only signal (Section II slide 15). It doesn’t replace flares or navigation lights.'),
         tf('Flares are required on a boat sailing on the ocean.', true, 'Yes. The exemption only covers a river, canal or lake where you can never be more than 1 nm from shore; any ocean, and navigable rivers that open onto bigger water, need flares.'),
-        { kind: 'match', prompt: 'Match each item to its 6–9 m requirement.', pairs: [['Heaving line', 'Buoyant, 15 m (or a lifebuoy on a 15 m line)'], ['Flares', '6 (no more than 2 smoke)'], ['Fire extinguisher', '5BC'], ['Anchor', '15 m of rode (or a paddle instead)']], explain: '6–9 m sailboat: a 15 m buoyant heaving line or a lifebuoy on a 15 m line; 6 flares, no more than 2 of them smoke; a 5BC extinguisher if it has a motor; an anchor with 15 m of rode or a manual propelling device.' },
       ]),
       ...inLesson('recommended', [
         list(

@@ -75,7 +75,7 @@ describe('Section III safety cards (#177)', () => {
     has('distress', SAFE_RULES, 'rules')
     has('hazards', REFUEL_STEPS, 'refuel')
     has('hazards', LOCAL_HAZARDS, 'local')
-    has('hazards', DIVE_FLAGS, 'compass')
+    has('hazards', DIVE_FLAGS, 'local')
     expect(REFUEL_STEPS).toHaveLength(13)
   })
 })

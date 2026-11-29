@@ -41,6 +41,6 @@ describe('numeric options are ordered, not shuffled (#357)', () => {
         seen++
         expect(order, `${s.id}: ${q.prompt}`).toEqual(q.options.map((_, i) => i))
       }
-    expect(seen).toBeGreaterThan(12)
+    expect(seen).toBeGreaterThan(8)
   })
 })

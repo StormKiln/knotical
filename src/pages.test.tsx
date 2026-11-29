@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
 import SectionPage from './pages-section'
@@ -35,6 +35,76 @@ describe('lesson table of contents (HashRouter-safe links)', () => {
     const links = [...toc.querySelectorAll('ol a')] as HTMLAnchorElement[]
     expect(links).toHaveLength(s.lessons.length)
     links.forEach((a, i) => expect(a.getAttribute('href')).toBe(`/s/${s.id}?lesson=${s.lessons[i].id}`))
+  })
+
+  const renderSection = (entry: string) =>
+    render(
+      <MemoryRouter initialEntries={[entry]}>
+        <Routes>
+          <Route path="/s/:id" element={<SectionPage />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+  it('scrolls again and focuses the lesson heading on a repeat tap of the same entry', async () => {
+    const user = userEvent.setup()
+    const s = SECTIONS.find(x => x.lessons.length >= 2)!
+    const target = s.lessons[1]
+    const spy = vi.fn()
+    Element.prototype.scrollIntoView = spy
+    renderSection(`/s/${s.id}`)
+    const link = screen.getByRole('navigation', { name: 'Lessons in this section' }).querySelectorAll('ol a')[1] as HTMLElement
+    const heading = document.querySelector(`#lesson-${target.id} h2`)
+    await user.click(link)
+    expect(spy).toHaveBeenCalledTimes(1)
+    expect(spy.mock.contexts[0]).toBe(document.getElementById(`lesson-${target.id}`))
+    expect(document.activeElement).toBe(heading)
+    await user.click(link)
+    expect(spy).toHaveBeenCalledTimes(2)
+    expect(document.activeElement).toBe(heading)
+  })
+
+  it('marks exactly the lesson in view as the current location', () => {
+    const observers: { cb: IntersectionObserverCallback; els: Element[] }[] = []
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        els: Element[] = []
+        constructor(cb: IntersectionObserverCallback) {
+          observers.push({ cb, els: this.els })
+        }
+        observe(el: Element) {
+          this.els.push(el)
+        }
+        disconnect() {}
+      },
+    )
+    try {
+      const s = SECTIONS.find(x => x.lessons.length >= 3)!
+      renderSection(`/s/${s.id}`)
+      const lessonsIo = observers.find(o => o.els.some(e => e.classList.contains('lesson')))!
+      const enter = (i: number, on: boolean) =>
+        act(() => lessonsIo.cb([{ target: document.getElementById(`lesson-${s.lessons[i].id}`)!, isIntersecting: on } as unknown as IntersectionObserverEntry], {} as IntersectionObserver))
+      const current = () => [...document.querySelectorAll('.toc [aria-current="location"]')].map(a => a.textContent)
+      expect(current()).toEqual([])
+      enter(2, true)
+      expect(current()).toEqual([s.lessons[2].title])
+      enter(2, false)
+      expect(current()).toEqual([s.lessons[2].title])
+      enter(1, true)
+      expect(current()).toEqual([s.lessons[1].title])
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('scrolls a fresh ?lesson= deep link into place without moving focus', () => {
+    const s = SECTIONS[0]
+    const spy = vi.fn()
+    Element.prototype.scrollIntoView = spy
+    renderSection(`/s/${s.id}?lesson=${s.lessons[s.lessons.length - 1].id}`)
+    expect(spy).toHaveBeenCalledTimes(1)
+    expect(document.activeElement).toBe(document.body)
   })
 })
 

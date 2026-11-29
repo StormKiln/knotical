@@ -4,7 +4,7 @@ import { useReducedMotion } from 'framer-motion'
 import { TopBoat } from '../../visuals/TopBoat'
 import { BANDS, norm } from '../../visuals/sailing'
 import { CLOSEST, leewayAngle, leewayOffset, polar, turn, windName, windRelation } from '../../visuals/windGeometry'
-import { usePhase, useTween } from '../../lib/motion'
+import { useOnScreen, usePhase, useTween } from '../../lib/motion'
 import { LiveReadout } from '../LiveReadout'
 
 const WINDWARD = '#17598f'
@@ -32,7 +32,8 @@ export function WindExplorer() {
   const [speed, setSpeed] = useState(4)
   const ref = useRef<SVGSVGElement>(null)
   const shown = useTween(heading, reduce, { stiffness: 40, damping: 12 })
-  const phase = usePhase(leeway && !reduce)
+  const [onScreenRef, onScreen] = useOnScreen<HTMLDivElement>()
+  const phase = usePhase(leeway && !reduce && onScreen)
   const SCALE = leeway ? SMALL : BIG
   const bowR = 32 * SCALE
 
@@ -83,7 +84,7 @@ export function WindExplorer() {
   const label = `Boat seen from above, heading ${Math.round(norm(heading))} degrees, with a ${name.adj} wind blowing from the ${name.word}. ${r.windward ? `Its windward side is ${r.windward}, its leeward side ${r.leeward}.` : 'The wind is straight along the boat.'}`
 
   return (
-    <div className="widget wind-explorer">
+    <div className="widget wind-explorer" ref={onScreenRef}>
       <p className="widget-sub">Drag the wind round the boat (or focus it and use the arrow keys), then turn the boat with Head up and Bear away.</p>
       <div className="wx-stage">
         <svg

@@ -15,15 +15,19 @@ import './lights.css'
 import './explainers.css'
 import './gear.css'
 import './kit.css'
+import './offscreen.css'
 import App from './App'
 import { installPreloadReload } from './lib/preloadReload'
 import { applyPendingUpdate } from './lib/pwa'
 import { registerPwa } from './pwaRegister'
+import { pauseOffscreenCss } from './lib/offscreenCss'
 
 installPreloadReload(applyPendingUpdate)
 registerPwa()
 
-createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root')!
+pauseOffscreenCss(root)
+createRoot(root).render(
   <StrictMode>
     <App />
   </StrictMode>,

@@ -1,4 +1,5 @@
 import type { KeyboardEvent } from 'react'
+import { OffScreen, useOffScreen, useOnScreen } from '../lib/motion'
 import { motion, useReducedMotion } from 'framer-motion'
 import type { BoatGas, BurnItem, FireSide } from './spec'
 import { BLOWER_DEMO_SECONDS, CLASSES, GASES, LEGACY_REFUEL_SCENE, REFUEL_STEPS, SIDES, refuelState, type FireClass, type RefuelState } from '../components/widgets/fireFacts'
@@ -10,7 +11,8 @@ const FLAME = 'M0 0 C-38 0 -46 -34 -28 -62 C-20 -76 -22 -92 -10 -108 C-6 -84 8 -
 /** A layered, flickering flame with its base at the origin. */
 export function Flame({ size = 1, out = false, still = false }: { size?: number; out?: boolean; still?: boolean }) {
   const reduce = useReducedMotion()
-  const flicker = !reduce && !still && !out
+  const offScreen = useOffScreen()
+  const flicker = !reduce && !offScreen && !still && !out
   return (
     <g transform={`scale(${size})`}>
       <motion.g
@@ -28,7 +30,8 @@ export function Flame({ size = 1, out = false, still = false }: { size?: number;
 }
 
 function Smoke({ x, y, on }: { x: number; y: number; on: boolean }) {
-  const reduce = useReducedMotion()
+  const offScreen = useOffScreen()
+  const reduce = useReducedMotion() || offScreen
   if (!on) return null
   if (reduce)
     return (
@@ -57,6 +60,7 @@ const SIDE_GEOM: Record<FireSide, { a: [number, number]; b: [number, number]; co
 
 export function FireTriangle({ removed, blank, onPick }: { removed?: FireSide | null; blank?: FireSide; onPick?: (s: FireSide) => void }) {
   const reduce = useReducedMotion()
+  const [onScreenRef, onScreen] = useOnScreen<SVGSVGElement>()
   const key = (s: FireSide) => (e: KeyboardEvent) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
@@ -66,7 +70,8 @@ export function FireTriangle({ removed, blank, onPick }: { removed?: FireSide | 
   const out = !!removed
   const label = blank ? `The fire triangle with one side unlabelled. The other sides are ${(Object.keys(SIDES) as FireSide[]).filter(s => s !== blank).map(s => SIDES[s].name.toLowerCase()).join(' and ')}.` : removed ? `The fire triangle with ${SIDES[removed].name.toLowerCase()} taken away: the fire is out.` : 'The fire triangle: heat, fuel and oxygen around a burning flame.'
   return (
-    <svg viewBox="-24 -10 408 330" className="fire-tri" role={onPick ? 'group' : 'img'} aria-label={label}>
+    <OffScreen.Provider value={!onScreen}>
+    <svg ref={onScreenRef} viewBox="-24 -10 408 330" className="fire-tri" role={onPick ? 'group' : 'img'} aria-label={label}>
       <defs>
         <radialGradient id="ft-glow">
           <stop offset="0" stopColor="#ffd23f" stopOpacity=".75" />
@@ -108,6 +113,7 @@ export function FireTriangle({ removed, blank, onPick }: { removed?: FireSide | 
         )
       })}
     </svg>
+    </OffScreen.Provider>
   )
 }
 
@@ -205,8 +211,10 @@ const FLAME_AT: Record<BurnItem, [number, number, number][]> = {
 }
 
 export function BurningItem({ item, label }: { item: BurnItem; label?: string }) {
+  const [onScreenRef, onScreen] = useOnScreen<SVGSVGElement>()
   return (
-    <svg viewBox="0 0 200 140" className="burning" role="img" aria-label={label ?? 'Something burning on board'}>
+    <OffScreen.Provider value={!onScreen}>
+    <svg ref={onScreenRef} viewBox="0 0 200 140" className="burning" role="img" aria-label={label ?? 'Something burning on board'}>
       <rect width="200" height="140" rx="12" fill="#fff1e6" />
       <ItemArt item={item} />
       {FLAME_AT[item].map(([x, y, s], i) => (
@@ -215,6 +223,7 @@ export function BurningItem({ item, label }: { item: BurnItem; label?: string })
         </g>
       ))}
     </svg>
+    </OffScreen.Provider>
   )
 }
 
@@ -239,6 +248,9 @@ const LOCKER_DRAIN: [number, number][] = [
  */
 export function GasCutaway({ gas, cleared = false, locker = false, label }: { gas: BoatGas; cleared?: boolean; locker?: boolean; label?: string }) {
   const reduce = useReducedMotion()
+  // the gas loops run only while the cutaway is on screen
+  const [onScreenRef, onScreen] = useOnScreen<SVGSVGElement>()
+  const still = reduce || !onScreen
   const g = GASES[gas]
   const col = GAS_COLOR[gas]
   const [sx, sy] = GAS_SOURCE[gas]
@@ -248,6 +260,7 @@ export function GasCutaway({ gas, cleared = false, locker = false, label }: { ga
   const txt = { fontFamily: 'IBM Plex Sans Condensed, sans-serif', fontSize: 15, fill: '#1c2733' }
   return (
     <svg
+      ref={onScreenRef}
       viewBox="0 0 640 300"
       className="gas-cut"
       role="img"
@@ -342,7 +355,7 @@ export function GasCutaway({ gas, cleared = false, locker = false, label }: { ga
         [...Array(n)].map((_, i) => {
           const tx = g.heavier ? 180 + ((i * 47) % 320) : 200 + ((i * 41) % 220)
           const ty = g.heavier ? 228 + ((i * 7) % 16) : 58 + ((i * 5) % 18)
-          if (reduce) return <circle key={i} cx={tx} cy={ty} r="5" fill={col} opacity=".75" />
+          if (still) return <circle key={i} cx={tx} cy={ty} r="5" fill={col} opacity=".75" />
           return (
             <motion.circle
               key={`${gas}${i}`}
@@ -357,7 +370,7 @@ export function GasCutaway({ gas, cleared = false, locker = false, label }: { ga
       {sealed &&
         !cleared &&
         [...Array(6)].map((_, i) => {
-          if (reduce) {
+          if (still) {
             const [x, y] = LOCKER_DRAIN[Math.min(i, LOCKER_DRAIN.length - 1)]
             return <circle key={i} cx={x + (i > 4 ? 6 : 0)} cy={y + (i > 4 ? 12 : 0)} r="4.5" fill={col} opacity=".75" />
           }
@@ -414,13 +427,16 @@ const LABEL = { fontFamily: 'IBM Plex Sans Condensed, sans-serif', fill: '#0f3a5
  */
 export function RefuelScene({ step: at, legacy }: { step: number; legacy?: boolean }) {
   const reduce = useReducedMotion()
+  // the exhaust and blower loops run only while the scene is on screen
+  const [onScreenRef, onScreen] = useOnScreen<SVGSVGElement>()
+  const still = reduce || !onScreen
   const step = legacy ? (LEGACY_REFUEL_SCENE[at] ?? at) : at
   const s = refuelState(step)
   const t = { duration: reduce ? 0 : 0.8, ease: 'easeInOut' as const }
   const info = REFUEL_STEPS[Math.min(step, REFUEL_STEPS.length - 1)]
   const focus = s.focus ? FOCUS_AT[s.focus] : null
   return (
-    <svg viewBox="0 0 600 280" className="refuel-scene" role="img" aria-label={`Refuelling at the fuel dock: ${info.n ? `step ${info.n}` : 'extra step'}, ${info.title.toLowerCase()}`}>
+    <svg ref={onScreenRef} viewBox="0 0 600 280" className="refuel-scene" role="img" aria-label={`Refuelling at the fuel dock: ${info.n ? `step ${info.n}` : 'extra step'}, ${info.title.toLowerCase()}`}>
       <rect width="600" height="280" rx="12" fill="#f7fafb" />
       <rect y="176" width="600" height="104" fill="#cfe6f3" />
       {/* dock and pump */}
@@ -475,7 +491,7 @@ export function RefuelScene({ step: at, legacy }: { step: number; legacy?: boole
       {/* exhaust while the engine runs */}
       {s.engine &&
         [0, 1, 2].map(i =>
-          reduce ? (
+          still ? (
             <circle key={i} cx={572 + i * 10} cy={182 - i * 10} r={5 + i * 2} fill="#8a97a3" opacity=".5" />
           ) : (
             <motion.circle key={i} cx={570} cy={184} r="5" fill="#8a97a3" initial={{ opacity: 0 }} animate={{ cx: [570, 600], cy: [184, 160], r: [4, 12], opacity: [0.6, 0] }} transition={{ duration: 1.6, repeat: Infinity, delay: i * 0.5 }} />
@@ -561,12 +577,12 @@ export function RefuelScene({ step: at, legacy }: { step: number; legacy?: boole
         <g>
           <g transform="translate(478 172)">
             <circle r="11" fill="#dfe8ee" stroke="#1c2733" strokeWidth="2" />
-            <motion.g initial={false} animate={reduce ? { rotate: 0 } : { rotate: 360 }} transition={{ duration: 0.8, repeat: reduce ? 0 : Infinity, ease: 'linear' }}>
+            <motion.g initial={false} animate={still ? { rotate: 0 } : { rotate: 360 }} transition={{ duration: 0.8, repeat: still ? 0 : Infinity, ease: 'linear' }}>
               <path d="M0 0 L0 -9 M0 0 L8 5 M0 0 L-8 5" stroke="#1c2733" strokeWidth="3" strokeLinecap="round" />
             </motion.g>
           </g>
           {[0, 1, 2].map(i =>
-            reduce ? (
+            still ? (
               <path key={i} d={`M${490 + i * 8} 176 q6 -4 12 0`} fill="none" stroke="#7fb3d5" strokeWidth="2.5" />
             ) : (
               <motion.path key={i} d={`M${490} ${168 + i * 8} q6 -4 12 0`} fill="none" stroke="#7fb3d5" strokeWidth="2.5" initial={{ opacity: 0, x: 0 }} animate={{ opacity: [0, 1, 0], x: 24 }} transition={{ duration: 1.4, repeat: Infinity, delay: i * 0.4 }} />

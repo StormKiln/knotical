@@ -18,7 +18,7 @@ import {
   waterTemp,
   type Sky,
 } from '../../visuals/fog'
-import { usePhase } from '../../lib/motion'
+import { useOnScreen, usePhase } from '../../lib/motion'
 import '../../fog.css'
 import { Tabs } from '../Tabs'
 
@@ -238,13 +238,13 @@ const MOMENTS = [
   { h: SUNRISE + 1.25, label: 'Morning' },
 ]
 
-function Radiation({ reduce }: { reduce: boolean }) {
+function Radiation({ reduce, live }: { reduce: boolean; live: boolean }) {
   const [h, setH] = useState(0)
   const [wind, setWind] = useState(0)
   const [sky, setSky] = useState<Sky>('clear')
   const [playing, setPlaying] = useState(false)
   const hRef = useRef(0)
-  const phase = usePhase(!reduce)
+  const phase = usePhase(!reduce && live)
   const skyLabel = useId()
 
   useEffect(() => {
@@ -439,10 +439,10 @@ function AdvectionScene({ water, wind, phase, label }: { water: number; wind: nu
   )
 }
 
-function Advection({ reduce }: { reduce: boolean }) {
+function Advection({ reduce, live }: { reduce: boolean; live: boolean }) {
   const [water, setWater] = useState(8)
   const [wind, setWind] = useState(10)
-  const phase = usePhase(!reduce)
+  const phase = usePhase(!reduce && live)
   const status = advectionStatus(water, wind)
   const start = fogBankStart(water, wind)
   const atBoat = wind < 2 ? water : advectedTemp(BOAT_KM, water)
@@ -511,8 +511,8 @@ function SteamScene({ phase, label }: { phase: number; label: string }) {
   )
 }
 
-function Steam({ reduce }: { reduce: boolean }) {
-  const phase = usePhase(!reduce)
+function Steam({ reduce, live }: { reduce: boolean; live: boolean }) {
+  const phase = usePhase(!reduce && live)
   return (
     <>
       <p className="widget-sub">The other way round: very cold air over much warmer water, such as a river or lake on a frosty autumn morning.</p>
@@ -541,13 +541,14 @@ const TABS = [
 /** How fog forms (#215): radiation, advection and steam fog, all from air temperature meeting the dew point. */
 export default function FogFormation() {
   const reduce = !!useReducedMotion()
+  const [onScreenRef, onScreen] = useOnScreen<HTMLDivElement>()
   const [tab, setTab] = useState(0)
   return (
-    <div className="widget fog">
+    <div className="widget fog" ref={onScreenRef}>
       <Tabs label="Kinds of fog" value={tab} onChange={setTab} items={TABS.map(t => ({ id: t.id, label: t.title }))}>
-        {tab === 0 && <Radiation reduce={reduce} />}
-        {tab === 1 && <Advection reduce={reduce} />}
-        {tab === 2 && <Steam reduce={reduce} />}
+        {tab === 0 && <Radiation reduce={reduce} live={onScreen} />}
+        {tab === 1 && <Advection reduce={reduce} live={onScreen} />}
+        {tab === 2 && <Steam reduce={reduce} live={onScreen} />}
       </Tabs>
     </div>
   )

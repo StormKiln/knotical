@@ -5,7 +5,7 @@ import { Segmented } from '../ui'
 import { HeelScene, heelTone } from '../../visuals/HeelScene'
 import { EXCESSIVE_HEEL, SAIL_PLANS, STRONG_HELM, bestPlan, heelState, plan, type SailPlanId } from '../../visuals/heel'
 import { windCategory } from './Safety'
-import { usePhase, useTween } from '../../lib/motion'
+import { useOnScreen, usePhase, useTween } from '../../lib/motion'
 import { LiveReadout } from '../LiveReadout'
 
 const GUST = 7
@@ -40,7 +40,8 @@ export function HeelHelm() {
   const heel = useTween(s.heel, reduce, { stiffness: 55, damping: 9 })
   const helm = useTween(s.helm, reduce)
   const leeway = useTween(s.leeway, reduce)
-  const phase = usePhase(!reduce)
+  const [onScreenRef, onScreen] = useOnScreen<HTMLDivElement>()
+  const phase = usePhase(!reduce && onScreen)
   const best = bestPlan(wind)
   const cat = windCategory(kn)
   const both = s.excessiveHeel && s.strongHelm
@@ -66,7 +67,7 @@ export function HeelHelm() {
   }
   const label = `Boat close-hauled in ${Math.round(wind)} knots with ${plan(sail).label.toLowerCase()}: heeled ${Math.round(s.heel)} degrees, tiller held ${Math.round(s.helm)} degrees to windward, leeway ${Math.round(s.leeway)} degrees, ${s.speed.toFixed(1)} knots through the water.`
   return (
-    <div className="widget heelhelm">
+    <div className="widget heelhelm" ref={onScreenRef}>
       <p className="widget-sub">Close-hauled on starboard tack. Raise the wind, then reduce sail and watch the boat stand up.</p>
       <div className={`hh-stage${gust ? ' gusting' : ''}`}>
         <HeelScene kn={wind} sail={sail} heel={heel} helm={helm} leeway={leeway} phase={phase} label={label} />

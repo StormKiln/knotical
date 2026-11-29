@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { useOnScreen } from '../../lib/motion'
 import { Buoy, LIGHT } from '../../visuals/Buoy'
 import type { BuoyKind, ChartSym } from '../../visuals/spec'
 import { BUOYS } from '../../content/buoys'
@@ -254,6 +255,8 @@ export function CurrentExplorer() {
   const known = inCurrentTable(time)
   // outside the table an ebb is running at an unknown rate: animate a gentle ebb, but don't quote a number
   const r = known ? currentAt(time) : -2
+  // the current arrows flow only while the picture is on screen
+  const [onScreenRef, onScreen] = useOnScreen<SVGSVGElement>()
   const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   return (
     <div className="widget current">
@@ -264,10 +267,10 @@ export function CurrentExplorer() {
       <CurrentGraph time={time} dst={dst} onTime={setTime} />
       <input className="tide-range" type="range" min={0} max={1439} value={time} onChange={e => setTime(+e.target.value)} aria-label="Time of day for the current explorer" aria-valuetext={`${fmt(time + (dst ? 60 : 0))} ${dst ? 'DST' : 'PST'}, ${Math.abs(r) < 0.3 ? 'slack water' : `${r > 0 ? 'flood' : 'ebb'} ${Math.abs(r).toFixed(1)} knots`}`} />
       <div className="current-read">
-        <svg viewBox="0 0 320 90" className="current-flow" role="img" aria-label="Water flow in the pass">
+        <svg ref={onScreenRef} viewBox="0 0 320 90" className="current-flow" role="img" aria-label="Water flow in the pass">
           <rect width="320" height="90" rx="8" fill="#cfe6f3" />
           <path d="M0 0 H320 V14 Q160 26 0 14 Z M0 90 H320 V76 Q160 64 0 76 Z" fill="#e9d5a1" />
-          {!reduce &&
+          {!reduce && onScreen &&
             Math.abs(r) > 0.3 &&
             [...Array(7)].map((_, i) => (
               <motion.path

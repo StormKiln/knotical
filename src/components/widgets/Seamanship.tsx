@@ -1,5 +1,6 @@
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react'
-import { AnimatePresence, animate, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from 'framer-motion'
+import { useOnScreen } from '../../lib/motion'
 import { DockLines, FENDER_DEF, FENDERS, linesOf, type DockLayout, type DockMove } from '../../visuals/DockLines'
 import { ALL_PARTS, MOVE_TEXT, boatTransform, freedMoves, scrapedAt } from '../../visuals/dockMoves'
 import { Segmented } from '../ui'
@@ -243,7 +244,10 @@ export function DockLinesExplorer() {
   const [sel, setSel] = useState<string>('breastbow')
   const [off, setOff] = useState<ReadonlySet<string>>(new Set())
   const [cycle, setCycle] = useState({ k: '', n: 0 })
-  const [t, setT] = useState(0)
+  // 0..1 through the current movement; a motion value, so a frame moves the boat without re-rendering (#297)
+  const t = useMotionValue(0)
+  const boatAt = useMotionValue<string | undefined>(undefined)
+  const [onScreenRef, onScreen] = useOnScreen<HTMLDivElement>()
 
   const lines = linesOf(layout)
   const casting = layout === 'alongside' && mode === 'cast'
@@ -253,11 +257,12 @@ export function DockLinesExplorer() {
   const now = moves.length ? moves[(cycle.k === movesKey ? cycle.n : 0) % moves.length] : null
 
   useEffect(() => {
-    if (reduce || !movesKey) return
-    // out, hold, back; then on to the next movement that is free
-    const run = animate(0, [0, 1, 1, 0], { duration: 3.2, times: [0, 0.4, 0.72, 1], ease: 'easeInOut', repeat: Infinity, repeatDelay: 0.2, onUpdate: setT, onRepeat: () => setCycle(c => ({ k: movesKey, n: (c.k === movesKey ? c.n : 0) + 1 })) })
+    if (reduce || !movesKey || !onScreen) return
+    // out, hold, back; then on to the next movement that is free. Paused while scrolled out of view.
+    t.set(0)
+    const run = animate(t, [0, 1, 1, 0], { duration: 3.2, times: [0, 0.4, 0.72, 1], ease: 'easeInOut', repeat: Infinity, repeatDelay: 0.2, onRepeat: () => setCycle(c => ({ k: movesKey, n: (c.k === movesKey ? c.n : 0) + 1 })) })
     return () => run.stop()
-  }, [movesKey, reduce])
+  }, [movesKey, reduce, onScreen, t])
 
   const pick = (id: string) => {
     if (casting) setOff(o => { const n = new Set(o); if (n.has(id)) n.delete(id); else n.add(id); return n })
@@ -273,11 +278,19 @@ export function DockLinesExplorer() {
   const pushMove = now && now !== 'scrape' ? now : null
   const scrapes = scrapedAt(present)
   const showScrape = casting && scrapes.length > 0 && (reduce || now === 'scrape')
-  const transform = casting && !reduce ? boatTransform(now === 'scrape' ? null : (now as DockMove | null), t, now === 'scrape' ? (12 * t * scrapes.length) / FENDERS.length : 0) : undefined
+  const moving = casting && !reduce
+  const nowMove = now === 'scrape' ? null : (now as DockMove | null)
+  const scraping = now === 'scrape'
+  const nScrapes = scrapes.length
+  useEffect(() => {
+    const apply = (v: number) => boatAt.set(moving ? boatTransform(nowMove, v, scraping ? (12 * v * nScrapes) / FENDERS.length : 0) : undefined)
+    apply(t.get())
+    return t.on('change', apply)
+  }, [moving, nowMove, scraping, nScrapes, t, boatAt])
   const parts = [...lines.map(l => ({ id: l.id, name: l.name })), ...(layout === 'alongside' ? FENDERS.map((f, i) => ({ id: f.id, name: `Fender ${i + 1}` })) : [])]
 
   return (
-    <div className={`widget docking${layout === 'bowin' ? ' docking-bowin' : ''}`}>
+    <div className={`widget docking${layout === 'bowin' ? ' docking-bowin' : ''}`} ref={onScreenRef}>
       {/* the switches stay on top in both pictures, so they never move when the picture changes (#279) */}
       <div className="docking-controls">
         <Segmented<DockLayout> label="Picture" value={layout} onChange={changeLayout} options={[{ value: 'alongside', label: 'Alongside' }, { value: 'bowin', label: 'Bow-in at a finger dock' }]} />
@@ -285,7 +298,7 @@ export function DockLinesExplorer() {
       </div>
       <div className="docking-body">
         <div className="docking-fig">
-          <DockLines layout={layout} highlight={casting ? undefined : sel} onPick={pick} removed={casting ? off : undefined} boatTransform={transform} scrapes={showScrape ? scrapes : []} push={pushMove} />
+          <DockLines layout={layout} highlight={casting ? undefined : sel} onPick={pick} removed={casting ? off : undefined} boatTransform={boatAt} scrapes={showScrape ? scrapes : []} push={pushMove} />
         </div>
         <div>
           <div className="chips">

@@ -7,7 +7,7 @@ import { heelTone } from '../../visuals/HeelScene'
 import { SquallScene } from '../../visuals/SquallScene'
 import { CHOICES, GUST_FRONT, KNOCKDOWN, SQUALL_STAGES, squallMoment, warningUsed, type SquallChoice } from '../../visuals/squall'
 import { EXCESSIVE_HEEL } from '../../visuals/heel'
-import { usePhase, useTween } from '../../lib/motion'
+import { useOnScreen, usePhase, useTween } from '../../lib/motion'
 
 const STEP_MS = 5200
 
@@ -37,7 +37,8 @@ export function SquallApproach() {
   const m = squallMoment(step, decision)
   const s = m.stage
   const heel = useTween(m.heel, reduce, { stiffness: 55, damping: 10 })
-  const phase = usePhase(!reduce)
+  const [onScreenRef, onScreen] = useOnScreen<HTMLDivElement>()
+  const phase = usePhase(!reduce && onScreen)
   const last = step === SQUALL_STAGES.length - 1
   const cat = windCategory(s.gust)
 
@@ -64,7 +65,7 @@ export function SquallApproach() {
   const label = `${when(s.t)} minutes, ${s.title}. Storm cloud in the west, ${s.visibility} visibility, wind ${s.from === 'variable' ? 'calm and variable' : `from the ${s.from} gusting ${s.gust} knots`}. Your boat, ${rigWord}, heeled ${Math.round(m.heel)} degrees${m.knockdown ? ': knocked down' : ''}.`
 
   return (
-    <div className="widget squall">
+    <div className="widget squall" ref={onScreenRef}>
       <div className="sq-timeline">
         <Segmented
           label="Minutes before and after the gust front"

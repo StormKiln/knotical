@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { sectionById } from '.'
 import { gradeFill, gradeList } from '../quiz/grade'
 import type { Fill, Question } from '../quiz/types'
-import { COB_ENGINE, CREW_DUTIES, DUTY_PAIRS, LOCAL_HAZARDS, SKIPPER_DUTIES, WEATHER_HAZARDS } from './terms'
+import { ANCHOR_CALLS, ANCHOR_TYPES, anchorType, COB_ENGINE, CREW_DUTIES, DUTY_PAIRS, LOCAL_HAZARDS, SKIPPER_DUTIES, WEATHER_HAZARDS, scopeRule } from './terms'
 import { tackOf } from '../visuals/sailing'
 import { LOCAL_HAZARD_ANSWERS } from './sectionsB'
 import { BUOYS, CARDINAL, LATERAL, SPECIAL } from './buoys'
@@ -946,5 +946,60 @@ describe('Section VIII deck quiz and techniques (#258)', () => {
     const items = cob().filter(q => q.key?.startsWith('deck8:'))
     expect(items.length).toBeGreaterThanOrEqual(18)
     for (const q of items) expect(q.explain, q.key).toBeTruthy()
+  })
+})
+
+describe('Section IX deck quiz and procedure (#264, #266)', () => {
+  const items = () => sectionById('anchoring')!.bank.items.map(i => (typeof i === 'function' ? i() : i))
+  const byKey = (key: string) => {
+    const q = items().find(i => i.key === key)
+    if (!q) throw new Error(`no item ${key} in anchoring`)
+    return q
+  }
+
+  it('has slide 15–16 quiz Q1–Q3 as true/false items with the deck’s answers, in the setting lesson', () => {
+    const want: [string, boolean][] = [
+      ['deck9:q1-throw', false],
+      ['deck9:q2-windy-overnight', false],
+      ['deck9:q3-nylon', true],
+    ]
+    for (const [key, answer] of want) {
+      const q = byKey(key)
+      expect(q.kind, key).toBe('tf')
+      if (q.kind === 'tf') expect(q.answer, key).toBe(answer)
+      expect(q.lesson, key).toBe('setting')
+      expect(q.explain, key).toMatch(/Section IX quiz/)
+    }
+  })
+
+  it('Q2’s answer, 7:1 for rough weather, is also typed, and matches SCOPE_RULES', () => {
+    const q = byKey('deck9:rough-scope') as Fill
+    for (const t of ['7:1', '7', 'seven to one', '7 to 1']) expect(gradeFill(q, t), t).toBe(true)
+    for (const t of ['5:1', '10:1']) expect(gradeFill(q, t), t).toBe(false)
+    expect(scopeRule('rough').course).toBe(7)
+  })
+
+  it('keys the set test, the depth call and the anchor light', () => {
+    expect(gradeFill(byKey('deck9:set-30s') as Fill, '30')).toBe(true)
+    for (const t of ['the depth', 'depth of the water', 'how deep it is']) expect(gradeFill(byKey('deck9:tell-depth') as Fill, t), t).toBe(true)
+    for (const t of ['all-round white', 'anchor light', 'a white all-round light']) expect(gradeFill(byKey('deck9:anchor-light') as Fill, t), t).toBe(true)
+    expect(gradeFill(byKey('deck9:anchor-light') as Fill, 'red over green')).toBe(false)
+  })
+
+  it('defines ground tackle and the rode', () => {
+    expect(gradeFill(byKey('deck9:ground-tackle') as Fill, 'Ground tackle')).toBe(true)
+    expect(gradeFill(byKey('deck9:rode') as Fill, 'anchor rode')).toBe(true)
+    expect(gradeFill(byKey('deck9:breaking-strength') as Fill, 'strength')).toBe(true)
+  })
+
+  it('carries slide 5’s note on each of the deck’s anchors, and the grapnel’s extra uses', () => {
+    for (const a of ANCHOR_TYPES.filter(a => a.deck)) expect(a.sec9, a.id).toBeTruthy()
+    expect(anchorType('grapnel').use).toMatch(/lost gear/)
+    expect(anchorType('kedge').use).toMatch(/secondary/)
+  })
+
+  it('the call list runs helm, crew, helm, … with the three spoken calls', () => {
+    expect(ANCHOR_CALLS.map(c => c.who).slice(0, 3)).toEqual(['Helm', 'Crew', 'Helm'])
+    expect(ANCHOR_CALLS.flatMap(c => (c.call ? [c.call] : []))).toEqual(['Ready to lower the anchor', 'Ready', 'Lower the anchor'])
   })
 })

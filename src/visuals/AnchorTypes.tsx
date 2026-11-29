@@ -111,6 +111,11 @@ export function AnchorTypeCards() {
             <p>
               <strong>Use:</strong> {a.use}
             </p>
+            {a.sec9 && (
+              <p className="anchor-sec9">
+                <strong>Section IX slides:</strong> {a.sec9}
+              </p>
+            )}
           </div>
         </motion.li>
       ))}
@@ -141,7 +146,7 @@ export function HoldingTable() {
       </div>
       <div className="holding-wrap">
         <table className="holding-table">
-          <caption>Where each anchor holds (course slide 9)</caption>
+          <caption>Where each anchor holds (Section VII Part B, slide 9)</caption>
           <thead>
             <tr>
               <th scope="col">Anchor</th>

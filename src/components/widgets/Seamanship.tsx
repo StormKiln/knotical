@@ -6,6 +6,7 @@ import { Segmented } from '../ui'
 import { SCOPE_EXAMPLE, SCOPE_RULES, ratio, rodeNeeded, scopeRule, scopeSummary, type ScopeRule } from '../../content/terms'
 import { KNOTS } from '../../content/knots'
 import { LiveReadout } from '../LiveReadout'
+import { Tabs } from '../Tabs'
 
 /* ---------- Anchoring scope ---------- */
 
@@ -205,17 +206,17 @@ export function KnotTimer({ ref, onShow, drawn }: { ref?: Ref<KnotTimerHandle>; 
                     <span className="knot-clock" style={{ ['--p' as string]: `${(left / 30) * 100}%` }}>
                       {left.toFixed(1)}s
                     </span>
-                    <button className="btn" onClick={() => done(k.id)}>
+                    <button className="btn btn-sm" onClick={() => done(k.id)}>
                       Tied it
                     </button>
                   </>
                 ) : (
                   <>
-                    <button className="btn-ghost" onClick={() => start(k.id)}>
+                    <button className="btn-ghost btn-sm" onClick={() => start(k.id)}>
                       Start 30s timer
                     </button>
                     {onShow && (drawn?.(k.id) ?? true) && (
-                      <button className="btn-ghost" onClick={() => onShow(k.id)} aria-label={`Show me how to tie the ${k.name.toLowerCase()}`}>
+                      <button className="btn-ghost btn-sm" onClick={() => onShow(k.id)} aria-label={`Show me how to tie the ${k.name.toLowerCase()}`}>
                         Show me
                       </button>
                     )}
@@ -402,13 +403,7 @@ export function EngineChecklist() {
   const count = sec.steps.filter((_, i) => done.has(`${tab}-${i}`)).length
   return (
     <div className="widget engine">
-      <div className="tabs" role="tablist">
-        {ENGINE.map((e, i) => (
-          <button key={e.title} role="tab" aria-selected={tab === i} className={tab === i ? 'on' : ''} onClick={() => setTab(i)}>
-            {e.title}
-          </button>
-        ))}
-      </div>
+      <Tabs label="Engine checklist stage" value={tab} onChange={setTab} items={ENGINE.map(e => ({ id: e.title, label: e.title }))}>
       <div className="engine-progress">
         <motion.div className="engine-bar" animate={{ width: `${(count / sec.steps.length) * 100}%` }} />
       </div>
@@ -434,6 +429,7 @@ export function EngineChecklist() {
         })}
       </ol>
       {count === sec.steps.length && <p className="widget-note ok-text">Checklist complete.</p>}
+      </Tabs>
     </div>
   )
 }

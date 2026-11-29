@@ -220,6 +220,8 @@ function Alongside({ highlight, onPick, removed, boatTransform, scrapes = [], pu
         const on = highlight === 'fender' || highlight === f.id
         return (
           <g key={`hit${f.id}`} className={`dockline dock-fender-hit${on ? ' on' : ''}`} onClick={() => onPick?.(f.id)} role={onPick ? 'button' : undefined} tabIndex={onPick ? 0 : -1} aria-label={onPick ? `Fender ${i + 1}${gone.has(f.id) ? ', taken in' : ''}` : undefined} aria-pressed={onPick && removed ? gone.has(f.id) : undefined} onKeyDown={onKey(() => onPick?.(f.id))}>
+            {/* invisible hit area: about 36×41px at phone width (#287) */}
+            <rect x={f.x - 22} y="32" width="44" height="50" fill="transparent" />
             <rect x={f.x - 14} y="38" width="28" height="38" rx="6" fill={on ? 'rgba(176,21,122,.16)' : 'transparent'} stroke={on ? '#b0157a' : 'none'} strokeWidth="2" />
           </g>
         )

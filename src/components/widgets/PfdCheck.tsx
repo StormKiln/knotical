@@ -1,5 +1,6 @@
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
+import { StepDots } from '../StepDots'
 
 /**
  * Checking a PFD, step by step (Section II deck, slide 19): inspect it, check the fit, test it in the water, and
@@ -260,16 +261,7 @@ export function PfdCheck() {
   const [i, setI] = useState(0)
   return (
     <div className="widget pc">
-      <ol className="jx-steps" aria-label="Steps">
-        {STEPS.map((s, j) => (
-          <li key={s.title}>
-            <button type="button" className={j === i ? 'on' : j < i ? 'done' : ''} aria-current={j === i ? 'step' : undefined} onClick={() => setI(j)}>
-              <span className="jx-n">{j + 1}</span>
-              <span className="jx-t">{s.title}</span>
-            </button>
-          </li>
-        ))}
-      </ol>
+      <StepDots label="Steps" variant="labelled" current={i} onPick={setI} items={STEPS.map((s, j) => ({ key: s.title, n: j + 1, title: s.title }))} />
       <motion.div key={i} initial={reduce ? false : { opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }}>
         {STEPS[i].body(reduce)}
       </motion.div>

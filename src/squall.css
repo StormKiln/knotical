@@ -66,11 +66,6 @@
 .sq-choice {
   min-height: 44px;
 }
-.sq-choice.on {
-  background: var(--navy);
-  border-color: var(--navy);
-  color: var(--white);
-}
 .sq-chosen {
   width: 100%;
   margin: 4px 0 0;

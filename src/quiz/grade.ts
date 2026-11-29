@@ -51,7 +51,8 @@ export const ALIASES: Alias[] = [
   alias('bearing away', 'bear away'),
   alias('heading', 'course', 'course steered', 'intended course'),
   ...same('close hauled', 'beating', 'beat', 'close hauled sailing'),
-  ...same('in irons', 'irons', 'stuck in irons', 'head to wind'),
+  ...same('in irons', 'irons', 'stuck in irons'),
+  alias('in irons', 'head to wind'),
   // parts of the boat and rig (parts.ts)
   ...same('forestay', 'headstay', 'jibstay'),
   ...same('genoa', 'genny'),
@@ -62,7 +63,6 @@ export const ALIASES: Alias[] = [
   ...same('roller furling', 'furler', 'roller furler', 'furling', 'headsail furler'),
   // sibling sails (#368): a definition of a headsail that covers a family accepts its members
   alias('jib', 'working jib', 'storm jib'),
-  alias('working jib', 'storm jib'),
   alias('reefing', 'roller reefing', 'jiffy slab reefing', 'slab reefing', 'jiffy reefing'),
   alias('roller reefing', 'roller furling', 'furling'),
 ]
@@ -89,32 +89,47 @@ export function gradeText(accept: readonly string[], typed: string): boolean {
 /**
  * Keyword grading for open "name one…" items (#350): `rules` is a list of alternatives, and a typed answer passes when
  * it satisfies any one of them. A rule is a list of required stems, all of which must appear (each at the start of a
- * word); within a stem, "a|b" means either, and "a>b" means a then, later, b. ['alarm|alert|warn'] needs one of those words; ['rais|sound', 'alarm'] needs both.
+ * word); within a stem, "a|b" means either ("arm$" is the whole word; a leading "!" means the stem must NOT appear), and "a>b" means a then, later, b. ['alarm|alert|warn'] needs one of those words; ['rais|sound', 'alarm'] needs both.
  */
 export function gradeKeywords(rules: readonly (readonly string[])[], typed: string): boolean {
   const g = normalize(typed)
   if (!g) return false
   const esc = (x: string) => x.trim().toLowerCase().replace(/[.*+?^${}()[\]\\]/g, '\\$&')
-  const alts = (x: string) => `(?:${x.split('|').map(esc).join('|')})`
+  // a trailing $ on a stem means the whole word: 'arm$' fits "arm" but not "armpit"
+  const alts = (x: string) => `(?:${x.split('|').map(a => (a.trim().endsWith('$') ? `${esc(a.trim().slice(0, -1))}(?= |$)` : esc(a))).join('|')})`
   // "a>b": a word starting with a, then later a word starting with b ("warm>cold" fits "warm air over cold water", not the reverse)
   const hasStem = (stem: string) => new RegExp(`(^| )${stem.split('>').map(alts).join('.* ')}`).test(g)
-  return rules.some(rule => rule.length > 0 && rule.every(hasStem))
+  return rules.some(rule => rule.length > 0 && rule.every(st => (st.startsWith('!') ? !hasStem(st.slice(1)) : hasStem(st))))
 }
 
-const WORDS: Record<string, number> = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, half: 0.5, quarter: 0.25 }
+const UNITS: Record<string, number> = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, half: 0.5, quarter: 0.25 }
 const UNICODE_FRACTIONS: Record<string, number> = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3 }
 
-/** Pull the first number out of free text: "5 knots", "1,000", "−2.5", "1/2", "½", "three", "a quarter". */
+/** Number words: "three", "twenty-five", "one and a half", "a quarter". Sums the first run of them; null if there is none. */
+function parseWords(raw: string): number | null {
+  const toks = raw.toLowerCase().replace(/-/g, ' ').match(/[a-z]+/g) ?? []
+  let total = 0
+  let found = false
+  for (const t of toks) {
+    if (t in UNITS) {
+      total += UNITS[t]
+      found = true
+    } else if (found && ['and', 'a', 'an'].includes(t)) continue
+    else if (found) break
+  }
+  return found ? total : null
+}
+
+/** Pull the first number out of free text: "5 knots", "1,000", "−2.5", "1/2", "½", "-½", "three", "twenty-five", "a quarter". */
 export function parseNumber(raw: string): number | null {
   const s = raw.replace(/[−–]/g, '-').replace(/(\d),(?=\d{3}(\D|$))/g, '$1').replace(/(\d),(\d)/g, '$1.$2')
-  const uf = s.match(/(\d+)?\s*([½¼¾⅓⅔])/)
-  if (uf) return (uf[1] ? +uf[1] : 0) + UNICODE_FRACTIONS[uf[2]]
+  const uf = s.match(/(-)?\s*(\d+)?\s*([½¼¾⅓⅔])/)
+  if (uf) return (uf[1] ? -1 : 1) * ((uf[2] ? +uf[2] : 0) + UNICODE_FRACTIONS[uf[3]])
   const frac = s.match(/(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/)
   if (frac && +frac[2] !== 0) return +frac[1] / +frac[2]
   const m = s.match(/-?\d+(?:\.\d+)?|-?\.\d+/)
   if (m) return parseFloat(m[0])
-  const w = s.toLowerCase().match(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|half|quarter)\b/)
-  return w ? WORDS[w[1]] : null
+  return parseWords(s)
 }
 
 export function gradeNumeric(numeric: NonNullable<Fill['numeric']>, typed: string): boolean {

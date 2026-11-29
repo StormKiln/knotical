@@ -843,7 +843,7 @@ export const sailing: Section = {
           kind: 'order',
           prompt: 'Put the steps of a tack in order.',
           items: ['Helm picks a target about 90–100° off on the windward beam', 'Crew wraps the new sheet on the windward winch and says “Ready”', 'Helm calls “Helm’s a-lee” and pushes the tiller to leeward', 'Jib crosses; the old sheet comes straight up off its winch', 'New sheet hardened, with one or two more wraps', 'Tiller centred, briefly pushed the other way, centred again', '“Trim for close-hauled”: trim until the telltales fly'],
-          requires: [[0, 2], [1, 2], [2, 3], [3, 4], [2, 5], [4, 6], [5, 6]],
+          requires: [[0, 2], [1, 2], [2, 3], [3, 4], [2, 5], [3, 5], [4, 6], [5, 6]],
           explain: 'Prepare (target, wrap, “Ready”), “Helm’s a-lee” with the tiller to leeward, release the old sheet once the jib comes across, harden the new one, stop the turn on the target, then “Trim for close-hauled” (Section I Part F, slides 7–9).',
         },
       ]),

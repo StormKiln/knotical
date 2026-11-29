@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { sectionById } from '../content'
 import { SAIL_ALIASES } from '../content/terms'
 import { MORE_TERMS, PART_TERM_ALIASES } from '../content/parts'
-import { SAIL_PART_ALIASES, SAIL_PART_GROUPS, SAIL_PART_TERMS } from '../content/sails'
+import { SAIL_PART_GROUPS, SAIL_PART_TERMS } from '../content/sails'
 import { earnedMarks, gradeFill, gradeKeywords, gradeMulti, gradeNumeric, gradeOrder, gradeText, multiCredit, orderRowsOk, parseNumber } from './grade'
 import { pickDistractors } from './helpers'
 import type { Fill, Order, Question } from './types'
@@ -65,7 +65,6 @@ describe('sibling terms (#368)', () => {
     const jib = ['Jib', ...(PART_TERM_ALIASES.Jib ?? [])]
     expect(gradeText(jib, 'working jib')).toBe(true)
     expect(gradeText(jib, 'storm jib')).toBe(true)
-    expect(gradeText(acceptFor('Working jib', SAIL_PART_ALIASES), 'storm jib')).toBe(true)
     expect(gradeText(['Reefing'], 'roller reefing')).toBe(true)
     expect(gradeText(['Roller reefing'], 'roller furling')).toBe(true)
   })
@@ -172,6 +171,48 @@ describe('numeric answers (#373)', () => {
     for (const t of ['112', '112.5', '113']) expect(gradeFill(q, t), t).toBe(true)
     expect(gradeFill(q, '135')).toBe(false)
     expect(gradeFill(q, '110')).toBe(false)
+  })
+})
+
+describe('review fixes', () => {
+  const fillOf2 = fillOf
+  it('keyword rules reject near misses', () => {
+    const no = (id: string, start: string, bad: string[], good: string[]) => {
+      const q = fillOf2(id, start)
+      for (const t of bad) expect(gradeFill(q, t), `reject ${t}`).toBe(false)
+      for (const t of good) expect(gradeFill(q, t), `accept ${t}`).toBe(true)
+    }
+    no('cold', 'Name one thing NOT to do when treating mild hypothermia', ['put heat packs in the armpits'], ['warm the arms', 'rub the legs'])
+    no('seamanship', 'When the wind is increasing, name one of the two signs', ['heavy lee helm'], ['strong weather helm'])
+    no('anchoring', 'You’re staying at anchor overnight', ['white masthead light'], ['white all round light', 'white 360 light', 'white anchor light'])
+    no('weather', 'What is advection fog and how is it caused', ['warm ground cools on a clear night'], ['warm moist air moving over a cold surface', 'warm air passing over cold water'])
+    no('cold', 'Name one sign or symptom of cold-water shock', ['holding your breath'], ['shortness of breath', 'fast breathing', 'gasping'])
+  })
+  it('parses compound number words and keeps the sign', () => {
+    expect(parseNumber('one and a half')).toBe(1.5)
+    expect(parseNumber('twenty-five')).toBe(25)
+    expect(parseNumber('two and a half')).toBe(2.5)
+    expect(parseNumber('-½')).toBe(-0.5)
+    expect(parseNumber('−1½')).toBe(-1.5)
+    expect(parseNumber('three')).toBe(3)
+    expect(gradeNumeric({ value: 1, tol: 0.1 }, 'one and a half')).toBe(false)
+  })
+  it('order constraints: vent before bulb, tiller centred after the jib crosses', () => {
+    const o = (id: string, start: string) => find(id, start) as Order
+    const pre = o('power', 'Put the pre-start checks in order.')
+    const bad = [pre.items[0], pre.items[2], pre.items[3], pre.items[1], pre.items[4]]
+    expect(gradeOrder(pre.items, bad, pre.requires)).toBe(false)
+    const tack = o('sailing', 'Put the steps of a tack in order.')
+    const t = tack.items
+    expect(gradeOrder(t, [t[0], t[1], t[2], t[5], t[3], t[4], t[6]], tack.requires)).toBe(false)
+    expect(gradeOrder(t, [t[0], t[1], t[2], t[3], t[5], t[4], t[6]], tack.requires)).toBe(true)
+  })
+  it('aliases: storm jib is not a working jib; in irons is not head to wind', () => {
+    expect(gradeText(['Working jib'], 'storm jib')).toBe(false)
+    expect(gradeText(['Jib'], 'storm jib')).toBe(true)
+    expect(gradeText(['In irons'], 'head to wind')).toBe(true)
+    expect(gradeFill(fillOf('undersail', 'Which way should the boat point when you hoist sails'), 'in irons')).toBe(false)
+    expect(gradeFill(fillOf('undersail', 'Which way should the boat point when you hoist sails'), 'head to wind')).toBe(true)
   })
 })
 

@@ -3,17 +3,17 @@
 .positions-gear {
   margin-top: -4px;
   padding: 8px 12px;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--shallow);
 }
 .positions .survival li {
   grid-template-columns: 112px 1fr;
 }
 .survival-fill.fair {
-  background: linear-gradient(90deg, #b07a00, #e0a100);
+  background: linear-gradient(90deg, #b07a00, var(--amber));
 }
 .survival-fill.ref {
-  background: repeating-linear-gradient(135deg, #8aa6bd 0 6px, #a9bfd1 6px 12px);
+  background: repeating-linear-gradient(135deg, var(--line-strong) 0 6px, #a9bfd1 6px 12px);
 }
 .survival li.ref {
   font-style: italic;
@@ -21,29 +21,29 @@
 .survival-fact {
   margin: 8px 0 0;
   padding: 6px 10px;
-  border-radius: 8px;
-  background: #fff8e6;
-  border-left: 4px solid #e0a100;
+  border-radius: var(--r-sm);
+  background: var(--note-bg);
+  border-left: 4px solid var(--amber);
   font-family: var(--ui);
-  font-size: 15px;
+  font-size: var(--fs-ui);
   color: #5c4200;
 }
 .hypo-warning {
   margin: 12px 0 0;
   padding: 10px 14px;
-  border-radius: 10px;
-  background: #8a1418;
-  color: #fff;
+  border-radius: var(--r-md);
+  background: var(--warn-ink-deep);
+  color: var(--white);
   font-family: var(--ui);
-  font-size: 15px;
+  font-size: var(--fs-ui);
   line-height: 1.45;
 }
 .hypo-donts {
   border-left-color: var(--stbd);
-  background: #fff1f0;
+  background: var(--warn-bg);
 }
 .hypo-donts .hypo-card-name {
-  color: #8a1418;
+  color: var(--warn-ink-deep);
 }
 .hypo-donts li::marker {
   content: '✗  ';
@@ -58,10 +58,10 @@
 .hypo-deck-note {
   margin: 10px 0 0;
   padding: 8px 12px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   border: 1.5px dashed var(--line);
   font-family: var(--ui);
-  font-size: 14px;
+  font-size: var(--fs-sm);
   color: var(--ink-2);
 }
 @media (max-width: 480px) {

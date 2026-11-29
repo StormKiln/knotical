@@ -9,11 +9,11 @@
   width: 100%;
   height: auto;
   display: block;
-  border-radius: 14px;
+  border-radius: var(--r-md);
   border: 1px solid var(--line);
 }
 .btl-water {
-  fill: #cfe6f3;
+  fill: var(--shallow);
   transition: fill 0.3s;
 }
 .btl-water.dead {
@@ -21,10 +21,10 @@
 }
 .btl-water.bylee,
 .btl-water.gybe {
-  fill: #f7d6d6;
+  fill: var(--warn-bg-2);
 }
 .btl-streak {
-  stroke: #ffffff;
+  stroke: var(--white);
   stroke-width: 2;
   stroke-dasharray: 10 22;
   opacity: 0.8;
@@ -52,10 +52,10 @@
   margin: 0;
   font-family: var(--ui);
   font-weight: 700;
-  font-size: 22px;
-  color: #ffffff;
-  background: #a8161c;
-  border-radius: 10px;
+  font-size: var(--fs-3xl);
+  color: var(--white);
+  background: var(--warn-ink);
+  border-radius: var(--r-md);
   padding: 6px 14px;
   white-space: nowrap;
   box-shadow: 0 6px 18px rgba(168, 22, 28, 0.35);
@@ -69,19 +69,19 @@
   position: relative;
   display: flex;
   height: 14px;
-  border-radius: 7px;
+  border-radius: var(--r-xs);
   overflow: visible;
 }
 .btl-z.safe {
-  background: #1f8a4c;
-  border-radius: 7px 0 0 7px;
+  background: var(--port);
+  border-radius: var(--r-xs) 0 0 var(--r-xs);
 }
 .btl-z.dead {
-  background: #f2c230;
+  background: var(--yellow);
 }
 .btl-z.bylee {
-  background: #d2232a;
-  border-radius: 0 7px 7px 0;
+  background: var(--stbd);
+  border-radius: 0 var(--r-xs) var(--r-xs) 0;
 }
 .btl-needle {
   position: absolute;
@@ -89,15 +89,15 @@
   width: 6px;
   height: 24px;
   margin-left: -3px;
-  border-radius: 3px;
-  background: #1c2733;
-  box-shadow: 0 0 0 2px #fff;
+  border-radius: var(--r-2xs);
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--white);
 }
 .btl-scale {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--fs-xs);
   color: var(--ink-2);
   margin-top: 4px;
 }
@@ -109,29 +109,29 @@
 }
 .btl-status {
   font-family: var(--ui);
-  font-size: 16px;
-  border-radius: 12px;
+  font-size: var(--fs-md);
+  border-radius: var(--r-md);
   padding: 10px 14px;
   margin-top: 12px;
   border: 1px solid var(--line);
-  background: #eef7f1;
+  background: var(--ok-bg);
   min-height: 3.4em;
 }
 .btl-status p {
   margin: 0 0 4px;
 }
 .btl-status.safe {
-  border-color: #1f8a4c;
+  border-color: var(--port);
 }
 .btl-status.dead {
   border-color: #c99a00;
-  background: #fdf8e6;
+  background: var(--note-bg);
 }
 .btl-status.bylee,
 .btl-status.gybe {
-  border-color: #d2232a;
-  background: #fdf0f0;
-  color: #7d1015;
+  border-color: var(--stbd);
+  background: var(--warn-bg);
+  color: var(--warn-ink-deep);
   font-weight: 600;
 }
 .btl-controls {
@@ -154,7 +154,7 @@
 }
 .btl-frame figcaption {
   font-family: var(--ui);
-  font-size: 15px;
+  font-size: var(--fs-ui);
   margin-top: 6px;
 }
 @media (max-width: 640px) {

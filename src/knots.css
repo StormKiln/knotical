@@ -8,9 +8,9 @@
 .knot-pick button {
   min-height: 40px;
   padding: 6px 12px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--white);
   color: var(--navy);
   font-family: var(--ui);
   font-weight: 600;
@@ -20,7 +20,7 @@
 .knot-pick button.on {
   background: var(--navy);
   border-color: var(--navy);
-  color: #fff;
+  color: var(--white);
 }
 .knot-pick button:focus-visible,
 .knot-practice-top:focus-visible {

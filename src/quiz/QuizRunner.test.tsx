@@ -117,6 +117,15 @@ describe('results (issue #3)', () => {
     expect(within(groups[1] as HTMLElement).getByRole('link', { name: /Review this lesson/ }).getAttribute('href')).toBe(`/s/${B.id}`)
   })
 
+  it('moves focus to the results heading, described by the score, and gives the review lists headings', async () => {
+    await finish([mcq('Q1'), mcq('Q2')], [/^right$/, /wrong one/])
+    const h = screen.getByRole('heading', { level: 2, name: 'Keep practising' })
+    expect(document.activeElement).toBe(h)
+    expect(document.getElementById(h.getAttribute('aria-describedby')!)!.textContent).toContain('1 of 2 correct')
+    expect(screen.getByRole('heading', { level: 3, name: 'Review what you missed' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 3, name: 'Reread these lessons' })).toBeTruthy()
+  })
+
   it('omits the review block when nothing was missed', async () => {
     await finish([mcq('Q1')], [/^right$/])
     expect(screen.getByText('Passed')).toBeTruthy()
@@ -125,6 +134,14 @@ describe('results (issue #3)', () => {
 })
 
 describe('focus and state between questions', () => {
+  it('leaves focus alone on the first question unless asked (a fresh exam start asks)', () => {
+    setup([mcq('First question')])
+    expect(document.activeElement).toBe(document.body)
+    cleanup()
+    setup([mcq('First question')], { focusFirst: true })
+    expect(document.activeElement).toBe(screen.getByText('First question'))
+  })
+
   it('moves focus to the new question and starts it fresh', async () => {
     const { user } = setup([mcq('First question'), mcq('Second question')])
     await user.click(screen.getByRole('radio', { name: /wrong one/ }))

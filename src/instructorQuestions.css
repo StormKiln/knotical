@@ -1,0 +1,179 @@
+/* ============ "Questions for the instructor" window ============ */
+html.iq-open {
+  overflow: hidden;
+}
+.iq-dialog {
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 18px 50px rgba(15, 58, 92, 0.3);
+  width: min(760px, calc(100vw - 16px));
+  max-width: none;
+  max-height: calc(100dvh - 16px);
+  overflow: hidden;
+}
+.iq-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.iq-dialog::backdrop {
+  background: rgba(15, 58, 92, 0.45);
+}
+.iq-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+.iq-head h2 {
+  margin: 0;
+  font-size: var(--fs-3xl);
+}
+.iq-close {
+  flex: none;
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--white);
+  color: var(--navy);
+  font-family: var(--ui);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+.iq-close:hover {
+  border-color: var(--navy);
+}
+.iq-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: 14px 16px 20px;
+}
+.iq-intro {
+  margin: 0 0 14px;
+  font-size: var(--fs-md);
+  line-height: 1.45;
+  max-width: var(--measure);
+}
+.iq-dialog .tabs {
+  display: flex;
+  width: 100%;
+}
+.iq-dialog .tabs button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  font-size: var(--fs-sm);
+  padding: 6px 10px;
+  overflow-wrap: anywhere;
+}
+.iq-count {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.iq-cat {
+  margin: 4px 0 2px;
+  font-size: var(--fs-3xl);
+}
+.iq-blurb {
+  margin: 0 0 12px;
+  font-family: var(--ui);
+  font-size: var(--fs-ui);
+  color: var(--ink-2);
+}
+.iq-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.iq-entry {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--white);
+  scroll-margin-top: 8px;
+}
+.iq-entry.iq-target {
+  border-color: var(--navy);
+  background: var(--sel-bg);
+}
+.iq-entry summary {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  min-height: 44px;
+  cursor: pointer;
+  border-radius: var(--r-md);
+}
+.iq-where {
+  font-family: var(--ui);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.03em;
+  color: var(--ink-2);
+}
+.iq-question {
+  font-size: var(--fs-md);
+  line-height: 1.35;
+  color: var(--navy);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.iq-fields {
+  margin: 0;
+  padding: 0 12px 4px;
+  font-size: var(--fs-md);
+  line-height: 1.45;
+}
+.iq-fields dt {
+  margin-top: 8px;
+  font-family: var(--ui);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.iq-fields dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+.iq-cite {
+  font-family: var(--ui);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+.iq-lessons {
+  margin: 4px 12px 12px;
+  font-family: var(--ui);
+  font-size: var(--fs-ui);
+}
+@media (max-width: 600px) {
+  /* five tabs in two columns, so none is hidden and none needs a sideways scroll */
+  .iq-dialog .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .iq-dialog .tabs button:last-child {
+    grid-column: 1 / -1;
+  }
+  .iq-dialog {
+    width: calc(100vw - 8px);
+    max-height: calc(100dvh - 8px);
+    border-radius: var(--r-md);
+  }
+  .iq-head h2 {
+    font-size: var(--fs-2xl);
+  }
+  .iq-scroll {
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+}

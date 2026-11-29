@@ -9,6 +9,7 @@ import { ErrorBoundary } from './components/ErrorBoundary'
 import { PwaPrompts } from './components/PwaPrompts'
 import { loadSection, loadSections, prefetchSectionsWhenIdle } from './content/load'
 import { MotionToggle } from './components/MotionToggle'
+import { InstructorQuestionsLink } from './components/InstructorQuestionsLink'
 import { useMotionPaused } from './lib/motion'
 
 const SectionPage = lazy(() => import('./pages-section'))
@@ -157,6 +158,7 @@ export default function App() {
         <RoutedPages />
       </main>
       <footer className="site-foot">
+        <InstructorQuestionsLink />
         <MotionToggle />
       </footer>
       <PwaPrompts />

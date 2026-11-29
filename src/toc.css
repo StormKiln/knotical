@@ -111,3 +111,14 @@
     transition: none;
   }
 }
+
+/* "Open question for the instructor" under a lesson an instructor question affects */
+.lesson-question {
+  margin: 12px 0 0;
+  font-family: var(--ui);
+  font-size: var(--fs-ui);
+}
+.lesson-question a {
+  display: inline-block;
+  padding: 10px 0;
+}

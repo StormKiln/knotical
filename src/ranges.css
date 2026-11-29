@@ -1,0 +1,57 @@
+/* ---------- ranges and leading lights (#238) ---------- */
+.range-explorer .range-ex-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: center;
+}
+.range-explorer figure {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+.range-explorer figure svg {
+  max-width: 100%;
+  height: auto;
+}
+.range-explorer figcaption {
+  font-family: var(--ui);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.range-ex-helm {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(15, 58, 92, 0.18);
+  max-width: 100%;
+  line-height: 0;
+}
+.range-ex-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: end;
+  margin-top: 8px;
+}
+.range-ex-controls .range {
+  flex: 1 1 240px;
+}
+.range-ex-caption {
+  font-family: var(--ui);
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--shallow);
+  border-left: 4px solid var(--magenta);
+}
+.range-ex-caption.hold {
+  border-left-color: var(--port);
+}
+.range-view {
+  max-width: 100%;
+  height: auto;
+}
+/* ---------- end ranges ---------- */

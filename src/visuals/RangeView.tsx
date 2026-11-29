@@ -1,3 +1,4 @@
+import '../ranges.css'
 import { motion, useReducedMotion } from 'framer-motion'
 import { RANGE, rangeView, type RangeMarks } from './range'
 

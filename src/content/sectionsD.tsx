@@ -661,6 +661,22 @@ const lightQ = (pool: BuoyKind[], picture: boolean) => (): Question => {
   return mc(`Which light would you expect on a lit ${BUOYS[k].name.toLowerCase()}?`, label(k), sample(pool.filter(x => x !== k), 3).map(label), BUOYS[k].desc, picture ? { type: 'buoy', buoy: k } : undefined)
 }
 
+/** The handout's practice-exam question D4: trace the preferred channel, returning from sea, past a bifurcation buoy. */
+const channelQ = (): Question => {
+  const bif = pick(['RGR', 'GRG'] as const)
+  const routes = shuffle<ChannelRoute>(['left', 'right', 'outside'])
+  const preferred: ChannelRoute = bif === 'RGR' ? 'left' : 'right'
+  const letter = (r: ChannelRoute) => `Route ${String.fromCharCode(65 + routes.indexOf(r))}`
+  const other: ChannelRoute = preferred === 'left' ? 'right' : 'left'
+  return mc(
+    'Returning from sea, which route follows the PREFERRED channel?',
+    letter(preferred),
+    [letter(other), letter('outside')],
+    `The bifurcation buoy is ${bif === 'RGR' ? 'red on top (RGR), so treat it as a starboard hand buoy: keep it on your starboard side and pass west of it, up the left-hand channel' : 'green on top (GRG), so treat it as a port hand buoy: keep it on your port side and pass east of it, up the right-hand channel'}. On the way in, keep the fairway buoy (RW) to port and the marks red right returning. ${letter(other)} takes the secondary channel; ${letter('outside')} passes the wrong side of the fairway buoy and the green daybeacon.`,
+    { type: 'channel', channel: { bif, routes } },
+  )
+}
+
 const STEER_OPTS = { left: 'Steer left', right: 'Steer right', hold: 'Hold your course' } as const
 
 /** Helm's-eye view of a range at a random offset: which way do you steer? The answer comes from the geometry (range.ts). */
@@ -684,22 +700,6 @@ const rangeChartQ = (): Question => {
       ? 'The boat is on the magenta leading line, so the two range marks are lined up: hold your course.'
       : `The boat is ${v.side} of the leading line, so steer ${v.steer} to get back onto it. From the helm you would see the rear mark displaced ${v.side} of the front one. Steer towards the front mark until they line up.`
   return { ...mc('On the chart, where is the boat, and what should it do?', offset === 0 ? 'On the range: hold your course' : `${v.side === 'left' ? 'Left' : 'Right'} of the range: steer ${v.steer}`, offset === 0 ? ['Left of the range: steer right', 'Right of the range: steer left'] : [`${v.side === 'left' ? 'Left' : 'Right'} of the range: steer ${v.steer === 'left' ? 'right' : 'left'}`, 'On the range: hold your course'], why, { type: 'channel', channel: { bif: 'GRG', routes: [], range: { offset }, symbols: 'chart' } }), key: 'range-chart' }
-}
-
-/** The handout's practice-exam question D4: trace the preferred channel, returning from sea, past a bifurcation buoy. */
-const channelQ = (): Question => {
-  const bif = pick(['RGR', 'GRG'] as const)
-  const routes = shuffle<ChannelRoute>(['left', 'right', 'outside'])
-  const preferred: ChannelRoute = bif === 'RGR' ? 'left' : 'right'
-  const letter = (r: ChannelRoute) => `Route ${String.fromCharCode(65 + routes.indexOf(r))}`
-  const other: ChannelRoute = preferred === 'left' ? 'right' : 'left'
-  return mc(
-    'Returning from sea, which route follows the PREFERRED channel?',
-    letter(preferred),
-    [letter(other), letter('outside')],
-    `The bifurcation buoy is ${bif === 'RGR' ? 'red on top (RGR), so treat it as a starboard hand buoy: keep it on your starboard side and pass west of it, up the left-hand channel' : 'green on top (GRG), so treat it as a port hand buoy: keep it on your port side and pass east of it, up the right-hand channel'}. On the way in, keep the fairway buoy (RW) to port and the marks red right returning. ${letter(other)} takes the secondary channel; ${letter('outside')} passes the wrong side of the fairway buoy and the green daybeacon.`,
-    { type: 'channel', channel: { bif, routes } },
-  )
 }
 
 export const buoys: Section = {

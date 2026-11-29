@@ -12,6 +12,8 @@ import { BOAT, CONSIDERATIONS, CONSIDERATION_NAME, TIDE_RANGE, bestCases, single
 import { compass, COMPASS_WORD } from '../visuals/leeShore'
 import { DockLinesExplorer, EngineChecklist, MaydayBuilder, ScopeCalculator } from '../components/widgets/Seamanship'
 import { KNOTS, KNOT_NAMES, knot } from './knots'
+import { KNOT_DRAWINGS, type KnotId } from '../visuals/knotShapes'
+import type { VisualSpec } from '../visuals/spec'
 import { DOCK_LINES, FENDER_DEF } from '../visuals/DockLines'
 import { AnchorTypeCards, HoldingTable } from '../visuals/AnchorTypes'
 import { labelDock } from '../quiz/labels'
@@ -19,6 +21,9 @@ import { fill, inLesson, list, mc, multi, multiFrom, num, tf } from '../quiz/hel
 import { between, pick, sample } from '../lib/random'
 import type { Question } from '../quiz/types'
 import { CURRENT_TABLE, fmt, TIDE_TABLE, toMin } from '../visuals/tides'
+
+/** one drawing per step of tying a knot, for the order question's step-through (#387) */
+const knotFrames = (id: KnotId): VisualSpec[] => KNOT_DRAWINGS[id].steps.map((_, step) => ({ type: 'knot', id, step }))
 
 /* ============ 15. Tides & currents ============ */
 
@@ -285,7 +290,7 @@ export const anchorageBestQ = (): Question => {
   const anchorName = anchorType(k.c.anchor).name
   const letters = [k.best.id, ...others.map(o => o.id)].sort()
   return {
-    ...mc(`${setting(k.c)} Which spot is best for ${scopeRule(k.c.situation).phrase} with a ${anchorName} anchor?`, `Spot ${k.best.id}`, others.map(o => `Spot ${o.id}`), `Spot ${k.best.id} passes all four of the course’s checks (depth, bottom, obstructions, swing room) and is sheltered. ${others.map(whyNot).join(' ')}`, { type: 'anchorage', letters, wind: k.c.wind }),
+    ...mc(`${setting(k.c)} Which spot is best for ${scopeRule(k.c.situation).phrase} with a ${anchorName} anchor?`, `Spot ${k.best.id}`, others.map(o => `Spot ${o.id}`), `Spot ${k.best.id} passes all four of the course’s checks (depth, bottom, obstructions, swing room) and is sheltered. ${others.map(whyNot).join(' ')}`, { type: 'anchorage', letters, wind: k.c.wind, keyed: { spot: k.best.id, situation: k.c.situation, level: k.c.level } }),
     key: 'anchorage:best',
   }
 }
@@ -750,9 +755,9 @@ export const knots: Section = {
         mc('Why tie a figure eight in the end of a halyard that runs through a rope clutch?', 'So the end can’t run out through the clutch', ['So the clutch grips the line better', 'To make a loop to clip a shackle to', 'To join it to the next halyard'], 'Section VII Part D slide 5: the figure eight is a stopper knot that stops the line running out through a fairlead or rope clutch.'),
         mc('What is the clove hitch most commonly used for, according to your Section VII slides?', 'Tying the tiller off in the centre of the cockpit', ['Tying the sheets to the clew', 'Joining two lines of unequal diameter', 'A stopper in the end of a sheet'], 'Section VII Part D slide 6: a clove hitch holds the tiller centred, for example when docked or at anchor.'),
         mc('Which hitch do your slides suggest for hanging fenders from the toe rail or the lifelines?', 'Round turn and two half hitches', ['Reef knot', 'Figure eight', 'Bowline'], 'Section VII Part D slide 5: a round turn and two half hitches ties to a spar or rail: fenders to the toe rail or lifelines, or a dock line to a ring or rail.'),
-        { kind: 'order', prompt: 'Put the steps for tying a bowline in order.', items: knot('bowline').steps!.map(x => x.split('. ')[0].replace(/\.$/, '')), explain: 'Make the small loop with the end side on top, the end up through it, round behind the standing part, and back down through the loop. “The rabbit comes up the hole, round the tree, and back down the hole.”', key: 'knot:order-bowline' },
-        { kind: 'order', prompt: 'Put the steps for tying a clove hitch round a post in order.', items: knot('clove').steps!.map(x => x.replace(/\.$/, '')), explain: 'Round the post, across over the standing part, round again, and tuck the end under the diagonal so both ends come out from under it.', key: 'knot:order-clove' },
-        { kind: 'order', prompt: 'Put the steps for belaying a line to a cleat in order.', items: ['Take a full turn round the base of the cleat', 'Cross over the top and under the other horn', 'Cross back over the top (a figure eight)', 'Finish with a locking hitch'], explain: 'Afloat item 23g: a full turn round the base takes the load, figure eights over the horns hold it, and a locking hitch finishes it. The turn first means you can still ease the line under load.', key: 'knot:order-cleat' },
+        { kind: 'order', prompt: 'Put the steps for tying a bowline in order.', items: knot('bowline').steps!.map(x => x.split('. ')[0].replace(/\.$/, '')), explain: 'Make the small loop with the end side on top, the end up through it, round behind the standing part, and back down through the loop. “The rabbit comes up the hole, round the tree, and back down the hole.”', key: 'knot:order-bowline', frames: knotFrames('bowline') },
+        { kind: 'order', prompt: 'Put the steps for tying a clove hitch round a post in order.', items: knot('clove').steps!.map(x => x.replace(/\.$/, '')), explain: 'Round the post, across over the standing part, round again, and tuck the end under the diagonal so both ends come out from under it.', key: 'knot:order-clove', frames: knotFrames('clove') },
+        { kind: 'order', prompt: 'Put the steps for belaying a line to a cleat in order.', items: ['Take a full turn round the base of the cleat', 'Cross over the top and under the other horn', 'Cross back over the top (a figure eight)', 'Finish with a locking hitch'], explain: 'Afloat item 23g: a full turn round the base takes the load, figure eights over the horns hold it, and a locking hitch finishes it. The turn first means you can still ease the line under load.', key: 'knot:order-cleat', frames: knotFrames('cleat') },
         num('Each knot must be tied within how many seconds in the afloat test?', 30, 'seconds', 'Afloat item 23: tie each knot, bend and hitch within 30 seconds.', 0),
       ]),
       ...inLesson('lines', [

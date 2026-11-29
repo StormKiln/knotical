@@ -459,12 +459,26 @@ export function sizeOptions(n: number): number[] {
 export const defaultSize = (n: number) => Math.min(n, 20)
 
 /**
- * Draw `size` cards for a session. Cards whose last answer was "not yet" go first (so a short session still
- * works on what is shaky), then the rest in random order; the drawn cards are shuffled together.
+ * Draw `size` cards for a session (#376). Cards whose last answer was "not yet" go first, so a short session still
+ * works on what is shaky, but only up to half the session, so a long "not yet" list cannot crowd out new cards. Then
+ * the cards never seen, then the rest, the longest ago first (shaky cards over the cap count as seen). Ties are random
+ * and the drawn cards are shuffled together. With no history every card is unseen and the draw is plain random.
+ * `lastSeen` gives the epoch ms a card was last answered, or undefined if never.
  */
-export function drawCards(cards: readonly Card[], size: number, lastOk: (id: string) => boolean | undefined = () => undefined): Card[] {
+export function drawCards(cards: readonly Card[], size: number, lastOk: (id: string) => boolean | undefined = () => undefined, lastSeen: (id: string) => number | undefined = () => undefined): Card[] {
+  const want = Math.max(0, size)
   const shaky: Card[] = []
-  const rest: Card[] = []
-  for (const c of shuffle(cards)) (lastOk(c.id) === false ? shaky : rest).push(c)
-  return shuffle([...shaky, ...rest].slice(0, Math.max(0, size)))
+  const unseen: Card[] = []
+  const seen: Card[] = []
+  for (const c of shuffle(cards)) {
+    if (lastOk(c.id) === false) shaky.push(c)
+    else if (lastSeen(c.id) === undefined && lastOk(c.id) === undefined) unseen.push(c)
+    else seen.push(c)
+  }
+  const cap = Math.ceil(want / 2)
+  const over = shaky.splice(cap)
+  const byAge = (a: Card, b: Card) => (lastSeen(a.id) ?? 0) - (lastSeen(b.id) ?? 0)
+  // stable sort on a shuffled list: equal ages stay in random order
+  const rest = [...seen, ...over].sort(byAge)
+  return shuffle([...shaky, ...unseen, ...rest].slice(0, want))
 }

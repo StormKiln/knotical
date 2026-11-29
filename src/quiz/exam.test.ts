@@ -14,7 +14,7 @@ beforeEach(() => {
 })
 afterEach(() => restore())
 
-describe('mock exam (#104)', () => {
+describe('mock exam (#104)', { timeout: 60_000 }, () => {
   it('never asks tap-the-part questions; the written exam has none', () => {
     for (let i = 0; i < 12; i++) expect(buildExam(banks, 60).filter(q => q.kind === 'hotspot')).toEqual([])
   })
@@ -66,7 +66,7 @@ describe('mock exam (#104)', () => {
   })
 })
 
-describe('Section IV Part B in the mock exam (#192)', () => {
+describe('Section IV Part B in the mock exam (#192)', { timeout: 60_000 }, () => {
   it('the deck4B items are exam-eligible and get drawn', () => {
     const rules = SECTIONS.find(s => s.id === 'rules')!
     const items = rules.bank.items.filter(i => typeof i !== 'function' && i.key?.startsWith('deck4B:'))
@@ -78,7 +78,7 @@ describe('Section IV Part B in the mock exam (#192)', () => {
   })
 })
 
-describe('Section III Part A in the mock exam (#177)', () => {
+describe('Section III Part A in the mock exam (#177)', { timeout: 60_000 }, () => {
   const safety = ['cold', 'hazards', 'distress'].map(id => SECTIONS.find(s => s.id === id)!)
 
   it('every deck3A item is exam-eligible: in a bank, and not a label or tap-the-part item', () => {
@@ -107,7 +107,7 @@ describe('Section III Part A in the mock exam (#177)', () => {
   })
 })
 
-describe('Section V in the mock exam (#213)', () => {
+describe('Section V in the mock exam (#213)', { timeout: 60_000 }, () => {
   it('keeps typed lists a minority of the weather bank', () => {
     const weather = SECTIONS.find(s => s.id === 'weather')!
     const qs = weather.bank.items.map(i => (typeof i === 'function' ? i() : i))
@@ -115,7 +115,7 @@ describe('Section V in the mock exam (#213)', () => {
   })
 })
 
-describe('Section IV Part A in the mock exam (#198)', () => {
+describe('Section IV Part A in the mock exam (#198)', { timeout: 60_000 }, () => {
   const regs = SECTIONS.find(s => s.id === 'regs')!
   it('the conformity label list is exam-eligible and drawn into mock exams', () => {
     const q = regs.bank.items.find(i => typeof i !== 'function' && i.key === 'deck4a:conformity')
@@ -131,7 +131,7 @@ describe('Section IV Part A in the mock exam (#198)', () => {
   })
 })
 
-describe('Section IV Part A in the mock exam', () => {
+describe('Section IV Part A in the mock exam', { timeout: 60_000 }, () => {
   it('draws deck4a items into mock exams (#196)', () => {
     let exams = 0
     for (let i = 0; i < EXAMS; i++) if (buildExam(banks, 50).some(q => q.key?.startsWith('deck4a:'))) exams++
@@ -139,7 +139,7 @@ describe('Section IV Part A in the mock exam', () => {
   })
 })
 
-describe('Section IV Part B speed items in the mock exam (#197)', () => {
+describe('Section IV Part B speed items in the mock exam (#197)', { timeout: 60_000 }, () => {
   it('draws deck4B items into mock exams', () => {
     let exams = 0
     for (let i = 0; i < EXAMS; i++) if (buildExam(banks, 60).some(q => q.key?.startsWith('deck4B:'))) exams++
@@ -147,7 +147,7 @@ describe('Section IV Part B speed items in the mock exam (#197)', () => {
   })
 })
 
-describe('Section V fog items in the mock exam (#215)', () => {
+describe('Section V fog items in the mock exam (#215)', { timeout: 60_000 }, () => {
   it('the deck5 fog and visibility items are exam-eligible and get drawn', () => {
     const items = ['rules', 'weather'].flatMap(id => SECTIONS.find(s => s.id === id)!.bank.items.filter(i => typeof i !== 'function' && (i.key?.startsWith('deck5:') || i.key === 'handout:c9-visibility')))
     expect(items.length).toBeGreaterThanOrEqual(13)

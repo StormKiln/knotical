@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import '../radar.css'
+import { FigScroll } from '../components/FigScroll'
 
 /*
  * Radar reflectors (Section III Part B deck, slides 21 to 24): mount one high, in the catch-rain position; the
@@ -297,7 +298,9 @@ export function RadarBeam() {
 export function RadarReflector() {
   return (
     <figure className="figure radar-fig">
-      <ReflectorMounting />
+      <FigScroll min={460} label="Reflector mounting">
+        <ReflectorMounting />
+      </FigScroll>
       <RadarBeam />
       <figcaption>
         Mount the reflector high, in the catch-rain position; an octahedral or panel type beats a tubular one. Your Section III Part B slides say 4 m off the water; your Section II slides say 4 m above the deck. Don’t depend on it blindly: a wet sail, rough seas or poor radar tuning weaken the echo, and close to a big ship its narrow beam can pass right over you.

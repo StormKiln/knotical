@@ -16,6 +16,7 @@ import './explainers.css'
 import './gear.css'
 import './kit.css'
 import App from './App'
+import { installLabelFloor } from './lib/labelFloor'
 import { installPreloadReload } from './lib/preloadReload'
 import { applyPendingUpdate } from './lib/pwa'
 import { registerPwa } from './pwaRegister'
@@ -23,7 +24,10 @@ import { registerPwa } from './pwaRegister'
 installPreloadReload(applyPendingUpdate)
 registerPwa()
 
-createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root')!
+installLabelFloor(root)
+
+createRoot(root).render(
   <StrictMode>
     <App />
   </StrictMode>,

@@ -19,16 +19,25 @@ const CABLE_D = `M${CABLE.map(p => `${p.x} ${p.y}`).join(' L')}`
 const shoreAt = (ft: number) => (ft - 0.5) / 0.03 / FT
 const rockAt = (ft: number) => (ft - 0.5) / 0.05 / FT
 
-/** Soundings on a staggered grid, kept clear of the symbols and the spot letters. */
-const SOUNDINGS: { at: Pt; d: number }[] = (() => {
-  const keep: Pt[] = [WRECK, ROCK, ...SPOTS.map(s => s.at), ...ANCHORED.map(b => b.at), ...BOTTOM_AREAS.map(a => a.c), { x: 440, y: 416 }, { x: 660, y: 436 }]
-  const out: { at: Pt; d: number }[] = []
+/** Where a bottom-quality code is written: on its area, dropped below a spot letter that sits there. */
+const bottomLabelAt = (a: (typeof BOTTOM_AREAS)[number]): Pt => ({
+  x: a.c.x + (a.code === 'R' ? 24 : 0),
+  y: a.c.y + (a.code === 'R' ? 26 : SPOTS.some(sp => Math.hypot(sp.at.x - a.c.x, sp.at.y - a.c.y) < 26) ? 34 : 4),
+})
+
+/**
+ * Soundings on a staggered grid, kept clear of the symbols, the spot letters and the bottom codes. `wideOnly`
+ * marks the few that sit beside the footer note, which grows over them when phone labels are enlarged (#286).
+ */
+const SOUNDINGS: { at: Pt; d: number; wideOnly: boolean }[] = (() => {
+  const keep: Pt[] = [WRECK, ROCK, ...SPOTS.map(s => s.at), ...ANCHORED.map(b => b.at), ...BOTTOM_AREAS.map(a => a.c), ...BOTTOM_AREAS.map(bottomLabelAt), { x: 440, y: 416 }, { x: 660, y: 436 }]
+  const out: { at: Pt; d: number; wideOnly: boolean }[] = []
   for (let row = 0; row < 9; row++)
     for (let col = 0; col < 12; col++) {
       const at = { x: 40 + col * 68 + (row % 2) * 34, y: 120 + row * 52 }
       if (onLand(at) || at.y > VIEW.h - 14 || (at.x > VIEW.w - 200 && at.y > VIEW.h - 60) || keep.some(k => Math.hypot(k.x - at.x, k.y - at.y) < 30)) continue
       const d = Math.round(chartedDepth(at))
-      if (d >= 1) out.push({ at, d })
+      if (d >= 1) out.push({ at, d, wideOnly: at.x > VIEW.w - 240 && at.y > VIEW.h - 60 })
     }
   return out
 })()
@@ -78,12 +87,12 @@ export function AnchorageChart({ wind, letters, chosen, label, reduce, onPick }:
       <path d={LAND_D} fill="#f1e3b8" stroke="#a88f55" strokeWidth="1.5" strokeLinejoin="round" />
       <g aria-hidden="true" className="anc-labels">
         {SOUNDINGS.map(s => (
-          <text key={`${s.at.x},${s.at.y}`} x={s.at.x} y={s.at.y} className="anc-sounding">
+          <text key={`${s.at.x},${s.at.y}`} x={s.at.x} y={s.at.y} className={`anc-sounding${s.wideOnly ? ' wide-only' : ''}`}>
             {s.d}
           </text>
         ))}
         {BOTTOM_AREAS.map(a => (
-          <text key={`${a.c.x},${a.c.y}`} x={a.c.x + (a.code === 'R' ? 24 : 0)} y={a.c.y + (a.code === 'R' ? 26 : SPOTS.some(sp => Math.hypot(sp.at.x - a.c.x, sp.at.y - a.c.y) < 26) ? 34 : 4)} className="anc-bottom">
+          <text key={`${a.c.x},${a.c.y}`} x={bottomLabelAt(a).x} y={bottomLabelAt(a).y} className="anc-bottom">
             {a.code}
           </text>
         ))}
@@ -117,7 +126,8 @@ export function AnchorageChart({ wind, letters, chosen, label, reduce, onPick }:
         </g>
         {/* submarine cable */}
         <path d={CABLE_D} fill="none" stroke={MAG} strokeWidth="2" strokeDasharray="10 4 2 4" />
-        <text x="120" y="472" className="anc-cable">
+        {/* between the sounding rows, so the label doesn't sit on the soundings along the cable */}
+        <text x="120" y="462" className="anc-cable">
           Submarine cable
         </text>
         {/* boats already at anchor, lying downwind, with their swing circles */}

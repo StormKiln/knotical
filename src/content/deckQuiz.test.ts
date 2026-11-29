@@ -481,7 +481,7 @@ describe('Section V sources: Weatheradio is gone, the deck’s older sources sti
     const gens = sectionById('weather')!.bank.items.filter(i => typeof i === 'function').map(f => (f as () => Question)())
     const q = gens.find(g => g.prompt.startsWith('Which are reliable sources of marine weather?'))
     expect(q?.kind).toBe('multi')
-    expect(q?.explain).toMatch(/^Handout answer: VHF radio, commercial radio stations, the airport weather office, weather websites and the Environment Canada website/)
+    expect(q?.explain).toMatch(/^Handout, answer key: VHF radio, commercial radio stations, the airport weather office, weather websites and the Environment Canada website/)
   })
   it('teaches the Coast Guard broadcast, not Weatheradio, on the radio items', () => {
     const a = find('radio', 'How do you get the marine weather forecast on a VHF?')
@@ -891,7 +891,7 @@ describe('Section VIII deck quiz and techniques (#258)', () => {
       expect(q.kind, key).toBe('tf')
       if (q.kind === 'tf') expect(q.answer, key).toBe(answer)
       expect(q.lesson, key).toMatch(/^cob/) // cob or cob-return since #272
-      expect(q.explain, key).toMatch(/Section VIII quiz/)
+      expect(q.explain, key).toMatch(/Course quiz, Section VIII/)
     }
   })
 
@@ -968,7 +968,7 @@ describe('Section IX deck quiz and procedure (#264, #266)', () => {
       expect(q.kind, key).toBe('tf')
       if (q.kind === 'tf') expect(q.answer, key).toBe(answer)
       expect(q.lesson, key).toBe('setting')
-      expect(q.explain, key).toMatch(/Section IX quiz/)
+      expect(q.explain, key).toMatch(/Course quiz, Section IX/)
     }
   })
 

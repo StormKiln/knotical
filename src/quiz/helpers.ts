@@ -1,6 +1,6 @@
 import { sample, shuffle, coin, pick } from '../lib/random'
 import type { Bank, BankItem, ListQ, MCQ, Multi, Question, Fill } from './types'
-import { normalize } from './grade'
+import { aliasesOf, normalize } from './grade'
 import { ascendingOrder } from './ordered'
 import { PARTS, type Part } from '../content/parts'
 import type { VisualSpec } from '../visuals/spec'
@@ -20,12 +20,22 @@ export function inLesson(lesson: string, items: BankItem[]): BankItem[] {
 /** The lesson a bank item is tagged for, read without generating the question (#296). */
 export const lessonTag = (item: BankItem): string | undefined => lessonOf.get(item) ?? (typeof item === 'function' ? undefined : item.lesson)
 
+/** Options are fragments, not sentences (#359): one final full stop is dropped, but not an abbreviation's ("etc.", "approx."). */
+const noStop = (o: string) => (/[^.]\.$/.test(o) && !/\b(etc|approx|e\.g|i\.e|vs|max|min)\.$/i.test(o) ? o.slice(0, -1) : o)
+
 export function mc(prompt: string, correct: string, wrong: string[], explain?: string, visual?: VisualSpec): MCQ {
-  return { kind: 'mcq', prompt, options: [correct, ...wrong], answer: 0, explain, visual }
+  return { kind: 'mcq', prompt, options: [correct, ...wrong].map(noStop), answer: 0, explain, visual }
 }
 
+/**
+ * The buttons already say True and False, so a "True or false:" lead-in is dropped, and an explanation always opens
+ * with the verdict (#359).
+ */
 export function tf(prompt: string, answer: boolean, explain?: string, visual?: VisualSpec): Question {
-  return { kind: 'tf', prompt, answer, explain, visual }
+  const bare = prompt.replace(/^true or false:\s*/i, '')
+  const stated = bare === prompt ? prompt : bare.charAt(0).toUpperCase() + bare.slice(1)
+  const verdict = explain && !/^(true|false)\b/i.test(explain) ? `${answer ? 'True' : 'False'}. ${explain}` : explain
+  return { kind: 'tf', prompt: stated, answer, explain: verdict, visual }
 }
 
 export function multi(prompt: string, correct: string[], wrong: string[], explain?: string): Multi {
@@ -125,8 +135,9 @@ const STOP = new Set(['the', 'and', 'that', 'with', 'from', 'used', 'which', 'wh
 const words = (s: string) => new Set(normalize(s).split(' ').filter(w => w.length > 3 && !STOP.has(w)).map(w => w.replace(/s$/, '')))
 
 /** How plausible `b` is as a wrong answer for `a`: same category, known near-miss, shared vocabulary. */
-function closeness(a: Entry, b: Entry): number {
+function closeness(a: Entry, b: Entry, topics: readonly string[][] = []): number {
   let score = 0
+  if (topics.some(g => g.includes(a[0]) && g.includes(b[0]))) score += 6
   const ga = TERM_GROUP[key(a[0])]
   const gb = TERM_GROUP[key(b[0])]
   if (ga && gb) score += ga === gb ? 4 : -2
@@ -138,11 +149,13 @@ function closeness(a: Entry, b: Entry): number {
 }
 
 /** `n` distractors for `entry`: mostly the closest candidates, with enough randomness to vary between quizzes. */
-export function pickDistractors(entry: Entry, candidates: Entry[], n: number, field: 0 | 1): string[] {
+export function pickDistractors(entry: Entry, candidates: Entry[], n: number, field: 0 | 1, opts: { avoid?: ReadonlySet<string>; topics?: string[][] } = {}): string[] {
   const own = normalize(entry[field])
+  // an option that shares a word with the stem points at itself, so it goes last unless every option does (#353)
+  const clash = (c: Entry) => (opts.avoid?.size && [...words(c[field])].some(w => opts.avoid!.has(w)) ? -20 : 0)
   const ranked = candidates
     .filter(c => normalize(c[field]) !== own)
-    .map(c => ({ c, s: closeness(entry, c) + Math.random() * 2.5 }))
+    .map(c => ({ c, s: closeness(entry, c, opts.topics) + clash(c) + Math.random() * 2.5 }))
     .sort((x, y) => y.s - x.s)
   const out: string[] = []
   const seen = new Set([own])
@@ -156,14 +169,81 @@ export function pickDistractors(entry: Entry, candidates: Entry[], n: number, fi
   return out
 }
 
+const MASK_STOP = new Set(['the', 'and', 'for', 'are', 'its', 'with', 'from', 'that', 'this', 'your', 'you', 'not', 'but', 'any', 'all', 'can', 'may'])
+/** Words too common to count as giving away a multi-word name ("bearing away", "port side"). */
+const MASK_COMMON = new Set(['away', 'over', 'boat', 'sail', 'side', 'line', 'part', 'when', 'what', 'into', 'onto', 'than'])
+/** A crude stem, so "gudgeons", "reefing" and "reef" meet: -ing, -es and -s come off. */
+const stemOf = (w: string) => {
+  if (w.length > 5 && w.endsWith('ing')) return w.slice(0, -3).replace(/([^aeiou])\1$/, '$1')
+  if (/(ch|sh|x|ss|z)es$/.test(w)) return w.slice(0, -2)
+  return /[^s]s$/.test(w) ? w.slice(0, -1) : w
+}
+const wordsOf = (s: string) => normalize(s).split(' ').filter(w => w.length >= 3 && !MASK_STOP.has(w))
+
+/**
+ * Hide the answer inside its own question (#354): the words of each of `names` (the term and its spellings) that
+ * `text` uses become "…". A one-word name is hidden wherever it appears; of a longer name, the distinctive words
+ * (4+ letters, not "away" or "side") and any whole phrase. The shared alias table is hidden only where its whole
+ * phrase is written out, so "the floor of the cockpit" still reads as a question about the sole. `strict` hides the
+ * common words too, for a stem whose options would otherwise share one with the answer alone.
+ */
+export function maskTerm(text: string, names: readonly string[], strict = false): string {
+  const norm = ` ${normalize(text)} `
+  const hide = new Set<string>()
+  const hidePhrase = (n: string) => {
+    if (norm.includes(` ${normalize(n)} `)) for (const w of wordsOf(n)) hide.add(stemOf(w))
+  }
+  for (const n of names) {
+    const ws = wordsOf(n)
+    if (ws.length === 1) hide.add(stemOf(ws[0]))
+    else for (const w of ws) if (w.length >= 4 && (strict || !MASK_COMMON.has(w))) hide.add(stemOf(w))
+    hidePhrase(n)
+    for (const a of aliasesOf(n)) hidePhrase(a)
+  }
+  if (!hide.size) return text
+  return text.replace(/[A-Za-z0-9’']+/g, w => (hide.has(stemOf(normalize(w))) ? '…' : w)).replace(/…(?:[ \-–/]+…)+/g, '…')
+}
+
+/** The first sentence of a long definition: a true/false statement should not be a reading task (#363). */
+const lead = (def: string) => (def.length > 120 ? (def.match(/^.{40,}?[a-z)]\.(?=\s+[A-Z])/)?.[0] ?? def) : def)
+
+/** How a glossary asks, in each style. The wording varies per draw; the question (its `key`) is always the term (#378). */
+const DEF_TO_TERM: ((noun: string, def: string) => string)[] = [
+  (n, d) => `Which ${n} matches this description?\n“${d}”`,
+  (n, d) => `Read the description and choose the ${n} it fits.\n“${d}”`,
+  (n, d) => `“${d}”\nWhich ${n} is this?`,
+  (_, d) => `Which of these is described as follows?\n“${d}”`,
+]
+const TERM_TO_DEF: ((term: string) => string)[] = [
+  t => `What is meant by “${t}”?`,
+  t => `Which statement best describes “${t}”?`,
+  t => `“${t}” refers to which of these?`,
+  t => `How would you explain “${t}” to a new crew member?`,
+]
+const TRUE_FALSE: ((term: string, statement: string) => string)[] = [
+  (t, s) => `“${t}” means ${s}`,
+  (t, s) => `A new sailor says “${t}” means ${s}`,
+  (t, s) => `A crewmate tells you “${t}” means ${s}`,
+]
+const NAME_IT: ((noun: string, def: string) => string)[] = [
+  (n, d) => `Name the ${n}: ${d}`,
+  (n, d) => `What is the ${n} for this? ${d}`,
+  (n, d) => `Type the name of the ${n} described here: ${d}`,
+  (n, d) => `${d} What is this ${n} called?`,
+]
+
 /**
  * Turn a glossary into many randomized question styles:
  * term → definition, definition → term, fill-in-the-term, matching, and true/false pairs.
  * Wrong answers are drawn from the same category and near-miss terms, not at random.
  * `opts.aliases` maps a term to extra spellings the typed (fill) version accepts (see SAIL_ALIASES in terms.ts).
+ * `opts.topics` lists terms about one topic: they are each other's preferred wrong answers (#363).
+ * No style hands over the answer: a typed prompt or a "which term" stem hides the term's words, and a style that
+ * would show them (a definition that uses its own term) is skipped; wrong answers that share a word with the stem
+ * come last (#353, #354).
  * Every item it returns, in every style, carries its own explanation.
  */
-export function glossary(entries: [string, string][], opts: { noun?: string; fillable?: boolean; groups?: string[][]; aliases?: Record<string, string[]> } = {}): BankItem[] {
+export function glossary(entries: [string, string][], opts: { noun?: string; fillable?: boolean; groups?: string[][]; topics?: string[][]; aliases?: Record<string, string[]> } = {}): BankItem[] {
   const noun = opts.noun ?? 'term'
   const defOf = (t: string) => entries.find(e => e[0] === t)![1]
   /** terms that overlap in meaning are never used as each other's wrong answers */
@@ -172,22 +252,34 @@ export function glossary(entries: [string, string][], opts: { noun?: string; fil
   for (const entry of entries) {
     const [term, def] = entry
     const why = `“${term}” means ${lowerFirst(def)}`
+    const answers = [term, ...aliases(term), ...(opts.aliases?.[term] ?? [])]
+    const hidden = maskTerm(def, answers)
+    const hiddenStrict = maskTerm(def, answers, true)
+    /** the definition uses a word of its own term, so only a style that hides it can ask about this entry */
+    const leaks = hiddenStrict !== def
+    const id = (style: string) => `${style}:${key(noun)}:${key(term)}`
     items.push(() => {
       const others = entries.filter(e => e[0] !== term && !related(e[0], term))
-      const style = Math.floor(Math.random() * (opts.fillable === false ? 3 : 4))
+      const styles: number[] = []
+      if (others.length >= 2) styles.push(0)
+      if (others.length >= 2 && !leaks) styles.push(1)
+      if (others.length >= 1 && !leaks) styles.push(2)
+      if (opts.fillable !== false) styles.push(3)
+      const style = styles.length ? pick(styles) : 0
+      const topics = opts.topics
       if (style === 0 && others.length >= 2) {
-        return mc(`Which ${noun} matches this description?\n“${def}”`, term, pickDistractors(entry, others, 3, 0), why)
+        const options = pickDistractors(entry, others, 3, 0, { avoid: words(hiddenStrict), topics })
+        return { ...mc(pick(DEF_TO_TERM)(noun, hiddenStrict), term, options, why), key: id('g0') }
       }
       if (style === 1 && others.length >= 2) {
-        return mc(`What is meant by “${term}”?`, def, pickDistractors(entry, others, 3, 1), why)
+        return { ...mc(pick(TERM_TO_DEF)(term), def, pickDistractors(entry, others, 3, 1, { avoid: words(term), topics }), why), key: id('g1') }
       }
       if (style === 2 && others.length >= 1) {
-        const truth = coin()
-        const shown = truth ? def : (pickDistractors(entry, others, 3, 1)[0] ?? def)
+        const wrong = coin() ? pickDistractors(entry, others, 3, 1, { avoid: words(term), topics })[0] : undefined
         // the statement shown varies per draw, but it is one question about this term
-        return { ...tf(`True or false: “${term}” means ${lowerFirst(shown)}`, shown === def, why), key: `tf:${key(term)}` }
+        return { ...tf(pick(TRUE_FALSE)(term, lowerFirst(lead(wrong ?? def))), wrong === undefined, why), key: `tf:${key(term)}` }
       }
-      return fill(`Name the ${noun}: ${def}`, [term, ...aliases(term), ...(opts.aliases?.[term] ?? [])], `${term}: ${sentence(def)}`, `Type the ${noun}`)
+      return { ...fill(pick(NAME_IT)(noun, hidden), answers, `${term}: ${sentence(def)}`, `Type the ${noun}`), key: id('g3') }
     })
   }
   // matching rounds
@@ -197,7 +289,7 @@ export function glossary(entries: [string, string][], opts: { noun?: string; fil
         let picks = sample(entries, 4)
         for (let i = 0; i < 20 && picks.some((p, j) => picks.some((q, k) => k > j && related(p[0], q[0]))); i++) picks = sample(entries, 4)
         // the four terms drawn vary; the round (its position in this glossary) is the question
-        return { kind: 'match', key: `match:${noun}:${i}:${key(entries[0][0])}`, prompt: `Match each ${noun} to its meaning.`, pairs: picks.map(([t]) => [t, defOf(t)] as [string, string]), explain: picks.map(([t]) => `${t}: ${sentence(defOf(t))}`).join(' ') }
+        return { kind: 'match', key: `match:${noun}:${i}:${key(entries[0][0])}`, prompt: `Match each ${noun} to its meaning.`, pairs: picks.map(([t]) => [t, defOf(t).replace(/\.$/, '')] as [string, string]), explain: picks.map(([t]) => `${t}: ${sentence(defOf(t))}`).join(' ') }
       })
     }
   }

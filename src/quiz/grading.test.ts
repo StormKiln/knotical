@@ -108,6 +108,15 @@ describe('keyword grading of open items (#350)', () => {
     accepts('seamanship', 'In a word or two: what is the main danger of a lee shore', ['run aground', 'being driven ashore', 'running aground'], ['getting cold', 'sunburn'])
     accepts('seamanship', 'When the wind is increasing, name one of the two signs', ['heeling', 'heel'], ['flat water', 'slow speed'])
   })
+  it('the remaining open “name one” items (#350)', () => {
+    accepts('distress', 'Name one of the rules for keeping safe', ['no drinking', 'dont drink and drive', 'wear a life vest', 'always stay with the boat', 'keep your hands inside the boat', 'check the weather forecast', 'learn the distress signals', 'write a float plan'], ['go fast', 'sail at night', 'anchor often'])
+    accepts('distress', 'Name one item of information that belongs in a float plan', ['the route', 'time of departure', 'time of return', 'number of people on board', 'who to call if we are overdue', 'colour and length of the boat', 'safety gear on board', 'the car and trailer'], ['favourite snack', 'the weather', 'sunscreen', 'nothing'])
+    accepts('hazards', 'Name one local hazard to plan around', ['low bridges', 'power lines overhead', 'strong currents', 'sudden gusts', 'swimmers', 'a weir', 'rapids'], ['sunshine', 'a nice view', 'calm water'])
+    accepts('anchoring', 'Name one feature of a secure anchorage', ['shelter from the wind', 'a sandy bottom', 'room to swing', 'enough depth', 'no cables nearby', 'an easy way out'], ['a nice view', 'lots of boats nearby', 'a busy channel'])
+    accepts('weather', 'Name one reliable source of marine weather information', ['marine radio', 'the environment canada website', 'a weather app', 'airport weather office', 'the weather network on tv', 'phoning environment canada'], ['my uncle', 'a hunch', 'the colour of the sea'])
+    accepts('charts', 'Name one thing you’ll find in a chart’s title block', ['the scale', 'projection', 'units for depths', 'the chart number', 'chart datum'], ['buoys', 'the tide table', 'a photograph'])
+    accepts('rules', 'Name one action to take in reduced visibility', ['plot your position', 'put on the nav lights', 'slow down', 'post a lookout', 'sound the horn', 'avoid shipping lanes', 'anchor if you can'], ['speed up', 'turn off the lights', 'ignore it'])
+  })
   it('keyword rules in isolation', () => {
     expect(gradeKeywords([['alarm|alert'], ['rais|sound', 'siren']], 'Sound the siren')).toBe(true)
     expect(gradeKeywords([['alarm|alert'], ['rais|sound', 'siren']], 'raise')).toBe(false)

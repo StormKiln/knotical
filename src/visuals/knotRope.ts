@@ -80,6 +80,8 @@ export function sampleStrand(pts: readonly Pt[]): Sample[] {
 /** The samples up to parameter `cut`, ending exactly at it. */
 export function cutSamples(all: Sample[], cut: number): Sample[] {
   if (cut >= all[all.length - 1].t) return all
+  // an eased animation can ask for a cut just before the first sample; start from the first sample instead
+  cut = Math.max(cut, all[0].t)
   const out: Sample[] = []
   for (let i = 0; i < all.length; i++) {
     const a = all[i]

@@ -43,6 +43,11 @@ export interface Order extends Base {
   kind: 'order'
   /** items in the correct order */
   items: string[]
+  /**
+   * Steps whose order is a real constraint: [a, b] means items[a] must come before items[b]. Give these for a checklist
+   * with independent steps, and any order that keeps them is right; leave it out and only `items` itself is right.
+   */
+  requires?: [number, number][]
 }
 export interface Fill extends Base {
   kind: 'fill'
@@ -50,6 +55,11 @@ export interface Fill extends Base {
   accept?: string[]
   /** numeric answer with tolerance */
   numeric?: { value: number; tol?: number; unit?: string }
+  /**
+   * Keyword grading for an open "name one…" item, on top of `accept`: any rule whose stems all appear in the answer
+   * passes (see gradeKeywords). Stems match at the start of a word; "a|b" inside a stem means either.
+   */
+  keywords?: string[][]
   placeholder?: string
 }
 export interface Hotspot extends Base {

@@ -187,7 +187,7 @@ describe('Section III Part A deck quiz (#176)', () => {
     expect(gradeList(q, ['hydrogen', 'hydrogen', 'propane', 'gas']).got).toBe(3)
   })
 
-  it('Q3: the 13 refuelling steps as a list, and two order items in deck order', () => {
+  it('Q3: the 13 refuelling steps as a list, and a select-all and an order item', () => {
     const q = byKey('hazards', 'deck3A:refuel-list')
     if (q.kind !== 'list') throw new Error('not a list')
     expect(q.answers).toHaveLength(13)
@@ -196,9 +196,10 @@ describe('Section III Part A deck quiz (#176)', () => {
     expect(gradeList(q, loose).credit).toBe(1)
     const before = byKey('hazards', 'deck3A:refuel-order-before')
     const after = byKey('hazards', 'deck3A:refuel-order-after')
-    expect(before.kind === 'order' && before.items).toHaveLength(8)
+    // the eight parallel precautions are a select-all now (#370), the five after-filling steps keep their constraints
+    expect(before.kind === 'multi' && before.answers).toHaveLength(4)
     expect(after.kind === 'order' && after.items).toHaveLength(5)
-    expect(before.kind === 'order' && before.items.indexOf('Shut off all engines')).toBeLessThan(before.kind === 'order' ? before.items.indexOf('Passengers go ashore') : 0)
+    expect(after.kind === 'order' && after.requires).toBeTruthy()
   })
 
   it('accepts both the handout’s and the deck’s answers where they differ', () => {

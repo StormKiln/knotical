@@ -117,14 +117,22 @@ describe('lesson link', () => {
     window.location.hash = '#/s/hazards?lesson=compass'
     const user = userEvent.setup()
     render(<App />)
-    const compass = await vi.waitFor(() => document.getElementById('lesson-compass')!.querySelector<HTMLAnchorElement>('.lesson-question a')!, { timeout: 15_000 })
-    const link = within(document.getElementById('lesson-compass')!).getByRole('link', { name: /open questions? for the instructor/i })
-    expect(link).toBe(compass)
+    // Retry both lookups together: under load the lesson can re-render (or still be inert) between them.
+    const link = await vi.waitFor(
+      () => {
+        const lesson = document.getElementById('lesson-compass')!
+        const found = within(lesson).getByRole('link', { name: /open questions? for the instructor/i })
+        expect(found).toBe(lesson.querySelector('.lesson-question a'))
+        return found
+      },
+      { timeout: 15_000 },
+    )
     await user.click(link)
     const dialog = await screen.findByRole('dialog', { name: 'Questions for the instructor' }, { timeout: 10_000 })
     expect(dialog.querySelector('details[open]')).toBeTruthy()
     await user.keyboard('{Escape}')
-    expect(document.activeElement).toBe(link)
+    // Focus returns after the close animation; under CI load that can take a few frames.
+    await vi.waitFor(() => expect(document.activeElement).toBe(link), { timeout: 10_000 })
     expect(window.location.hash).toBe('#/s/hazards?lesson=compass')
-  })
+  }, 60_000)
 })

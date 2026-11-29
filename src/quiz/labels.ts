@@ -390,7 +390,7 @@ export function labelKit(whole = false): Label {
 
 /** Other spellings for each flare type, on top of its name (Section III Part B deck, slides 17 to 20). */
 const FLARE_ALIASES: Record<string, string[]> = {
-  A: ['Type A', 'Type A rocket parachute', 'Parachute flare', 'Parachute rocket', 'Rocket'],
+  A: ['Type A', 'Type A rocket parachute', 'Parachute flare', 'Parachute rocket'],
   B: ['Type B', 'Type B multi-star', 'Multi star', 'Multi-star rocket'],
   C: ['Type C', 'Handheld', 'Hand held', 'Type C hand-held', 'Hand-held flare'],
   D: ['Type D', 'Smoke flare', 'Orange smoke', 'Type D smoke', 'Smoke signal'],
@@ -438,7 +438,7 @@ const PFD_POOL: Entry[] = [
 /** Name the three kinds of wearable flotation from the gear lesson's drawings. */
 export function labelPfds(whole = false): Label {
   const pins: LabelPin[] = PFD_KINDS.map(k => ({ id: k.id, accept: PFD_NAMES[k.id], def: `${k.turns}. ${k.points[0]}.` }))
-  return build('pfds', 'label:pfds', 'Name each numbered kind of wearable flotation.', someOf(pins, 3, 3, whole), PFD_POOL, 'A lifejacket turns most wearers face-up; a PFD is cut for comfort and does not; an inflatable PFD floats you only once inflated. Any of them meets the requirement if it is approved, the right size and in good condition.')
+  return build('pfds', 'label:pfds', 'Name each numbered kind of wearable flotation.', someOf(pins, 3, 3, whole), PFD_POOL, 'A lifejacket turns most wearers face-up; a PFD is cut for comfort and does not; an inflatable PFD floats you only once inflated. Any of them meets the requirement if it is approved, the right size and in good condition (inflatables: 16 or older, and worn where the label requires).')
 }
 
 const PLATE_POOL: Entry[] = [

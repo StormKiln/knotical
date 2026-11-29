@@ -41,6 +41,8 @@ export interface Order extends Base {
   kind: 'order'
   /** items in the correct order */
   items: string[]
+  /** a picture for each item, parallel to `items`: played in order as a stepper once the question is answered (#387) */
+  frames?: VisualSpec[]
 }
 export interface Fill extends Base {
   kind: 'fill'

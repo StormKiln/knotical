@@ -289,6 +289,9 @@ export const GYBE: Frame[] = [
   },
 ]
 
+/** The frame (index into TACK or GYBE) that shows each row of the “steps in order” question, row by row (#387) */
+export const ORDER_ROW_FRAMES = [1, 1, 2, 3, 4, 5, 6]
+
 export const FRAMES: Record<Mode, Frame[]> = { tack: TACK, gybe: GYBE }
 
 /** The target the helm picks at “prepare”: the final heading, and the turn range the deck gives. */

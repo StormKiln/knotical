@@ -77,7 +77,7 @@ function run(sims: Sim[], steps = STEPS): Record<string, TrackPoint[]> {
 
 const start = (b: RowBoat): TrackPoint => ({ x: b.x, y: b.y, heading: b.heading })
 
-export function avoidingAction(c: RowCase): Avoidance {
+export function avoidingAction(c: Pick<RowCase, 'kind' | 'scenario' | 'answer'>): Avoidance {
   const [b0, b1] = c.scenario.boats
   const V = 1.8
 

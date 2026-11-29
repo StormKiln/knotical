@@ -9,6 +9,7 @@ import { BoatProfile } from '../visuals/BoatProfile'
 import { PARTS } from '../content/parts'
 import { LabelView } from './LabelView'
 import { ListView } from './ListView'
+import { SequenceReveal } from './SequenceReveal'
 
 export interface Answer {
   correct: boolean
@@ -44,7 +45,7 @@ export function QuestionView({ q, locked, reveal, onAnswer, focusPrompt }: Props
       </p>
       {q.visual && (
         <div className="q-visual">
-          <Visual spec={q.visual} />
+          <Visual spec={q.visual} answered={locked && reveal ? {} : undefined} />
         </div>
       )}
       {q.kind === 'mcq' && <Choices options={q.options} correct={[q.answer]} locked={locked} reveal={reveal} onPick={i => onAnswer({ correct: i === q.answer, given: q.options[i] })} />}
@@ -298,6 +299,7 @@ function OrderView({ q, locked, reveal, onAnswer }: { q: Order } & Omit<Props, '
       <p className="sr-only" role="status" aria-live="polite">
         {note}
       </p>
+      {locked && reveal && q.frames && <SequenceReveal items={q.items} frames={q.frames} />}
       {!locked && (
         <button className="btn submit" onClick={() => onAnswer({ correct: gradeOrder(q.items, items), given: items.join(' → ') })}>
           Check order

@@ -2,6 +2,7 @@ import { useId, type ReactNode } from 'react'
 import { TopBoat, WindArrow } from './TopBoat'
 import { CIRCLE_BOATS, SCENE, SHORT, STRIP, polar, sailAngle, sceneGeometry, turn, windName } from './windGeometry'
 import { norm } from './sailing'
+import { useTween } from '../lib/useTween'
 
 /* Section I Parts D and E figures, drawn in the app's own style (TopBoat, WindArrow). */
 
@@ -222,18 +223,19 @@ export function PointsStrip() {
 }
 
 /** Quiz picture: a boat with a curved arrow turning it towards or away from the wind (from the top). */
-export function TurnView({ heading, up, size = 260 }: { heading: number; up: boolean; size?: number }) {
+export function TurnView({ heading, up, size = 260, play = false, reduce = false }: { heading: number; up: boolean; size?: number; /** swing the boat round to its new heading (the quiz's reveal, #379) */ play?: boolean; reduce?: boolean }) {
   const to = norm(turn(heading, 0, up ? 'up' : 'away', 35))
+  const [shownHeading] = useTween([play ? to : heading], { ms: 1400, reduce, wrap: [0] })
   // a curved arrow from just ahead of the bow round towards the new heading
   const r = 92
   const a = polar(heading, r)
   const b = polar(to, r)
   const sweep = norm(to - heading) < 180 ? 1 : 0
   return (
-    <svg viewBox="-130 -130 260 260" width={size} height={size} className="pos-view" role="img" aria-label={`A boat seen from above with the wind from the top, and an arrow turning its bow ${up ? 'towards' : 'away from'} the wind`}>
+    <svg viewBox="-130 -130 260 260" width={size} height={size} className="pos-view" role="img" aria-label={`A boat seen from above with the wind from the top, and an arrow turning its bow ${up ? 'towards' : 'away from'} the wind${play ? `: the boat swings round, ${up ? 'heading up' : 'bearing away'}` : ''}`}>
       <circle r="124" fill="#cfe6f3" />
       <WindArrow x={-108} y={-122} len={46} />
-      <TopBoat heading={heading} scale={2} />
+      <TopBoat heading={shownHeading} scale={2} />
       <path d={`M${a.x} ${a.y} A${r} ${r} 0 0 ${sweep} ${b.x} ${b.y}`} fill="none" stroke="#b0157a" strokeWidth="4" strokeLinecap="round" />
       <path d="M-8 -10 L0 0 L8 -10" transform={`translate(${b.x} ${b.y}) rotate(${to + (sweep ? 90 : -90) + 180})`} fill="none" stroke="#b0157a" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>

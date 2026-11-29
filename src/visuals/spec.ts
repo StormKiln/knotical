@@ -4,6 +4,7 @@ import type { KnotId } from './knotShapes'
 import type { CloudId } from '../content/clouds'
 import type { AnchorId } from '../content/terms'
 import type { Level, Situation } from './anchorage'
+import type { RowKind } from './rightOfWay'
 
 export type BuoyKind =
   | 'port'
@@ -86,7 +87,10 @@ export type VisualSpec =
   | { type: 'buoy'; buoy: BuoyKind; num?: number }
   | { type: 'lights'; vessel: LightVessel; aspect: number }
   | { type: 'pos'; heading: number; labels?: boolean }
-  | { type: 'row'; scenario: RowScenario }
+  /** one still frame (index into FRAMES) of the tack or gybe animation (#387) */
+  | { type: 'tackgybe'; mode: 'tack' | 'gybe'; frame: number }
+  /** `avoid` is the case's kind and answer, so the quiz can play the avoiding action once the question is answered (#379) */
+  | { type: 'row'; scenario: RowScenario; avoid?: { kind: RowKind; answer: 'A' | 'B' | 'both' } }
   | { type: 'fleet'; scenario: FleetScenario; focus?: string }
   | { type: 'symbol'; sym: ChartSym }
   /** a light character as a Chart 1 period bar with a blinking lamp, e.g. `Oc(2) R 8s` (lightRhythm.ts, #234) */
@@ -123,7 +127,7 @@ export type VisualSpec =
   /** a drawing of one anchor type, for “Which anchor is this?” (#232) */
   | { type: 'anchor'; id: AnchorId }
   /** the “Pick the anchorage” cove with some lettered spots; `circle` draws one spot's swing circle (#241) */
-  | { type: 'anchorage'; letters: string[]; wind: number; circle?: { spot: string; situation: Situation; level: Level } }
+  | { type: 'anchorage'; letters: string[]; wind: number; circle?: { spot: string; situation: Situation; level: Level }; keyed?: { spot: string; situation: Situation; level: Level } }
 
 /** A small harbour-entrance chart for the preferred-channel question: drawn returning from sea (bottom to top). */
 export interface ChannelSpec {
@@ -133,6 +137,8 @@ export interface ChannelSpec {
   routes: ChannelRoute[]
   /** draw a range (leading line) up the entrance, with a boat `offset` metres off it: negative left, positive right (#238) */
   range?: { offset: number }
+  /** the keyed route, highlighted once the question is answered (#379) */
+  answer?: ChannelRoute
   /** draw the marks as small pictures (default) or as paper-chart symbols: leaning buoy outlines, daybeacon squares and triangles, magenta light flares */
   symbols?: 'pictures' | 'chart'
 }

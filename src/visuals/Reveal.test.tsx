@@ -1,0 +1,103 @@
+// @vitest-environment jsdom
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
+import { SECTIONS } from '../content'
+import { QuizRunner } from '../quiz/QuizRunner'
+import { QuestionView } from '../quiz/QuestionView'
+import type { Question } from '../quiz/types'
+import { Visual } from './Visual'
+import { hasReveal } from './Reveal'
+import { rowCase } from './rightOfWay'
+
+vi.mock('canvas-confetti', () => ({ default: vi.fn() }))
+// reduced motion: every reveal is drawn in its final state at once
+vi.mock('framer-motion', async orig => ({ ...(await orig<typeof import('framer-motion')>()), useReducedMotion: () => true }))
+beforeAll(() => {
+  Element.prototype.scrollIntoView = vi.fn()
+  window.matchMedia ??= ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false })) as unknown as typeof window.matchMedia
+})
+afterEach(cleanup)
+
+/** Every picture question the banks can ask, generators drawn several times. */
+function pictureQuestions(): Question[] {
+  const out: Question[] = []
+  for (const s of SECTIONS)
+    for (const item of s.bank.items) {
+      const draws = typeof item === 'function' ? Array.from({ length: 10 }, item) : [item]
+      for (const q of draws) if (q.visual) out.push(q)
+    }
+  return out
+}
+
+describe('quiz pictures show the answer (#379)', () => {
+  it('a figure with an answered state draws it, and names the outcome only once answered', () => {
+    const revealing = pictureQuestions().filter(q => hasReveal(q.visual!))
+    // every kind of picture the issue lists is reachable from the banks
+    const types = new Set(revealing.map(q => q.visual!.type))
+    for (const t of ['row', 'fleet', 'lights', 'pos', 'range', 'channel', 'anchorage', 'telltales', 'turn', 'heel']) expect(types, t).toContain(t)
+    for (const q of revealing) {
+      const asked = render(<Visual spec={q.visual!} />)
+      const before = asked.container.innerHTML
+      asked.unmount()
+      const answered = render(<Visual spec={q.visual!} answered={{}} />)
+      expect(answered.container.querySelector('svg'), q.visual!.type).not.toBeNull()
+      expect(answered.container.innerHTML).not.toBe(before)
+      expect(answered.container.innerHTML, q.visual!.type).not.toMatch(/NaN|undefined/)
+      expect(screen.getByRole('button', { name: 'Play again' })).toBeTruthy()
+      answered.unmount()
+    }
+  })
+
+  it('does nothing for a picture with no answer to show', () => {
+    const { container } = render(<Visual spec={{ type: 'buoy', buoy: 'port' }} answered={{}} />)
+    expect(container.querySelector('.q-reveal')).toBeNull()
+  })
+
+  it('a right-of-way picture draws the avoiding action once the question is answered, not before', () => {
+    const c = rowCase('crossing')
+    const q: Question = { kind: 'mcq', prompt: c.stem, options: ['a', 'b'], answer: 0, visual: { type: 'row', scenario: c.scenario, avoid: { kind: c.kind, answer: c.answer } } }
+    const { container, rerender } = render(<QuestionView q={q} locked={false} reveal={false} onAnswer={() => {}} />)
+    expect(container.querySelector('.avoid-track')).toBeNull()
+    rerender(<QuestionView q={q} locked reveal={false} onAnswer={() => {}} />)
+    expect(container.querySelector('.avoid-track')).toBeNull() // exam mode: not before the results
+    rerender(<QuestionView q={q} locked reveal onAnswer={() => {}} />)
+    expect(container.querySelector('.avoid-track')).not.toBeNull()
+    expect(container.querySelector('svg')!.getAttribute('aria-label')).toMatch(/alters course/)
+  })
+
+  it('Play again replays the figure', () => {
+    const c = rowCase('crossing')
+    const spec = { type: 'row' as const, scenario: c.scenario, avoid: { kind: c.kind, answer: c.answer } }
+    const { container } = render(<Visual spec={spec} answered={{}} />)
+    const first = container.querySelector('svg')
+    fireEvent.click(screen.getByRole('button', { name: 'Play again' }))
+    expect(container.querySelector('svg')).not.toBe(first)
+  })
+})
+
+describe('results review keeps the picture (#381)', () => {
+  const buoy: Question = { kind: 'mcq', prompt: 'What is this buoy?', options: ['right', 'wrong'], answer: 0, visual: { type: 'buoy', buoy: 'port' }, source: SECTIONS[0].bank }
+  const hotspot: Question = { kind: 'hotspot', prompt: 'Tap the rudder', target: 'rudder', source: SECTIONS[0].bank }
+
+  it('shows the figure of a missed picture question, and the boat of a missed hotspot', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <QuizRunner questions={[buoy, hotspot]} onFinish={() => {}} onRestart={() => {}} backLabel="Back" onBack={() => {}} />
+      </MemoryRouter>,
+    )
+    await user.click(screen.getByRole('radio', { name: /wrong/ }))
+    await user.click(screen.getByRole('button', { name: 'Next question' }))
+    await user.selectOptions(screen.getByLabelText(/Choose from the list/), 'bow')
+    await user.click(screen.getByRole('button', { name: 'Check answer' }))
+    await user.click(screen.getByRole('button', { name: 'See results' }))
+    const figures = document.querySelectorAll('.review-item .review-figure')
+    expect(figures).toHaveLength(2)
+    expect(figures[0].querySelector('svg')).not.toBeNull()
+    expect(figures[1].querySelector('svg')).not.toBeNull()
+    // the text answer stays the primary content
+    expect(screen.getAllByText('You said')).toHaveLength(2)
+  })
+})

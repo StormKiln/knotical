@@ -921,7 +921,7 @@ const channelQ = (): Question => {
     letter(preferred),
     [letter(other), letter('outside')],
     `The bifurcation buoy is ${bif === 'RGR' ? 'red on top (RGR), so treat it as a starboard hand buoy: keep it on your starboard side and pass west of it, up the left-hand channel' : 'green on top (GRG), so treat it as a port hand buoy: keep it on your port side and pass east of it, up the right-hand channel'}. On the way in, keep the fairway buoy (RW) to port and the marks red right returning. ${letter(other)} takes the secondary channel; ${letter('outside')} passes the wrong side of the fairway buoy and the green daybeacon.`,
-    { type: 'channel', channel: { bif, routes } },
+    { type: 'channel', channel: { bif, routes, answer: preferred } },
   )
 }
 

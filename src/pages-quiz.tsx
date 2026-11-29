@@ -95,7 +95,7 @@ export function ExamPage() {
         </Link>
         <h1>Mock exam</h1>
       </div>
-      <QuizRunner key={round} questions={questions} focusFirst deferFeedback={defer === 'end'} onFinish={recordExam} onRestart={() => setRound(r => r + 1)} backLabel="Back to the chart" onBack={() => nav('/')} />
+      <QuizRunner key={round} questions={questions} focusFirst streak={false} deferFeedback={defer === 'end'} onFinish={recordExam} onRestart={() => setRound(r => r + 1)} backLabel="Back to the chart" onBack={() => nav('/')} />
     </div>
   )
 }

@@ -69,10 +69,18 @@
 
 /* streak chip: small, quiet, easy to dismiss */
 .streak-slot {
-  min-height: 0;
-  margin: -14px 7px 14px;
+  /* pinned just under the top bar while the quiz is on screen, so it is never scrolled out of sight */
+  position: sticky;
+  top: 72px;
+  z-index: 3;
+  margin: 0 7px;
   display: flex;
   justify-content: flex-end;
+  pointer-events: none;
+}
+.streak-chip {
+  pointer-events: auto;
+  margin-bottom: 8px;
 }
 .streak-chip {
   display: inline-flex;

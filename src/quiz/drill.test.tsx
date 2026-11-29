@@ -142,6 +142,33 @@ describe('streak chip in a quiz', () => {
     expect(confetti).toHaveBeenCalledTimes(1)
     expect(confetti.mock.calls[0][0].particleCount).toBe(30)
   })
+  it('is off when the runner is told streak={false} (the exam, even with answers shown each time)', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <QuizRunner questions={qs(5)} streak={false} onFinish={() => {}} onRestart={() => {}} backLabel="Back" onBack={() => {}} />
+      </MemoryRouter>,
+    )
+    await answerAll(user, [true, true, true, true])
+    expect(document.querySelector('.streak-chip')).toBeNull()
+    expect(getProgress().drill?.best[QUIZ_KEY]).toBeUndefined()
+  })
+  it('hiding moves focus to the Next button, and only the sr-only text is a live region', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <QuizRunner questions={qs(6)} onFinish={() => {}} onRestart={() => {}} backLabel="Back" onBack={() => {}} />
+      </MemoryRouter>,
+    )
+    await answerAll(user, [true, true, true])
+    await screen.findByText(/in a row/, { selector: '.streak-chip span' })
+    const live = [...document.querySelectorAll('.streak-slot [aria-live]')]
+    expect(live.length).toBe(1)
+    expect(live[0].classList.contains('sr-only')).toBe(true)
+    expect(live[0].textContent).toBe('3 in a row')
+    await user.click(screen.getByRole('button', { name: 'Hide streak counts' }))
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: /next question/i })))
+  })
   it('does not show in the mock exam (answers held back)', async () => {
     const user = userEvent.setup()
     render(

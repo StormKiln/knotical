@@ -43,21 +43,31 @@ export function StreakChip({ n, statKey }: { n: number; statKey: string }) {
     prev.current = n
     if (n !== STREAK_BURST || was >= n || reduce || hidden) return
     const r = chip.current?.getBoundingClientRect()
-    const origin = r && window.innerWidth > 0 ? { x: (r.left + r.width / 2) / window.innerWidth, y: (r.top + r.height / 2) / window.innerHeight } : { x: 0.5, y: 0.3 }
+    // the chip is sticky, but clamp anyway so a burst always starts on screen
+    const clamp = (v: number) => Math.min(0.95, Math.max(0.05, v))
+    const origin = r && window.innerWidth > 0 ? { x: clamp((r.left + r.width / 2) / window.innerWidth), y: clamp((r.top + r.height / 2) / window.innerHeight) } : { x: 0.5, y: 0.3 }
     confetti({ particleCount: 30, spread: 60, startVelocity: 25, scalar: 0.8, origin, colors: ['#0f3a5c', '#b0157a', '#1f8a4c', '#d2232a', '#f2c230'] })
   }, [n, reduce, hidden])
 
   const show = n >= STREAK_MIN && !hidden
+  // the button disappears with the chip: put focus on the Next button (or the question) rather than let it drop to the page
+  const hide = () => {
+    setHideStreaks(true)
+    requestAnimationFrame(() => (document.querySelector<HTMLElement>('.btn.next') ?? document.querySelector<HTMLElement>('.q-prompt'))?.focus())
+  }
   return (
-    <div className="streak-slot" aria-live="polite">
+    <div className="streak-slot">
+      {/* the only live region: the chip itself is not announced, and neither is its hide button */}
+      <span className="sr-only" aria-live="polite">
+        {show && announce(n) ? `${n} in a row` : ''}
+      </span>
       <AnimatePresence>
         {show && (
           <motion.div ref={chip} className="streak-chip" initial={reduce ? false : { opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} exit={reduce ? undefined : { opacity: 0 }} transition={{ duration: 0.18 }}>
             <span aria-hidden>
               <span className="streak-n">{n}</span> in a row
             </span>
-            <span className="sr-only">{announce(n) ? `${n} in a row` : ''}</span>
-            <button type="button" className="streak-hide" aria-label="Hide streak counts" onClick={() => setHideStreaks(true)}>
+            <button type="button" className="streak-hide" aria-label="Hide streak counts" onClick={hide}>
               <span aria-hidden>×</span>
             </button>
           </motion.div>
@@ -67,8 +77,8 @@ export function StreakChip({ n, statKey }: { n: number; statKey: string }) {
   )
 }
 
-/** The chip for a quiz runner: its streak from the answers so far. Not shown when answers are held back (the mock exam). */
-export function QuizStreak({ answers, deferFeedback }: { answers: readonly ({ correct: boolean } | null)[]; deferFeedback?: boolean }) {
-  if (deferFeedback) return null
+/** The chip for a quiz runner: its streak from the answers so far. Not shown when answers are held back or `streak` is false (the mock exam). */
+export function QuizStreak({ answers, deferFeedback, streak = true }: { answers: readonly ({ correct: boolean } | null)[]; deferFeedback?: boolean; streak?: boolean }) {
+  if (deferFeedback || !streak) return null
   return <StreakChip n={trailingStreak(answers)} statKey={QUIZ_KEY} />
 }

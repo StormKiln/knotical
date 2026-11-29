@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useReducedMotion } from './lib/motion'
 import { useSection } from './content/load'
 import { QuestionView, answerText, type Answer } from './quiz/QuestionView'
 import { DRILL_SKILLS, drillItems, drillSkill, nextDrillQuestion, remember } from './quiz/drillPool'
-import { recordQuestion } from './quiz/itemId'
+import { questionRef, recordQuestion } from './quiz/itemId'
 import { StreakChip } from './quiz/Streak'
 import { recordDrillAnswer, setHideStreaks, useDrillStats } from './lib/drill'
 import { NotFound } from './pages'
@@ -71,6 +71,7 @@ function Drill({ skillId, sectionId, title }: { skillId: string; sectionId: stri
   const [answer, setAnswer] = useState<Answer | null>(null)
   const [tally, setTally] = useState({ asked: 0, right: 0, streak: 0, best: 0 })
   const [stopped, setStopped] = useState(false)
+  const reviewed = useRef(new Set<string>())
   const reduce = useReducedMotion()
   const stats = useDrillStats()
 
@@ -83,7 +84,12 @@ function Drill({ skillId, sectionId, title }: { skillId: string; sectionId: stri
   const onAnswer = (a: Answer) => {
     if (answer) return
     setAnswer(a)
-    recordQuestion(q, a.correct)
+    // a right answer climbs a review box, so count each scene once per sitting; a miss always counts
+    const id = questionRef(q)?.id
+    if (!a.correct || !id || !reviewed.current.has(id)) {
+      if (id && a.correct) reviewed.current.add(id)
+      recordQuestion(q, a.correct)
+    }
     recordDrillAnswer(skillId, a.correct)
     setTally(t => {
       const streak = a.correct ? t.streak + 1 : 0

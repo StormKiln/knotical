@@ -34,6 +34,8 @@ interface Props {
   practice?: boolean
   /** focus the first question's prompt on mount (the button that started the round has just gone) */
   focusFirst?: boolean
+  /** show the "N in a row" chip (default true); the mock exam turns it off */
+  streak?: boolean
 }
 
 const RIGHT = ['Right on.', 'Nailed it.', 'Spot on.', 'Correct.', 'That’s it.', 'Well sailed.']
@@ -81,7 +83,7 @@ function ReviewLink({ q, className = '' }: { q: Question; className?: string }) 
   )
 }
 
-export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, backLabel, onBack, practice, focusFirst }: Props) {
+export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, backLabel, onBack, practice, focusFirst, streak }: Props) {
   const [i, setI] = useState(0)
   const [answers, setAnswers] = useState<(Answer | null)[]>(() => questions.map(() => null))
   const [done, setDone] = useState(false)
@@ -244,7 +246,7 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
       <div className="runner" ref={top}>
         {practice && <p className="practice-note">Practice round: the questions you missed, reshuffled. Your best score is unchanged.</p>}
         <Passage total={questions.length} index={i} answers={answers} deferFeedback={deferFeedback} />
-        <QuizStreak answers={answers} deferFeedback={deferFeedback} />
+        <QuizStreak answers={answers} deferFeedback={deferFeedback} streak={streak} />
         <AnimatePresence mode="wait">
           <motion.div key={i} className="q-card" initial={reduce ? false : { opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={reduce ? undefined : { opacity: 0, x: -30 }} transition={{ duration: 0.22 }}>
             <p className="q-count">

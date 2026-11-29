@@ -6,3 +6,7 @@ import { createContext, useContext } from 'react'
  */
 export const Revealed = createContext(false)
 export const useRevealed = () => useContext(Revealed)
+
+/** What the student answered (the text shown as "You said"), once they have; lets a picture mark their own choice too (#379). */
+export const Given = createContext<string | undefined>(undefined)
+export const useGiven = () => useContext(Given)

@@ -196,13 +196,13 @@ const rowOptions = (c: RowCase) =>
 
 const rowQ = (kind?: RowKind) => (): Question => {
   const c = rowCase(kind)
-  return { kind: 'mcq', prompt: c.stem, options: rowOptions(c), answer: 0, explain: c.explain, visual: { type: 'row', scenario: c.scenario } }
+  return { kind: 'mcq', prompt: c.stem, options: rowOptions(c), answer: 0, explain: c.explain, visual: { type: 'row', scenario: c.scenario, avoid: { kind: c.kind, answer: c.answer } } }
 }
 
 /** One of the course slides' right-of-way figures (Section IV Part B, slides 11–13) as a fixed question. */
 const deckRowQ = (id: string): Question => {
   const c = DECK4B_CASES.find(x => x.id === id)!
-  return { kind: 'mcq', key: id, prompt: `${c.source}: ${c.stem}`, options: rowOptions(c), answer: 0, explain: c.explain, visual: { type: 'row', scenario: c.scenario } }
+  return { kind: 'mcq', key: id, prompt: `${c.source}: ${c.stem}`, options: rowOptions(c), answer: 0, explain: c.explain, visual: { type: 'row', scenario: c.scenario, avoid: { kind: c.kind, answer: c.answer } } }
 }
 
 /** "You are at the helm" (course slides 14–16): stand on or give way, and which rule, in one choice. */
@@ -225,10 +225,13 @@ const HELM_Q: Record<string, { correct: string; wrong: string[]; explain: string
   },
 }
 
+/** the situation each helm figure is, for the avoiding action played on the answer; you are Boat A */
+const HELM_KIND: Record<string, RowKind> = { 'deck4B:helm-windward': 'same' }
+
 const helmQ = (c: HelmCase): Question => {
   const q = HELM_Q[c.id]
   return {
-    ...mc(`${c.source}: you are at the helm of Boat A (outlined). Boat B is approaching on a steady bearing; wind from the top.${q.extra ?? ''} Are you the stand-on or the give-way vessel, and why?`, q.correct, q.wrong, q.explain, { type: 'row', scenario: c.scenario }),
+    ...mc(`${c.source}: you are at the helm of Boat A (outlined). Boat B is approaching on a steady bearing; wind from the top.${q.extra ?? ''} Are you the stand-on or the give-way vessel, and why?`, q.correct, q.wrong, q.explain, { type: 'row', scenario: c.scenario, avoid: { kind: HELM_KIND[c.id] ?? 'opposite', answer: c.answer === 'give way' ? 'A' : 'B' } }),
     key: c.id,
   }
 }

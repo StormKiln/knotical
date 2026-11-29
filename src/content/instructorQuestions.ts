@@ -1401,6 +1401,16 @@ export const INSTRUCTOR_QUESTIONS: readonly InstructorQuestion[] = [
     category: 'exam',
     lessons: ['anchoring:setting'],
   },
+  {
+    id: 'handout-exam-weights',
+    section: 'Handout',
+    source: 'the course handout',
+    course: 'The handout’s sample paper is organised in paper sections (boat and sail terms and safety, right of way, seamanship and reduced visibility, charts and buoys). It does not say how many marks each part of the real exam carries.',
+    rule: 'The Sail Canada standard lists what a Basic Cruising student must know, not how the written exam is weighted.',
+    app: 'The mock exam shares its questions between the twenty sections in proportion to their number of lessons, an authoring convenience rather than an exam blueprint. Its weights are kept in one table, ready for the real figures.',
+    question: 'How many marks does the real exam give each part of the paper, or roughly what share of its questions comes from each part of the course?',
+    category: 'unclear',
+  },
 ]
 
 /** "Section IV Part B slides" etc.: the line under an entry's heading. */

@@ -113,6 +113,16 @@ function build(diagram: Label['diagram'], key: string, prompt: string, pins: Lab
 
 const pinCount = () => between(8, 12)
 
+/**
+ * A fixed diagram asks for a different subset of its pins each draw (#369), so the answer set is not the same every
+ * time (the generators take `whole` to ask for all of them, which the tests use for geometry): `min` to `max` of the pins, or (one draw in four) all of them. The pins keep their places on the picture.
+ * The rig diagrams, whose whole set the course deck asks together, do not use this.
+ */
+function someOf<T>(pins: T[], min: number, max: number, whole: boolean): T[] {
+  if (pins.length <= min || whole || Math.random() < 0.25) return pins
+  return sample(pins, between(min, Math.min(max, pins.length - 1)))
+}
+
 /** Label the numbered parts on the whole boat. */
 export function labelBoat(): Label {
   const placed = choosePins(PARTS as (Part & { x: number; y: number })[], pinCount(), BOAT_BOUNDS)
@@ -207,7 +217,7 @@ const POINT_INFO: Record<string, { names: string[]; def: string }> = {
 }
 
 /** Label five boats and one in the no-go zone, each on a point of sail (the handout's A4). */
-export function labelPoints(): Label {
+export function labelPoints(whole = false): Label {
   const flip = coin()
   // boats alternate sides so neighbouring points of sail never crowd each other
   const plan: [name: string, tack: 'port' | 'starboard'][] = [
@@ -230,13 +240,13 @@ export function labelPoints(): Label {
     ['Gybing', 'Turning the stern through the wind to change tack.'],
     ['Heaving to', 'Parking the boat with the jib backed and the helm over.'],
   ]
-  return build('points', 'label:points', 'Name the point of sail of each numbered boat. The wind blows from the top of the page.', pins, pool, 'A boat can’t sail straight into the wind (the no-go zone, about 45° either side), so it zig-zags close-hauled. As the wind moves aft the sails are let out: close reach, beam reach, broad reach, then running. The ones you missed are listed above.', 3)
+  return build('points', 'label:points', 'Name the point of sail of each numbered boat. The wind blows from the top of the page.', someOf(pins, 4, 5, whole), pool, 'A boat can’t sail straight into the wind (the no-go zone, about 45° either side), so it zig-zags close-hauled. As the wind moves aft the sails are let out: close reach, beam reach, broad reach, then running. The ones you missed are listed above.', 3)
 }
 
 const term = (t: string) => SAIL_TERMS.find(e => e[0] === t)!
 
 /** Label the wind relationships on one boat: its windward and leeward sides, heading, course over ground and leeway (Section I Part D). */
-export function labelWind(): Label {
+export function labelWind(whole = false): Label {
   const g = sceneGeometry()
   const along = (from: { x: number; y: number }, to: { x: number; y: number }, f: number) => ({ x: +(from.x + (to.x - from.x) * f).toFixed(1), y: +(from.y + (to.y - from.y) * f).toFixed(1) })
   const pins: LabelPin[] = [
@@ -247,7 +257,7 @@ export function labelWind(): Label {
     { id: 'leeway', accept: ['Leeway', 'leeway angle'], def: term('Leeway')[1], ...g.arcMid, dir: -1 },
   ]
   const pool: Entry[] = [term('Heading up'), term('Bearing away'), term('Lee of shore'), term('Close-hauled'), ...DIRS.filter(d => d[0] === 'Abeam' || d[0] === 'Ahead')]
-  return build('wind', 'label:wind', 'Name each numbered part of this picture. The wind blows from the top (north); the boat is steering east.', pins, pool, 'The side nearest the wind is the windward side, the far side the leeward side. Where the bow points is the heading; the track the boat actually makes, pushed downwind, is the course over ground, and the angle between them is leeway (Section I Part D). The ones you missed are listed above.', 3)
+  return build('wind', 'label:wind', 'Name each numbered part of this picture. The wind blows from the top (north); the boat is steering east.', someOf(pins, 3, 4, whole), pool, 'The side nearest the wind is the windward side, the far side the leeward side. Where the bow points is the heading; the track the boat actually makes, pushed downwind, is the course over ground, and the angle between them is leeway (Section I Part D). The ones you missed are listed above.', 3)
 }
 
 const BREAST = ['breast line', 'breast', 'brest line', 'brest', 'breast lines', 'brest lines']
@@ -255,7 +265,7 @@ const SPRING = ['spring line', 'spring', 'spring lines']
 const dock = (id: string) => DOCK_LINES.find(l => l.id === id)!
 
 /** Label the lines and a fender on the alongside docking picture (Part B, "Docking terms"). */
-export function labelDock(): Label {
+export function labelDock(whole = false): Label {
   const f = sample([120, 205, 296], 1)[0]
   const pins: LabelPin[] = [
     { id: 'breastbow', accept: ['Bow breast line', 'Bow breast', 'Bow brest line', ...BREAST], def: dock('breastbow').def, x: 80, y: 64, dir: -1 },
@@ -271,7 +281,7 @@ export function labelDock(): Label {
     ['Cleat', 'A fitting a line is made fast to.'],
     ['Bumper board', 'A plank along the dock face.'],
   ]
-  return build('dock', 'label:dock', 'Name each numbered line or fitting on the boat lying alongside the dock. (Bow is on the left.)', pins, pool, 'Breast lines run roughly square (about 90°) to the boat and hold it in against the dock. Spring lines run at an angle and cross, stopping the boat moving forward and back along the dock. Fenders are inflated cushions between hull and dock. The ones you missed are listed above.', 3)
+  return build('dock', 'label:dock', 'Name each numbered line or fitting on the boat lying alongside the dock. (Bow is on the left.)', someOf(pins, 4, 4, whole), pool, 'Breast lines run roughly square (about 90°) to the boat and hold it in against the dock. Spring lines run at an angle and cross, stopping the boat moving forward and back along the dock. Fenders are inflated cushions between hull and dock. The ones you missed are listed above.', 3)
 }
 
 /**
@@ -289,10 +299,10 @@ export const DIRECTION_PINS: { id: string; accept: string[]; x: number; y: numbe
 ]
 
 /** Label the six positions around the boat (Section I Part A slide 9). Always the same six; the numbering varies. */
-export function labelDirections(): Label {
+export function labelDirections(whole = false): Label {
   const pins: LabelPin[] = DIRECTION_PINS.map(p => ({ ...p, def: DIRS.find(d => d[0] === p.accept[0])![1] }))
   const pool: Entry[] = [...SAIL_TERMS.filter(([t]) => ['Port', 'Starboard', 'Windward', 'Leeward'].includes(t)), ['Bow', 'The front (forward) part of the hull.'], ['Stern', 'The back (aft) part of the hull.']]
-  return build('directions', 'label:directions', 'Name each numbered position relative to the boat (seen from above, bow at the top).', pins, pool, 'In the water: ahead (in front), astern (behind) and abeam (out to the side at right angles). On board: forward (towards the bow), amidships (the middle, by the mast and shrouds) and aft (towards the stern). The ones you missed are listed above.', 3)
+  return build('directions', 'label:directions', 'Name each numbered position relative to the boat (seen from above, bow at the top).', someOf(pins, 4, 5, whole), pool, 'In the water: ahead (in front), astern (behind) and abeam (out to the side at right angles). On board: forward (towards the bow), amidships (the middle, by the mast and shrouds) and aft (towards the stern). The ones you missed are listed above.', 3)
 }
 
 /** The fixed directions pins must never collide or leave their diagram (checked in tests, used by the diagram). */
@@ -316,8 +326,8 @@ const SAIL_LABEL: Record<SailDiagramId, { prompt: string; explain: string; min: 
   sheetlead: {
     prompt: 'Name each numbered part along the jib sheet’s path, from the clew of the jib (left) towards the cockpit (right).',
     explain: 'The sheet is shackled to the clew, runs aft through the fairlead (a block on a car that slides along a track), round the winch, and is made fast on the cleat. The ones you missed are listed above.',
-    min: 6,
-    max: 6,
+    min: 4,
+    max: 5,
   },
   sailparts: {
     prompt: 'Name each numbered part of the sails. The circle magnifies the head of the mainsail.',
@@ -369,9 +379,9 @@ const KIT_POOL: Entry[] = [
  * Name the ten numbered pictures of required gear (Section II deck, slide 6). Always all ten; the numbering varies.
  * Aliases follow the wording on the deck, the handout and the regulations.
  */
-export function labelKit(): Label {
+export function labelKit(whole = false): Label {
   const pins: LabelPin[] = NUMBERED_KIT.map(k => ({ id: k.id, accept: [k.name, ...k.aka], def: `6–9 m: ${k.small}.` }))
-  return build('kit', 'label:kit', 'Name each numbered piece of required safety equipment for a 6–9 m sailboat.', pins, KIT_POOL, 'The ten pictures of the course’s required kit: PFD or lifejacket for each person, a heaving line or lifebuoy, a reboarding device, an anchor or paddle, a bailer or manual bilge pump, a fire extinguisher, a watertight flashlight, flares, a sound-signalling device and navigation lights. The ones you missed are listed above.', between(3, 4))
+  return build('kit', 'label:kit', 'Name each numbered piece of required safety equipment for a 6–9 m sailboat.', someOf(pins, 5, 7, whole), KIT_POOL, 'The ten pictures of the course’s required kit: PFD or lifejacket for each person, a heaving line or lifebuoy, a reboarding device, an anchor or paddle, a bailer or manual bilge pump, a fire extinguisher, a watertight flashlight, flares, a sound-signalling device and navigation lights. The ones you missed are listed above.', between(3, 4))
 }
 
 const PLATE_POOL: Entry[] = [
@@ -383,9 +393,9 @@ const PLATE_POOL: Entry[] = [
 ]
 
 /** Name the fields of a capacity plate and compliance notice, and the hull serial number beside them (standard item 20). */
-export function labelPlate(): Label {
+export function labelPlate(whole = false): Label {
   const pins: LabelPin[] = PLATE_PARTS.map(p => ({ id: p.id, accept: [p.name, ...p.aka], def: p.def, x: p.x, y: p.y, dir: p.dir }))
-  return build('plate', 'label:plate', 'Name each numbered part of this boat’s label, and the number moulded into the transom below it.', pins, PLATE_POOL, 'The capacity plate gives the builder’s recommended safe limits: the maximum number of persons, the recommended gross load capacity (people, engine, fuel and gear together) and the recommended safe limit of engine power. Under them, the compliance notice declares the boat met Canada’s construction standards when built. The hull serial number is separate, on the transom. The ones you missed are listed above.', between(3, 4))
+  return build('plate', 'label:plate', 'Name each numbered part of this boat’s label, and the number moulded into the transom below it.', someOf(pins, 4, 5, whole), PLATE_POOL, 'The capacity plate gives the builder’s recommended safe limits: the maximum number of persons, the recommended gross load capacity (people, engine, fuel and gear together) and the recommended safe limit of engine power. Under them, the compliance notice declares the boat met Canada’s construction standards when built. The hull serial number is separate, on the transom. The ones you missed are listed above.', between(3, 4))
 }
 
 const NOTICE_POOL: Entry[] = [
@@ -400,9 +410,9 @@ const NOTICE_POOL: Entry[] = [
  * Name the five items on a stand-alone compliance notice, the course's "conformity label" (Section IV Part A deck,
  * slides 14–15 and quiz Q1). The deck's five are the exam answer; today's list (SVR s. 802) is in the explanation.
  */
-export function labelNotice(): Label {
+export function labelNotice(whole = false): Label {
   const pins: LabelPin[] = NOTICE_PARTS.map(p => ({ id: p.id, accept: [p.name, ...p.aka], def: p.def, x: p.x, y: p.y, dir: p.dir }))
-  return build('notice', 'label:notice', 'This 9 m sailboat carries a compliance notice on its own (your course calls it a conformity label). Name each numbered item of information on it.', pins, NOTICE_POOL, 'Your course’s five items on a conformity label: the name of the manufacturer, the manufacturer’s identification code (MIC), the model, the label number and the statement of compliance. The MIC is also the three characters after CA- in the hull serial number. Today’s Small Vessel Regulations (s. 802) call it a compliance notice: the model, the builder’s or importer’s name and MIC, the compliance statement and the design limitations (plus the capacity details on boats 6 m or less); a label number is no longer required. The ones you missed are listed above.')
+  return build('notice', 'label:notice', 'This 9 m sailboat carries a compliance notice on its own (your course calls it a conformity label). Name each numbered item of information on it.', someOf(pins, 3, 4, whole), NOTICE_POOL, 'Your course’s five items on a conformity label: the name of the manufacturer, the manufacturer’s identification code (MIC), the model, the label number and the statement of compliance. The MIC is also the three characters after CA- in the hull serial number. Today’s Small Vessel Regulations (s. 802) call it a compliance notice: the model, the builder’s or importer’s name and MIC, the compliance statement and the design limitations (plus the capacity details on boats 6 m or less); a label number is no longer required. The ones you missed are listed above.')
 }
 
 /** The four navigation lights of a power-driven vessel, by arc (Section III Part B deck, slide 32). */
@@ -422,9 +432,9 @@ const LIGHTS_POOL: Entry[] = [
 ]
 
 /** Name the four arcs of a power-driven vessel’s lights, seen from above. */
-export function labelLights(): Label {
+export function labelLights(whole = false): Label {
   const pins: LabelPin[] = LIGHT_LABEL_PINS.map(p => ({ id: p.id, accept: LIGHT_LABEL_NAMES[p.id].accept, def: LIGHT_LABEL_NAMES[p.id].def, x: p.x, y: p.y, dir: p.dir }))
-  return build('lights', 'label:lights', 'This power-driven vessel is seen from above. Name the light that shines over each numbered arc.', pins, LIGHTS_POOL, 'Port sidelight (red, 112.5°), starboard sidelight (green, 112.5°), sternlight (white, 135°) and masthead light (white, 225°, forward). Sidelights and sternlight make the full circle; the masthead light covers the same arc as both sidelights together.', 3)
+  return build('lights', 'label:lights', 'This power-driven vessel is seen from above. Name the light that shines over each numbered arc.', someOf(pins, 3, 3, whole), LIGHTS_POOL, 'Port sidelight (red, 112.5°), starboard sidelight (green, 112.5°), sternlight (white, 135°) and masthead light (white, 225°, forward). Sidelights and sternlight make the full circle; the masthead light covers the same arc as both sidelights together.', 3)
 }
 
 /* ---------- Section III Part A: the heat-loss areas on the body figure (#176) ---------- */
@@ -455,9 +465,9 @@ const BODY_POOL: Entry[] = [
 export const bodyPinsPlaced = () => BODY_PINS.map(p => ({ id: p.id, ...bodyToStage(...p.at), dir: p.dir }))
 
 /** Name the six numbered areas of the body: the heat-loss areas, the core and the limbs (Section III Part A slide 7). */
-export function labelBody(): Label {
+export function labelBody(whole = false): Label {
   const pins: LabelPin[] = BODY_PINS.map(p => ({ id: p.id, accept: p.accept, def: region(p.id).explore, ...bodyToStage(...p.at), dir: p.dir }))
-  return build('body', 'label:body', 'Name each numbered area of the body. Three of them are the main areas of heat loss in your course materials.', pins, BODY_POOL, 'The main areas of heat loss: the groin and the armpits and sides of the chest (the handout’s exam answer), and the head (your Section III slides). The chest is the core you protect and rewarm; the arms and legs cool first but are never where you put heat. The ones you missed are listed above.', 3)
+  return build('body', 'label:body', 'Name each numbered area of the body. Three of them are the main areas of heat loss in your course materials.', someOf(pins, 4, 5, whole), BODY_POOL, 'The main areas of heat loss: the groin and the armpits and sides of the chest (the handout’s exam answer), and the head (your Section III slides). The chest is the core you protect and rewarm; the arms and legs cool first but are never where you put heat. The ones you missed are listed above.', 3)
 }
 
 /* ---------- Section V: the cloud atlas (#212) ---------- */

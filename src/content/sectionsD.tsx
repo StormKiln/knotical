@@ -25,6 +25,7 @@ import { HeelHelm } from '../components/widgets/HeelHelm'
 import { LeeShore } from '../components/widgets/LeeShore'
 import { EmergencyDrill } from '../components/widgets/EmergencyDrill'
 import { SailSteer } from '../components/widgets/SailSteer'
+import { callFrames } from '../visuals/tackGybe'
 
 /* ============ 11. Skipper & crew ============ */
 
@@ -172,10 +173,10 @@ export const crew: Section = {
         multiFrom('What are the crew’s responsibilities? (Select all that apply.)', ['Obey the skipper', 'Assist the skipper'], ['Choose the destination', 'Decide when to reef', 'Plan the route and the passage', 'Brief the other crew on safety gear'], 'The standard gives the crew exactly two responsibilities: obey the skipper and assist the skipper.'),
       ]),
       ...inLesson('commands', [
-        { kind: 'order', prompt: 'Put the tacking calls in order.', items: ['“Ready about”', '“Ready”', '“Helm’s a-lee”'], explain: 'The skipper commands “Ready about”, the crew answers “Ready” when prepared, and the helm calls “Helm’s a-lee” as the tiller goes over.' },
-        { kind: 'order', prompt: 'Put the gybing calls in order.', items: ['“Ready to gybe”', '“Ready”', '“Gybe-ho”'], explain: 'Command “Ready to gybe”, response “Ready”, then the alert “Gybe-ho” as the stern crosses the wind and the boom comes across.' },
-        { kind: 'order', prompt: 'Put the calls for a whole tack in order, as your course slides give them.', items: ['“Prepare to tack”', '“Ready”', '“Helm’s a-lee”', '“Trim for close-hauled”'], explain: 'The helm warns “Prepare to tack” (or “Ready about”), the crew answer “Ready”, the helm calls “Helm’s a-lee” as the tiller goes to leeward, and after the tack “Trim for close-hauled” (Section I Part F, slides 7–9).' },
-        { kind: 'order', prompt: 'Put the calls for a whole gybe in order, as your course slides give them.', items: ['“Prepare to gybe”', '“Ready”', '“Gybe-ho”', '“Trim for broad reach”'], explain: 'The helm warns “Prepare to gybe” (or “Ready to gybe”), the jib crew and main trimmer each answer “Ready”, the helm calls “Gybe-ho” as the tiller goes to windward, then “Trim for broad reach” (Section I Part F, slides 13–16).' },
+        { kind: 'order', prompt: 'Put the tacking calls in order.', items: ['“Ready about”', '“Ready”', '“Helm’s a-lee”'], explain: 'The skipper commands “Ready about”, the crew answers “Ready” when prepared, and the helm calls “Helm’s a-lee” as the tiller goes over.', frames: callFrames('tack', 3) },
+        { kind: 'order', prompt: 'Put the gybing calls in order.', items: ['“Ready to gybe”', '“Ready”', '“Gybe-ho”'], explain: 'Command “Ready to gybe”, response “Ready”, then the alert “Gybe-ho” as the stern crosses the wind and the boom comes across.', frames: callFrames('gybe', 3) },
+        { kind: 'order', prompt: 'Put the calls for a whole tack in order, as your course slides give them.', items: ['“Prepare to tack”', '“Ready”', '“Helm’s a-lee”', '“Trim for close-hauled”'], explain: 'The helm warns “Prepare to tack” (or “Ready about”), the crew answer “Ready”, the helm calls “Helm’s a-lee” as the tiller goes to leeward, and after the tack “Trim for close-hauled” (Section I Part F, slides 7–9).', frames: callFrames('tack', 4) },
+        { kind: 'order', prompt: 'Put the calls for a whole gybe in order, as your course slides give them.', items: ['“Prepare to gybe”', '“Ready”', '“Gybe-ho”', '“Trim for broad reach”'], explain: 'The helm warns “Prepare to gybe” (or “Ready to gybe”), the jib crew and main trimmer each answer “Ready”, the helm calls “Gybe-ho” as the tiller goes to windward, then “Trim for broad reach” (Section I Part F, slides 13–16).', frames: callFrames('gybe', 4) },
         fill('After a tack, what does the helm call to tell the crew which point of sail to set the sails for? (Two words, then the point of sail.)', ['Trim for', 'trim for close-hauled', 'trim for close hauled'], '“Trim for …”, e.g. “Trim for close-hauled”: the crew trim until the telltales fly correctly (Section I Part F, slide 9).', 'Type the call'),
         mc('What is the alert called when the helm is put over for a tack?', '“Helm’s a-lee”', ['“Prepare to gybe”', '“Ready about”', '“Lee-ho-ho”'], '“Helm’s a-lee” is the alert that the tiller has been pushed to leeward and the boat is turning into the wind now.'),
         mc('What does “harden sheets” mean?', 'Pull the sheets in', ['Let the sheets out', 'Tie off the sheets', 'Coil the sheets'], 'Harden means pull in; ease means let out.'),
@@ -922,7 +923,7 @@ const channelQ = (): Question => {
     letter(preferred),
     [letter(other), letter('outside')],
     `The bifurcation buoy is ${bif === 'RGR' ? 'red on top (RGR), so treat it as a starboard hand buoy: keep it on your starboard side and pass west of it, up the left-hand channel' : 'green on top (GRG), so treat it as a port hand buoy: keep it on your port side and pass east of it, up the right-hand channel'}. On the way in, keep the fairway buoy (RW) to port and the marks red right returning. ${letter(other)} takes the secondary channel; ${letter('outside')} passes the wrong side of the fairway buoy and the green daybeacon.`,
-    { type: 'channel', channel: { bif, routes } },
+    { type: 'channel', channel: { bif, routes, answer: preferred } },
   )
 }
 

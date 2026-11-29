@@ -224,7 +224,7 @@
 }
 .light-rhythm-period {
   font-family: var(--ui);
-  font-size: 13px;
+  font-size: 15px;
   fill: var(--ink-2, #4a5967);
 }
 .light-rhythm-quiz {

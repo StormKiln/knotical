@@ -24,7 +24,7 @@ describe('scope rules (#233)', () => {
   it('grades the generated rode questions with the course figures and names the alternative', () => {
     for (let i = 0; i < 60; i++) {
       for (const q of [scopeQ(), scopeTideQ()] as Fill[]) {
-        const nums = (q.prompt.match(/\d+/g) ?? []).map(Number)
+        const nums = (q.prompt.replace(/ \(\d+(?:\.\d)? m\)/g, '').match(/\d+/g) ?? []).map(Number)
         const height = nums.reduce((a, b) => a + b, 0)
         const rule = SCOPE_RULES.find(r => q.prompt.includes(r.phrase))!
         expect(rule, q.prompt).toBeDefined()

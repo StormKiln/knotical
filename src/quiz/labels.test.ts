@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { SECTIONS } from '../content'
-import { bodyPinsPlaced, directionPinsFit, labelBody, labelBoat, labelDeck, labelDirections, labelDock, labelKit, labelLights, labelNotice, labelPlate, labelPoints, labelRig, labelRigFront, labelSail, labelSky, labelSymbols, labelWind } from './labels'
+import { bodyPinsPlaced, directionPinsFit, labelBody, labelBoat, labelDeck, labelDirections, labelAnchors, labelDock, labelFlares, labelKit, labelPfds, labelLights, labelNotice, labelPlate, labelPoints, labelRig, labelRigFront, labelSail, labelSky, labelSymbols, labelWind } from './labels'
 import { SCENE } from '../visuals/windGeometry'
 import { EXAM_LABEL_MARKS, buildExam, buildLessonCheck, isLabelItem, resolve, pickExamLabel } from './helpers'
 import { LABEL_PASS, answerText, earnedMarks, gradeLabel, isPerfect, labelPassed, marksOf } from './grade'
@@ -19,10 +19,10 @@ beforeEach(() => {
   seedRandom()
 })
 
-const gens = { boat: labelBoat, sail: labelSail, rig: labelRig, symbols: labelSymbols, points: labelPoints, dock: labelDock, directions: labelDirections, wind: labelWind, deck: labelDeck, rigfront: labelRigFront, kit: labelKit, plate: labelPlate, notice: labelNotice, lights: labelLights, body: labelBody, sky: labelSky }
+const gens = { boat: labelBoat, sail: labelSail, rig: labelRig, symbols: labelSymbols, points: labelPoints, dock: labelDock, directions: labelDirections, wind: labelWind, deck: labelDeck, rigfront: labelRigFront, kit: labelKit, plate: labelPlate, notice: labelNotice, lights: labelLights, body: labelBody, sky: labelSky, flares: labelFlares, anchors: labelAnchors, pfds: labelPfds }
 
 /** The fewest pins a draw may ask (#369); the diagrams not listed ask 8 or more (rig and rigfront always ask their whole set). */
-const MIN_PINS: Record<string, number> = { lights: 3, wind: 3, notice: 3, points: 4, directions: 4, plate: 4, body: 4, dock: 4, kit: 5, sky: 5 }
+const MIN_PINS: Record<string, number> = { lights: 3, wind: 3, notice: 3, points: 4, directions: 4, plate: 4, body: 4, dock: 4, kit: 5, sky: 5, flares: 3, anchors: 4, pfds: 3 }
 
 describe('label generators', () => {
   for (const [name, gen] of Object.entries(gens)) {
@@ -194,7 +194,7 @@ describe('gradeLabel', () => {
 describe('label questions in the course', () => {
   const labelItems = SECTIONS.flatMap(s => s.bank.items.filter(isLabelItem).map(item => ({ s, item })))
   it('every diagram is in a bank, tagged with a lesson that exists', () => {
-    expect(labelItems.map(x => (resolve(x.item) as Label).diagram).sort()).toEqual(['boat', 'body', 'deck', 'directions', 'dock', 'furler', 'kit', 'lights', 'notice', 'plate', 'points', 'reef', 'rig', 'rigfront', 'sail', 'sailparts', 'sailplan', 'sheetlead', 'sky', 'symbols', 'wind'])
+    expect(labelItems.map(x => (resolve(x.item) as Label).diagram).sort()).toEqual(['anchors', 'boat', 'body', 'deck', 'directions', 'dock', 'flares', 'furler', 'kit', 'lights', 'notice', 'pfds', 'plate', 'points', 'reef', 'rig', 'rigfront', 'sail', 'sailparts', 'sailplan', 'sheetlead', 'sky', 'symbols', 'wind'])
     for (const { s, item } of labelItems) {
       const q = resolve(item)
       expect(s.lessons.some(l => l.id === q.lesson), `${s.id}/${q.lesson}`).toBe(true)
@@ -221,7 +221,7 @@ describe('label questions in the course', () => {
     const seen = new Set<string>()
     // the picker decides which diagram an exam gets; full exams are too slow to build 300 of on CI
     for (let i = 0; i < 2000; i++) seen.add(pickExamLabel(banks)?.diagram ?? '')
-    expect(seen).toEqual(new Set(['boat', 'sail', 'rig', 'symbols', 'points', 'dock', 'directions', 'wind', 'deck', 'rigfront', 'sailplan', 'furler', 'sheetlead', 'reef', 'sailparts', 'kit', 'plate', 'notice', 'lights', 'body', 'sky']))
+    expect(seen).toEqual(new Set(['boat', 'sail', 'rig', 'symbols', 'points', 'dock', 'directions', 'wind', 'deck', 'rigfront', 'sailplan', 'furler', 'sheetlead', 'reef', 'sailparts', 'kit', 'flares', 'anchors', 'pfds', 'plate', 'notice', 'lights', 'body', 'sky']))
   })
 })
 
@@ -423,6 +423,33 @@ describe('label the sky (#212)', () => {
       const swap: Record<string, string> = { cirrus: 'cirrostratus', cirrostratus: 'cirrus', cirrocumulus: 'altocumulus', altocumulus: 'cirrocumulus', altostratus: 'nimbostratus', nimbostratus: 'altostratus', stratus: 'stratocumulus', stratocumulus: 'stratus', cumulus: 'cumulonimbus', congestus: 'cumulus', cumulonimbus: 'cumulus' }
       expect(gradeLabel(q, q.pins.map(p => swap[p.id])).got).toBe(0)
     }
+  })
+})
+
+describe('flare, anchor and PFD tile labels (#343)', () => {
+  it('flares: the four types, each accepted by name or by type letter', () => {
+    const q = labelFlares(true)
+    expect(q.key).toBe('label:flares')
+    expect(q.pins.map(p => p.id).sort()).toEqual(['A', 'B', 'C', 'D'])
+    const say: Record<string, string> = { A: 'type A', B: 'multi star', C: 'handheld', D: 'smoke' }
+    expect(gradeLabel(q, q.pins.map(p => say[p.id])).credit).toBe(1)
+  })
+  it('anchors: all six types, each accepted by the course’s other names', () => {
+    const q = labelAnchors(true)
+    expect(q.pins.map(p => p.id).sort()).toEqual(['claw', 'fluke', 'grapnel', 'kedge', 'mushroom', 'plough'])
+    const say: Record<string, string> = { fluke: 'danforth', plough: 'CQR', claw: 'bruce', kedge: 'fisherman', grapnel: 'grapnel', mushroom: 'mushroom' }
+    expect(gradeLabel(q, q.pins.map(p => say[p.id])).credit).toBe(1)
+  })
+  it('pfds: lifejacket, PFD and inflatable PFD, none accepted for another', () => {
+    const q = labelPfds(true)
+    expect(q.pins.map(p => p.id).sort()).toEqual(['inflatable', 'lifejacket', 'pfd'])
+    const say: Record<string, string> = { lifejacket: 'life jacket', pfd: 'PFD', inflatable: 'inflatable PFD' }
+    expect(gradeLabel(q, q.pins.map(p => say[p.id])).credit).toBe(1)
+    expect(gradeLabel(q, q.pins.map(() => 'PFD')).credit).toBeLessThan(1)
+  })
+  it('each is in a lesson’s bank', () => {
+    const keys = new Set(SECTIONS.flatMap(s => s.bank.items).map(i => (typeof i === 'function' ? (i as () => { key?: string })().key : undefined)))
+    for (const k of ['label:flares', 'label:anchors', 'label:pfds']) expect(keys.has(k), k).toBe(true)
   })
 })
 

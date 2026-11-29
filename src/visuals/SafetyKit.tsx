@@ -399,6 +399,17 @@ const FLARE_DRAW: { type: string; name: string; art: ReactNode }[] = [
   },
 ]
 
+/** One flare type's drawing on its own backdrop (night sky; pale for the day-only smoke), for the label tiles. */
+export function FlareIcon({ type, size = 88 }: { type: 'A' | 'B' | 'C' | 'D'; size?: number }) {
+  const f = FLARE_DRAW.find(d => d.type === type)!
+  return (
+    <svg viewBox="0 0 88 120" width={size} height={(size * 120) / 88} aria-hidden="true">
+      <rect width="88" height="120" rx="10" fill={type === 'D' ? '#e6f1f8' : '#163a57'} />
+      {f.art}
+    </svg>
+  )
+}
+
 /** Four small drawings of the approved flare types, A to D. */
 export function FlareTypes() {
   const reduce = useReducedMotion() ?? false

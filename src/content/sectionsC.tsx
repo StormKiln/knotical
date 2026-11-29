@@ -202,7 +202,7 @@ const rowOptions = (c: RowCase) =>
 /** One of the course slides' right-of-way figures (Section IV Part B, slides 11–13) as a fixed question. */
 const deckRowQ = (id: string): Question => {
   const c = DECK4B_CASES.find(x => x.id === id)!
-  return { kind: 'mcq', key: id, prompt: `${c.source}: ${c.stem}`, options: rowOptions(c), answer: 0, explain: c.explain, visual: { type: 'row', scenario: c.scenario, avoid: { kind: c.kind, answer: c.answer } } }
+  return { kind: 'mcq', key: id, prompt: `${c.stem} Source: ${c.source}.`, options: rowOptions(c), answer: 0, explain: c.explain, visual: { type: 'row', scenario: c.scenario, avoid: { kind: c.kind, answer: c.answer } } }
 }
 
 /** "You are at the helm" (course slides 14–16): stand on or give way, and which rule, in one choice. */
@@ -231,7 +231,7 @@ const HELM_KIND: Record<string, RowKind> = { 'deck4B:helm-windward': 'same' }
 const helmQ = (c: HelmCase): Question => {
   const q = HELM_Q[c.id]
   return {
-    ...mc(`${c.source}: you are at the helm of Boat A (outlined). Boat B is approaching on a steady bearing; wind from the top.${q.extra ?? ''} Are you the stand-on or the give-way vessel, and why?`, q.correct, q.wrong, q.explain, { type: 'row', scenario: c.scenario, avoid: { kind: HELM_KIND[c.id] ?? 'opposite', answer: c.answer === 'give way' ? 'A' : 'B' } }),
+    ...mc(`At the helm of Boat A (outlined), you watch Boat B approach on a steady bearing; wind from the top.${q.extra ?? ''} Are you the stand-on or the give-way vessel, and why? Source: ${c.source}.`, q.correct, q.wrong, q.explain, { type: 'row', scenario: c.scenario, avoid: { kind: HELM_KIND[c.id] ?? 'opposite', answer: c.answer === 'give way' ? 'A' : 'B' } }),
     key: c.id,
   }
 }
@@ -249,7 +249,7 @@ const fleetQ = (scene: () => FleetScenario, source: string, setting = BALLOON_SE
   return {
     kind: 'multi',
     key,
-    prompt: `${source} ${setting} Boat ${b.label} gives way to which boats? (Select all that apply.)`,
+    prompt: `${setting} Boat ${b.label} gives way to which boats? (Select all that apply.) Source: ${source.replace(/\.$/, '')}.`,
     options: [...correct, ...wrong],
     answers: correct.map((_, i) => i),
     explain: explainBoat(b, s.boats),
@@ -431,7 +431,7 @@ export const rules: Section = {
         fleetQ(() => FOUR_POWER, 'Course slides, slide 12.', 'Four power-driven boats at about the same speed: C is coming up from dead astern of A on the same course, B and D are crossing ahead.', 'deck4B:s12-four'),
         {
           ...mc(
-            'Course slides, slide 12 shows four power-driven boats: A gives way to B, B to D, C to A and B, D to A and C. Which boat is the stand-on vessel over all the others?',
+            'Four power-driven boats: A gives way to B, B to D, C to A and B, D to A and C. Which boat is the stand-on vessel over all the others? Source: Course slides, slide 12.',
             'None: A, B and D form a loop, so every boat has someone to keep clear of',
             ['Boat B, since A and C both give way to it', 'Boat A, since it is in the middle of the group', 'Boat C, since the boats ahead of it must keep clear'],
             'Pair by pair the answers come from Rule 15 (crossing: keep clear of a boat on your starboard side) and Rule 13 (C is overtaking A). But A keeps clear of B, B of D and D of A: a loop, so no boat can simply hold its course. With several boats, everyone acts early and substantially (Collision Regulations, Rule 8) and keeps a sharp lookout, ready to act under Rules 2 and 17.',
@@ -440,13 +440,13 @@ export const rules: Section = {
           key: 'deck4B:s12-loop',
         },
         {
-          ...fill('Course slides, slide 12: which boat must keep clear of both A and B? (Type its letter.)', ['c', 'boat c'], 'Boat C. It is coming up from dead astern of A on the same course, so it is overtaking A and keeps clear (Collision Regulations, Rule 13); B is on its starboard bow, so it keeps clear of B as well (Collision Regulations, Rule 15).', 'Boat letter'),
+          ...fill('Of four power-driven boats, which must keep clear of both A and B? (Type its letter.) Source: Course slides, slide 12.', ['c', 'boat c'], 'Boat C. It is coming up from dead astern of A on the same course, so it is overtaking A and keeps clear (Collision Regulations, Rule 13); B is on its starboard bow, so it keeps clear of B as well (Collision Regulations, Rule 15).', 'Boat letter'),
           key: 'deck4B:s12-c',
           visual: { type: 'fleet', scenario: FOUR_POWER, focus: 'C' },
         },
-        { ...fill('Course slides, slide 12: Boat C is coming up from dead astern of Boat A. Under which rule (number) does C keep clear?', ['13', 'rule 13', 'overtaking', 'rule 13 overtaking'], 'Rule 13, overtaking: a vessel coming up from more than 22.5° abaft the other’s beam keeps clear until it is past and clear. It is not a crossing (Collision Regulations, Rule 15): C sees A dead ahead.', 'Rule number'), key: 'deck4B:s12-rule13' },
+        { ...fill('Boat C is coming up from dead astern of Boat A. Under which rule (number) does C keep clear? Source: Course slides, slide 12.', ['13', 'rule 13', 'overtaking', 'rule 13 overtaking'], 'Rule 13, overtaking: a vessel coming up from more than 22.5° abaft the other’s beam keeps clear until it is past and clear. It is not a crossing (Collision Regulations, Rule 15): C sees A dead ahead.', 'Rule number'), key: 'deck4B:s12-rule13' },
         {
-          ...fill('Course slides, slide 13 (right): wind from the top, both sailboats on starboard tack, B upwind of A. Which boat gives way? (Type its letter.)', ['b', 'boat b'], 'Boat B. On the same tack the windward boat keeps clear of the leeward boat (Collision Regulations, Rule 12(a)(ii)), and B is the windward one.', 'Boat letter'),
+          ...fill('Wind from the top, both sailboats on starboard tack, B upwind of A. Which boat gives way? (Type its letter.) Source: Course slides, slide 13 (right).', ['b', 'boat b'], 'Boat B. On the same tack the windward boat keeps clear of the leeward boat (Collision Regulations, Rule 12(a)(ii)), and B is the windward one.', 'Boat letter'),
           key: 'deck4B:s13b-letter',
           visual: { type: 'row', scenario: DECK4B_CASES.find(c => c.id === 'deck4B:s13b')!.scenario },
         },
@@ -462,7 +462,7 @@ export const rules: Section = {
         },
         {
           ...mc(
-            'Course slides, slide 13 (left), the deck quiz figure: wind from the top; A is heading up to the right with the wind over its port side, B up to the left with the wind over its starboard side. Which is stand-on and which give-way?',
+            'Wind from the top; A is heading up to the right with the wind over its port side, B up to the left with the wind over its starboard side. Which is stand-on and which give-way? Source: the deck quiz figure, Course slides, slide 13 (left).',
             'B stands on, A gives way',
             ['A stands on, B gives way', 'Both alter course to starboard', 'Neither: no rule applies between two sailboats'],
             'B is on starboard tack and A on port tack. On opposite tacks the port-tack boat keeps clear (Collision Regulations, Rule 12(a)(i)), so A is the give-way vessel and B the stand-on vessel. A alters early, here by bearing away, and passes astern of B.',

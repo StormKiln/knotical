@@ -23,6 +23,8 @@ import { between, pick, sample } from '../lib/random'
 import type { Question } from '../quiz/types'
 import { dockLineQ, propWalkQ, tideChangeQ, telltaleFollowQ, telltaleQ } from './generatorsQ'
 import { CURRENT_TABLE, fmt, TIDE_TABLE, toMin } from '../visuals/tides'
+import { scopeSetItems, tideSetItems, trimSetItems } from './setQuestions'
+import type { TideReveal } from '../visuals/spec'
 
 /** the anchoring side-view frame for each row of an order question, row by row (#387) */
 const anchorFrames = (phase: 'set' | 'weigh', rows: number[]): VisualSpec[] => rows.map(frame => ({ type: 'anchorseq', phase, frame }))
@@ -32,13 +34,16 @@ const knotFrames = (id: KnotId): VisualSpec[] => KNOT_DRAWINGS[id].steps.map((_,
 
 /* ============ 15. Tides & currents ============ */
 
+/** the answered picture of a tide item (#384): the 14 July graph and boat at the time asked about */
+const tideShow = (q: Question, reveal: TideReveal): Question => ({ ...q, visual: { type: 'tidegraph', reveal } })
+
 /** accept both “0715” and “715” */
 const hhmm = (m: number) => [fmt(m), String(+fmt(m))]
 
 const depthQ = (): Question => {
   const c = between(2, 15)
   const h = between(5, 120) / 10
-  return num(`The chart shows ${c} ft at your spot, and the tide table gives a height of ${h.toFixed(1)} ft. How deep is the water?`, +(c + h).toFixed(1), 'ft', `Actual depth = charted depth + tide height = ${c} + ${h.toFixed(1)} = ${(c + h).toFixed(1)} ft.`, 0.05)
+  return tideShow(num(`The chart shows ${c} ft at your spot, and the tide table gives a height of ${h.toFixed(1)} ft. How deep is the water?`, +(c + h).toFixed(1), 'ft', `Actual depth = charted depth + tide height = ${c} + ${h.toFixed(1)} = ${(c + h).toFixed(1)} ft.`, 0.05), { charted: c, height: h })
 }
 
 const dstQ = (): Question => {
@@ -90,9 +95,10 @@ const tideTableQ = (): Question => {
   const e = pick(TIDE_TABLE[day])
   const dst = toMin(e.t) + 60
   if (Math.random() < 0.5) {
-    return fill(`Using the Point Perfection table, what time (DST) is the ${e.when} on ${day} July 2021?`, hhmm(dst), `The table gives ${e.t} PST; add an hour for daylight saving time: ${fmt(dst)} DST.`, 'HHMM')
+    return day === 14 ? tideShow(fill(`Using the Point Perfection table, what time (DST) is the ${e.when} on ${day} July 2021?`, hhmm(dst), `The table gives ${e.t} PST; add an hour for daylight saving time: ${fmt(dst)} DST.`, 'HHMM'), { at: toMin(e.t) }) : fill(`Using the Point Perfection table, what time (DST) is the ${e.when} on ${day} July 2021?`, hhmm(dst), `The table gives ${e.t} PST; add an hour for daylight saving time: ${fmt(dst)} DST.`, 'HHMM')
   }
-  return num(`Using the Point Perfection table (feet column), what is the height of the ${e.when} on ${day} July 2021?`, e.h, 'ft', `${e.h} ft above chart datum at ${e.t} PST (${fmt(dst)} DST).`, 0.05)
+  const height = num(`Using the Point Perfection table (feet column), what is the height of the ${e.when} on ${day} July 2021?`, e.h, 'ft', `${e.h} ft above chart datum at ${e.t} PST (${fmt(dst)} DST).`, 0.05)
+  return day === 14 ? tideShow(height, { at: toMin(e.t) }) : height
 }
 
 const tideDepthQ = (): Question => {
@@ -100,7 +106,8 @@ const tideDepthQ = (): Question => {
   const e = pick(TIDE_TABLE[day])
   const c = between(4, 14)
   const d = +(c + e.h).toFixed(1)
-  return num(`On ${day} July 2021 the charted depth where you are is ${c} ft. Using the Point Perfection table, how deep is the water at the ${e.when} (${fmt(toMin(e.t) + 60)} DST)?`, d, 'ft', `Charted depth + tide height = ${c} + ${e.h} = ${d} ft.`, 0.05)
+  const depth = num(`On ${day} July 2021 the charted depth where you are is ${c} ft. Using the Point Perfection table, how deep is the water at the ${e.when} (${fmt(toMin(e.t) + 60)} DST)?`, d, 'ft', `Charted depth + tide height = ${c} + ${e.h} = ${d} ft.`, 0.05)
+  return day === 14 ? tideShow(depth, { at: toMin(e.t), charted: c }) : depth
 }
 
 const currentRateQ = (): Question => {
@@ -210,6 +217,7 @@ export const tides: Section = {
         tideDepthQ,
         tideChangeQ,
         tideChangeQ,
+        ...tideSetItems,
       ]),
       ...inLesson('currents', [
         currentRateQ,
@@ -223,16 +231,16 @@ export const tides: Section = {
         multi('Which of the 20 July 2021 slack waters at Strong Water Pass fall in daylight? (Times in DST. Select all that apply.)', ['1005', '1652'], ['0447', '2247'], 'The turns are 0347, 0905, 1552 and 2147 PST: 0447, 1005, 1652 and 2247 DST. Only 1005 and 1652 are in daylight, the handout’s answer.'),
       ]),
       ...inLesson('tides', [
-        fill('Using the Point Perfection table, what time (DST) is the lowest tide on 14 July 2021?', ['1509'], 'The low is at 1409 PST; add an hour for DST: 1509.', 'HHMM'),
-        num('Using the Point Perfection table, what is the height of the lowest tide on 14 July 2021?', 4.9, 'ft', '4.9 ft above chart datum, the figure the answer key uses. (The practice table prints 1.1 m beside it, but its metre and foot columns don’t actually match.)'),
-        num('At the 14 July low tide, the charted depth at your spot is 6 ft. How deep is the water?', 10.9, 'ft', '6.0 + 4.9 = 10.9 ft.'),
-        num('What is the largest range between high and low tide on 14 July at Point Perfection?', 10.2, 'ft', '15.1 − 4.9 = 10.2 ft.'),
+tideShow(        fill('Using the Point Perfection table, what time (DST) is the lowest tide on 14 July 2021?', ['1509'], 'The low is at 1409 PST; add an hour for DST: 1509.', 'HHMM'), { at: 849 }),
+tideShow(        num('Using the Point Perfection table, what is the height of the lowest tide on 14 July 2021?', 4.9, 'ft', '4.9 ft above chart datum, the figure the answer key uses. (The practice table prints 1.1 m beside it, but its metre and foot columns don’t actually match.)'), { at: 849 }),
+tideShow(        num('At the 14 July low tide, the charted depth at your spot is 6 ft. How deep is the water?', 10.9, 'ft', '6.0 + 4.9 = 10.9 ft.'), { at: 849, charted: 6 }),
+tideShow(        num('What is the largest range between high and low tide on 14 July at Point Perfection?', 10.2, 'ft', '15.1 − 4.9 = 10.2 ft.'), { at: 849, also: 1287 }),
       ]),
       ...inLesson('currents', [
         fill('Using the Strong Water Pass table, what time (DST) is the maximum current on 20 July 2021?', ['0719', '719'], '0619 PST + 1 h = 0719 DST, +8.0 knots flood.', 'HHMM'),
       ]),
       ...inLesson('tides', [
-        num('You anchor at about 1400 PST on 14 July where the chart shows 10 ft. Using the Point Perfection table, how deep will the water be at the evening high (2127 PST)?', 25.1, 'ft', 'The handout’s anchoring example: 10 ft charted + 15.1 ft tide = 25.1 ft at 2227 DST.'),
+tideShow(        num('You anchor at about 1400 PST on 14 July where the chart shows 10 ft. Using the Point Perfection table, how deep will the water be at the evening high (2127 PST)?', 25.1, 'ft', 'The handout’s anchoring example: 10 ft charted + 15.1 ft tide = 25.1 ft at 2227 DST.'), { at: 840, also: 1287, charted: 10 }),
       ]),
       ...inLesson('currents', [
         fill('The Arran Rapids current table (in standard time) shows maximum flood at 0332 on 1 February. What time is that on your watch that day? (24-hour)', ['0332', '332'], 'Daylight saving time isn’t in effect in February, so the standard time in the table is the clock time: 0332.', 'HHMM'),
@@ -319,7 +327,7 @@ export const scopeQ = (): Question => {
   const d = between(8, 25)
   const b = between(2, 5)
   const r = pick(SCOPE_RULES)
-  return num(`You’re anchoring for ${r.phrase} in ${d} ft of water (at high tide). Your bow is ${b} ft above the water. How much rode should you let out?`, (d + b) * r.course, 'ft', `The course’s scope for ${r.phrase} is ${ratio(r.course)}, measured from the bow down to the seabed at high tide. (${d} + ${b}) × ${r.course} = ${(d + b) * r.course} ft.${moreScope(r, d + b)}`, 0)
+  return { ...num(`You’re anchoring for ${r.phrase} in ${d} ft of water (at high tide). Your bow is ${b} ft above the water. How much rode should you let out?`, (d + b) * r.course, 'ft', `The course’s scope for ${r.phrase} is ${ratio(r.course)}, measured from the bow down to the seabed at high tide. (${d} + ${b}) × ${r.course} = ${(d + b) * r.course} ft.${moreScope(r, d + b)}`, 0), visual: { type: 'scope', charted: d, rise: 0, bow: b, ratio: r.course } }
 }
 
 /** Slide 10's method: charted depth + tide rise + bow chock height, times the ratio. */
@@ -329,14 +337,14 @@ export const scopeTideQ = (): Question => {
   const b = between(2, 6)
   const r = pick(SCOPE_RULES)
   const rode = rodeNeeded(c, t, b, r.course)
-  return { ...num(`The chart shows ${c} ft, the tide will rise ${t} ft while you’re there, and your bow chock is ${b} ft above the water. Using the course figure for ${r.phrase}, how much rode do you let out?`, rode, 'ft', `Height = charted depth + tide + bow height = ${c} + ${t} + ${b} = ${c + t + b} ft. ${r.label}: × ${r.course} = ${rode} ft.${moreScope(r, c + t + b)}`, 0), key: 'scope:tide-height' }
+  return { visual: { type: 'scope', charted: c, rise: t, bow: b, ratio: r.course }, ...num(`The chart shows ${c} ft, the tide will rise ${t} ft while you’re there, and your bow chock is ${b} ft above the water. Using the course figure for ${r.phrase}, how much rode do you let out?`, rode, 'ft', `Height = charted depth + tide + bow height = ${c} + ${t} + ${b} = ${c + t + b} ft. ${r.label}: × ${r.course} = ${rode} ft.${moreScope(r, c + t + b)}`, 0), key: 'scope:tide-height' }
 }
 
 const scopeRatioQ = (): Question => {
   const d = between(6, 20)
   const b = between(2, 5)
   const r = pick(SCOPE_RULES).course
-  return num(`You’re anchored in ${d} ft of water (high tide) with your bow ${b} ft above the water and ${(d + b) * r} ft of rode out. What scope is that? (Answer the first number of the ratio, e.g. 4 for 4:1.)`, r, ':1', `Scope = rode ÷ (depth + bow height) = ${(d + b) * r} ÷ (${d} + ${b}) = ${r}, so ${ratio(r)}.`, 0)
+  return { ...num(`You’re anchored in ${d} ft of water (high tide) with your bow ${b} ft above the water and ${(d + b) * r} ft of rode out. What scope is that? (Answer the first number of the ratio, e.g. 4 for 4:1.)`, r, ':1', `Scope = rode ÷ (depth + bow height) = ${(d + b) * r} ÷ (${d} + ${b}) = ${r}, so ${ratio(r)}.`, 0), visual: { type: 'scope', charted: d, rise: 0, bow: b, ratio: r } }
 }
 
 const EX = SCOPE_EXAMPLE
@@ -497,6 +505,7 @@ export const anchoring: Section = {
         ...Array.from({ length: 3 }, () => scopeQ),
         scopeTideQ,
         scopeRatioQ,
+        ...scopeSetItems,
       ]),
       ...inLesson('types', [
         ...Array.from({ length: 2 }, () => anchorTypeQ),
@@ -537,7 +546,7 @@ export const anchoring: Section = {
       ]),
       ...inLesson('scope', [
         num('What scope does the course use for an overnight stay? (Give the first number of the ratio, e.g. 4 for 4:1.)', OVERNIGHT.course, ':1', `Course figures: ${scopeSummary('course')}. Many sailors use more (${scopeSummary('common')}); use your instructor’s figures if they differ.`, 0),
-        { ...num(`The chart shows ${EX.charted} ft, the tide will add ${EX.tide} ft, and your bow chock is ${EX.bow} ft above the water. How much rode do you let out for an overnight stay?`, EX_H * OVERNIGHT.course, 'ft', `The course’s worked example: ${EX.charted} + ${EX.tide} + ${EX.bow} = ${EX_H} ft, × ${OVERNIGHT.course} overnight = ${EX_H * OVERNIGHT.course} ft (lunch × ${scopeRule('lunch').course} = ${EX_H * scopeRule('lunch').course} ft; high wind and waves × ${scopeRule('rough').course} = ${EX_H * scopeRule('rough').course} ft).${moreScope(OVERNIGHT, EX_H)}`, 0), key: 'deck7B:slide10-example' },
+        { ...num(`The chart shows ${EX.charted} ft, the tide will add ${EX.tide} ft, and your bow chock is ${EX.bow} ft above the water. How much rode do you let out for an overnight stay?`, EX_H * OVERNIGHT.course, 'ft', `The course’s worked example: ${EX.charted} + ${EX.tide} + ${EX.bow} = ${EX_H} ft, × ${OVERNIGHT.course} overnight = ${EX_H * OVERNIGHT.course} ft (lunch × ${scopeRule('lunch').course} = ${EX_H * scopeRule('lunch').course} ft; high wind and waves × ${scopeRule('rough').course} = ${EX_H * scopeRule('rough').course} ft).${moreScope(OVERNIGHT, EX_H)}`, 0), key: 'deck7B:slide10-example', visual: { type: 'scope', charted: EX.charted, rise: EX.tide, bow: EX.bow, ratio: OVERNIGHT.course } },
         mc('Which is one of the advantages of a chain rode the course lists?', CHAIN_ADVANTAGES[1], ['It stretches more than nylon, so the boat surges less', 'It floats clear of rocks and weed on the bottom', 'It lets you anchor at a shorter scope in any weather'], `The course lists three: ${CHAIN_ADVANTAGES.map(a => a.charAt(0).toLowerCase() + a.slice(1)).join('; ')}. Its weight sags in a curve that has to straighten before the anchor feels a jerk.`),
         multiFrom('Advantages of a chain rode (Select all that apply.)', [...CHAIN_ADVANTAGES], ['It stretches more than nylon line', 'It floats clear of the bottom', 'It never needs a shackle to the anchor'], `The course’s three: ${CHAIN_ADVANTAGES.map(a => a.charAt(0).toLowerCase() + a.slice(1)).join('; ')}.`),
         tf('A fluke (Danforth) anchor needs more scope than other types.', true, 'The course’s description of the pivoting twin-fluke anchor: light and high-holding in sand and mud, but it needs more scope than the others. It suits a lunch hook or second anchor.'),
@@ -1122,6 +1131,7 @@ export const undersail: Section = {
         mc('How do you find the right sheet trim?', 'Ease until the sail just starts to luff, then trim in a little', ['Pull it in as hard as you can until the sail stops moving, then cleat it', 'Let it out until the sail flogs, then trim to stop it', 'Trim in until the boat heels hard, then hold it there until the sail goes quiet'], 'Ease to the luff, then trim in slightly. Telltales streaming aft evenly on both sides show smooth airflow.'),
         telltaleQ,
         telltaleFollowQ,
+        ...trimSetItems,
         { kind: 'match', prompt: 'Match each change of course to the sail adjustment.', pairs: [['Heading up', 'Harden the sheets: pull them right in'], ['Bearing away', 'Ease the sheets: let them right out'], ['Sails luffing', 'Trim in a little: the sail is just a bit too far out'], ['Leeward telltale stalling', 'Ease a little: the sail is just a bit too far in']], explain: 'Turning towards the wind needs the sails in; turning away needs them out. A luffing sail wants trimming in a little; a stalled leeward telltale means the sail is in too far, so ease it a little. The pairs differ in degree: a change of course means a big sheet change, a luffing sail or a stalled telltale only a small one.' },
         mc('Where can you lower or furl the sails, according to the standard?', 'Under power, at anchor or on a mooring', ['Only alongside the dock, once lines are on', 'Only while running downwind under sail', 'Only once you’re inside the marina basin'], 'Standard, afloat item 20: lower or furl sails while under power, at anchor or on a mooring, usually head to wind.'),
       ]),

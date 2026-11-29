@@ -19,6 +19,9 @@ import { BodyView, PostureScene } from './Body'
 import { BurningItem, FireTriangle, GasCutaway, RefuelScene } from './Fire'
 import { CompassRose, LatScaleReading } from './ChartPieces'
 import { LuffSection } from './LuffSection'
+import { BearingWatch } from './BearingWatch'
+import { ScopeRevealFigure, TideRevealFigure } from './TideScopeReveal'
+import { NightWatch } from './NightWatch'
 import { TurnView, WindFromView } from './WindFigures'
 import { SpeedZoneQuizView } from './SpeedZone'
 import { CloudPicture } from './CloudAtlas'
@@ -112,6 +115,10 @@ function Answer({ spec }: { spec: VisualSpec }) {
       return <TurnView heading={spec.heading} up={spec.up} play={settled} reduce={reduce} />
     case 'heel':
       return <HeelReveal kn={spec.kn} sail={spec.sail} settled={settled} reduce={reduce} />
+    case 'tidegraph':
+      return <TideRevealFigure reveal={spec.reveal!} />
+    case 'scope':
+      return <ScopeRevealFigure charted={spec.charted} rise={spec.rise} bow={spec.bow} ratio={spec.ratio} />
     default:
       return <Asked spec={spec} />
   }
@@ -199,7 +206,10 @@ function Asked({ spec }: { spec: VisualSpec }) {
     case 'docklines':
       return <DockLines highlight={spec.highlight} layout={spec.layout} />
     case 'tidegraph':
-      return <TideGraph />
+      if (spec.reveal) return null
+      return <TideGraph time={spec.mark !== undefined ? +spec.mark : undefined} dst={spec.mark !== undefined} />
+    case 'scope':
+      return null
     case 'currentgraph':
       return <CurrentGraph />
     case 'channel':
@@ -238,6 +248,10 @@ function Asked({ spec }: { spec: VisualSpec }) {
       return <TurnView heading={spec.heading} up={spec.up} />
     case 'windfrom':
       return <WindFromView from={spec.from} />
+    case 'bearing':
+      return <BearingWatch spec={spec} />
+    case 'nightwatch':
+      return <NightWatch vessel={spec.vessel} aspect={spec.aspect} to={spec.to} />
     case 'speedzone':
       return <SpeedZoneQuizView dist={spec.dist} kmh={spec.kmh} />
     case 'cloud':

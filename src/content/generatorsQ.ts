@@ -251,10 +251,12 @@ export const tideChangeQ = (): Question => {
   const diff = +Math.abs(b.h - a.h).toFixed(1)
   const rising = b.h > a.h
   const form = coin()
+  // the answered picture: the 14 July graph with both times marked (#384)
+  const show = day === 14 ? { visual: { type: 'tidegraph' as const, reveal: { at: toMin(a.t), also: toMin(b.t) } } } : {}
   if (form)
-    return { ...num(`Using the Point Perfection table for ${day} July 2021, how much does the water ${rising ? 'rise' : 'fall'} from the ${a.when} (${fmt(toMin(a.t) + 60)} DST) to the ${b.when} (${fmt(toMin(b.t) + 60)} DST)? (feet)`, diff, 'ft', `${b.h} ft − ${a.h} ft = ${rising ? '+' : '−'}${diff} ft, ${rising ? 'a rising' : 'a falling'} tide.`, 0.05), key: 'tide-change' }
+    return { ...show, ...num(`Using the Point Perfection table for ${day} July 2021, how much does the water ${rising ? 'rise' : 'fall'} from the ${a.when} (${fmt(toMin(a.t) + 60)} DST) to the ${b.when} (${fmt(toMin(b.t) + 60)} DST)? (feet)`, diff, 'ft', `${b.h} ft − ${a.h} ft = ${rising ? '+' : '−'}${diff} ft, ${rising ? 'a rising' : 'a falling'} tide.`, 0.05), key: 'tide-change' }
   const mins = toMin(b.t) - toMin(a.t)
-  return { ...num(`Using the Point Perfection table for ${day} July 2021, how many minutes pass between the ${a.when} and the ${b.when}?`, mins, 'min', `${b.t} − ${a.t} PST = ${mins} minutes (the DST shift moves both times, so it cancels).`, 0), key: 'tide-time-between' }
+  return { ...show, ...num(`Using the Point Perfection table for ${day} July 2021, how many minutes pass between the ${a.when} and the ${b.when}?`, mins, 'min', `${b.t} − ${a.t} PST = ${mins} minutes (the DST shift moves both times, so it cancels).`, 0), key: 'tide-time-between' }
 }
 
 /* ---------- dock lines: vary what is asked about the highlighted line ---------- */

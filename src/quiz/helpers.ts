@@ -5,10 +5,19 @@ import { PARTS, type Part } from '../content/parts'
 import type { VisualSpec } from '../visuals/spec'
 
 /** Multiple choice with the correct answer first in `options`; shuffled at build time. */
+const lessonOf = new WeakMap<BankItem, string>()
+
 /** Tag bank items with the lesson that teaches them, so a missed question links straight to it. */
 export function inLesson(lesson: string, items: BankItem[]): BankItem[] {
-  return items.map(it => (typeof it === 'function' ? () => ({ ...it(), lesson }) : { ...it, lesson }))
+  return items.map(it => {
+    const tagged: BankItem = typeof it === 'function' ? () => ({ ...it(), lesson }) : { ...it, lesson }
+    lessonOf.set(tagged, lesson)
+    return tagged
+  })
 }
+
+/** The lesson a bank item is tagged for, read without generating the question (#296). */
+export const lessonTag = (item: BankItem): string | undefined => lessonOf.get(item) ?? (typeof item === 'function' ? undefined : item.lesson)
 
 export function mc(prompt: string, correct: string, wrong: string[], explain?: string, visual?: VisualSpec): MCQ {
   return { kind: 'mcq', prompt, options: [correct, ...wrong], answer: 0, explain, visual }
@@ -329,19 +338,22 @@ export function buildQuiz(banks: Bank[], n: number): Question[] {
 
 const taggedCache = new WeakMap<Bank, Map<string, BankItem[]>>()
 
-/** The bank's items tagged for `lessonId` (a generator is called once to read its tag, which never varies). */
+/** The bank's items tagged for `lessonId`, from the tags inLesson recorded: no question is generated. */
 function itemsForLesson(bank: Bank, lessonId: string): BankItem[] {
   let byLesson = taggedCache.get(bank)
   if (!byLesson) {
     byLesson = new Map()
     for (const item of bank.items) {
-      const lesson = (typeof item === 'function' ? item() : item).lesson
+      const lesson = lessonTag(item)
       if (lesson) byLesson.set(lesson, [...(byLesson.get(lesson) ?? []), item])
     }
     taggedCache.set(bank, byLesson)
   }
   return byLesson.get(lessonId) ?? []
 }
+
+/** How many questions the lesson's check will ask, without building them (the check shows it before Start). */
+export const lessonCheckSize = (bank: Bank, lessonId: string, n = 3) => Math.min(n, itemsForLesson(bank, lessonId).length)
 
 /**
  * The end-of-lesson "check yourself": up to `n` questions from the items tagged for that lesson, favouring a

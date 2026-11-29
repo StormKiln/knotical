@@ -8,6 +8,7 @@ import { norm } from '../../visuals/sailing'
 import { usePhase, useTween } from '../../lib/motion'
 import { gradeText } from '../../quiz/grade'
 import '../../tackGybe.css'
+import { StepDots } from '../StepDots'
 
 const PLAY_MS = 3000
 const TRACK_W = 260
@@ -181,15 +182,7 @@ export function TackGybe({ initial = 'tack' }: { initial?: Mode }) {
         <TrackView mode={mode} step={step} frames={frames} />
       </div>
 
-      <ol className="tg-dots" aria-label="Steps">
-        {frames.map((x, i) => (
-          <li key={x.id}>
-            <button type="button" className={i === step ? 'on' : i < step ? 'past' : undefined} aria-current={i === step ? 'step' : undefined} aria-label={`Step ${i + 1}: ${x.title}`} onClick={() => go(i)}>
-              {i + 1}
-            </button>
-          </li>
-        ))}
-      </ol>
+      <StepDots label="Steps" current={step} onPick={go} items={frames.map((x, i) => ({ key: x.id, n: i + 1, label: `Step ${i + 1}: ${x.title}` }))} />
 
       <div className={`tg-caption${f.safety ? ' safety' : ''}`} aria-live="polite">
         <p className="tg-step">

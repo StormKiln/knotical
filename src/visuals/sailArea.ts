@@ -67,7 +67,7 @@ export const TABLE_MAX = 34
 
 export interface SailSelection {
   row: SailSelectionRow
-  /** "Course table (Section V), 13–18 knots: jib and full main, or genoa and reefed main." */
+  /** "Course table (Section V slides), 13–18 knots: jib and full main, or genoa and reefed main." */
   sentence: string
 }
 
@@ -78,7 +78,7 @@ export interface SailSelection {
 export function sailSelection(kn: number): SailSelection | null {
   if (kn > TABLE_MAX) return null
   const row = SAIL_SELECTION.find(r => kn < r.to + 1) ?? SAIL_SELECTION[SAIL_SELECTION.length - 1]
-  return { row, sentence: `Course table (Section V), ${rowRange(row)} true: ${rowWords(row).toLowerCase()}.` }
+  return { row, sentence: `Course table (Section V slides), ${rowRange(row)} true: ${rowWords(row).toLowerCase()}.` }
 }
 
 /** The numbered headsail that draws a plan: the #1 genoa in light air, the #2 when it is carried with a reefed main, the #3 jib. */

@@ -31,21 +31,25 @@
 .ca-height {
   font-size: var(--fs-ui);
   font-weight: 600;
-  fill: var(--white);
+  /* navy on a white halo: white text on the sky bands was 1.9-2.2:1 (#301) */
+  fill: var(--navy);
   paint-order: stroke;
-  stroke: rgba(15, 58, 92, 0.35);
-  stroke-width: 3px;
+  stroke: var(--white);
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
 .ca-ft {
   font-weight: 500;
-  opacity: 0.9;
 }
 .ca-band {
   font-size: var(--fs-sm);
   font-weight: 700;
   letter-spacing: 0.12em;
   fill: var(--navy);
-  opacity: 0.7;
+  paint-order: stroke;
+  stroke: var(--white);
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
 .ca-name {
   font-size: var(--fs-ui);
@@ -57,7 +61,8 @@
   transition: opacity 0.3s ease;
 }
 .ca-has-sel .ca-name {
-  opacity: 0.55;
+  /* not selected: lighter weight, not lower opacity (which dropped it to 2.3:1) */
+  font-weight: 400;
 }
 .ca-has-sel .ca-name.is-on {
   opacity: 1;

@@ -7,6 +7,7 @@ import { JIFFY_STEPS, TABLE_MAX, furledArea, furlWords, planHeadsail, reefArea, 
 import { HANKED_VS_FURLING, headsail, planWords } from '../../content/sails'
 import { Meter } from './HeelHelm'
 import { LiveReadout } from '../LiveReadout'
+import { StepDots } from '../StepDots'
 
 /** Roll a furling headsail in and out with the furling line (slides 12–13). */
 export function FurlExplainer() {
@@ -57,16 +58,7 @@ export function JiffyReef() {
   const heel = reefHeel(KN, step)
   return (
     <div className="widget jiffy-x">
-      <ol className="jx-steps" aria-label="Steps">
-        {JIFFY_STEPS.map((s, j) => (
-          <li key={s.title}>
-            <button type="button" className={j === i ? 'on' : j < i ? 'done' : ''} aria-current={j === i ? 'step' : undefined} onClick={() => setI(j)}>
-              <span className="jx-n">{j + 1}</span>
-              <span className="jx-t">{s.title}</span>
-            </button>
-          </li>
-        ))}
-      </ol>
+      <StepDots label="Steps" variant="labelled" current={i} onPick={setI} items={JIFFY_STEPS.map((s, j) => ({ key: s.title, n: j + 1, title: s.title }))} />
       <div className="jx-stage">
         <SailDiagram id="reef" luff={step.luff} leech={step.leech} tied={step.tied} tight={last && tight} slack={step.slack} animate={!reduce} label={`Mainsail at the boom: step ${i + 1}, ${step.title}`} />
         <div className="hh-meters jx-meters">

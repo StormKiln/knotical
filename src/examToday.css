@@ -1,0 +1,63 @@
+/* The shared "On the exam / On the water today" box (ExamVsToday in components/ui.tsx, #274). */
+.callout.callout-examtoday {
+  border-left-color: var(--magenta);
+}
+.callout.callout-examtoday .callout-title {
+  color: var(--magenta);
+}
+.examtoday-row + .examtoday-row {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.examtoday-fact {
+  font-family: var(--ui);
+  font-weight: 600;
+  margin: 0 0 6px;
+  color: var(--ink);
+}
+.examtoday {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin: 0;
+}
+.examtoday > div {
+  padding: 8px 12px;
+  border-radius: var(--r-sm);
+  min-width: 0;
+}
+.examtoday-exam {
+  background: var(--sel-bg);
+}
+.examtoday-today {
+  background: var(--sky-bg);
+}
+.examtoday dt {
+  font-family: var(--ui);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+.examtoday-exam dt {
+  color: var(--magenta);
+}
+.examtoday-today dt {
+  color: var(--navy);
+}
+.examtoday dd {
+  margin: 0;
+}
+.examtoday-more {
+  margin-top: 10px;
+}
+.examtoday-more p:last-child {
+  margin-bottom: 0;
+}
+@media (min-width: 600px) {
+  .examtoday {
+    grid-template-columns: 1fr 1fr;
+  }
+}

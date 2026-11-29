@@ -38,11 +38,6 @@
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
 }
-.bw-rail li.on button {
-  border-color: var(--navy);
-  color: var(--navy);
-  background: var(--shallow);
-}
 .bw-rail-n {
   flex: none;
   width: 26px;
@@ -283,10 +278,6 @@
 }
 .bw-chip.seen {
   border-color: var(--port-text);
-}
-.bw-chip.on {
-  border-color: var(--magenta);
-  background: var(--sel-bg);
 }
 .bw-nav {
   display: flex;

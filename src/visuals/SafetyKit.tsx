@@ -573,7 +573,7 @@ export function FlareTypesFigure() {
       </FigScroll>
       <FlareBurnTimes />
       <figcaption>
-        Types A, B and C are red and work day or night; Type D is orange smoke, for daytime only. Heights and burn times from the course deck. Aerial flares climb high to be seen from far off; the hand-held and smoke flares stay at the surface to pinpoint you. A single-star type B must be fired in pairs, within 15 seconds.
+        Types A, B and C are red and work day or night; Type D is orange smoke, for daytime only. Heights and burn times from the Section III Part B slides. Aerial flares climb high to be seen from far off; the hand-held and smoke flares stay at the surface to pinpoint you. A single-star type B must be fired in pairs, within 15 seconds.
       </figcaption>
     </figure>
   )

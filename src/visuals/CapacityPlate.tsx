@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Segmented } from '../components/ui'
 import { LoadCheck } from './LoadCheck'
 import { FigScroll } from '../components/FigScroll'
+import { StepDots } from '../components/StepDots'
 
 /**
  * Two builder's labels, each with the hull serial number stamped on the transom below:
@@ -364,18 +365,14 @@ export function CapacityPlateExplorer() {
           <FigScroll min={460} label="Capacity label">
             <CapacityPlate kind={kind} label={`${PICTURE[kind]} Showing: ${part.name}.`} focus={focus} callouts onPick={setFocus} />
           </FigScroll>
-          <ol className="cap-list" aria-label={kind === 'capacity' ? 'What each part of the label is' : 'What each item on the compliance notice is'}>
-            {parts.map((p, i) => (
-              <li key={p.id}>
-                <button type="button" aria-pressed={focus === p.id} className={focus === p.id ? 'on' : ''} onClick={() => setFocus(p.id)}>
-                  <span className="cap-n" aria-hidden>
-                    {i + 1}
-                  </span>
-                  {p.name}
-                </button>
-              </li>
-            ))}
-          </ol>
+          <StepDots
+            label={kind === 'capacity' ? 'What each part of the label is' : 'What each item on the compliance notice is'}
+            variant="labelled"
+            mode="pick"
+            current={parts.findIndex(p => p.id === focus)}
+            onPick={i => setFocus(parts[i].id)}
+            items={parts.map((p, i) => ({ key: p.id, n: i + 1, title: p.name }))}
+          />
         </motion.div>
       </AnimatePresence>
       <motion.p key={`${kind}-${focus}`} className="cap-def" aria-live="polite" initial={reduce ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}>

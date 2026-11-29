@@ -105,7 +105,7 @@ const SCENES: Record<EmergencyId, () => ReactNode> = {
     <>
       <Sea />
       <path d="M14 40 h34 M40 33 l9 7 l-9 7" stroke="#5f6f7d" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <text x="14" y="30" fontSize="10" fill="#5f6f7d" fontFamily="IBM Plex Sans Condensed">
+      <text x="14" y="30" fontSize="10" fill="#4a5967" fontFamily="IBM Plex Sans Condensed">
         wind
       </text>
       <SideBoat x={130} y={84}>

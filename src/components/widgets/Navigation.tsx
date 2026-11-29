@@ -13,23 +13,32 @@ import { LightCharBar } from '../../visuals/LightCharBar'
 import { describe, family, format, LIGHT_EXAMPLES, lightDark, nationalForm, parseCharacter } from '../../visuals/lightRhythm'
 import { LiveReadout } from '../LiveReadout'
 import { FigScroll } from '../FigScroll'
+import { Tabs } from '../Tabs'
 
 export function BuoyGallery({ kinds }: { kinds: BuoyKind[] }) {
-  const [sel, setSel] = useState<BuoyKind>(kinds[0])
+  const [at, setAt] = useState(0)
+  const sel = kinds[at]
   const info = BUOYS[sel]
   return (
     <div className="widget buoys">
-      <div className="buoy-row" role="tablist">
-        {kinds.map(k => (
-          <button key={k} role="tab" aria-selected={sel === k} className={`buoy-pick${sel === k ? ' on' : ''}`} onClick={() => setSel(k)}>
-            <span aria-hidden>
-              <Buoy kind={k} num={k === 'port' ? 3 : k === 'starboard' ? 4 : undefined} size={84} lit={sel === k} />
-            </span>
-            <span>{BUOYS[k].name.replace(/ buoy$/, '')}</span>
-            <span className="sr-only"> buoy</span>
-          </button>
-        ))}
-      </div>
+      <Tabs
+        label="Buoy types"
+        variant="cards"
+        value={at}
+        onChange={setAt}
+        items={kinds.map(k => ({
+          id: k,
+          label: (
+            <>
+              <span aria-hidden>
+                <Buoy kind={k} num={k === 'port' ? 3 : k === 'starboard' ? 4 : undefined} size={84} lit={sel === k} />
+              </span>
+              <span>{BUOYS[k].name.replace(/ buoy$/, '')}</span>
+              <span className="sr-only"> buoy</span>
+            </>
+          ),
+        }))}
+      >
       <AnimatePresence mode="wait">
         <motion.div key={sel} className="buoy-detail" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} transition={{ duration: 0.18 }}>
           <div className="buoy-night">
@@ -43,6 +52,7 @@ export function BuoyGallery({ kinds }: { kinds: BuoyKind[] }) {
           </div>
         </motion.div>
       </AnimatePresence>
+      </Tabs>
     </div>
   )
 }
@@ -208,7 +218,7 @@ export function TideExplorer() {
           <rect width="320" height="240" fill="#f7fafb" />
           <rect x="0" y={200 - depth * scale} width="320" height={depth * scale + 40} fill="#7fb3d5" opacity=".6" />
           <line x1="0" x2="320" y1={200 - charted * scale} y2={200 - charted * scale} stroke="#1c2733" strokeDasharray="5 4" />
-          <text x="6" y={200 - charted * scale - 5} className="axis-label">
+          <text x="6" y={200 - charted * scale - 5} className="axis-label" style={{ fill: 'var(--ink)' }}>
             chart datum
           </text>
           <path d="M0 200 Q160 196 320 204 V240 H0 Z" fill="#c9a96b" />

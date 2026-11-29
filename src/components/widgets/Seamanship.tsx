@@ -6,6 +6,7 @@ import { Segmented } from '../ui'
 import { SCOPE_EXAMPLE, SCOPE_RULES, ratio, rodeNeeded, scopeRule, scopeSummary, type ScopeRule } from '../../content/terms'
 import { KNOTS } from '../../content/knots'
 import { LiveReadout } from '../LiveReadout'
+import { Tabs } from '../Tabs'
 
 /* ---------- Anchoring scope ---------- */
 
@@ -39,7 +40,8 @@ export function ScopeCalculator() {
   const datumY = highY + tide * vs
   const bedY = highY + (charted + tide) * vs
   const chockY = highY - Math.min(bow * vs, 20)
-  const H = bedY + 34
+  // a fixed height (the deepest the sliders allow), so the controls below don't move as depth and tide change (#279)
+  const H = highY + 110 + (40 + 15) * 2.5 + 34
   const t = { duration: reduce ? 0 : 0.5 }
   const pathFor = (rode: number, ratio: number) => {
     const ax = bowX + Math.sqrt(Math.max(rode * rode - height * height, 1)) * hs
@@ -57,8 +59,9 @@ export function ScopeCalculator() {
   return (
     <div className="widget scope">
       <div className="scope-modes">
-        <Segmented label="Situation" value={kind} onChange={k => { setKind(k); setCompare(false) }} options={SCOPE_RULES.map(r => ({ value: r.id, label: `${r.label} ${ratio(r[figures])}` }))} />
+        {/* ratios first: the situation labels change width with the ratios, and nothing should sit to their right (#279) */}
         <Segmented label="Ratios" value={figures} onChange={setFigures} options={[{ value: 'course', label: 'Course figures' }, { value: 'common', label: 'More conservative' }]} />
+        <Segmented label="Situation" value={kind} onChange={k => { setKind(k); setCompare(false) }} options={SCOPE_RULES.map(r => ({ value: r.id, label: `${r.label} ${ratio(r[figures])}` }))} />
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} className="scope-svg" role="img" aria-label={`Side view, vertical scale exaggerated. Height from the seabed to the bow chock: ${sum}. ${rodes.map(r => `${r.rule.label} ${ratio(r.ratio)}: ${r.rode} feet of rode`).join('; ')}.`}>
         <rect width={W} height={highY} fill="#f7fafb" />
@@ -205,17 +208,17 @@ export function KnotTimer({ ref, onShow, drawn }: { ref?: Ref<KnotTimerHandle>; 
                     <span className="knot-clock" style={{ ['--p' as string]: `${(left / 30) * 100}%` }}>
                       {left.toFixed(1)}s
                     </span>
-                    <button className="btn" onClick={() => done(k.id)}>
+                    <button className="btn btn-sm" onClick={() => done(k.id)}>
                       Tied it
                     </button>
                   </>
                 ) : (
                   <>
-                    <button className="btn-ghost" onClick={() => start(k.id)}>
+                    <button className="btn-ghost btn-sm" onClick={() => start(k.id)}>
                       Start 30s timer
                     </button>
                     {onShow && (drawn?.(k.id) ?? true) && (
-                      <button className="btn-ghost" onClick={() => onShow(k.id)} aria-label={`Show me how to tie the ${k.name.toLowerCase()}`}>
+                      <button className="btn-ghost btn-sm" onClick={() => onShow(k.id)} aria-label={`Show me how to tie the ${k.name.toLowerCase()}`}>
                         Show me
                       </button>
                     )}
@@ -274,62 +277,65 @@ export function DockLinesExplorer() {
   const parts = [...lines.map(l => ({ id: l.id, name: l.name })), ...(layout === 'alongside' ? FENDERS.map((f, i) => ({ id: f.id, name: `Fender ${i + 1}` })) : [])]
 
   return (
-    <div className={`widget docking${layout === 'alongside' ? ' docking-wide' : ''}`}>
-      <div className="docking-fig">
-        <DockLines layout={layout} highlight={casting ? undefined : sel} onPick={pick} removed={casting ? off : undefined} boatTransform={transform} scrapes={showScrape ? scrapes : []} push={pushMove} />
+    <div className={`widget docking${layout === 'bowin' ? ' docking-bowin' : ''}`}>
+      {/* the switches stay on top in both pictures, so they never move when the picture changes (#279) */}
+      <div className="docking-controls">
+        <Segmented<DockLayout> label="Picture" value={layout} onChange={changeLayout} options={[{ value: 'alongside', label: 'Alongside' }, { value: 'bowin', label: 'Bow-in at a finger dock' }]} />
+        <Segmented<'look' | 'cast'> label="What to do" disabled={layout !== 'alongside'} value={mode} onChange={m => { setMode(m); setOff(new Set()) }} options={[{ value: 'look', label: 'Name the lines' }, { value: 'cast', label: 'Cast off a line' }]} />
       </div>
-      <div>
-        <div className="docking-controls">
-          <Segmented<DockLayout> label="Picture" value={layout} onChange={changeLayout} options={[{ value: 'alongside', label: 'Alongside' }, { value: 'bowin', label: 'Bow-in at a finger dock' }]} />
-          {layout === 'alongside' && <Segmented<'look' | 'cast'> label="What to do" value={mode} onChange={m => { setMode(m); setOff(new Set()) }} options={[{ value: 'look', label: 'Name the lines' }, { value: 'cast', label: 'Cast off a line' }]} />}
+      <div className="docking-body">
+        <div className="docking-fig">
+          <DockLines layout={layout} highlight={casting ? undefined : sel} onPick={pick} removed={casting ? off : undefined} boatTransform={transform} scrapes={showScrape ? scrapes : []} push={pushMove} />
         </div>
-        <div className="chips">
-          {parts.map(l => {
-            const gone = off.has(l.id)
-            return casting ? (
-              <button key={l.id} className={`chip${gone ? ' on' : ''}`} aria-pressed={gone} onClick={() => pick(l.id)}>
-                {gone ? 'Put back' : 'Cast off'} {l.name.toLowerCase()}
+        <div>
+          <div className="chips">
+            {parts.map(l => {
+              const gone = off.has(l.id)
+              return casting ? (
+                <button key={l.id} className={`chip${gone ? ' on' : ''}`} aria-pressed={gone} onClick={() => pick(l.id)}>
+                  {gone ? 'Put back' : 'Cast off'} {l.name.toLowerCase()}
+                </button>
+              ) : l.id.startsWith('fender') ? null : (
+                <button key={l.id} className={`chip${sel === l.id ? ' on' : ''}`} onClick={() => pick(l.id)}>
+                  {l.name}
+                </button>
+              )
+            })}
+            {!casting && layout === 'alongside' && (
+              <button className={`chip${sel === 'fender' ? ' on' : ''}`} onClick={() => pick('fender')}>
+                Fenders
               </button>
-            ) : l.id.startsWith('fender') ? null : (
-              <button key={l.id} className={`chip${sel === l.id ? ' on' : ''}`} onClick={() => pick(l.id)}>
-                {l.name}
+            )}
+            {casting && off.size > 0 && (
+              <button className="btn-ghost" onClick={() => setOff(new Set())}>
+                Put everything back
               </button>
-            )
-          })}
-          {!casting && layout === 'alongside' && (
-            <button className={`chip${sel === 'fender' ? ' on' : ''}`} onClick={() => pick('fender')}>
-              Fenders
-            </button>
-          )}
-          {casting && off.size > 0 && (
-            <button className="btn-ghost" onClick={() => setOff(new Set())}>
-              Put everything back
-            </button>
-          )}
-        </div>
-        {casting ? (
-          <div className="dock-detail" aria-live="polite">
-            <p className="buoy-name">{moves.length ? 'What happens now' : 'Everything is holding'}</p>
-            {moves.length === 0 && <p>Tap a line, or a fender, in the picture to cast it off, and a gust or current will show the movement it was stopping. The breast lines stop the boat swinging off; the springs stop it moving forward and back; the fenders stop the hull knocking the dock.</p>}
-            {moves.map(m => (
-              <p key={m} className={m === now ? 'dock-now' : undefined}>
-                {m === 'scrape' ? `With ${scrapes.length === FENDERS.length ? 'no fenders' : 'a fender missing'}, the hull touches the dock where the cushion was.` : MOVE_TEXT[m]}
-              </p>
-            ))}
-            {reduce && moves.length > 0 && <p className="tag">Motion is off: the arrow shows the push instead.</p>}
+            )}
           </div>
-        ) : (
-          <AnimatePresence mode="wait">
-            <motion.div key={`${layout}${sel}`} className="dock-detail" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-              <p className="buoy-name">{shown.name}</p>
-              <p className="tag">{shown.note}</p>
-              <p>{shown.def}</p>
-            </motion.div>
-          </AnimatePresence>
-        )}
-        <p className="widget-note">
-          {layout === 'alongside' ? 'Names differ between schools: some call the two breast lines bow and stern lines, and a spring is named by which way it leads. Remember each by what it stops. Your course slides spell it “brest”; “breast” is the usual spelling and both are accepted.' : 'The handout says to tie fenders on with a round turn and two half hitches. Hang them where the hull will touch the dock, just clear of the water.'}
-        </p>
+          {casting ? (
+            <div className="dock-detail" aria-live="polite">
+              <p className="buoy-name">{moves.length ? 'What happens now' : 'Everything is holding'}</p>
+              {moves.length === 0 && <p>Tap a line, or a fender, in the picture to cast it off, and a gust or current will show the movement it was stopping. The breast lines stop the boat swinging off; the springs stop it moving forward and back; the fenders stop the hull knocking the dock.</p>}
+              {moves.map(m => (
+                <p key={m} className={m === now ? 'dock-now' : undefined}>
+                  {m === 'scrape' ? `With ${scrapes.length === FENDERS.length ? 'no fenders' : 'a fender missing'}, the hull touches the dock where the cushion was.` : MOVE_TEXT[m]}
+                </p>
+              ))}
+              {reduce && moves.length > 0 && <p className="tag">Motion is off: the arrow shows the push instead.</p>}
+            </div>
+          ) : (
+            <AnimatePresence mode="wait">
+              <motion.div key={`${layout}${sel}`} className="dock-detail" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+                <p className="buoy-name">{shown.name}</p>
+                <p className="tag">{shown.note}</p>
+                <p>{shown.def}</p>
+              </motion.div>
+            </AnimatePresence>
+          )}
+          <p className="widget-note">
+            {layout === 'alongside' ? 'Names differ between schools: some call the two breast lines bow and stern lines, and a spring is named by which way it leads. Remember each by what it stops. Your course slides spell it “brest”; “breast” is the usual spelling and both are accepted.' : 'The handout says to tie fenders on with a round turn and two half hitches. Hang them where the hull will touch the dock, just clear of the water.'}
+          </p>
+        </div>
       </div>
     </div>
   )
@@ -402,13 +408,7 @@ export function EngineChecklist() {
   const count = sec.steps.filter((_, i) => done.has(`${tab}-${i}`)).length
   return (
     <div className="widget engine">
-      <div className="tabs" role="tablist">
-        {ENGINE.map((e, i) => (
-          <button key={e.title} role="tab" aria-selected={tab === i} className={tab === i ? 'on' : ''} onClick={() => setTab(i)}>
-            {e.title}
-          </button>
-        ))}
-      </div>
+      <Tabs label="Engine checklist stage" value={tab} onChange={setTab} items={ENGINE.map(e => ({ id: e.title, label: e.title }))}>
       <div className="engine-progress">
         <motion.div className="engine-bar" animate={{ width: `${(count / sec.steps.length) * 100}%` }} />
       </div>
@@ -434,6 +434,7 @@ export function EngineChecklist() {
         })}
       </ol>
       {count === sec.steps.length && <p className="widget-note ok-text">Checklist complete.</p>}
+      </Tabs>
     </div>
   )
 }

@@ -50,6 +50,7 @@ export function Hotspots({ parts, svg, active, onPick, anonymous, reveal, show }
           >
             <circle r="36" className="hs-hit" />
             <circle r="8" className="hs-dot" />
+            <circle r="19" className="hs-focus" />
             {((isActive && !anonymous) || isCorrect) && <circle r="13" className="hs-ring" />}
           </g>
         )

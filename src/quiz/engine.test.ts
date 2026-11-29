@@ -17,8 +17,7 @@ afterEach(() => vi.restoreAllMocks())
  */
 const KNOWN_FAILURES: string[] = []
 
-// the bank has grown past 1,300 items; 20 draws per generator still exercises every branch we test, inside the CI budget
-const REPEATS = 20
+const REPEATS = 40
 
 let scanned: ReturnType<typeof runScan> | undefined
 /** The full scan is slow (every generator × REPEATS); run it once and share it between tests. */
@@ -44,7 +43,7 @@ function runScan() {
 }
 
 // The first test to call scan() pays for it; give CI runners room.
-describe('every bank item in every section', { timeout: 120_000 }, () => {
+describe('every bank item in every section', { timeout: 30_000 }, () => {
   it('covers all 20 sections and every question kind', () => {
     expect(SECTIONS).toHaveLength(20)
     expect(scan().kinds).toEqual(new Set(['mcq', 'tf', 'multi', 'match', 'order', 'fill', 'hotspot', 'label', 'list']))

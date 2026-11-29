@@ -1,7 +1,7 @@
 import type { Section } from './types'
 import { meta } from './meta'
 import { BEFORE_DOCK, CHART_MARKS, COMMANDS, COMMAND_WORDS, CREW_DUTIES, INCIDENT_FACTORS, LIGHT_CHARACTERS, SKIPPER_DUTIES } from './terms'
-import { Callout, Figure, Legend, Recall, Steps } from '../components/ui'
+import { Callout, Figure, Legend, Recall, Steps, ExamVsToday } from '../components/ui'
 import { Link } from 'react-router-dom'
 import { BuoyGallery, CardinalExplorer, LightCharExplorer, RangeExplorer, SymbolGallery } from '../components/widgets/Navigation'
 import { BriefingWalkthrough, ChartMeasure, DutySorter, JiffyReef } from '../components/widgets/Explainers'
@@ -210,7 +210,7 @@ export const crew: Section = {
         fill('The crew has two responsibilities: obey the skipper and _____ the skipper.', ['assist', 'help', 'support', 'assist the skipper', 'help the skipper'], 'The standard: the crew obey the skipper and assist the skipper.'),
         mc('Who makes the final decisions aboard?', 'The skipper', ['Whoever is steering', 'The most experienced crew member', 'A vote of everyone aboard'], 'There’s one decision-maker on a boat. Crew should speak up clearly about anything the skipper may have missed, then obey and assist.'),
       ]),
-      // Section VI deck quiz (slide 13) and slides 5–10 (#225, #226)
+      // Section VI quiz (slide 13) and slides 5–10 (#225, #226)
       ...inLesson('duties', [
         list('Name four main responsibilities of a skipper.', SKIPPER_DUTIES.map(d => d.accept), 'Any four. The standard’s six (the handout’s list): safety of the crew and boat; the safety briefing before getting underway; assigning duties; teaching safe use of the equipment; helping at an accident or a vessel in distress; respect for other boaters and their property. Your Section VI slides add leadership and giving orders, navigating and knowing the hazards, warning the crew of dangers aboard, and making the final decisions.', { noun: 'responsibility', key: 'deck6:q5-skipper', pick: 4 }),
         list('Name three ways your crew can assist you.', [...CREW_HELP.map(d => d.accept), ['keep a lookout', 'lookout', 'be a lookout', 'act as lookout', 'keep watch', 'watch for hazards', 'look out']], 'Slide 10: put away the dock lines and gear, take a turn at the helm, tend the sheets, help anchor, share the cooking, help with navigation, and help in an emergency. Keeping a lookout (from the briefing’s job list) counts too.', { noun: 'way', key: 'deck6:q3-crew', pick: 3 }),
@@ -468,7 +468,7 @@ export const seamanship: Section = {
         mc('A leak is forward of the beam and you can’t reach it. What can you do with a sail?', 'Drape it round the bow so water pressure holds it against the hull', ['Hoist it to sail faster to port', 'Stuff it into the bilge pump intake', 'Tie it round the mast to stop the leak'], 'Section VII Part D slide 10: as the boat moves forward, the water pressure holds the sail tightly against the hull over the hole.'),
         tf('You should abandon a leaking boat as soon as you think it might sink.', false, 'False. Section VII Part D slide 10: send a distress call and fire flares, but stay with the boat until the last possible moment, or beach it. Unsure how serious it is? Radio the Coast Guard for advice.'),
         mc('The fire is out. What do your slides say to do next?', 'Assess the damage, radio for help if needed, and make for the nearest port', ['Restart the stove to check it works', 'Carry on with the planned passage', 'Open all the hatches and leave the extinguisher below'], 'Section VII Part D slide 23: assess the damage, radio for assistance if required and make for the nearest port. (While it’s burning: shut off the fuel, fight it at its base and call Mayday if it isn’t out quickly.)'),
-        mc('You’ve stopped the engine with a line wrapped round the propeller. Which is one of your slides’ options?', 'Sail to your destination and radio for a tow in', ['Restart the engine in reverse at full power to unwind it', 'Send a swimmer down in cold, rough water at once', 'Keep motoring slowly until it frees itself'], 'Section VII Part D slide 19: sail to your destination and radio for a tow in; or sail to a calm, warm anchorage and turn the shaft by hand to unwind it; or put a crew member over the side on a harness and line to cut it away. Never send anyone into cold or rough water (cold-water shock, Section III).'),
+        mc('You’ve stopped the engine with a line wrapped round the propeller. Which is one of your slides’ options?', 'Sail to your destination and radio for a tow in', ['Restart the engine in reverse at full power to unwind it', 'Send a swimmer down in cold, rough water at once', 'Keep motoring slowly until it frees itself'], 'Section VII Part D slide 19: sail to your destination and radio for a tow in; or sail to a calm, warm anchorage and turn the shaft by hand to unwind it; or put a crew member over the side on a harness and line to cut it away. Never send anyone into cold or rough water (cold-water shock: see the Cold water section).'),
         tf('Your slides say most of these mishaps only become real emergencies close to a lee shore, when you should radio for help.', true, 'Section VII Part D slide 22: apart from running aground, holing the boat or a major leak, they are annoyances, unless you are close to a lee shore: then radio for assistance.'),
         tf('If your boat capsizes, you should stay with the boat.', true, 'After confirming everyone is present and safe, stay with the boat: it floats, and it’s much easier for rescuers to see than a head in the water.'),
         mc('The boat is taking on water. What is the first thing to do?', 'Bail or pump to find out how bad it is and where it’s from', ['Call Mayday at once, before checking where it’s coming from', 'Get everyone into the life raft and abandon the boat', 'Motor at full speed for the nearest harbour and haul out'], 'The handout’s first action: bail or pump to determine the extent and source of the leak, then plug it.'),
@@ -647,9 +647,13 @@ export const charts: Section = {
           <p>
             <strong>Feet, fathoms or metres?</strong> The title block tells you. On an older imperial chart, a sounding that seems to show a fraction is really <strong>fathoms and feet</strong>: 3₄ means 3 fathoms 4 feet, which is 22 ft (1 fathom = 6 ft). As the handout puts it, a chart never shows fractions of a foot. On a metric chart the small figure is decimetres: 4₁ is 4.1 m.
           </p>
-          <Callout tone="note" title="Your course slide on scale">
-            <p>The deck’s title-block slide calls 1:40 000 a “fairly small scale”. By the usual classification it’s a fairly <em>large</em> scale: harbour and approach charts run about 1:5 000 to 1:50 000, coastal charts around 1:150 000, and general charts smaller still. Large and small are comparisons, so learn the rule: the bigger the number after the colon, the smaller the scale and the less detail.</p>
-          </Callout>
+          <ExamVsToday
+            topic="Is 1:40 000 a small scale?"
+            exam="The deck’s title-block slide calls 1:40 000 a “fairly small scale”."
+            today="By the usual classification it’s a fairly large scale: harbour and approach charts run about 1:5 000 to 1:50 000, coastal charts around 1:150 000, and general charts smaller still."
+          >
+            <p>Large and small are comparisons, so learn the rule: the bigger the number after the colon, the smaller the scale and the less detail.</p>
+          </ExamVsToday>
           <Callout tone="local" title="On the Ottawa River">
             <p>Fresh water has no tide, but levels change through the year. Inland charts refer depths to a low-water chart datum, so you’ll usually have more water than charted, especially during spring high water. Low-water years can still catch you out.</p>
           </Callout>
@@ -952,9 +956,21 @@ export const buoys: Section = {
               ['Daybeacons', 'Fixed signs on posts or structures, passed like the matching buoy. A port hand daybeacon is a square: white with a green border and a black square centre. A starboard hand daybeacon is a triangle: white with a red border and a red triangle centre. A junction daybeacon (older name: bifurcation daybeacon) is a white diamond with a red border, where the channel divides: a green square centre means treat it as green and keep it to port for the preferred channel (to the right); a red triangle centre means treat it as red and keep it to starboard (preferred channel to the left).'],
             ]}
           />
-          <Callout tone="note" title="Junction, bifurcation, green or black">
-            <p>Transport Canada’s current standard (TP 14541) calls the diamond-shaped marks <strong>junction daybeacons</strong>; the handout calls the port one a bifurcation daybeacon. Both names are accepted here. Your Section VII slides say the centre of a port hand daybeacon is “green or black”; the current standard is black, so that is what this app shows, though you may still meet older boards with a green centre.</p>
-          </Callout>
+          <ExamVsToday
+            topic="Junction daybeacons"
+            rows={[
+              {
+                fact: 'The name',
+                exam: 'The handout calls the port one a bifurcation daybeacon. Both names are accepted here.',
+                today: <>Transport Canada’s current standard (TP 14541) calls the diamond-shaped marks <strong>junction daybeacons</strong>.</>,
+              },
+              {
+                fact: 'The centre of a port hand daybeacon',
+                exam: 'Your Section VII slides say “green or black”.',
+                today: 'The current standard is black, so that is what this app shows, though you may still meet older boards with a green centre.',
+              },
+            ]}
+          />
         </>
       ),
     },
@@ -980,9 +996,11 @@ export const buoys: Section = {
           <p>
             Two more you may meet: a <strong>diving buoy</strong>, a white buoy flying the red diver-down flag with its white diagonal stripe, means divers are below, so slow down and keep well clear; and a yellow <strong>scientific (ODAS) buoy</strong> collects weather and wave data (Lake Simcoe has one mid-lake), so keep clear and never moor to it. For every buoy, know what it means and what to do: tap one below to see both.
           </p>
-          <Callout tone="note" title="Names differ">
-            <p>The handout puts every buoy on this page under “special buoys”. In the Canadian Aids to Navigation System the white ones with orange symbols (information, control, hazard, keep out) are grouped separately as information and regulatory buoys, often laid privately. The meanings are the same either way.</p>
-          </Callout>
+          <ExamVsToday
+            topic="Special buoys"
+            exam="The handout puts every buoy on this page under “special buoys”."
+            today="In the Canadian Aids to Navigation System the white ones with orange symbols (information, control, hazard, keep out) are grouped separately as information and regulatory buoys, often laid privately. The meanings are the same either way."
+          />
           <BuoyGallery kinds={SPECIAL} />
         </>
       ),

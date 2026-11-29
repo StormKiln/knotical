@@ -49,7 +49,7 @@ export default function SectionPage() {
           <Buoy kind={idx % 2 ? 'starboard' : 'port'} num={idx + 1} size={96} lit={(best ?? 0) >= PASS} />
         </div>
         <div>
-          <p className="section-std">{s.standard}</p>
+          <p className="section-std">Sail Canada standard: {s.standard}</p>
           <h1>{s.title}</h1>
           <p className="section-summary">{s.summary}</p>
           <div className="section-actions">

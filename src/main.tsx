@@ -18,6 +18,7 @@ import './kit.css'
 import './offscreen.css'
 import './no-motion.css'
 import App from './App'
+import { installLabelFloor } from './lib/labelFloor'
 import { installPreloadReload } from './lib/preloadReload'
 import { applyPendingUpdate } from './lib/pwa'
 import { registerPwa } from './pwaRegister'
@@ -28,6 +29,8 @@ registerPwa()
 
 const root = document.getElementById('root')!
 pauseOffscreenCss(root)
+installLabelFloor(root)
+
 createRoot(root).render(
   <StrictMode>
     <App />

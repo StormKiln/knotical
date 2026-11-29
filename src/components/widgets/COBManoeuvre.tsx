@@ -63,6 +63,17 @@ function useIndex(target: number, reduce: boolean, dt: number) {
  * approach, sailed by the simulation in `cobManoeuvre.ts`, with the person drifting, the spotter's arm, the calls,
  * and a “what's your next call?” drill.
  */
+/** Step dots that land on top of an earlier one (the last two steps finish at the same spot) step aside, so each number shows. */
+export function spreadMarks(pts: { x: number; y: number }[], gap = 16): { x: number; y: number }[] {
+  const out: { x: number; y: number }[] = []
+  for (const p of pts) {
+    const q = { ...p }
+    for (let n = 0; n < 8 && out.some(o => Math.hypot(o.x - q.x, o.y - q.y) < gap); n++) q.x += gap
+    out.push(q)
+  }
+  return out
+}
+
 export function COBManoeuvre() {
   const reduce = !!useReducedMotion()
   const [method, setMethod] = useState<Method>('triangle')
@@ -162,10 +173,10 @@ export function COBManoeuvre() {
           <path d={full} className="cobm-plan" />
           <path d={done} className="cobm-done" />
           <path d={drift} className="cobm-drift" />
-          {sim.ends.map((e, i) => {
-            const q = place(sim.samples[e])
+          {spreadMarks(sim.ends.map(e => place(sim.samples[e]))).map((q, i) => {
             return (
-              <g key={i} className={`cobm-mark${i === step ? ' on' : i < step ? ' past' : ''}`} transform={`translate(${q.x} ${q.y + 30})`}>
+              // the numbers only key the dots to the step list below, so on phones they may stay small enough to fit their dots (#286)
+              <g key={i} className={`cobm-mark${i === step ? ' on' : i < step ? ' past' : ''}`} transform={`translate(${q.x} ${q.y + 30})`} data-label-floor="9">
                 <circle r="7.5" />
                 <text dy="3.3" textAnchor="middle">
                   {i + 1}

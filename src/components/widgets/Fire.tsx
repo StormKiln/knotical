@@ -8,6 +8,7 @@ import { BURNING, CLASSES, DECK_REFUEL_ORDER, GASES, REFUEL_GROUPS, REFUEL_STEPS
 import { QuestionView } from '../../quiz/QuestionView'
 import type { Order } from '../../quiz/types'
 import '../../fuelDivers.css'
+import { FigScroll } from '../FigScroll'
 import { StepDots } from '../StepDots'
 
 /* ---------- fire triangle ---------- */
@@ -173,7 +174,9 @@ export function GasExplorer() {
         }}
         options={(Object.keys(GASES) as BoatGas[]).map(k => ({ value: k, label: GASES[k].name }))}
       />
-      <GasCutaway gas={gas} cleared={cleared} locker={locker} />
+      <FigScroll min={460} label="Boat cutaway">
+        <GasCutaway gas={gas} cleared={cleared} locker={locker} />
+      </FigScroll>
       {/* the actions sit with the cutaway they change, above the card whose length varies by gas (#279) */}
       <div className="gasx-actions">
         <button className="btn-ghost" onClick={() => setCleared(c => !c)} aria-pressed={cleared}>

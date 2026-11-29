@@ -90,6 +90,8 @@ export type VisualSpec =
   | { type: 'pos'; heading: number; labels?: boolean }
   /** one still frame (index into FRAMES) of the tack or gybe animation (#387) */
   | { type: 'tackgybe'; mode: 'tack' | 'gybe'; frame: number }
+  /** one frame of the anchoring side view: setting the anchor (STEPS) or weighing it (WEIGH) (#387) */
+  | { type: 'anchorseq'; phase: 'set' | 'weigh'; frame: number }
   /** `avoid` is the case's kind and answer, so the quiz can play the avoiding action once the question is answered (#379) */
   | { type: 'row'; scenario: RowScenario; avoid?: { kind: RowKind; answer: 'A' | 'B' | 'both' } }
   | { type: 'fleet'; scenario: FleetScenario; focus?: string }

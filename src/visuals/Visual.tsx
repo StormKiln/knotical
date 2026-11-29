@@ -67,7 +67,7 @@ export function Visual({ spec }: { spec: VisualSpec }) {
     case 'docklines':
       return <DockLines highlight={spec.highlight} layout={spec.layout} />
     case 'tidegraph':
-      return <TideGraph />
+      return <TideGraph time={spec.mark !== undefined ? +spec.mark : undefined} dst={spec.mark !== undefined} />
     case 'currentgraph':
       return <CurrentGraph />
     case 'channel':

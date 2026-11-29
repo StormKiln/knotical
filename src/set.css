@@ -1,0 +1,121 @@
+/* ---- "set the figure" questions (#380, #384) ---- */
+.set-q {
+  display: grid;
+  gap: 4px;
+}
+.set-figure {
+  margin-bottom: 4px;
+}
+.set-dial {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  margin: 0 auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.set-dial:focus-visible,
+.set-range:focus-visible {
+  outline: 3px solid var(--magenta);
+  outline-offset: 4px;
+}
+.set-dial .dial-handle {
+  cursor: grab;
+}
+.set-band {
+  pointer-events: none;
+}
+.set-readout {
+  margin: 4px 0 0;
+  text-align: center;
+  font-family: var(--ui);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--navy);
+}
+.set-track {
+  position: relative;
+  margin-top: 6px;
+}
+.set-track[data-band]::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: var(--from);
+  right: calc(100% - var(--to));
+  min-width: 6px;
+  border-radius: var(--r-sm);
+  background: var(--ok-line);
+  border: 2px solid var(--port-text);
+  pointer-events: none;
+}
+.set-range {
+  position: relative;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  accent-color: var(--magenta);
+}
+.set-range::-webkit-slider-thumb {
+  width: 26px;
+  height: 26px;
+}
+.set-range::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+}
+.set-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.set-step {
+  min-height: 44px;
+  padding: 8px 6px;
+  font-size: var(--fs-ui);
+}
+.set-hint {
+  margin: 6px 0 0;
+}
+.set-reveal {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--note-bg);
+  border-left: 4px solid var(--amber);
+  font-family: var(--ui);
+}
+.set-tide {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  justify-items: center;
+}
+.set-tide .graph {
+  max-width: 460px;
+}
+.tide-section-fig {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+}
+.tide-band {
+  pointer-events: none;
+}
+.rode-fig {
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+}
+.rode-sum {
+  font-family: var(--ui);
+  font-size: 15px;
+  font-weight: 600;
+  fill: var(--port-text);
+}
+.set-trim {
+  width: 100%;
+}

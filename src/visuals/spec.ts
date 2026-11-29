@@ -96,6 +96,7 @@ export type VisualSpec =
   | { type: 'horn'; pattern: HornPattern; mode?: 'listen' | 'after' }
   | { type: 'flag'; flag: 'diver' | 'alpha' }
   | { type: 'docklines'; highlight: string; layout?: 'bowin' | 'alongside' }
+  /** the 14 July tide graph; `mark` is a cursor at that many minutes after midnight PST (the axis then reads in DST), as a string */
   | { type: 'tidegraph'; mark?: string }
   | { type: 'currentgraph' }
   | { type: 'channel'; channel: ChannelSpec }

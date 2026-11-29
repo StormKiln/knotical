@@ -279,6 +279,9 @@ export function questionKey(q: Question): string {
     case 'fill':
       body = JSON.stringify([q.accept, q.numeric])
       break
+    case 'set':
+      body = `${q.figure}:${q.target.min}-${q.target.max}@${q.start}`
+      break
     case 'tf':
       break
   }

@@ -26,6 +26,7 @@ import { windName } from '../visuals/windGeometry'
 import { TopBoat } from '../visuals/TopBoat'
 import { HeadUpBearAwayFigure, LeewayFigure, PointsStrip, SailingCircleFigure, WindSidesFigure } from '../visuals/WindFigures'
 import type { RowBoat } from '../visuals/spec'
+import { sailSetItems } from './setQuestions'
 
 /**
  * Tag glossary items with the lesson that teaches each term. `glossary()` returns one item per entry, in order,
@@ -758,6 +759,7 @@ export const sailing: Section = {
           explain: 'Bearing away you ease the sails point by point: in near the centreline close-hauled, eased a little on a close reach, about halfway on a beam reach, well out on a broad reach, and right out on a run. Heading up, you trim them back in (Section I Part E).',
         },
       ]),
+      ...inLesson('circle', sailSetItems),
       ...inLesson('circle', [
         ...Array.from({ length: 3 }, () => leewardQ),
         ...Array.from({ length: 4 }, () => (): Question => {

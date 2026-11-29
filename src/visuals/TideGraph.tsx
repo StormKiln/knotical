@@ -11,6 +11,8 @@ interface Props {
   time?: number
   dst?: boolean
   onTime?: (m: number) => void
+  /** a span of the day to shade as the accepted answer, in minutes (a set question once answered) */
+  band?: readonly [number, number]
 }
 
 function Axis({ dst }: { dst?: boolean }) {
@@ -35,7 +37,7 @@ function scrub(e: RPE<SVGSVGElement>, onTime?: (m: number) => void) {
   onTime(Math.max(0, Math.min(1439, ((px - PAD.l) / (W - PAD.l - PAD.r)) * 1440)))
 }
 
-export function TideGraph({ time, dst, onTime }: Props) {
+export function TideGraph({ time, dst, onTime, band }: Props) {
   const touch = useTouchSafeDrag<SVGSVGElement>(e => scrub(e, onTime))
   const y = (h: number) => H - PAD.b - (h / 18) * (H - PAD.t - PAD.b)
   const pts = Array.from({ length: 145 }, (_, i) => [x(i * 10), y(tideAt(i * 10))])
@@ -45,6 +47,7 @@ export function TideGraph({ time, dst, onTime }: Props) {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="graph" {...touch} role="img" aria-label="Tide height through the day">
       <Axis dst={dst} />
+      {band && <rect x={x(band[0])} y={PAD.t} width={Math.max(2, x(band[1]) - x(band[0]))} height={H - PAD.t - PAD.b} fill="#1f8a4c" opacity=".25" className="tide-band" />}
       {[0, 5, 10, 15].map(h => (
         <text key={h} x={PAD.l - 8} y={y(h) + 4} textAnchor="end" className="axis-label">
           {h} ft

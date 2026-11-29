@@ -19,6 +19,7 @@ import { fill, inLesson, list, mc, multi, multiFrom, num, tf } from '../quiz/hel
 import { between, pick, sample } from '../lib/random'
 import type { Question } from '../quiz/types'
 import { CURRENT_TABLE, fmt, TIDE_TABLE, toMin } from '../visuals/tides'
+import { scopeSetItems, tideSetItems, trimSetItems } from './setQuestions'
 
 /* ============ 15. Tides & currents ============ */
 
@@ -195,6 +196,7 @@ export const tides: Section = {
         ...Array.from({ length: 2 }, () => tideTableQ),
         tideDepthQ,
         riseQ,
+        ...tideSetItems,
       ]),
       ...inLesson('currents', [
         currentRateQ,
@@ -482,6 +484,7 @@ export const anchoring: Section = {
         ...Array.from({ length: 3 }, () => scopeQ),
         scopeTideQ,
         scopeRatioQ,
+        ...scopeSetItems,
       ]),
       ...inLesson('types', [
         ...Array.from({ length: 2 }, () => anchorTypeQ),
@@ -1145,6 +1148,7 @@ export const undersail: Section = {
         telltaleQ,
         telltaleQ,
         telltaleSteerQ,
+        ...trimSetItems,
         { kind: 'match', prompt: 'Match each change of course to the sail adjustment.', pairs: [['Heading up', 'Harden the sheets: pull them right in'], ['Bearing away', 'Ease the sheets: let them right out'], ['Sails luffing', 'Trim in a little: the sail is just a bit too far out'], ['Leeward telltale stalling', 'Ease a little: the sail is just a bit too far in']], explain: 'Turning towards the wind needs the sails in; turning away needs them out. A luffing sail wants trimming in a little; a stalled leeward telltale means the sail is in too far, so ease it a little. The pairs differ in degree: a change of course means a big sheet change, a luffing sail or a stalled telltale only a small one.' },
         mc('Where can you lower or furl the sails, according to the standard?', 'Under power, at anchor or on a mooring', ['Only alongside the dock, once lines are on', 'Only while running downwind under sail', 'Only once you’re inside the marina basin'], 'Afloat item 20: lower or furl sails while under power, at anchor or on a mooring, usually head to wind.'),
       ]),

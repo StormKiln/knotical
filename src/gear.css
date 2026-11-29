@@ -67,7 +67,9 @@
   display: block;
   overflow: visible;
 }
-.lsym .kit-icon {
+.lsym .kit-icon,
+.label-kit .lsym > svg {
+  display: block;
   width: 100%;
   height: auto;
 }

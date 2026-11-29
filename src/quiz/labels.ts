@@ -12,7 +12,9 @@ import { DOCK_LINES, FENDER_DEF } from '../visuals/DockLines'
 import { between, coin, sample, shuffle } from '../lib/random'
 import { sceneGeometry } from '../visuals/windGeometry'
 import { DIRS, SAIL_ALIASES, SAIL_TERMS } from '../content/terms'
-import { NUMBERED_KIT } from '../visuals/SafetyKit'
+import { FLARE_SPECS, NUMBERED_KIT } from '../visuals/SafetyKit'
+import { PFD_KINDS } from '../visuals/PfdTypes'
+import { ANCHOR_TYPES } from '../content/terms'
 import { NOTICE_PARTS, PLATE_PARTS } from '../visuals/CapacityPlate'
 import { LIGHT_LABEL_PINS } from '../visuals/labelPins'
 import { region } from '../components/widgets/hypothermiaFacts'
@@ -382,6 +384,61 @@ const KIT_POOL: Entry[] = [
 export function labelKit(whole = false): Label {
   const pins: LabelPin[] = NUMBERED_KIT.map(k => ({ id: k.id, accept: [k.name, ...k.aka], def: `6–9 m: ${k.small}.` }))
   return build('kit', 'label:kit', 'Name each numbered piece of required safety equipment for a 6–9 m sailboat.', someOf(pins, 5, 7, whole), KIT_POOL, 'The ten pictures of the course’s required kit: PFD or lifejacket for each person, a heaving line or lifebuoy, a reboarding device, an anchor or paddle, a bailer or manual bilge pump, a fire extinguisher, a watertight flashlight, flares, a sound-signalling device and navigation lights. The ones you missed are listed above.', between(3, 4))
+}
+
+/* ---------- flares, anchors and PFDs: the course's own drawings, one tile each (#343) ---------- */
+
+/** Other spellings for each flare type, on top of its name (Section III Part B deck, slides 17 to 20). */
+const FLARE_ALIASES: Record<string, string[]> = {
+  A: ['Type A', 'Type A rocket parachute', 'Parachute flare', 'Parachute rocket'],
+  B: ['Type B', 'Type B multi-star', 'Multi star', 'Multi-star rocket'],
+  C: ['Type C', 'Handheld', 'Hand held', 'Type C hand-held', 'Hand-held flare'],
+  D: ['Type D', 'Smoke flare', 'Orange smoke', 'Type D smoke', 'Smoke signal'],
+}
+
+const FLARE_POOL: Entry[] = [
+  ['Signal mirror', 'Flashes sunlight at aircraft and boats. Not an approved flare.'],
+  ['Dye marker', 'Colours the water round a person. Not an approved flare.'],
+  ['Strobe light', 'A flashing light for a lifejacket. Not an approved flare.'],
+  ['Orange flag', 'A daytime distress signal that needs no flare.'],
+]
+
+/** Name the approved flare types from their drawings, as the flares lesson teaches them. */
+export function labelFlares(whole = false): Label {
+  const pins: LabelPin[] = FLARE_SPECS.map(f => ({ id: f.type, accept: [f.name, ...FLARE_ALIASES[f.type]], def: `Type ${f.type}: ${f.height}, ${f.burn}. ${f.note}` }))
+  return build('flares', 'label:flares', 'Name each numbered flare type.', someOf(pins, 3, 3, whole), FLARE_POOL, 'The four approved types: A rocket parachute (about 300 m, at least 40 s), B multi-star (about 100 m, 4 to 5 s), C hand-held (at the surface, at least 1 min) and D smoke (by day only, 3 min). The ones you missed are listed above.')
+}
+
+const ANCHOR_POOL: Entry[] = [
+  ['Sea anchor', 'A drogue streamed from the bow to hold a boat head to the waves. It does not grip the bottom.'],
+  ['Mooring ball', 'A buoy on a permanent mooring, not an anchor you carry.'],
+  ['Windlass', 'A winch that raises the anchor and chain. It is not the anchor itself.'],
+  ['Anchor buoy', 'A float on a trip line, marking where the anchor lies.'],
+]
+
+/** Name the anchor types from their drawings (Section VII Part B, slides 5 to 9). */
+export function labelAnchors(whole = false): Label {
+  const pins: LabelPin[] = ANCHOR_TYPES.map(a => ({ id: a.id, accept: [a.name, ...a.accept], def: a.desc }))
+  return build('anchors', 'label:anchors', 'Name the type of each numbered anchor.', someOf(pins, 4, 5, whole), ANCHOR_POOL, 'The six types: fluke (Danforth), plough (CQR, Delta), claw (Bruce), kedge (Fisherman), grapnel and mushroom. The ones you missed are listed above.')
+}
+
+const PFD_NAMES: Record<string, string[]> = {
+  lifejacket: ['Lifejacket', 'Life jacket', 'Keyhole lifejacket', 'Offshore lifejacket'],
+  pfd: ['PFD', 'Personal flotation device', 'Vest PFD', 'Flotation vest', 'Standard PFD'],
+  inflatable: ['Inflatable PFD', 'Inflatable', 'Inflatable lifejacket', 'Inflatable life jacket', 'Inflatable vest'],
+}
+
+const PFD_POOL: Entry[] = [
+  ['Immersion suit', 'A full-body insulated suit for cold water. Not a PFD.'],
+  ['Safety harness', 'Clips you to the boat. It does not keep you afloat.'],
+  ['Lifebuoy', 'A ring thrown to a person in the water, not worn.'],
+  ['Wetsuit', 'Insulates against cold water but is not approved flotation.'],
+]
+
+/** Name the three kinds of wearable flotation from the gear lesson's drawings. */
+export function labelPfds(whole = false): Label {
+  const pins: LabelPin[] = PFD_KINDS.map(k => ({ id: k.id, accept: PFD_NAMES[k.id], def: `${k.turns}. ${k.points[0]}.` }))
+  return build('pfds', 'label:pfds', 'Name each numbered kind of wearable flotation.', someOf(pins, 3, 3, whole), PFD_POOL, 'A lifejacket turns most wearers face-up; a PFD is cut for comfort and does not; an inflatable PFD floats you only once inflated. Any of them meets the requirement if it is approved, the right size and in good condition (inflatables: 16 or older, and worn where the label requires).')
 }
 
 const PLATE_POOL: Entry[] = [

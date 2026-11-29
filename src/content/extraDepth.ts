@@ -5,6 +5,7 @@ import { between, coin, pick, sample } from '../lib/random'
 import { ANCHOR_TYPES } from './terms'
 import { chartScaleQ, coldPhaseQ, fogSignalQ, soundingQ } from './generatorsQ'
 import { cap, lesson, mt, ord } from './extraHelpers'
+import { labelAnchors, labelFlares, labelPfds } from '../quiz/labels'
 
 /**
  * Application, "why", order and match items (#340, #343): scenarios where the student decides, explanations turned
@@ -123,6 +124,7 @@ export const DEPTH: Record<string, BankItem[]> = {
     ]),
   ],
   gear: [
+    ...lesson('pfd', [labelPfds]),
     ...lesson('tc', [
       mc('An 8 m auxiliary sailboat has the 6–9 m kit with one 5BC extinguisher, but it also has a propane stove. What is missing?', 'A second 5BC extinguisher, for the stove', ['A 10BC extinguisher', 'A fixed fire suppression system', 'Nothing: one extinguisher covers the whole boat'], 'A 6–9 m boat with a motor needs a 5BC, and a second 5BC if it has a fuel-burning cooking, heating or refrigerating appliance (Small Vessel Regulations, s. 208).'),
     ]),
@@ -174,6 +176,7 @@ export const DEPTH: Record<string, BankItem[]> = {
   ],
   anchoring: [
     ...lesson('types', [
+      labelAnchors,
       anchorBottomQ,
       mt('Match each anchor to its typical use.', [['Fluke (Danforth)', 'A lunch hook, or a second anchor'], ['Kedge (Fisherman)', 'Warping a boat from one berth to another, or hauling off when aground'], ['Mushroom', 'Permanent moorings in soft mud'], ['Claw (Bruce)', 'Crowded anchorages, where you cannot let out much rode']], 'The course’s anchor types and what each is typically used for.'),
       mc('You are anchoring in a weedy bottom and your plough anchor is aboard. Is that a reasonable choice?', 'Yes: the plough is marked as holding in weed', ['No: a plough only holds in rock', 'No: only a fluke anchor holds in a weedy bottom', 'Only if you add a second anchor'], 'On the course’s holding table the plough is marked “yes” for weed.'),
@@ -208,8 +211,9 @@ export const DEPTH: Record<string, BankItem[]> = {
     ]),
   ],
   distress: [
+    ...lesson('flares', [labelFlares]),
     ...lesson('harness', [
-      mc('You are alone on deck at night in rough weather. What should you wear?', 'A harness that fits, clipped to a jackline or strong point', ['Nothing special: you are in a cockpit, so you cannot fall far', 'A lifejacket only, undone', 'A harness clipped to the lifelines'], 'Wear a harness in rough weather, when sailing single-handed and on deck at night. It only works if it fits.'),
+      mc('You are alone on deck at night in rough weather. What should you wear?', 'A harness that fits, clipped to a jackline or strong point', ['Nothing special: you are in a cockpit, so you cannot fall far', 'A PFD only, undone', 'A harness clipped to the lifelines'], 'Wear a harness in rough weather, when sailing single-handed and on deck at night. It only works if it fits.'),
       mc('Why keep the harness tether short?', 'A long one lets you be dragged alongside the hull', ['A long tether tangles in the winch', 'A short one is lighter to carry and easier to stow', 'It makes the harness easier to put on'], 'A long tether can be worse than being free: you go over the side and are dragged alongside the hull.'),
       mc('Where should you store a safety harness?', 'Away from fuel, bilge water and sunlight', ['In the engine compartment, with the tools', 'On deck, in the sun, to dry', 'In the bilge, where it is cool'], 'Fuel, bilge water and sunlight weaken the webbing.'),
     ]),

@@ -11,7 +11,10 @@ import { BODY_BOUNDS, BODY_TOP, PIN_LIFT, PIN_R } from './labelPins'
 import { SailDiagram } from './SailDiagrams'
 import { SAIL_DIAGRAMS } from './sailGeometry'
 import { WindScene } from './WindFigures'
-import { KitIcon, type KitId } from './SafetyKit'
+import { FlareIcon, KitIcon, type KitId } from './SafetyKit'
+import { AnchorPicture } from './AnchorTypes'
+import { PfdIcon } from './PfdTypes'
+import type { AnchorId } from '../content/terms'
 import { CapacityPlate } from './CapacityPlate'
 import { LightsLabelFigure } from './NavLights'
 import { BodyFigure } from './Body'
@@ -33,8 +36,17 @@ const STATE_WORD: Record<PinState, string> = { idle: 'empty', filled: 'filled in
 
 /** What a screen reader hears for the whole picture; the numbered list beside it is the way in. */
 export const diagramName = (q: Label) => {
-  const what = { boat: 'a sailboat', sail: 'the sails of a sailboat', rig: 'the rig of a sailboat', symbols: 'chart symbols', points: 'boats on different points of sail', directions: 'a boat seen from above with positions around it', dock: 'a boat lying alongside a dock with its lines and fenders', wind: 'a boat beam-on to the wind, with its heading and its course over ground', deck: 'a sailboat’s deck seen from above', rigfront: 'a sailboat’s rig seen from ahead', sailplan: SAIL_DIAGRAMS.sailplan.title, furler: SAIL_DIAGRAMS.furler.title, sheetlead: SAIL_DIAGRAMS.sheetlead.title, reef: SAIL_DIAGRAMS.reef.title, sailparts: SAIL_DIAGRAMS.sailparts.title, kit: 'pictures of the required safety equipment for a 6–9 m sailboat', plate: 'a boat’s capacity plate and compliance notice, with the hull serial number on the transom below', notice: 'a larger sailboat’s stand-alone compliance notice (the course’s conformity label), with the hull serial number on the transom below', lights: 'a power-driven vessel seen from above with the coloured arcs of its four navigation lights', body: 'a person seen from the front', sky: 'a sky with clouds drawn at their heights, and lines at about 2000 metres (6500 feet) and 7000 metres (23,000 feet)' }[q.diagram]
+  const what = { boat: 'a sailboat', sail: 'the sails of a sailboat', rig: 'the rig of a sailboat', symbols: 'chart symbols', points: 'boats on different points of sail', directions: 'a boat seen from above with positions around it', dock: 'a boat lying alongside a dock with its lines and fenders', wind: 'a boat beam-on to the wind, with its heading and its course over ground', deck: 'a sailboat’s deck seen from above', rigfront: 'a sailboat’s rig seen from ahead', sailplan: SAIL_DIAGRAMS.sailplan.title, furler: SAIL_DIAGRAMS.furler.title, sheetlead: SAIL_DIAGRAMS.sheetlead.title, reef: SAIL_DIAGRAMS.reef.title, sailparts: SAIL_DIAGRAMS.sailparts.title, kit: 'pictures of the required safety equipment for a 6–9 m sailboat', flares: 'drawings of the approved flare types', anchors: 'drawings of anchors of different types', pfds: 'drawings of a lifejacket, a PFD and an inflatable PFD', plate: 'a boat’s capacity plate and compliance notice, with the hull serial number on the transom below', notice: 'a larger sailboat’s stand-alone compliance notice (the course’s conformity label), with the hull serial number on the transom below', lights: 'a power-driven vessel seen from above with the coloured arcs of its four navigation lights', body: 'a person seen from the front', sky: 'a sky with clouds drawn at their heights, and lines at about 2000 metres (6500 feet) and 7000 metres (23,000 feet)' }[q.diagram]
   return `Diagram of ${what} with ${q.pins.length} numbered pins. Name each one in the list below.`
+}
+
+/** The picture on one tile of a tile-sheet diagram. */
+function tileIcon(diagram: Label['diagram'], id: string) {
+  if (diagram === 'kit') return <KitIcon id={id as KitId} size={88} />
+  if (diagram === 'flares') return <FlareIcon type={id as 'A' | 'B' | 'C' | 'D'} size={88} />
+  if (diagram === 'anchors') return <AnchorPicture id={id as AnchorId} label="" size={88} />
+  if (diagram === 'pfds') return <PfdIcon id={id as 'lifejacket' | 'pfd' | 'inflatable'} size={88} />
+  return <ChartSymbol sym={id as ChartSym} size={88} />
 }
 
 /** A map-pin: the tip touches the thing named, the numbered head hangs clear of it. */
@@ -77,15 +89,15 @@ export function pointsLayout(pin: LabelPin) {
 export function LabelDiagram({ q, states, active, onPick }: Props) {
   const state = (i: number): PinState => (active === i && (states[i] === 'idle' || states[i] === 'filled') ? 'active' : (states[i] ?? 'idle'))
 
-  if (q.diagram === 'symbols' || q.diagram === 'kit') {
+  if (q.diagram === 'symbols' || q.diagram === 'kit' || q.diagram === 'flares' || q.diagram === 'anchors' || q.diagram === 'pfds') {
     return (
-      <div className={`label-symbols${q.diagram === 'kit' ? ' label-kit' : ''}`} role="img" aria-label={diagramName(q)}>
+      <div className={`label-symbols${q.diagram === 'symbols' ? '' : ' label-kit'}`} role="img" aria-label={diagramName(q)}>
         {q.pins.map((p, i) => {
           const s = state(i)
           return (
             <div key={p.id} className={`lsym lp-${s}`} style={{ '--d': `${i * 45}ms` } as CSSProperties} onClick={() => onPick?.(i)} aria-hidden="true">
               <span className="lsym-n">{i + 1}</span>
-              {q.diagram === 'kit' ? <KitIcon id={p.id as KitId} size={88} /> : <ChartSymbol sym={p.id as ChartSym} size={88} />}
+              {tileIcon(q.diagram, p.id)}
               {(s === 'right' || s === 'wrong') && <span className="lsym-badge">{s === 'right' ? '✓' : '✕'}</span>}
             </div>
           )

@@ -1,5 +1,6 @@
 import type { BankItem, Question, SetQ } from '../quiz/types'
 import { between, coin, pick } from '../lib/random'
+import { ftM } from '../lib/units'
 import { BANDS, NO_GO, POINTS, norm, type PointName } from '../visuals/sailing'
 import { COMPASS_WORD, compass } from '../visuals/leeShore'
 import { idealSheet, telltales } from '../visuals/telltales'
@@ -320,7 +321,7 @@ const scopeSetQ = (): Question => {
   const height = c + rise + bow
   const rode = rodeNeeded(c, rise, bow, r.course)
   return set({
-    prompt: withTide ? `The chart shows ${c} ft, the tide will rise ${rise} ft while you are there, and your bow chock is ${bow} ft above the water. Let out the rode you need for ${r.phrase}, using the course figure.` : `You are anchoring for ${r.phrase} in ${c} ft of water (at high tide). Your bow is ${bow} ft above the water. Let out the rode you need, using the course figure.`,
+    prompt: withTide ? `The chart shows ${ftM(c)}, the tide will rise ${rise} ft while you are there, and your bow chock is ${bow} ft above the water. Let out the rode you need for ${r.phrase}, using the course figure.` : `You are anchoring for ${r.phrase} in ${ftM(c)} of water (at high tide). Your bow is ${bow} ft above the water. Let out the rode you need, using the course figure.`,
     figure: 'scope',
     start: to5(height * 1.5),
     target: { min: rode - 5, max: rode + 5 },

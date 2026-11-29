@@ -6437,3 +6437,20 @@ strong.starboard {
   }
 }
 /* ---------- end special buoys ---------- */
+
+/* ---- phone figures: dense drawings scroll sideways rather than shrink their labels (#286) ---- */
+@media (max-width: 700px) {
+  .fig-scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .fig-scroll > svg {
+    min-width: var(--fig-min);
+  }
+}
+@media (max-width: 700px) {
+  /* the three reduced-motion stills stack, so each keeps a readable caption */
+  .helm-stills {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

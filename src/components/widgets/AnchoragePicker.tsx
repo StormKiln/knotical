@@ -5,6 +5,7 @@ import { AnchorageChart } from '../../visuals/AnchorageChart'
 import { BOAT, BOTTOM_NAME, CONSIDERATION_NAME, PICKER_ANCHORS, SPOTS, TIDE_RANGE, checkSpot, type Level, type PickerAnchor, type Pt, type Situation, type Status } from '../../visuals/anchorage'
 import { compass } from '../../visuals/leeShore'
 import { SCOPE_RULES, anchorType, ratio } from '../../content/terms'
+import { FigScroll } from '../FigScroll'
 
 /**
  * "Pick the anchorage" (#241): choose the situation, the anchor aboard, the wind and the tide, then drop the anchor
@@ -40,7 +41,9 @@ export default function AnchoragePicker() {
         <Segmented label="Tide or water level" value={level} onChange={setLevel} options={[{ value: 'none', label: 'No tide (lake or river)' }, { value: 'tidal', label: `${TIDE_RANGE.tidal} ft tide range` }]} />
       </div>
       <div className="anc-stage">
-        <AnchorageChart wind={wind} label={label} reduce={reduce} chosen={check && spot ? { at: spot.at, radius: check.radius, letter: spot.letter, ok: check.ok } : null} onPick={at => setSpot({ at })} />
+        <FigScroll min={520} label="Anchorage chart">
+          <AnchorageChart wind={wind} label={label} reduce={reduce} chosen={check && spot ? { at: spot.at, radius: check.radius, letter: spot.letter, ok: check.ok } : null} onPick={at => setSpot({ at })} />
+        </FigScroll>
         <div className="anc-side">
           <div className="anc-spots" role="group" aria-label="Drop the anchor at a spot">
             {SPOTS.map(s => (

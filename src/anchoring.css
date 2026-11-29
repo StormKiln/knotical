@@ -292,3 +292,9 @@
   font-family: var(--ui);
   color: var(--magenta);
 }
+@media (max-width: 700px) {
+  /* the footer note grows over these when phone labels are enlarged (#286) */
+  .anc-sounding.wide-only {
+    display: none;
+  }
+}

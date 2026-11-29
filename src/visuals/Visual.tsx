@@ -23,6 +23,7 @@ import { CloudPicture } from './CloudAtlas'
 import { SquallScene } from './SquallScene'
 import { LightCharBar } from './LightCharBar'
 import { SQUALL_STAGES, squallMoment } from './squall'
+import { AnchorPicture } from './AnchorTypes'
 
 export function PosView({ heading, size = 240 }: { heading: number; size?: number }) {
   return (
@@ -93,6 +94,8 @@ export function Visual({ spec }: { spec: VisualSpec }) {
       return <SpeedZoneQuizView dist={spec.dist} kmh={spec.kmh} />
     case 'cloud':
       return <CloudPicture id={spec.cloud} />
+    case 'anchor':
+      return <AnchorPicture id={spec.id} size={170} />
     case 'squall': {
       const m = squallMoment(spec.step)
       const st = SQUALL_STAGES[spec.step]

@@ -107,7 +107,10 @@ export type VisualSpec =
   /** the icon of one required safety item (PFD, heaving line, flares ...), from the safety-kit figure */
   | { type: 'kit'; id: KitId }
   | { type: 'docklines'; highlight: string; layout?: 'bowin' | 'alongside' }
-  | { type: 'tidegraph'; mark?: string }
+  /** the 14 July tide graph; `mark` is a cursor at that many minutes after midnight PST (the axis then reads in DST), as a string */
+  | { type: 'tidegraph'; mark?: string; reveal?: TideReveal }
+  /** the anchor rode paid out to the keyed length, drawn once the question is answered (#384); nothing is shown while it is asked */
+  | { type: 'scope'; charted: number; rise: number; bow: number; ratio: number }
   | { type: 'currentgraph' }
   | { type: 'channel'; channel: ChannelSpec }
   | { type: 'heel'; kn: number; sail: SailPlanId }
@@ -124,6 +127,10 @@ export type VisualSpec =
   | { type: 'telltales'; state: 'both' | 'windward' | 'leeward' }
   /** a boat with an arrow turning it towards (heading up) or away from (bearing away) the wind */
   | { type: 'turn'; heading: number; up: boolean }
+  /** Rule 7 by eye: B approaches A (you, at the helm); `drift` is the change in its bearing over the run, 0 steady, -8 drawing ahead, 8 drawing aft (#386) */
+  /** a night scene that changes: the vessel turns (`to.aspect`) or its lights are switched (`to.vessel`), then settles; plays once with a Replay button, two still panels under reduced motion (#388) */
+  | { type: 'nightwatch'; vessel: LightVessel; aspect: number; to: { vessel?: LightVessel; aspect?: number } }
+  | { type: 'bearing'; side: 'starboard' | 'port'; start: number; drift: number }
   /** a compass rose with the wind blowing in from `from` */
   | { type: 'windfrom'; from: number }
   /** a motorboat `dist` metres off an Ontario shore at `kmh` (the shoreline speed rule, #197) */
@@ -138,6 +145,14 @@ export type VisualSpec =
   | { type: 'anchor'; id: AnchorId }
   /** the “Pick the anchorage” cove with some lettered spots; `circle` draws one spot's swing circle (#241) */
   | { type: 'anchorage'; letters: string[]; wind: number; circle?: { spot: string; situation: Situation; level: Level }; keyed?: { spot: string; situation: Situation; level: Level } }
+
+/** What a tide question shows once answered: the 14 July graph with a cursor at `at` (and `also`), and/or the boat over the seabed there (`charted`), or at a tide `height` with no graph. */
+export interface TideReveal {
+  at?: number
+  also?: number
+  charted?: number
+  height?: number
+}
 
 /** A small harbour-entrance chart for the preferred-channel question: drawn returning from sea (bottom to top). */
 export interface ChannelSpec {

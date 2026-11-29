@@ -1,5 +1,6 @@
-import type { Fill, Label, ListQ, Question } from './types'
+import type { Fill, Label, ListQ, Question, SetQ } from './types'
 import { PARTS } from '../content/parts'
+import { norm } from '../visuals/sailing'
 
 /** Pure grading and answer-description functions, kept free of React so they can be tested directly. */
 
@@ -182,6 +183,28 @@ export function orderRowsOk(correct: readonly string[], given: readonly string[]
   return given.map(x => !bad.has(x))
 }
 
+/** Angles (a heading, a wind arrow) wrap round the compass, so their band may cross north (min above max). */
+export const setCircular = (figure: SetQ['figure']) => figure === 'pos' || figure === 'wind'
+type SetBand = Pick<SetQ, 'figure' | 'target'>
+/** Is the value the student set inside the accepted band (inclusive)? */
+export function gradeSet(q: SetBand, value: number): boolean {
+  const { min, max } = q.target
+  if (setCircular(q.figure)) return norm(value - min) <= norm(max - min) + 1e-9
+  return value >= min - 1e-9 && value <= max + 1e-9
+}
+/** The middle of the band: where the figure springs to when the answer is revealed. */
+export function setCentre(q: SetBand): number {
+  const { min, max } = q.target
+  return setCircular(q.figure) ? norm(min + norm(max - min) / 2) : (min + max) / 2
+}
+/** How far outside the band the value is, signed (negative towards `min`, positive towards `max`); 0 when inside. */
+export function setMiss(q: SetBand, value: number): number {
+  if (gradeSet(q, value)) return 0
+  if (!setCircular(q.figure)) return value < q.target.min ? value - q.target.min : value - q.target.max
+  const toMin = norm(value - q.target.min + 180) - 180 // -180..180, negative: before the band
+  const toMax = norm(value - q.target.max + 180) - 180
+  return Math.abs(toMin) <= Math.abs(toMax) ? toMin : toMax
+}
 export function gradeTf(answer: boolean, pickedIndex: number): boolean {
   return (pickedIndex === 0) === answer
 }
@@ -280,6 +303,8 @@ export function answerText(q: Question): string {
       return PARTS.find(p => p.id === q.target)?.name ?? q.target
     case 'label':
       return q.pins.map((p, i) => `${i + 1}. ${p.accept[0]}`).join('\n')
+    case 'set':
+      return q.answer
     case 'list': {
       const all = q.answers.map(a => (a.length > 1 ? `${a[0]} (or ${a.slice(1).join(', ')})` : a[0])).join('\n')
       return listBlanks(q) < q.answers.length ? `Any ${listBlanks(q)} of:\n${all}` : all

@@ -1,5 +1,5 @@
 import { PARTS } from '../content/parts'
-import { gradeFill, gradeLabel, gradeList, gradeMatch, gradeMulti, gradeOrder, gradeTf, gradeText, listBlanks, normalize } from '../quiz/grade'
+import { gradeSet, setCentre, gradeFill, gradeLabel, gradeList, gradeMatch, gradeMulti, gradeOrder, gradeTf, gradeText, listBlanks, normalize } from '../quiz/grade'
 import type { Question } from '../quiz/types'
 
 export /** Returns problem codes for a resolved question; empty means the question is sound. */
@@ -77,6 +77,14 @@ function problems(q: Question): string[] {
       if (gradeList(q, q.answers.map(a => a[a.length - 1]).reverse().slice(0, listBlanks(q))).credit !== 1) out.push('answer-fails-grader')
       break
     }
+    case 'set':
+      if (!q.answer?.trim()) out.push('set-without-answer')
+      if (!Number.isFinite(q.start) || !Number.isFinite(q.target.min) || !Number.isFinite(q.target.max)) out.push('set-bad-number')
+      else {
+        if (!gradeSet(q, setCentre(q))) out.push('answer-fails-grader')
+        if (gradeSet(q, q.start)) out.push('set-starts-on-answer')
+      }
+      break
     case 'tf':
       if (typeof q.answer !== 'boolean') out.push('tf-not-boolean')
       if (!gradeTf(q.answer, q.answer ? 0 : 1)) out.push('answer-fails-grader')

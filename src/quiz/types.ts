@@ -112,7 +112,43 @@ export interface ListQ extends Base {
   pick?: number
 }
 
-export type Question = MCQ | TrueFalse | Multi | Match | Order | Fill | Hotspot | Label | ListQ
+/** What a `set` question lets the student turn (see SetView): the boat's heading, the wind arrow, the jib sheet or the boat against its telltales, a time on the tide graph, or a length of anchor rode. */
+export type SetFigure = 'pos' | 'wind' | 'trim' | 'tide' | 'scope'
+/** Figure-specific settings of a `set` question. */
+export interface SetScene {
+  /** pos: the compass bearing the wind blows from (default 0, the top of the picture) */
+  wind?: number
+  /** trim: the boat's angle off the wind while the sheet is the control; sheet: the jib sheet's angle while the boat is the control */
+  twa?: number
+  sheet?: number
+  /** trim: the control steers the boat (value = angle off the wind) instead of trimming the sheet (value = sheet angle) */
+  steer?: boolean
+  /** pos: leave the side the wind is on out of the readout and the spoken value until answered, because the side is what is asked (a change-of-tack question) */
+  hideSide?: boolean
+  /** tide and scope: charted depth at the spot, in feet */
+  charted?: number
+  /** scope: bow height above the water and the tide's rise, in feet, and the ratio the answer is worked from */
+  bow?: number
+  rise?: number
+  ratio?: number
+}
+/**
+ * "Set the figure": the student turns a control until the picture shows the answer, then checks it. The answer is a band
+ * (`target`, inclusive), so a close answer counts: the figure's tolerance is part of the question, not the grader.
+ * Angles (pos, wind) are compass degrees and wrap, so a band with min above max crosses north. Tide is minutes after
+ * midnight PST, scope feet of rode, trim a sheet or course angle in degrees.
+ */
+export interface SetQ extends Base {
+  kind: 'set'
+  figure: SetFigure
+  /** where the control starts */
+  start: number
+  target: { min: number; max: number; /** pos: the tack the band is on, for telling a student who ended on the other one */ side?: 'port' | 'starboard' }
+  /** the answer in words, for the results: "Broad reach on starboard tack" */
+  answer: string
+  scene?: SetScene
+}
+export type Question = MCQ | TrueFalse | Multi | Match | Order | Fill | Hotspot | Label | ListQ | SetQ
 export type BankItem = Question | (() => Question)
 
 export interface Bank {

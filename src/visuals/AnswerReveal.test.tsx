@@ -153,3 +153,26 @@ describe('your answer beside the right one (#381, #379)', () => {
     expect(circles(`Spot ${other}`)).toBe(circles(undefined) + 1)
   })
 })
+
+describe('tide and scope items show their figure once answered (#384)', () => {
+  const withFigures = () => pictureQuestions().filter(q => q.visual && (q.visual.type === 'scope' || (q.visual.type === 'tidegraph' && q.visual.reveal)))
+  it('are reachable from the banks, draw nothing while asked and the figure once answered', () => {
+    const qs = withFigures()
+    expect(new Set(qs.map(q => q.visual!.type))).toEqual(new Set(['scope', 'tidegraph']))
+    for (const q of qs) {
+      const asked = render(<Visual spec={q.visual!} />)
+      expect(asked.container.querySelector('svg'), q.prompt).toBeNull()
+      asked.unmount()
+      const answered = render(<Revealed.Provider value><Visual spec={q.visual!} /></Revealed.Provider>)
+      expect(answered.container.querySelector('svg'), q.prompt).not.toBeNull()
+      expect(answered.container.innerHTML).not.toMatch(/NaN|undefined/)
+      answered.unmount()
+    }
+  })
+  it('the rode figure ends on the keyed length', () => {
+    const q = withFigures().find(x => x.visual!.type === 'scope')!
+    const v = q.visual as Extract<NonNullable<typeof q.visual>, { type: 'scope' }>
+    const { container } = render(<Revealed.Provider value><Visual spec={v} /></Revealed.Provider>)
+    expect(container.textContent).toContain(`= ${(v.charted + v.rise + v.bow) * v.ratio} ft`)
+  })
+})

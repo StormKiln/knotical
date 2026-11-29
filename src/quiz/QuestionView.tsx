@@ -11,6 +11,7 @@ import { BoatProfile } from '../visuals/BoatProfile'
 import { PARTS } from '../content/parts'
 import { LabelView } from './LabelView'
 import { ListView } from './ListView'
+import { SetView } from './SetView'
 import { SequenceReveal } from './SequenceReveal'
 
 export interface Answer {
@@ -69,6 +70,7 @@ export function QuestionView({ q, locked, reveal, onAnswer: report, focusPrompt 
       {q.kind === 'fill' && <FillView q={q} locked={locked} reveal={reveal} onAnswer={onAnswer} />}
       {q.kind === 'label' && <LabelView q={q} locked={locked} reveal={reveal} onAnswer={onAnswer} />}
       {q.kind === 'list' && <ListView q={q} locked={locked} reveal={reveal} onAnswer={onAnswer} />}
+      {q.kind === 'set' && <SetView q={q} locked={locked} reveal={reveal} onAnswer={onAnswer} />}
       {q.kind === 'hotspot' && <HotspotView target={q.target} locked={locked} reveal={reveal} onAnswer={onAnswer} />}
     </div>
   )

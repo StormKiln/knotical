@@ -27,6 +27,7 @@ import { windName } from '../visuals/windGeometry'
 import { TopBoat } from '../visuals/TopBoat'
 import { HeadUpBearAwayFigure, LeewayFigure, PointsStrip, SailingCircleFigure, WindSidesFigure } from '../visuals/WindFigures'
 import type { RowBoat } from '../visuals/spec'
+import { sailSetItems } from './setQuestions'
 import { ORDER_ROW_FRAMES } from '../visuals/tackGybe'
 
 /** one heading on starboard tack for each point of sail, close-hauled to a run (wind from 0°), for the order questions' pictures (#387) */
@@ -724,6 +725,7 @@ export const sailing: Section = {
           frames: POINT_HEADINGS.map(heading => ({ type: 'pos', heading })),
         },
       ]),
+      ...inLesson('circle', sailSetItems),
       ...inLesson('circle', [
         ...Array.from({ length: 3 }, () => leewardQ),
         ...Array.from({ length: 4 }, () => (): Question => {

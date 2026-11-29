@@ -24,7 +24,10 @@ export function hasReveal(spec: VisualSpec): boolean {
     case 'range':
     case 'telltales':
     case 'turn':
+    case 'scope':
       return true
+    case 'tidegraph':
+      return !!spec.reveal
     case 'channel':
       return spec.channel.answer !== undefined || !!spec.channel.range
     case 'anchorage':

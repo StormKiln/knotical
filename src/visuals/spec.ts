@@ -4,6 +4,7 @@ import type { KnotId } from './knotShapes'
 import type { CloudId } from '../content/clouds'
 import type { AnchorId } from '../content/terms'
 import type { Level, Situation } from './anchorage'
+import type { HornPattern } from '../lib/horn'
 
 export type BuoyKind =
   | 'port'
@@ -89,8 +90,10 @@ export type VisualSpec =
   | { type: 'row'; scenario: RowScenario }
   | { type: 'fleet'; scenario: FleetScenario; focus?: string }
   | { type: 'symbol'; sym: ChartSym }
-  /** a light character as a Chart 1 period bar with a blinking lamp, e.g. `Oc(2) R 8s` (lightRhythm.ts, #234) */
-  | { type: 'lightchar'; char: string }
+  /** a light character as a Chart 1 period bar with a blinking lamp, e.g. `Oc(2) R 8s` (lightRhythm.ts, #234); `watch` is the lamp alone with a stopwatch, the bar slides in once answered, `lampOnly` just the lamp (#383) */
+  | { type: 'lightchar'; char: string; lampOnly?: boolean; watch?: boolean }
+  /** a sound signal with a Play button (never autoplays); `listen` hides the pattern until answered, `after` shows the signal only once answered (#382) */
+  | { type: 'horn'; pattern: HornPattern; mode?: 'listen' | 'after' }
   | { type: 'flag'; flag: 'diver' | 'alpha' }
   | { type: 'docklines'; highlight: string; layout?: 'bowin' | 'alongside' }
   | { type: 'tidegraph'; mark?: string }

@@ -26,6 +26,7 @@ import { LIGHT_CASES, lightWrongs } from '../visuals/lightCases'
 import { DECK4B_CASES, DECK4B_SLIDE13A, HELM_CASES, rowCase, type HelmCase, type RowCase, type RowKind } from '../visuals/rightOfWay'
 import { BALLOON, explainBoat, FOUR_POWER, giveWayList, randomFleet, standOnOverAll } from '../visuals/fleet'
 import type { FleetScenario } from '../visuals/spec'
+import { hornListenQ, hornReverseQ } from './soundQuestions'
 
 /* ============ 7. Navigation lights ============ */
 
@@ -470,10 +471,12 @@ export const rules: Section = {
         tf('An overtaking sailboat has right of way over the slower motorboat it is passing.', false, 'An overtaking vessel always keeps clear, sail or power. Rule 13 comes before the power-gives-way-to-sail rule.'),
       ]),
       ...inLesson('sound', [
-        mc('One prolonged blast followed by two short blasts in fog means…', 'A sailing vessel underway (or restricted, fishing, towing)', ['A power-driven vessel making way through the water', 'A power-driven vessel underway but stopped', 'A vessel at anchor, warning of its position'], 'Rule 35: one prolonged and two short at least every 2 minutes is sounded by sailing vessels, and by vessels not under command, restricted, constrained by draft, fishing or towing.'),
-        mc('A power-driven vessel making way in fog sounds…', 'One prolonged blast at least every 2 minutes', ['Two prolonged blasts at least every 2 minutes', 'One prolonged and two short every 2 minutes', 'A rapid bell for 5 seconds every minute'], 'Rule 35: one prolonged blast (4 to 6 seconds) at intervals of not more than 2 minutes. Two prolonged means underway but stopped.'),
-        mc('In fog you hear a bell rung rapidly for about 5 seconds, once a minute. What is it?', 'A vessel at anchor', ['A sailing vessel underway', 'A power vessel making way', 'A vessel in distress'], 'Rule 35: a vessel at anchor rings a bell rapidly for about 5 seconds at intervals of not more than 1 minute.'),
-        num('In fog, a sailing vessel underway sounds one prolonged blast followed by how many short blasts?', 2, 'short blasts', 'Rule 35: one prolonged and two short, at intervals of not more than 2 minutes.', 0),
+        hornListenQ,
+        hornReverseQ,
+        mc('One prolonged blast followed by two short blasts in fog means…', 'A sailing vessel underway (or restricted, fishing, towing)', ['A power-driven vessel making way through the water', 'A power-driven vessel underway but stopped', 'A vessel at anchor, warning of its position'], 'Rule 35: one prolonged and two short at least every 2 minutes is sounded by sailing vessels, and by vessels not under command, restricted, constrained by draft, fishing or towing.', { type: 'horn', pattern: ['p', 's', 's'], mode: 'listen' }),
+        mc('A power-driven vessel making way in fog sounds…', 'One prolonged blast at least every 2 minutes', ['Two prolonged blasts at least every 2 minutes', 'One prolonged and two short every 2 minutes', 'A rapid bell for 5 seconds every minute'], 'Rule 35: one prolonged blast (4 to 6 seconds) at intervals of not more than 2 minutes. Two prolonged means underway but stopped.', { type: 'horn', pattern: ['p'], mode: 'after' }),
+        mc('In fog you hear a bell rung rapidly for about 5 seconds, once a minute. What is it?', 'A vessel at anchor', ['A sailing vessel underway', 'A power vessel making way', 'A vessel in distress'], 'Rule 35: a vessel at anchor rings a bell rapidly for about 5 seconds at intervals of not more than 1 minute.', { type: 'horn', pattern: 'bell', mode: 'listen' }),
+        { ...num('In fog, a sailing vessel underway sounds one prolonged blast followed by how many short blasts?', 2, 'short blasts', 'Rule 35: one prolonged and two short, at intervals of not more than 2 minutes.', 0), visual: { type: 'horn', pattern: ['p', 's', 's'], mode: 'listen' } },
         num('In fog, how often (at most every how many minutes) does a power-driven vessel making way sound its prolonged blast?', 2, 'minutes', 'Rule 35: one prolonged blast at intervals of not more than 2 minutes.', 0),
         fill('Name one action to take in reduced visibility (the handout lists nine).', VISIBILITY_ACTIONS.flat(), 'Handout answer: determine and plot your position, turn on navigation lights, turn on the depth sounder, slow down, post a lookout, make sound signals, hoist the radar reflector, avoid traffic and charted hazards, and anchor if feasible. On the exam you are asked for six. Your Section V slides add PFDs on, radar on with a radar watch, and listening for other vessels’ signals and engines.', 'One action'),
         tf('A boat under 12 m doesn’t have to make the full fog signals, but must make some other efficient sound signal at least every 2 minutes.', true, 'Rule 35 lets vessels under 12 m skip the prescribed signals, provided they make some other efficient sound signal at intervals of not more than 2 minutes.'),

@@ -44,7 +44,7 @@ describe('SoundSignals', () => {
     await user.click(screen.getByRole('button', { name: /^One short\b/ }))
     const firstOscs = [...made.oscs]
     expect(firstOscs.length).toBeGreaterThan(0)
-    await user.click(screen.getByRole('button', { name: /^Two prolonged\b/ }))
+    await user.click(screen.getByRole('button', { name: /^Two prolonged In fog/ }))
     for (const o of firstOscs) expect(o.stop).toHaveBeenCalled() // the first signal was stopped, not layered over
     first.unmount()
     render(<SoundSignals />)
@@ -55,7 +55,7 @@ describe('SoundSignals', () => {
   it('stops everything when the widget unmounts', async () => {
     const user = userEvent.setup()
     const { unmount } = render(<SoundSignals />)
-    await user.click(screen.getByRole('button', { name: /^Two prolonged\b/ }))
+    await user.click(screen.getByRole('button', { name: /^Two prolonged In fog/ }))
     const oscs = [...made.oscs]
     const before = made.disconnected
     unmount()

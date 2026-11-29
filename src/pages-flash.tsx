@@ -7,6 +7,7 @@ import { Segmented } from './components/ui'
 import { getItemHistory, recordAnswer } from './lib/history'
 import { NotFound } from './pages'
 import { allCards, deckFor, defaultSize, drawCards, sectionDeck, sizeOptions, type Card } from './flash/decks'
+import { CardHorn } from './flash/CardHorn'
 import { FlashCard, faceText, type Direction, type Exit } from './flash/FlashCard'
 import { answerCard, currentCard, isDone, settledCount, startSession, summarize, type Session } from './flash/session'
 
@@ -255,6 +256,7 @@ function Study({ session: initial, dir, setDir, onFinish, onQuit, ref }: { sessi
           <FlashCard key={`${card.id}#${shown}`} card={card} dir={dir} flipped={flipped} onFlip={flip} onAnswer={answer} />
         </AnimatePresence>
       </div>
+      <CardHorn card={card} dir={dir} flipped={flipped} />
       <div className="fc-actions">
         <button className="fc-btn fc-btn-no" onClick={() => answer(false)}>
           <span aria-hidden className="fc-ico">
@@ -274,7 +276,7 @@ function Study({ session: initial, dir, setDir, onFinish, onQuit, ref }: { sessi
       </div>
       <p className="fine fc-hint">
         <span className="fc-hint-touch">Swipe the card right if you knew it, left if not yet. </span>
-        <span className="fc-hint-keys">Space flips. ← or 1 is not yet; → or 2 is knew it. </span>
+        <span className="fc-hint-keys">Space flips. ← or 1 is not yet; → or 2 is knew it. P plays a sound card. </span>
         {left} {left === 1 ? 'card' : 'cards'} to go.
       </p>
       <p>

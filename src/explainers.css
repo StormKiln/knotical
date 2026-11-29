@@ -212,6 +212,36 @@
   }
 }
 
+/* Step bubbles shared by AnchorSequence, Fire and Squall: restored after #262 moved the old crew-overboard styles
+   out of styles.css along with these (#265) */
+.cob-bubble {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px;
+  min-height: 150px;
+}
+.cob-n {
+  font-family: var(--ui);
+  font-size: 14px;
+  color: var(--ink-2);
+  margin-bottom: 4px;
+}
+.cob-cmd {
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.3rem;
+  color: var(--magenta);
+  line-height: 1.25;
+  margin-bottom: 6px;
+}
+.cob-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
 /* anchoring sequence */
 .anchorseq {
   display: grid;
@@ -322,3 +352,4 @@
     gap: 6px;
   }
 }
+

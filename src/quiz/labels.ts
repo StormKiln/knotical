@@ -183,6 +183,7 @@ const SYMBOL_NAMES: Record<ChartSym, string[]> = {
   wreck: ['wreck showing', 'visible wreck', 'wreck above water'],
   dangerwreck: ['dangerous wreck', 'sunken wreck', 'submerged wreck'],
   light: ['light', 'lighthouse', 'lit aid'],
+  islet: ['rock which does not cover', 'rock that does not cover', 'rock that never covers', 'islet', 'rock which never covers'],
 }
 
 /** Label a sheet of chart symbols (the handout's D5). */

@@ -1,7 +1,7 @@
 import type { Section } from './types'
 import { meta } from './meta'
 import { BEFORE_DOCK, CHART_MARKS, COMMANDS, COMMAND_WORDS, CREW_DUTIES, INCIDENT_FACTORS, LIGHT_CHARACTERS, SKIPPER_DUTIES } from './terms'
-import { Callout, Legend, Recall, Steps } from '../components/ui'
+import { Callout, Figure, Legend, Recall, Steps } from '../components/ui'
 import { Link } from 'react-router-dom'
 import { BuoyGallery, CardinalExplorer, LightCharExplorer, RangeExplorer, SymbolGallery } from '../components/widgets/Navigation'
 import { BriefingWalkthrough, ChartMeasure, DutySorter, JiffyReef } from '../components/widgets/Explainers'
@@ -12,6 +12,7 @@ import type { Question } from '../quiz/types'
 import { BUOYS, CARDINAL, LATERAL, SPECIAL } from './buoys'
 import type { BuoyKind, ChannelRoute, ChartSym } from '../visuals/spec'
 import { SYMBOL_INFO } from '../visuals/ChartSymbol'
+import { CompassRose } from '../visuals/ChartPieces'
 import { describe, family, parseCharacter } from '../visuals/lightRhythm'
 import { LIGHT } from '../visuals/Buoy'
 import { rangeView } from '../visuals/range'
@@ -478,7 +479,7 @@ export const seamanship: Section = {
 
 /* ============ 13. Charts ============ */
 
-const SYMS: ChartSym[] = ['sounding', 'decimetres', 'drying', 'outofpos', 'bottom', 'dangerline', 'rock', 'awash', 'covers', 'kelp', 'cable', 'flood', 'ebb', 'wreck', 'dangerwreck', 'light']
+const SYMS: ChartSym[] = ['sounding', 'decimetres', 'drying', 'outofpos', 'bottom', 'dangerline', 'rock', 'awash', 'covers', 'kelp', 'cable', 'flood', 'ebb', 'wreck', 'dangerwreck', 'islet', 'light']
 
 /** Names that are also true of each other's drawing (a 4₁ is a sounding; the dotted ring round a rock is a danger line): never each other's distractors. */
 const SYM_OVERLAP: [ChartSym, ChartSym][] = [
@@ -488,6 +489,9 @@ const SYM_OVERLAP: [ChartSym, ChartSym][] = [
   ['dangerline', 'awash'],
   ['dangerline', 'rock'],
   ['dangerline', 'dangerwreck'],
+  // both print a figure in brackets beside the drawing
+  ['islet', 'outofpos'],
+  ['islet', 'covers'],
 ]
 const overlaps = (a: ChartSym, b: ChartSym) => SYM_OVERLAP.some(([x, y]) => (x === a && y === b) || (x === b && y === a))
 
@@ -628,9 +632,13 @@ export const charts: Section = {
       body: (
         <>
           <p>A nautical chart is a map of the water: depths, hazards, aids to navigation and the shoreline. In Canada they’re published by the Canadian Hydrographic Service. Charts answer three questions: how deep is it, what’s on the bottom, and what on earth is that?</p>
+          <p>
+            Your course’s definition, worth knowing word for word: a chart shows the <strong>depth</strong> of the water, the aids to <strong>navigation</strong>, underwater <strong>hazards</strong>, the type of bottom, and any other information you need to navigate safely.
+          </p>
           <Legend
             items={[
               ['Title block', 'Chart name and number, scale, projection, and the units used for depths, heights and clearances (feet, fathoms or metres). Metric charts also say “Metric” in magenta on the border.'],
+              ['Scale', 'A ratio such as 1:40 000: one unit on the chart is 40 000 of the same unit on the water (1 cm is 400 m; 1 ft is 40 000 ft). The bigger the second number, the smaller the scale: more area, less detail. A large-scale chart (1:20 000) shows a small area in detail; a small-scale one (1:500 000) shows a long coast with little detail. Use the largest-scale chart you have for close work near hazards and harbours.'],
               ['Chart datum', 'The reference level for depths: a low water level that the water seldom falls below. Depths are measured down from it. In tidal waters Canadian charts use Lower Low Water, Large Tide (LLWLT); older charts may call it Lowest Normal Tide (LNT). On the Ottawa River and the Great Lakes it’s a low-water level the water stays above most of the time. The handout’s diagram labels datum “LAT” (Lowest Astronomical Tide), an international datum Canada doesn’t use for its charts. For the exam, give the answer key’s wording: a level the water seldom falls below, LLWLT on Canadian coastal charts.'],
               ['Colours', 'Buff/yellow is land. Blue is shallow water. White is deeper water. Green is the drying area between high and low water that covers and uncovers.'],
               ['Aids to navigation', 'Buoys, beacons, lights and other marks that help you find your way. Beacons (including daybeacons) are fixed to the bottom or shore; buoys float and are moored in place.'],
@@ -639,6 +647,9 @@ export const charts: Section = {
           <p>
             <strong>Feet, fathoms or metres?</strong> The title block tells you. On an older imperial chart, a sounding that seems to show a fraction is really <strong>fathoms and feet</strong>: 3₄ means 3 fathoms 4 feet, which is 22 ft (1 fathom = 6 ft). As the handout puts it, a chart never shows fractions of a foot. On a metric chart the small figure is decimetres: 4₁ is 4.1 m.
           </p>
+          <Callout tone="note" title="Your course slide on scale">
+            <p>The deck’s title-block slide calls 1:40 000 a “fairly small scale”. By the usual classification it’s a fairly <em>large</em> scale: harbour and approach charts run about 1:5 000 to 1:50 000, coastal charts around 1:150 000, and general charts smaller still. Large and small are comparisons, so learn the rule: the bigger the number after the colon, the smaller the scale and the less detail.</p>
+          </Callout>
           <Callout tone="local" title="On the Ottawa River">
             <p>Fresh water has no tide, but levels change through the year. Inland charts refer depths to a low-water chart datum, so you’ll usually have more water than charted, especially during spring high water. Low-water years can still catch you out.</p>
           </Callout>
@@ -687,6 +698,12 @@ export const charts: Section = {
           </p>
           <ChartMeasure />
           <p>
+            <strong>The compass rose.</strong> Charts print one or more compass roses in magenta. The <strong>outer ring</strong> is in degrees <strong>true</strong>, with 000 pointing to true north. The <strong>inner ring</strong> is in degrees <strong>magnetic</strong>, turned by the local <strong>variation</strong>, which is printed in the middle with the year and its yearly change. To lay off a course, line parallel rules up on the rose through its centre and the bearing you want, then walk them across the chart to your position and draw the line. Reading a line works the same way in reverse.
+          </p>
+          <Figure caption="An example rose with 13° west variation: magnetic north (the inner ring’s 0) sits 13° west of true north. Variation changes from place to place and slowly year to year, so use the rose nearest your position.">
+            <CompassRose variation={-13} />
+          </Figure>
+          <p>
             <strong>On an electronic chart</strong> (a chartplotter or an app) your GNSS position is drawn for you as a boat symbol, and you can read the latitude and longitude off the screen. Treat it as one source, not the truth: cross-check it against the buoys and landmarks you can see and the depth on the sounder, zoom in before trusting it near hazards (detail can disappear when zoomed out), and keep a paper chart in case the power or the signal fails.
           </p>
           <Callout tone="exam" title="Sample exam">
@@ -722,6 +739,16 @@ export const charts: Section = {
       ]),
       ...inLesson('chart', [
         mc('What does chart datum mean?', 'The reference level for soundings, one the water seldom falls below', ['Mean sea level, the average height of the water surface over a year', 'The highest water level ever recorded at the nearest reference port', 'The water level on the day the hydrographers surveyed the area'], 'The handout’s answer: chart datum is the plane of reference for soundings, set at a level the water will seldom fall below. Depths are measured down from it and tide heights up from it.'),
+        list('Your course quiz: fill in the blanks. A navigation chart shows the _____ of the water, aids to _____, and underwater _____, as well as the type of bottom and other information for safe navigation.', [
+          ['depth', 'depths', 'soundings', 'water depth', 'depth of water', 'the depth'],
+          ['navigation', 'navigate', 'navigating'],
+          ['hazards', 'hazard', 'dangers', 'danger', 'obstructions', 'rocks', 'obstacles', 'underwater hazards'],
+        ], 'The deck’s definition: a chart shows the depth of water, aids to navigation, underwater hazards, the type of bottom and other information for safe navigation.', { noun: 'blank', key: 'deck7a:q2-chart-shows' }),
+        multiFrom('What does a nautical chart show? (Select all that apply.)', ['The depth of the water', 'Aids to navigation', 'Underwater hazards', 'The type of bottom'], ['Today’s tide heights and times', 'The marine weather forecast', 'Where other boats are right now', 'The water temperature'], 'A chart shows depths, aids to navigation, underwater hazards, the type of bottom and other information for safe navigation. Tide times are in the tide tables, and the forecast comes from Environment Canada.'),
+        mc('A chart’s title block gives its scale as 1:40 000. What does that mean?', 'One unit on the chart is 40 000 of the same unit on the water', ['1 cm on the chart is 40 000 m on the water', '1 inch on the chart is 40 000 nautical miles', 'The chart covers 40 000 square kilometres'], 'A scale ratio has no units of its own: 1 cm is 40 000 cm (400 m), 1 ft is 40 000 ft. Your course slide gives it in feet.'),
+        mc('Which of these charts is the largest scale, showing the most detail?', '1:20 000', ['1:80 000', '1:350 000', '1:1 000 000'], 'The smaller the number after the colon, the larger the scale: a small area drawn in detail. Use the largest-scale chart you have for harbours and close work.'),
+        num('On a 1:40 000 chart, 1 cm on the chart is how many metres on the water?', 400, 'm', '1 cm × 40 000 = 40 000 cm = 400 m.', 0),
+        tf('A small-scale chart covers a large area but shows less detail.', true, 'Small scale (a big number after the colon, like 1:500 000): lots of area, little detail. Large scale: small area, lots of detail.'),
         mc('What does the green tint on a chart show?', 'Drying areas that cover and uncover with the tide', ['Deep water, safe for any boat to cross at any tide', 'Parks, reserves and protected land along the shore', 'Designated anchorages and private mooring fields'], 'Green is the foreshore between the high and low water lines, which covers and uncovers. Buff is land, blue is shallow water, white is deeper water.'),
       ]),
       ...inLesson('position', [
@@ -737,7 +764,19 @@ export const charts: Section = {
         multiFrom('What can you find in a chart’s title block? (Select all that apply.)', ['Scale', 'Projection', 'Units for depths, heights and clearances'], ['Today’s tide times', 'Buoy light rhythms', 'Magnetic variation for next year', 'The VHF working channel'], 'The handout’s three: scale, projection, and the units of measurement for depths, elevations and clearances.'),
       ]),
       ...inLesson('symbols', [
-        mc('A sounding is shown as 4₁ on a metric chart. How deep is it?', '4.1 m below chart datum', ['41 m', '4 fathoms 1 foot', '4.1 m above chart datum'], 'On metric charts the small subscript figure is decimetres: 4₁ is 4.1 m below chart datum.'),
+        mc('A sounding is shown as 4₁ on a metric chart. How deep is it?', '4.1 m below chart datum', ['41 m', '4 fathoms 1 foot', '4.1 m above chart datum'], 'On metric charts the small subscript figure is decimetres: 4₁ is 4.1 m below chart datum.', { type: 'symbol', sym: 'decimetres' }),
+        {
+          kind: 'match',
+          prompt: 'Your course quiz: identify these chart symbols. Match each to what it shows.',
+          pairs: [
+            ['4₁ on a metric chart', 'A depth of 4.1 m at chart datum'],
+            ['A cross with a dot in each corner, inside a dotted ring', 'Rock awash at chart datum'],
+            ['A wavy magenta line', 'Submarine cable'],
+          ],
+          explain: 'The three symbols on the deck’s quiz slide: a metric sounding (the small figure is decimetres), a rock awash (without the corner dots it’s a dangerous underwater rock) and a submarine cable (never anchor on it).',
+          key: 'deck7a:q1-symbols',
+        },
+        mc('What does this chart symbol show?', 'Rock which does not cover', ['Rock that covers and uncovers', 'Rock awash at chart datum', 'Drying height'], 'A small patch of land with a height in brackets is an islet: a rock that never covers. The figure is its height above high water (1.7 m). A rock that covers and uncovers is a star-shaped cross with an underlined drying height.', { type: 'symbol', sym: 'islet' }),
         mc('A number on a chart is underlined. What does that mean?', 'It’s a height above chart datum (a drying height)', ['It’s a depth shallower than most boats’ draft', 'It’s out of position, printed beside its spot', 'It’s in feet, even though the chart is metric'], 'Think of the underline as the waterline: the figure is how far something stands above chart datum, like a rock that covers and uncovers.'),
         mc('What do the letters “Cy” mean in the water area of a chart?', 'Clay bottom', ['Cyan-coloured buoy', 'Current, yearly', 'Cable'], 'Cy is clay. Canadian charts may also print it as Cl or cl.'),
         mc('How do you tell a flood current arrow from an ebb arrow?', 'The flood arrow has feathers', ['The ebb arrow is red', 'The flood arrow is dotted', 'They look the same'], 'Feathers mean flood; a plain arrow is the ebb. The figure beside it is the rate in knots.'),
@@ -758,6 +797,9 @@ export const charts: Section = {
         mc('You are measuring a long distance on a chart that covers several degrees of latitude. Where on the latitude scale do you read the dividers?', 'Level with the middle of the line you are measuring', ['At the bottom of the chart, where the scale starts', 'At the top of the chart, where the degree is printed', 'Anywhere: every minute on the scale is the same size'], 'On a Mercator chart the minutes of latitude grow towards the poles, so read the scale beside (level with) the stretch you are measuring.'),
       ]),
       ...inLesson('position', [
+        mc('On a chart’s compass rose, what does the outer ring show?', 'Directions in degrees true', ['Directions in degrees magnetic', 'The deviation of your own compass', 'The usual wind directions for the area'], 'Outer ring true, inner ring magnetic. The two differ by the local variation, printed in the middle of the rose.', { type: 'compassrose', variation: -13 }),
+        mc('The inner ring of a compass rose is turned a few degrees from the outer ring. What is that difference?', 'The magnetic variation for that area', ['Your compass’s deviation on that heading', 'The set of the tidal current', 'An error in the chart’s projection'], 'The inner ring is magnetic, the outer true; the difference is the variation, printed in the rose with its year and yearly change. Deviation is your own boat’s compass error and isn’t on the chart.'),
+        mc('How do you carry a direction from the compass rose to your course line?', 'Walk parallel rules from the rose across the chart', ['Measure it on the latitude scale with dividers', 'Read it off the longitude scale at the top', 'Sight it with the hand-bearing compass'], 'Line the parallel rules up through the rose’s centre on the bearing, then walk them across to your position. Dividers and the latitude scale are for distance.'),
         mc('You have a GNSS latitude and longitude. How do you plot it on a paper chart?', 'Latitude on the side scale, longitude on the top or bottom; mark where they cross', ['Latitude on the top or bottom scale, longitude on the side; mark where they cross', 'Convert both to a bearing and distance from the nearest compass rose', 'Find the nearest sounding with the same figures and mark it there'], 'Latitude is read on the side (vertical) scales, longitude on the top and bottom. Where the two lines meet is your position.'),
       ]),
       ...inLesson('chart', [

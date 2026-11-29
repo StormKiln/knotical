@@ -177,7 +177,20 @@ const SOURCES: Record<string, () => Card[]> = {
     ).concat(RANGE_CARDS)
   },
   tides: () => [...pairs('tides', T.TIDE_TERMS, { lesson: 'tides' }), ...pairs('tides', T.CURRENT_TERMS, { lesson: 'currents' })],
-  anchoring: () => pairs('anchoring', T.ANCHORS, { lesson: 'where', termLabel: 'Anchor' }),
+  anchoring: () =>
+    T.ANCHOR_TYPES.map(
+      (a): Card => ({
+        id: cardId('anchoring', a.name),
+        sec: 'anchoring',
+        lesson: 'types',
+        term: a.name,
+        meaning: a.desc,
+        more: `Use: ${a.use}`,
+        picture: { type: 'visual', spec: { type: 'anchor', id: a.id } },
+        ask: 'Which anchor is this?',
+        termLabel: 'Anchor',
+      }),
+    ),
   knots: () => [
     ...KNOTS.map((k): Card => ({ id: cardId('knots', k.name), sec: 'knots', lesson: 'knots', term: k.name, meaning: k.use, termLabel: 'Knot', meaningLabel: 'Use' })),
     ...DOCK_LINES.map(

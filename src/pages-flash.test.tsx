@@ -29,36 +29,39 @@ const at = (path: string) =>
     </MemoryRouter>,
   )
 
+/** A deck small enough to be drawn whole in one session (the default size is 20). */
+const N = sectionDeck('radio').length
+
 describe('flashcards page', () => {
   it('lists every deck with its size', () => {
     at('/cards')
     expect(screen.getByRole('link', { name: /All sections/ })).toBeTruthy()
-    expect(screen.getByRole('link', { name: /Seamanship.*12 cards/ })).toBeTruthy()
+    expect(screen.getByRole('link', { name: new RegExp(`VHF radio.*${N} cards`) })).toBeTruthy()
   })
   it('flips with Space, answers with the arrow keys, feeds the history and ends in a summary with a not-yet drill', async () => {
     const user = userEvent.setup()
-    at('/cards/seamanship')
-    expect(screen.getByText(/cards in this deck/).textContent).toContain('12')
-    await user.click(screen.getByRole('button', { name: /^Start 12 cards/ }))
+    at('/cards/radio')
+    expect(screen.getByText(/cards in this deck/).textContent).toContain(String(N))
+    await user.click(screen.getByRole('button', { name: new RegExp(`^Start ${N} cards`) }))
     const card = () => document.querySelector('.fc-card')!
     expect(card().getAttribute('aria-pressed')).toBe('false')
     await user.keyboard(' ')
     expect(card().getAttribute('aria-pressed')).toBe('true')
     await user.keyboard('{ArrowLeft}') // not yet: the card comes back
     await sleep()
-    expect(screen.getByText(/0 of 12 done/)).toBeTruthy()
+    expect(screen.getByText(new RegExp(`0 of ${N} done`))).toBeTruthy()
     for (let i = 0; i < 40 && !screen.queryByText(/Drill the/); i++) {
       await user.keyboard('{ArrowLeft}') // never knows any
       await sleep()
     }
-    expect(screen.getByRole('button', { name: /Drill the 12 not-yet cards/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: new RegExp(`Drill the ${N} not-yet cards`) })).toBeTruthy()
     const history = Object.entries(getProgress().history)
-    expect(history.length).toBe(12)
-    expect(history.every(([id, e]) => e.kind === 'card' && !e.lastOk && id.startsWith('seamanship:card:'))).toBe(true)
-    await user.click(screen.getByRole('button', { name: /Drill the 12/ }))
+    expect(history.length).toBe(N)
+    expect(history.every(([id, e]) => e.kind === 'card' && !e.lastOk && id.startsWith('radio:card:'))).toBe(true)
+    await user.click(screen.getByRole('button', { name: new RegExp(`Drill the ${N}`) }))
     await sleep()
     await user.keyboard('2')
-    expect(screen.getByText(/1 of 12 done/)).toBeTruthy()
+    expect(screen.getByText(new RegExp(`1 of ${N} done`))).toBeTruthy()
   })
   it('the 1 and 2 keys mark a card, and the buttons do too', async () => {
     const user = userEvent.setup()

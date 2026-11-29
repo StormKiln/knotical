@@ -21,6 +21,7 @@ import { TurnView, WindFromView } from './WindFigures'
 import { SpeedZoneQuizView } from './SpeedZone'
 import { CloudPicture } from './CloudAtlas'
 import { SquallScene } from './SquallScene'
+import { LightCharBar } from './LightCharBar'
 import { SQUALL_STAGES, squallMoment } from './squall'
 import { RangeView } from './RangeView'
 
@@ -49,6 +50,8 @@ export function Visual({ spec }: { spec: VisualSpec }) {
       return <FleetView scenario={spec.scenario} focus={spec.focus} />
     case 'symbol':
       return <ChartSymbol sym={spec.sym} size={130} />
+    case 'lightchar':
+      return <LightCharBar char={spec.char} neutral className="light-rhythm-quiz" />
     case 'flag':
       return <Flag flag={spec.flag} size={170} />
     case 'docklines':

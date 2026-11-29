@@ -3,7 +3,7 @@ import { meta } from './meta'
 import { BEFORE_DOCK, CHART_MARKS, COMMANDS, COMMAND_WORDS, CREW_DUTIES, INCIDENT_FACTORS, LIGHT_CHARACTERS, SKIPPER_DUTIES } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { Link } from 'react-router-dom'
-import { BuoyGallery, CardinalExplorer, RangeExplorer, SymbolGallery } from '../components/widgets/Navigation'
+import { BuoyGallery, CardinalExplorer, LightCharExplorer, RangeExplorer, SymbolGallery } from '../components/widgets/Navigation'
 import { BriefingWalkthrough, ChartMeasure, DutySorter, JiffyReef } from '../components/widgets/Explainers'
 import { fill, inLesson, list, mc, multi, multiFrom, num, tf } from '../quiz/helpers'
 import { between, coin, pick, sample, shuffle } from '../lib/random'
@@ -12,15 +12,17 @@ import type { Question } from '../quiz/types'
 import { BUOYS, CARDINAL, LATERAL, SPECIAL } from './buoys'
 import type { BuoyKind, ChannelRoute, ChartSym } from '../visuals/spec'
 import { SYMBOL_INFO } from '../visuals/ChartSymbol'
+import { describe, family, parseCharacter } from '../visuals/lightRhythm'
 import { LIGHT } from '../visuals/Buoy'
 import { rangeView } from '../visuals/range'
 import { REEF_DEFINITION, REEF_TIGHTNESS } from './sails'
-import { EMERGENCIES, HEEL_COSTS, HEEL_COSTS_PROSE, LEE_SHORE, REEF_SIGNS, REEF_STEPS, WEATHER_HELM, firstActionDistractors, followUp, lower } from './seamanship'
+import { CANT_FREE_EXTRA, CANT_FREE_STEPS, EMERGENCIES, HEEL_COSTS, HEEL_COSTS_PROSE, LEE_SHORE, REEF_SIGNS, REEF_STEPS, STEERING_LAST, STEERING_METHODS, WEATHER_HELM, firstActionDistractors, followUp, lower } from './seamanship'
 import { COMPASS_WORD, SIDE_LETTER, compass, downwind, norm, sideFor } from '../visuals/leeShore'
 import { heelState, type SailPlanId } from '../visuals/heel'
 import { HeelHelm } from '../components/widgets/HeelHelm'
 import { LeeShore } from '../components/widgets/LeeShore'
 import { EmergencyDrill } from '../components/widgets/EmergencyDrill'
+import { SailSteer } from '../components/widgets/SailSteer'
 
 /* ============ 11. Skipper & crew ============ */
 
@@ -355,27 +357,54 @@ export const seamanship: Section = {
       title: 'First action in an emergency',
       body: (
         <>
-          <p>Each emergency has a first move you should be able to name instantly, then the follow-up. Drill them until they’re automatic: a miss comes back round until you’ve got all ten.</p>
+          <p>Each emergency has a first move you should be able to name instantly, then the follow-up. Drill them until they’re automatic: a miss comes back round until you’ve got all {EMERGENCIES.length}. Ten come from the handout’s answer key; the broken halyard and the broken backstay are from your Section VII slides.</p>
           <EmergencyDrill />
           <details className="emerg-all">
-            <summary>All ten at a glance</summary>
+            <summary>All {EMERGENCIES.length} at a glance</summary>
             <div className="emerg-grid">
               {EMERGENCIES.map(e => (
                 <div key={e.id} className="emerg-card">
                   <p className="emerg-what">{e.what}</p>
                   <p className="emerg-first">{e.first}</p>
                   <p>{followUp(e)}</p>
+                  {e.more && (
+                    <>
+                      <p className="emerg-more-h">More</p>
+                      <ul className="emerg-more">
+                        {e.more.map(m => (
+                          <li key={m}>{m}</li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
                 </div>
               ))}
             </div>
           </details>
           <Legend
             items={[
-              ['Kedging', 'Pulling the boat off with an anchor: row or carry the anchor out to deep water, set it, and winch the boat towards it.'],
-              ['Broken halyard', 'Get the sail down and secured, then use a spare halyard (like the spinnaker halyard). Don’t send anyone up the mast underway.'],
-              ['Standing rigging fails', 'Turn so the broken wire is on the leeward (unloaded) side, then reduce sail and rig a halyard as a temporary support.'],
+              ['Kedging', 'Pulling the boat off with an anchor: row or carry the anchor out to deep water, set it, lead the rode through a fairlead to your biggest winch, and grind the boat towards it.'],
+              ['Broken halyard', 'First ease the sheet, so the sail spills its wind and comes down under control. Then lower it completely, take the broken halyard off its head, and hoist on a spare (like the spinnaker halyard) or carry on under the engine or the other sail. Don’t send anyone up the mast underway.'],
+              ['Standing rigging fails', 'Turn to take the load off the broken wire: tack for a windward shroud, turn downwind for the forestay, harden the mainsheet and turn into the wind for the backstay. Then reduce sail, rig a halyard as a temporary support, and get to where it can be repaired.'],
             ]}
           />
+          <h3>Aground and can’t get off</h3>
+          <p>On a soft bottom, try the ways off first: motor or sail off (watch the engine temperature: stirred-up mud can block the cooling water intake), a quick gybe or tack, kedging, heeling and lightening ship, alone or together. If none works, you wait for the water to come back. Your Section VII slides’ steps:</p>
+          <Steps items={CANT_FREE_STEPS.map(x => x.text)} />
+          <p>A tow from another pleasure boat is the very last resort: few have the skills or gear, boats get damaged and a snapping line can injure the crew. If nothing works and no rising water is coming, call a commercial towing company.</p>
+          <Callout tone="local" title="On the Ottawa River">
+            <p>The slides’ “wait for the tide” assumes salt water. The Ottawa has no tide: the level changes slowly with river flow and the dams, so waiting rarely floats you off. Here the realistic next step is a commercial tow or other assistance. Learn the slide’s steps for the exam all the same.</p>
+          </Callout>
+          <h3>Steering with no steering</h3>
+          <p>When the steering fails, the first action is to devise another way to control the boat. Your Section VII slides give these:</p>
+          <Legend items={STEERING_METHODS.map(m => [m.name, m.text])} />
+          <p>{STEERING_LAST}</p>
+          <SailSteer />
+          <Callout tone="exam" title="Annoyance or emergency?">
+            <p>
+              Your slides class most of these as annoyances rather than real emergencies. Running aground, holing the boat and a major leak are the true emergencies, unless the trouble happens close to a <Link to={{ pathname: '/s/seamanship', search: '?lesson=lee' }}>lee shore</Link>: then radio for assistance. Good maintenance, careful navigation and proper anchoring prevent most of them; look for lines in the water before you start the engine.
+            </p>
+          </Callout>
         </>
       ),
     },
@@ -422,8 +451,24 @@ export const seamanship: Section = {
         tf('If a shroud breaks, you should tack so the broken side becomes the leeward side.', true, 'Tacking puts the broken shroud on the leeward (unloaded) side. Then rig a halyard as a temporary shroud and reduce sail.'),
         tf('If the forestay breaks, head up into the wind.', false, 'Turn downwind, so the load goes onto the backstay. Then use the jib halyard as a temporary forestay.'),
         mc('The handout’s sample exam asks about soft wooden plugs. What are they for, and where are they kept?', 'To plug a hole in the hull; kept tied to each through-hull', ['To plug the fuel tank vent; kept in the engine toolbox', 'To jam a riding turn on a winch; kept in the cockpit', 'To seal the anchor locker drain; kept in the bow locker'], 'Soft wooden plugs are hammered into a failed through-hull or hole to stop water coming in, so they’re kept right at the through-hulls where you’ll need them.'),
-        mc('A halyard breaks while you’re sailing. What do you do?', 'Get the sail down and secured, then use a spare halyard', ['Send a crew member up the mast at once to re-reeve it', 'Keep sailing and let the sail flog until you reach the dock', 'Tie the broken ends with a sheet bend and hoist again'], 'Control the sail first. Rig a spare halyard (such as the spinnaker halyard) rather than sending anyone up the mast underway.'),
+        mc('A halyard breaks while you’re sailing. What do you do first?', 'Ease the sheet', ['Send a crew member up the mast at once to re-reeve it', 'Harden the sheet to hold the sail up', 'Tie the broken ends with a sheet bend and hoist again'], 'Section VII Part D slide 21: first ease the sheet, so the sail spills its wind and comes down under control. Then lower it completely, take the broken halyard off its head and use a spare halyard, or carry on under the engine or the other sail. Don’t send anyone up the mast underway.'),
         mc('The steering fails. Which of these is a way to keep control?', 'Fit the emergency tiller, or balance the sails to steer', ['Shut down the engine and wait for the wind to drop', 'Raise more sail so the boat holds a straight course', 'Steer by moving the crew’s weight fore and aft'], 'The handout’s first action is to devise other control methods: an emergency tiller, sail balance, or heaving to, and anchor if you’re drifting into danger.'),
+        list('What steps should you take if you run aground and can’t free the boat?', [...CANT_FREE_STEPS.map(x => x.accept), ...CANT_FREE_EXTRA], `Section VII Part D slide 18: ${CANT_FREE_STEPS.map(x => lower(x.text).replace(/\.$/, '')).join('; ')}. Slide 17: a tow from another pleasure boat is the last resort; with no rising water coming, call a commercial tow. On the Ottawa River, with no tide, that tow is the realistic next step.`, { noun: 'step', key: 'deck7D:q3-cant-free', pick: 4 }),
+        list('Name two ways you can steer a boat if the steering fails.', STEERING_METHODS.map(m => m.accept), `Section VII Part D slides 11–12: ${STEERING_METHODS.map(m => lower(m.name)).join(', ')} (downwind only). ${STEERING_LAST}`, { noun: 'way', key: 'deck7D:q4-steering', pick: 2 }),
+        mc('The backstay breaks. What is your first action?', 'Harden the mainsheet and turn into the wind', ['Turn downwind', 'Tack', 'Ease the mainsheet and bear away'], 'Section VII Part D slide 20: sheet the main in as hard as you can and turn into the wind at the same time. The hard-sheeted main pulls the masthead aft, and heading up takes the push off the front of the mast. (Turning downwind is for a broken forestay; tacking for a windward shroud.)', { type: 'emergency', id: 'backstay' }),
+        { kind: 'match', prompt: 'Match each broken wire to the first action.', pairs: [['A windward shroud', 'Tack'], ['The forestay', 'Turn downwind'], ['The backstay', 'Harden the mainsheet and turn into the wind']], explain: 'Section VII Part D slide 20: position the boat to take the strain off the mast. Tacking puts a broken windward shroud to leeward; turning downwind loads the backstay instead of the forestay; a hard main and heading up stand in for a broken backstay. Then reduce sail and repair, or get to where it can be fixed.' },
+        mc('Your steering has failed. To make the boat bear away using only the sails, what do you do?', 'Harden the jib and ease the main', ['Ease the jib and harden the main', 'Harden both sails', 'Ease both sails'], 'Section VII Part D slide 11: harden the foresail and ease the main to create lee helm and bear away; do the opposite (ease the jib, harden the main) for weather helm to head up; balance them to go straight.'),
+        mc('Steering with the sails, you want to head up into the wind. Which helm do you create?', 'Weather helm: ease the jib and harden the main', ['Lee helm: harden the jib and ease the main', 'Weather helm: harden the jib and ease the main', 'Lee helm: ease both sails'], 'Section VII Part D slide 11: weather helm turns the boat towards the wind, so ease the foresail and harden the main. Lee helm (jib hard, main eased) turns it away.'),
+        tf('Trailing a weighted line from both stern quarters is a way to steer that works on any point of sail.', false, 'False. Section VII Part D slide 12: it only works sailing downwind. Shorten the line on the side you want to turn towards.'),
+        mc('You’ve run aground on mud and are motoring off. Why keep an eye on the engine temperature?', 'Stirred-up mud or sand can block the cooling water intake', ['A hot engine means the propeller is touching bottom', 'Reversing always overheats a diesel', 'It tells you how deep the water is under the keel'], 'Section VII Part D slide 14: overheating while motoring off can mean the stirred-up bottom is blocking the cooling water intake. Stop before you cook the engine.'),
+        mc('Another pleasure boat offers to tow you off the shoal. What do your slides say about that?', 'It should be a very last resort', ['Always accept: it’s the fastest way off', 'Accept, but only on a short towline', 'Accept only if they are bigger than you'], 'Section VII Part D slide 17: few pleasure boaters have the skills or gear to tow safely; boats get damaged and snapping lines injure crew. If nothing else works and no rising water is coming, call a commercial towing company.'),
+        mc('You’re aground and must wait for the water to come back. Which way should you heel the boat?', 'With the mast towards the shore', ['With the mast towards open water', 'Upright, held with lines both sides', 'Whichever way the wind blows it'], 'Section VII Part D slide 18: heel her with the mast towards shore, so that waves rolling in as the water returns can’t break into the cockpit. Set the anchor out to seaward too.'),
+        tf('If a leak is near the waterline, heeling the boat the other way can lift it out of the water.', true, 'Section VII Part D slide 10: heel to the opposite side to raise the leak above the water. For a bigger hole, brace cushions or blankets over it; forward of the beam, drape a sail round the bow.'),
+        mc('A leak is forward of the beam and you can’t reach it. What can you do with a sail?', 'Drape it round the bow so water pressure holds it against the hull', ['Hoist it to sail faster to port', 'Stuff it into the bilge pump intake', 'Tie it round the mast to stop the leak'], 'Section VII Part D slide 10: as the boat moves forward, the water pressure holds the sail tightly against the hull over the hole.'),
+        tf('You should abandon a leaking boat as soon as you think it might sink.', false, 'False. Section VII Part D slide 10: send a distress call and fire flares, but stay with the boat until the last possible moment, or beach it. Unsure how serious it is? Radio the Coast Guard for advice.'),
+        mc('The fire is out. What do your slides say to do next?', 'Assess the damage, radio for help if needed, and make for the nearest port', ['Restart the stove to check it works', 'Carry on with the planned passage', 'Open all the hatches and leave the extinguisher below'], 'Section VII Part D slide 23: assess the damage, radio for assistance if required and make for the nearest port. (While it’s burning: shut off the fuel, fight it at its base and call Mayday if it isn’t out quickly.)'),
+        mc('You’ve stopped the engine with a line wrapped round the propeller. Which is one of your slides’ options?', 'Sail to your destination and radio for a tow in', ['Restart the engine in reverse at full power to unwind it', 'Send a swimmer down in cold, rough water at once', 'Keep motoring slowly until it frees itself'], 'Section VII Part D slide 19: sail to your destination and radio for a tow in; or sail to a calm, warm anchorage and turn the shaft by hand to unwind it; or put a crew member over the side on a harness and line to cut it away. Never send anyone into cold or rough water (cold-water shock, Section III).'),
+        tf('Your slides say most of these mishaps only become real emergencies close to a lee shore, when you should radio for help.', true, 'Section VII Part D slide 22: apart from running aground, holing the boat or a major leak, they are annoyances, unless you are close to a lee shore: then radio for assistance.'),
         tf('If your boat capsizes, you should stay with the boat.', true, 'After confirming everyone is present and safe, stay with the boat: it floats, and it’s much easier for rescuers to see than a head in the water.'),
         mc('The boat is taking on water. What is the first thing to do?', 'Bail or pump to find out how bad it is and where it’s from', ['Call Mayday at once, before checking where it’s coming from', 'Get everyone into the life raft and abandon the boat', 'Motor at full speed for the nearest harbour and haul out'], 'The handout’s first action: bail or pump to determine the extent and source of the leak, then plug it.'),
       ]),
@@ -452,33 +497,98 @@ const symQ = (): Question => {
 }
 
 /** Light characteristics, as printed beside the magenta flare: rhythm, colour, period. */
-type Rhythm = 'F' | 'Fl' | 'Q' | 'Fl(2)' | 'Fl(3)'
+type Rhythm = 'F' | 'Fl' | 'Q' | 'Fl(2)' | 'Fl(3)' | 'Fl(2+1)' | 'LFl' | 'Q(3)' | 'IQ' | 'Oc' | 'Oc(2)' | 'Iso'
+const RHYTHMS: Rhythm[] = ['F', 'Fl', 'Q', 'Fl(2)', 'Fl(3)', 'Fl(2+1)', 'LFl', 'Q(3)', 'IQ', 'Oc', 'Oc(2)', 'Iso']
 const COLOUR_WORD: Record<string, string> = { R: 'red', G: 'green', W: 'white', Y: 'yellow' }
-const lightAbbr = (r: Rhythm, c: string, p: number) => (r === 'F' || r === 'Q' ? `${r} ${c}` : `${r} ${c} ${p}s`)
+/** Rhythms printed without a period: their pattern alone says how often they flash. */
+const NO_PERIOD: Rhythm[] = ['F', 'Q', 'IQ']
+/** Periods each rhythm is drawn with (a 4-second long flash would be nearly isophase). */
+const PERIODS: Partial<Record<Rhythm, number[]>> = { LFl: [8, 10, 12], 'Fl(2+1)': [6, 10], 'Q(3)': [10, 15], 'Oc(2)': [6, 8, 10] }
+const periodsOf = (r: Rhythm) => PERIODS[r] ?? [4, 6, 10]
+const lightAbbr = (r: Rhythm, c: string, p: number) => (NO_PERIOD.includes(r) ? `${r} ${c}` : `${r} ${c} ${p}s`)
 const lightDesc = (r: Rhythm, c: string, p: number) => {
   const col = COLOUR_WORD[c]
-  if (r === 'F') return `A steady ${col} light that doesn’t flash`
-  if (r === 'Q') return `A ${col} light flashing quickly, about once a second`
-  if (r === 'Fl') return `One ${col} flash every ${p} seconds`
-  return `A group of ${r === 'Fl(2)' ? 2 : 3} ${col} flashes every ${p} seconds`
+  switch (r) {
+    case 'F':
+      return `A steady ${col} light that doesn’t flash`
+    case 'Q':
+      return `A ${col} light flashing quickly, about once a second`
+    case 'IQ':
+      return `Quick ${col} flashes broken by a regular long dark spell`
+    case 'Fl':
+      return `One ${col} flash every ${p} seconds`
+    case 'LFl':
+      return `One long ${col} flash (2 seconds or more) every ${p} seconds`
+    case 'Fl(2+1)':
+      return `Two ${col} flashes, a pause, then one more, every ${p} seconds`
+    case 'Q(3)':
+      return `A group of 3 quick ${col} flashes every ${p} seconds`
+    case 'Oc':
+      return `A ${col} light that is on longer than off, with one short eclipse every ${p} seconds`
+    case 'Oc(2)':
+      return `A ${col} light that is on longer than off, with two short eclipses every ${p} seconds`
+    case 'Iso':
+      return `A ${col} light on and off for equal times, a full cycle every ${p} seconds`
+    default:
+      return `A group of ${r === 'Fl(2)' ? 2 : 3} ${col} flashes every ${p} seconds`
+  }
+}
+const RHYTHM_WORD: Record<Rhythm, string> = {
+  F: 'F is fixed (steady)',
+  Q: 'Q is quick flashing (50 to 79 a minute, usually 60)',
+  IQ: 'IQ is interrupted quick: quick flashes with a regular long dark spell',
+  Fl: 'Fl is flashing (less light than dark)',
+  LFl: 'LFl is long flashing, a flash of 2 seconds or more',
+  'Fl(2)': 'Fl(2) is group flashing, 2 flashes then a pause (also written GpFl(2))',
+  'Fl(3)': 'Fl(3) is group flashing, 3 flashes then a pause (also written GpFl(3))',
+  'Fl(2+1)': 'Fl(2+1) is composite group flashing: 2 flashes, then 1',
+  'Q(3)': 'Q(3) is group quick: 3 quick flashes then a pause',
+  Oc: 'Oc is occulting: more light than dark, broken by an eclipse (also written Occ)',
+  'Oc(2)': 'Oc(2) is group occulting: two eclipses close together (also written GpOcc(2))',
+  Iso: 'Iso is isophase: light and dark equal (also written E Int)',
 }
 
 const lightCharQ = (): Question => {
-  const rhythms: Rhythm[] = ['F', 'Fl', 'Q', 'Fl(2)', 'Fl(3)']
-  const r = pick(rhythms)
+  const r = pick(RHYTHMS)
   const c = pick(['R', 'G', 'W', 'Y'])
-  const p = pick([4, 6, 10])
+  const p = pick(periodsOf(r))
   const right = lightDesc(r, c, p)
   // distractors change one thing at a time: the rhythm, the colour or the period
   const wrong = new Set<string>()
-  for (const r2 of rhythms) if (r2 !== r) wrong.add(lightDesc(r2, c, p))
+  for (const r2 of RHYTHMS) if (r2 !== r) wrong.add(lightDesc(r2, c, p))
   for (const c2 of ['R', 'G', 'W', 'Y']) if (c2 !== c) wrong.add(lightDesc(r, c2, p))
-  if (r !== 'F' && r !== 'Q') for (const p2 of [4, 6, 10]) if (p2 !== p) wrong.add(lightDesc(r, c, p2))
+  if (!NO_PERIOD.includes(r)) for (const p2 of [4, 6, 8, 10, 12, 15]) if (p2 !== p) wrong.add(lightDesc(r, c, p2))
   wrong.delete(right)
   const abbr = lightAbbr(r, c, p)
-  const n = r === 'Fl(2)' ? 2 : 3
-  const rhythmWord = r === 'F' ? 'F is fixed (steady)' : r === 'Q' ? 'Q is quick flashing (about 60 a minute)' : r === 'Fl' ? 'Fl is flashing' : `${r} is group flashing, ${n} flashes then a pause (also written GpFl(${n}))`
-  return mc(`A light on the chart is labelled “${abbr}”. What does it show?`, right, sample([...wrong], 3), `Read it as rhythm, colour, period: ${rhythmWord}, ${c} is ${COLOUR_WORD[c]}${r === 'F' || r === 'Q' ? '' : `, and ${p}s is how long one full cycle takes`}.`)
+  return mc(`A light on the chart is labelled “${abbr}”. What does it show?`, right, sample([...wrong], 3), `Read it as rhythm, colour, period: ${RHYTHM_WORD[r]}, ${c} is ${COLOUR_WORD[c]}${NO_PERIOD.includes(r) ? '' : `, and ${p}s is how long one full cycle takes`}.`)
+}
+
+/** Chart 1 period bars (the deck's slides 13–14): show the bar, name the character. */
+const BAR_PATTERNS = ['F', 'Fl', 'Fl(2)', 'Fl(3)', 'Fl(2+1)', 'LFl', 'Q', 'Q(3)', 'IQ', 'Oc', 'Oc(2)', 'Oc(2+3)', 'Iso'] as const
+type BarPattern = (typeof BAR_PATTERNS)[number]
+/** Pairs too alike in a small drawing to be fair distractors for each other. */
+const BAR_CLOSE: [BarPattern, BarPattern][] = [['Fl(3)', 'Q(3)'], ['Fl(2)', 'Fl(2+1)']]
+const BAR_PERIODS: Record<BarPattern, number[]> = { F: [], Q: [], IQ: [], Fl: [4, 5, 6], 'Fl(2)': [6, 8, 10], 'Fl(3)': [10, 12, 15], 'Fl(2+1)': [10, 12], LFl: [8, 10, 12], 'Q(3)': [10, 15], Oc: [4, 5, 6], 'Oc(2)': [8, 10, 12], 'Oc(2+3)': [15, 20], Iso: [4, 6, 8] }
+const barText = (pat: BarPattern, col: string, p?: number) => (BAR_PERIODS[pat].length && p !== undefined ? `${pat} ${col} ${p}s` : `${pat} ${col}`)
+
+const lightBarQ = (): Question => {
+  const pat = pick(BAR_PATTERNS.filter(x => x !== 'F'))
+  const col = pick(['R', 'G', 'W', 'Y'])
+  const p = BAR_PERIODS[pat].length ? pick(BAR_PERIODS[pat]) : undefined
+  const right = barText(pat, col, p)
+  const close = (a: BarPattern, b: BarPattern) => BAR_CLOSE.some(([x, y]) => (x === a && y === b) || (x === b && y === a))
+  // one thing changed: a different class or group with the same colour (and period where it takes one) …
+  const others = BAR_PATTERNS.filter(x => x !== pat && !close(x, pat)).map(x => barText(x, col, BAR_PERIODS[x].includes(p ?? -1) ? p : BAR_PERIODS[x][0]))
+  // … or the same pattern with another period
+  const periods = BAR_PERIODS[pat].filter(x => x !== p).map(x => barText(pat, col, x))
+  const wrong = [...sample(others, periods.length ? 2 : 3), ...sample(periods, periods.length ? 1 : 0)]
+  const ch = parseCharacter(right)
+  const fam = family(ch)
+  const why = fam === 'flashing' ? 'the light spells are shorter than the dark ones, so it’s in the flashing family' : fam === 'occulting' ? 'the light spells are longer than the dark ones, so it’s occulting' : 'light and dark are equal, so it’s isophase'
+  return {
+    ...mc('Chart 1 draws a light’s rhythm as a bar: dark band, light spells cut out, a bracket under one period. Which light is this?', right, wrong, `${describe(ch)}. Over one period ${why}.${p !== undefined ? ` The bracket marks the ${p}-second period.` : ''}`, { type: 'lightchar', char: right }),
+    key: 'light-char-bar',
+  }
 }
 
 const BOTTOMS: [string, string[]][] = [
@@ -545,7 +655,16 @@ export const charts: Section = {
           <p>
             <strong>Lights.</strong> A magenta teardrop (flare) marks a lit aid. The abbreviation beside it gives the light’s character: rhythm, then colour, then period.
           </p>
+          <Callout tone="exam" title="Flashing, occulting or isophase?">
+            <p>
+              Compare the light with the dark over one period. <strong>Flashing</strong>: less light than dark. <strong>Occulting</strong>: more light than dark (a steady light broken by short eclipses). <strong>Isophase</strong>: exactly equal. A <strong>long flash</strong> lasts 2 seconds or more; <strong>quick</strong> is 50 to 79 flashes a minute, usually 50 or 60.
+            </p>
+          </Callout>
+          <LightCharExplorer />
           <Legend items={LIGHT_CHARACTERS} />
+          <p>
+            Chart 1 lists two abbreviations for each: the international one and a national one. Newer Canadian charts print the international form, but older ones (and some light lists) still use the national: GpFl(3) for Fl(3), Occ for Oc, E Int for Iso, QkFl for Q, Int Qk Fl for IQ. They mean the same light.
+          </p>
           <p>
             <strong>Leading lights</strong> (lights in line, or range lights) are two lights, one behind and above the other. Steer so they stay lined up, one directly above the other, and you’re on the safe course into a channel or harbour. How to steer back onto one: <Link to={{ pathname: '/s/buoys', search: '?lesson=ranges' }}>ranges and leading lights</Link>.
           </p>
@@ -585,6 +704,15 @@ export const charts: Section = {
         mc('What does this chart symbol show?', 'Dangerous underwater rock', ['Rock awash at chart datum', 'Rock that covers and uncovers', 'Dangerous wreck, depth unknown'], 'A plain cross inside the dotted danger line is a dangerous underwater rock of unknown depth (the handout’s symbol 10). Add a dot in each corner of the cross and it’s a rock awash (symbol 7). On some charts the dangerous rock is a plain cross without the circle.', { type: 'symbol', sym: 'rock' }),
         mc('What does this chart symbol show?', 'Rock awash at chart datum', ['Dangerous underwater rock', 'Rock that covers and uncovers', 'Dangerous wreck, depth unknown'], 'The dots in the four corners of the cross make it a rock awash (the handout’s symbol 7): its top is about level with chart datum. Without the dots it’s a dangerous underwater rock (symbol 10).', { type: 'symbol', sym: 'awash' }),
         ...Array.from({ length: 2 }, () => lightCharQ),
+        ...Array.from({ length: 3 }, () => lightBarQ),
+        mc('Over one period, a light is on for longer than it is off: a steady light broken by short eclipses. What class of light is it?', 'Occulting (Oc)', ['Flashing (Fl)', 'Isophase (Iso)', 'Quick flashing (Q)'], 'Chart 1’s rule: occulting means the total light is longer than the total dark. Flashing is the reverse (less light than dark), and isophase is exactly equal.'),
+        mc('A light whose light and dark spells are exactly equal is called…', 'Isophase (Iso)', ['Occulting (Oc)', 'Long flashing (LFl)', 'Fixed (F)'], 'Isophase: equal light and dark. Older Canadian charts may print it as E Int (equal interval).'),
+        mc('What makes a light “flashing” rather than occulting, by Chart 1’s definition?', 'Its total light is shorter than its total dark', ['Its total light is longer than its total dark', 'It shows a colour other than white', 'It repeats more than 50 times a minute'], 'Flashing: light shorter than dark. Occulting: light longer than dark. Isophase: equal. Quick (50 to 79 a minute) is one kind of flashing.'),
+        fill('A long flash (LFl) lasts at least how many seconds?', ['2', 'two', '2 s', '2 seconds', 'two seconds', '2 sec', '2s'], 'Chart 1: a long flash is one of 2 seconds or longer, as on a fairway buoy’s LFl W 10s.', 'Seconds'),
+        mc('A quick-flashing light (Q) repeats how often?', '50 to 79 flashes a minute, usually 50 or 60', ['About 20 to 30 flashes a minute', 'Once every 4 seconds', 'Exactly 120 flashes a minute'], 'Quick: 50 to 79 a minute, usually 50 or 60, so about one a second. Very quick (VQ) is faster, usually 100 or 120.'),
+        mc('A light is labelled “IQ G”. What will you see?', 'Quick green flashes, broken by a regular long dark spell', ['A green light that is on longer than off', 'Green flashes in groups of 1 and 2', 'A steady green light'], 'IQ is interrupted quick (national form Int Qk Fl): quick flashes with a regular eclipse breaking the run.'),
+        mc('A light is labelled “Oc(2+3) W 15s”. What is it?', 'Composite group occulting: 2 eclipses, then 3, every 15 seconds', ['Composite group flashing: 2 flashes, then 3, every 15 seconds', 'Group quick: 5 quick flashes every 15 seconds', 'Isophase: on and off for 2 to 3 seconds at a time'], 'Oc means the light is mostly on and the groups count eclipses: here a group of 2, then a group of 3, in each 15-second period.'),
+        { kind: 'match', prompt: 'Older Canadian charts may print the national abbreviation. Match each to the international one.', pairs: [['GpFl(3)', 'Fl(3)'], ['Occ', 'Oc'], ['E Int', 'Iso'], ['QkFl', 'Q'], ['Int Qk Fl', 'IQ']], explain: 'Chart 1 lists both forms: group flashing, occulting, isophase (equal interval), quick flashing and interrupted quick. They describe the same light.' },
         { kind: 'match', prompt: 'Match each light abbreviation to what you see.', pairs: [['F R', 'A steady red light'], ['Fl G 4s', 'One green flash every 4 seconds'], ['Q W', 'Quick white flashes, about one a second'], ['Fl(3) R 10s', 'Three red flashes, then a pause, every 10 seconds']], explain: 'F fixed, Fl flashing, Q quick flashing, Fl(3) (or GpFl(3)) a group of three. The letter is the colour and the figure with “s” is the period of one full cycle.' },
         fill('Two lights, one behind and above the other, that you keep lined up to stay on a safe course are called _____.', ['leading lights', 'lights in line', 'range lights', 'leading light', 'range', 'a range', 'leads', 'leading line', 'transit lights'], 'The handout calls them leading lights, or lights in line. Keep one directly above the other and you’re on the leading line.', 'Type the name'),
         num('On an older imperial chart, a sounding is printed 3₄ (a small 4). How deep is that, in feet?', 22, 'ft', 'It’s fathoms and feet, not a fraction: 3 fathoms 4 feet = 3 × 6 + 4 = 22 ft. A chart never shows fractions of a foot.', 0),

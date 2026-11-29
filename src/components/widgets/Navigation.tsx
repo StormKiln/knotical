@@ -9,6 +9,8 @@ import { currentAt, CURRENT_SPAN, fmt, inCurrentTable, tideAt } from '../../visu
 import { ChannelChart } from '../../visuals/Channel'
 import { RangeView } from '../../visuals/RangeView'
 import { rangeCaption, rangeView } from '../../visuals/range'
+import { LightCharBar } from '../../visuals/LightCharBar'
+import { describe, family, format, LIGHT_EXAMPLES, lightDark, nationalForm, parseCharacter } from '../../visuals/lightRhythm'
 
 export function BuoyGallery({ kinds }: { kinds: BuoyKind[] }) {
   const [sel, setSel] = useState<BuoyKind>(kinds[0])
@@ -119,6 +121,59 @@ export function SymbolGallery({ syms }: { syms: ChartSym[] }) {
             </button>
           )
         })}
+      </div>
+    </div>
+  )
+}
+
+const FAMILY_RULE = {
+  fixed: 'Never dark: a fixed light.',
+  flashing: 'Less light than dark in each period, so it belongs to the flashing family.',
+  occulting: 'More light than dark in each period, so it is occulting: a light that is mostly on, broken by short eclipses.',
+  isophase: 'Light and dark exactly equal, so it is isophase.',
+}
+
+export function LightCharExplorer() {
+  const [sel, setSel] = useState(LIGHT_EXAMPLES[9].char)
+  const c = parseCharacter(sel)
+  const fam = family(c)
+  const { light, dark } = lightDark(c)
+  const nat = nationalForm(c)
+  const total = light + dark
+  const s1 = (x: number) => `${Math.round(x * 10) / 10} s`
+  return (
+    <div className="widget light-explorer">
+      <p className="widget-sub">Pick a light character. The bar is drawn the way Chart 1 draws it: dark band, light spells cut out, a bracket under one period.</p>
+      <div className="chips" role="group" aria-label="Light characters">
+        {LIGHT_EXAMPLES.map(e => (
+          <button key={e.char} type="button" className={`chip${sel === e.char ? ' on' : ''}`} aria-pressed={sel === e.char} onClick={() => setSel(e.char)}>
+            {e.short}
+          </button>
+        ))}
+      </div>
+      <div className="light-explorer-stage">
+        <LightCharBar key={sel} char={sel} />
+      </div>
+      <div className="light-explorer-detail" aria-live="polite">
+        <p className="light-explorer-abbr">
+          <strong>{format(c)}</strong>
+          {nat && <span> · Canadian charts may print {[nat, c.colour, c.period !== undefined ? `${c.period}s` : undefined].filter(Boolean).join(' ')}</span>}
+        </p>
+        <p>{describe(c)}.</p>
+        {fam !== 'fixed' && (
+          <div className="light-split" aria-hidden>
+            <span className="light-split-on" style={{ flexGrow: light / total }}>
+              light {s1(light)}
+            </span>
+            <span className="light-split-off" style={{ flexGrow: dark / total }}>
+              dark {s1(dark)}
+            </span>
+          </div>
+        )}
+        <p className={`light-family fam-${fam}`}>
+          {fam !== 'fixed' && <span className="sr-only">Each period has {s1(light)} of light and {s1(dark)} of dark. </span>}
+          {FAMILY_RULE[fam]}
+        </p>
       </div>
     </div>
   )

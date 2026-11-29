@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react'
 import type { EmergencyId } from '../content/seamanship'
 import { emergency } from '../content/seamanship'
+import '../emergencies.css'
 
 const INK = '#1c2733'
 
 /** A small keelboat side-on, bow to the right; origin on the waterline amidships. */
-function SideBoat({ x, y, rot = 0, mast = true, jib = true, children }: { x: number; y: number; rot?: number; mast?: boolean; jib?: boolean; children?: ReactNode }) {
+function SideBoat({ x, y, rot = 0, mast = true, main = true, jib = true, children }: { x: number; y: number; rot?: number; mast?: boolean; main?: boolean; jib?: boolean; children?: ReactNode }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${rot})`}>
       <path d="M-6 14 L8 14 L5 40 L-3 40 Z" fill="#33475b" stroke={INK} strokeWidth="1.2" />
@@ -13,7 +14,7 @@ function SideBoat({ x, y, rot = 0, mast = true, jib = true, children }: { x: num
       {mast && (
         <>
           <line x1="2" y1="-6" x2="2" y2="-84" stroke="#8b98a5" strokeWidth="3.5" />
-          <path d="M3 -80 Q-14 -40 -34 -10 L3 -10 Z" fill="#fff" stroke={INK} strokeWidth="1.2" strokeLinejoin="round" />
+          {main && <path d="M3 -80 Q-14 -40 -34 -10 L3 -10 Z" fill="#fff" stroke={INK} strokeWidth="1.2" strokeLinejoin="round" />}
           {jib && <path d="M5 -76 L46 -4 L8 -6 Z" fill="#f4f8fa" stroke={INK} strokeWidth="1.2" strokeLinejoin="round" />}
         </>
       )}
@@ -98,6 +99,43 @@ const SCENES: Record<EmergencyId, () => ReactNode> = {
           <path d="M54 -18 l8 -6 M56 -8 l10 0 M48 -24 l2 -8" />
         </g>
       </SideBoat>
+    </>
+  ),
+  backstay: () => (
+    <>
+      <Sea />
+      <path d="M14 40 h34 M40 33 l9 7 l-9 7" stroke="#5f6f7d" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <text x="14" y="30" fontSize="10" fill="#5f6f7d" fontFamily="IBM Plex Sans Condensed">
+        wind
+      </text>
+      <SideBoat x={130} y={84}>
+        {/* the backstay has parted: the top half swings from the masthead, a stub stays on the stern */}
+        <g className="em-whip">
+          <path d="M2 -84 Q-12 -64 -10 -46 q1 9 -7 14" stroke={INK} strokeWidth="1.8" fill="none" strokeLinecap="round" />
+        </g>
+        <path d="M-50 -5 L-42 -22 l-4 -3" stroke={INK} strokeWidth="1.8" fill="none" strokeLinecap="round" />
+        <path d="M8 -74 q12 -2 20 4 M22 -76 l7 6 l-9 2" stroke="#d2232a" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" className="em-flash" />
+        <g className="em-flash" stroke="#d2232a" strokeWidth="2.4" strokeLinecap="round">
+          <path d="M-46 -32 l-8 -4 M-40 -36 l-2 -8 M-34 -30 l8 -4" />
+        </g>
+      </SideBoat>
+    </>
+  ),
+  halyard: () => (
+    <>
+      <Sea />
+      <SideBoat x={120} y={84} main={false}>
+        {/* the broken halyard hangs slack from the masthead; the main has slid half way down its track */}
+        <path d="M3 -82 q10 12 5 26 q-4 10 4 16" stroke={INK} strokeWidth="1.3" fill="none" strokeLinecap="round" />
+        <g className="em-slide">
+          <path d="M3 -44 Q-6 -34 -14 -28 Q-22 -20 -34 -10 L3 -10 Z" fill="#fff" stroke={INK} strokeWidth="1.2" strokeLinejoin="round" />
+          <path d="M-4 -36 q4 8 -2 18 M-14 -26 q5 6 -1 14 M-24 -18 q3 4 -1 8" stroke="#8b98a5" strokeWidth="1" fill="none" />
+        </g>
+        <g className="em-flash" stroke="#d2232a" strokeWidth="2.4" strokeLinecap="round">
+          <path d="M-8 -86 l-8 -4 M-4 -94 l-3 -8 M10 -92 l6 -6" />
+        </g>
+      </SideBoat>
+      <path d="M104 22 v16 M98 32 l6 7 l6 -7" stroke="#b0157a" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" className="em-fall" />
     </>
   ),
   drag: () => (

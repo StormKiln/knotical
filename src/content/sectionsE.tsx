@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { Section } from './types'
 import { meta } from './meta'
-import { ANCHOR_TYPES, ANCHORAGE_EXTRAS, ANCHORAGE_FOUR, BOTTOM_LABEL, anchorType, type AnchorType, CHAIN_ADVANTAGES, COB_ENGINE, COB_FACTORS, COB_RECOVERY, COB_ROLES, COB_TECHNIQUES, REBOARD_METHODS, AFTER_ANCHORING, ANCHOR_CALLS, BEFORE_ANCHORING, reboard, COIL_SECURING, COIL_STYLES, CURRENT_TERMS, HEAVING_LINE, PFD_IN_WATER, POWER_HANDLING, TIDE_TERMS, VHF_BASICS, VHF_CALLS, VHF_WORDS, SCOPE_EXAMPLE, SCOPE_RULES, ratio, rodeNeeded, scopeRule, scopeSummary } from './terms'
+import { ANCHOR_TYPES, ANCHORAGE_EXTRAS, ANCHORAGE_FOUR, BOTTOM_LABEL, anchorType, type AnchorType, CHAIN_ADVANTAGES, COB_ENGINE, COB_FACTORS, COB_RECOVERY, COB_ROLES, COB_TECHNIQUES, REBOARD_METHODS, AFTER_ANCHORING, ANCHOR_CALLS, BEFORE_ANCHORING, reboard, COIL_SECURING, COIL_STYLES, CURRENT_TERMS, HEAVING_LINE, POWER_HANDLING, TIDE_TERMS, VHF_BASICS, VHF_CALLS, VHF_WORDS, SCOPE_EXAMPLE, SCOPE_RULES, ratio, rodeNeeded, scopeRule, scopeSummary } from './terms'
 import { Callout, Legend, Recall, Steps, ExamVsToday } from '../components/ui'
 import { COBManoeuvre, COBStepsList } from '../components/widgets/COBManoeuvre'
 import { WHO, cobSteps, type CobCall } from '../visuals/cobManoeuvre'
@@ -235,7 +235,7 @@ export const tides: Section = {
         mc('Tide heights in the table are measured from…', 'Chart datum', ['Mean sea level', 'The top of the dock', 'The previous high tide'], 'Tide heights are heights above chart datum, the same level charted depths are measured down from, so you can simply add them.'),
       ]),
       ...inLesson('currents', [
-        tf('An ebb current flows towards the shore as the tide rises.', false, 'That’s a flood current. Ebb flows away from shore as the tide falls.'),
+        tf('An ebb current flows away from the shore as the tide falls.', true, 'True. Ebb flows away from shore as the tide falls; a flood current flows towards it as the tide rises.'),
       ]),
       ...inLesson('tides', [
         { kind: 'match', prompt: 'Match the term to its meaning.', pairs: [['Flood', 'Rising tide, water towards shore'], ['Ebb', 'Falling tide, water away from shore'], ['Slack', 'No movement while turning'], ['Chart datum', 'Reference level for depths']], explain: 'Flood comes in, ebb goes out, slack is the pause between, and chart datum is the low reference level depths are measured from.' },
@@ -520,7 +520,6 @@ export const anchoring: Section = {
       ...inLesson('setting', [
         { kind: 'order', prompt: 'Put the steps for anchoring in order.', items: ['Approach slowly into the wind', 'Stop the boat', 'Lower the anchor to the bottom', 'Fall back, paying out rode to the scope you want', 'Snub the rode and let the boat pull the anchor in', 'Back down to half throttle astern to set it', 'Take bearings to check you aren’t dragging'], explain: 'Into the wind, stop, lower (never throw), fall back to scope, snub so it bites, set it under power at half throttle astern, then take bearings or note a transit and recheck them.' },
         fill('To avoid grounding at anchor, what two things do you consult before anchoring? The chart and the _____.', ['tide tables', 'tide table', 'tides', 'tide tables and chart', 'tide charts', 'tide and current tables', 'tables'], 'The handout’s answer: consult the chart and the tide tables, so you know there is enough water at low tide and enough rode out for high tide.', 'Type what you consult'),
-        { ...fill('Your anchor is dragging. What is the first action?', ['increase scope', 'increase the scope', 'let out more rode', 'more scope', 'pay out more rode', 'let out more scope', 'more rode', 'let out more chain', 'let out more line', 'increase rode'], 'The handout’s first action for a dragging anchor: increase scope. If it still drags, re-set or re-anchor using the engine.', 'Type the action'), keywords: [['scope|rode|chain|cable|line', 'more|out|increas|pay|let|veer|add|extend|longer|lengthen']] },
       ]),
       ...inLesson('setting', [
         mc('How do you test the anchor under power?', 'Back down gradually to half throttle astern; it shouldn’t drag', ['Motor ahead at half throttle over the anchor to dig it in', 'Back down hard at full throttle the moment it touches', 'Pull the rode by hand until you feel the anchor bite'], 'Afloat item 12: set the anchor so it doesn’t drag when tested under engine power at half-throttle astern.'),
@@ -533,7 +532,7 @@ export const anchoring: Section = {
         multiFrom('Advantages of a chain rode (Select all that apply.)', [...CHAIN_ADVANTAGES], ['It stretches more than nylon line', 'It floats clear of the bottom', 'It never needs a shackle to the anchor'], `The course’s three: ${CHAIN_ADVANTAGES.map(a => a.charAt(0).toLowerCase() + a.slice(1)).join('; ')}.`),
         tf('A fluke (Danforth) anchor needs more scope than other types.', true, 'The course’s description of the pivoting twin-fluke anchor: light and high-holding in sand and mud, but it needs more scope than the others. It suits a lunch hook or second anchor.'),
         fill('The ground tackle must be adequate for the _____ of the boat.', ['size', 'size and weight', 'weight', 'size and displacement', 'displacement', 'length'], 'Slide 10: ground tackle (anchor, chain and line) must suit the size of the boat.', 'Type one word'),
-        tf('When calculating scope, use the depth at high tide.', true, 'Use the deepest water you’ll be in. If you use the low-tide depth, your scope shrinks as the tide rises.'),
+        tf('When calculating scope, use the depth at low tide.', false, 'False: use the depth at high tide, the deepest water you’ll be in. If you use the low-tide depth, your scope shrinks as the tide rises.'),
       ]),
       ...inLesson('setting', [
         num('In the afloat test, you set the anchor under power in water deeper than how many metres?', 3, 'm', 'Afloat item 12: set an anchor under power in water more than three metres deep, so it doesn’t drag at half-throttle astern.', 0),
@@ -541,7 +540,7 @@ export const anchoring: Section = {
       ]),
       ...inLesson('scope', [
         mc('How do you stop the anchor shackle pin from working loose?', 'Mouse it: wire the pin so it can’t turn', ['Grease it well', 'Paint it red', 'Leave it finger-tight so it’s easy to undo'], 'Mousing the shackle (seizing the pin with wire or a cable tie) stops it unscrewing as the rode twists.'),
-        tf('The bitter end of the anchor rode should be tied to the boat.', true, 'Secure the bitter end so you can’t lose the whole anchor and rode over the side.'),
+        tf('The bitter end of the anchor rode is the end that attaches to the anchor.', false, 'False. The bitter end is the inboard end of the rode: secure it to the boat so you can’t lose the whole anchor and rode over the side.'),
         mc('Why should you know the day’s largest tidal range before anchoring?', 'So you’ll stay afloat at low tide and have enough rode at high tide', ['So you can predict how the wind will shift during the night', 'So you know when the current will turn in your anchorage tonight', 'Because scope is always measured from the lowest low tide of the day'], 'The handout: the largest high–low difference tells you whether you’ll have enough water at low tide and enough rode at high tide.'),
       ]),
       /* Section IX (#265): weighing anchor (slides 13–14) */
@@ -1163,9 +1162,6 @@ export const undersail: Section = {
         tf('The standard assumes the crew overboard is wearing a PFD and able to help themselves.', true, 'Afloat item 18 says to consider the crew overboard wearing a PFD and able to assist themselves. Both drills must be done without losing sight of the victim or marker.'),
       ]),
       ...inLesson('prelims', [
-        mc('Where do you aim a heaving line?', 'Past the person and upwind or up-current of them', ['Straight at the person’s head and shoulders', 'Short of the person, so they swim to it', 'Downwind of the person, so it blows away from the boat'], 'Throw past them and upwind (or up-current), so the line drifts down onto them. Short throws make a cold swimmer chase the line.'),
-        tf('Keep hold of (or stand on) the bitter end of a heaving line before you throw it.', true, 'Otherwise the whole line can go over the side with the throw.'),
-        { kind: 'order', prompt: 'Putting on a PFD in the water: put the steps in order.', items: PFD_IN_WATER.map(s => s.short), explain: 'Afloat item 1a. Float on it and get your breathing under control, open it in front of you, arms in, fasten and tighten everything, then hold still in HELP to save heat.' },
         { kind: 'order', prompt: 'Bending on a hanked jib: put the steps in order.', items: ['Shackle the tack to the stem fitting', 'Clip the hanks onto the forestay, bottom up', 'Shackle the halyard to the head', 'Lead the sheets through the fairleads and tie them to the clew'], explain: 'Afloat item 4: attach the tack first so the sail can’t blow away, hank on from the bottom up, attach the halyard to the head, then lead the sheets aft through the fairleads and tie them to the clew.' },
         fill('Besides Transport Canada’s requirements, which organization’s Cruising Boat Checklist does the standard ask you to check the boat against?', ['Sail Canada', 'Sail Canada checklist', 'Sail Canada cruising boat checklist', 'Voile Canada'], 'Afloat item 2: check the vessel’s gear against Transport Canada’s requirements and the Sail Canada Cruising Boat Checklist.', 'Type the organization'),
       ]),

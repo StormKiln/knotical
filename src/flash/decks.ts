@@ -5,6 +5,7 @@ import { BUOYS, CARDINAL, LATERAL, SPECIAL } from '../content/buoys'
 import * as T from '../content/terms'
 import { EMERGENCIES, followUp } from '../content/seamanship'
 import { SYMBOL_INFO } from '../visuals/ChartSymbol'
+import { describe as describeLight, LIGHT_EXAMPLES, parseCharacter } from '../visuals/lightRhythm'
 import { DOCK_LINES } from '../visuals/DockLines'
 import { KNOTS } from '../components/widgets/Seamanship'
 import type { BuoyKind, ChartSym, VisualSpec } from '../visuals/spec'
@@ -122,6 +123,18 @@ const SOURCES: Record<string, () => Card[]> = {
     ),
     ...pairs('charts', T.CHART_MARKS, { lesson: 'symbols', termLabel: 'On the chart' }),
     ...pairs('charts', T.LIGHT_CHARACTERS, { lesson: 'symbols', termLabel: 'Light abbreviation' }),
+    ...LIGHT_EXAMPLES.map(
+      ({ char }): Card => ({
+        id: cardId('charts', `period bar ${char}`),
+        sec: 'charts',
+        lesson: 'symbols',
+        term: char,
+        meaning: describeLight(parseCharacter(char)),
+        picture: { type: 'visual', spec: { type: 'lightchar', char } },
+        ask: 'Which light character does this period bar show?',
+        termLabel: 'Light character',
+      }),
+    ),
   ],
   buoys: () => {
     const lessonOf = (k: BuoyKind) => (LATERAL.includes(k) ? 'lateral' : CARDINAL.includes(k) ? 'cardinal' : SPECIAL.includes(k) ? 'special' : undefined)

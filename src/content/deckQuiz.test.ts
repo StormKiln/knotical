@@ -704,3 +704,67 @@ describe('Section VII Part A deck quiz (#236)', () => {
     expect(gradeList(q, ['depth', 'depth', 'depth']).got).toBe(1)
   })
 })
+
+describe('Section VII Part D deck quiz Q3–Q4 and the emergency follow-ups (#235)', () => {
+  const seaList = (key: string) => {
+    const q = fixed('seamanship').find(i => i.key === key)
+    if (!q || q.kind !== 'list') throw new Error(`no list item ${key} in seamanship`)
+    return q
+  }
+  const grade = (key: string, typed: string[]) => gradeList(seaList(key), typed)
+
+  it('Q3: run aground and can’t free the boat, as a typed list of four', () => {
+    const q = seaList('deck7D:q3-cant-free')
+    expect(q.lesson).toBe('emergencies')
+    expect(q.pick).toBe(4)
+    expect(grade('deck7D:q3-cant-free', ['Lower and stow the sails', 'Close port lights, hatches and seacocks', 'Heel the boat with its mast towards shore', 'Set an anchor to seaward']).credit).toBe(1)
+    expect(grade('deck7D:q3-cant-free', ['pad the hull', 'check for leaks and damage', 'report it if chartered', 'call a commercial tow']).credit).toBe(1)
+    expect(grade('deck7D:q3-cant-free', ['drop the sails', 'close the seacocks', 'mast toward shore', 'wait for the tide']).credit).toBe(1)
+    expect(grade('deck7D:q3-cant-free', ['hoist more sail', 'motor hard ahead', 'abandon ship', 'open the seacocks']).got).toBe(0)
+  })
+
+  it('Q4: two ways to steer when the steering fails', () => {
+    const q = seaList('deck7D:q4-steering')
+    expect(q.lesson).toBe('emergencies')
+    expect(q.pick).toBe(2)
+    expect(grade('deck7D:q4-steering', ['emergency tiller', 'outboard']).credit).toBe(1)
+    expect(grade('deck7D:q4-steering', ['use the sails', 'trail a weighted line']).credit).toBe(1)
+    expect(grade('deck7D:q4-steering', ['balance the sails', 'drogue']).credit).toBe(1)
+    expect(grade('deck7D:q4-steering', ['emergency tiller', 'spare tiller']).got).toBe(1)
+    expect(grade('deck7D:q4-steering', ['move the crew', 'call a friend']).got).toBe(0)
+  })
+
+  it('the broken halyard and backstay are in the drill, with the slides’ first actions', async () => {
+    const { emergency } = await import('./seamanship')
+    expect(emergency('halyard').first).toBe('Ease the sheet')
+    expect(emergency('backstay').first).toBe('Harden the mainsheet and turn into the wind')
+    expect(gradeFill({ kind: 'fill', prompt: '', accept: emergency('halyard').typed! } as Fill, 'let the sheet out')).toBe(true)
+  })
+
+  it('the handout’s ten first actions are unchanged (Section C Q12)', async () => {
+    const { emergency } = await import('./seamanship')
+    const handout: [Parameters<typeof emergency>[0], string][] = [
+      ['aground', 'Determine whether the crew and boat are in danger'],
+      ['prop', 'Stop the engine'],
+      ['shroud', 'Tack'],
+      ['forestay', 'Turn downwind'],
+      ['drag', 'Increase scope'],
+      ['fire', 'Sound an alarm and ensure crew safety'],
+      ['capsize', 'Confirm the presence and safety of the crew'],
+      ['leak', 'Bail or pump to find the extent and source'],
+      ['steering', 'Devise other ways to control the boat'],
+      ['tide', 'Consult the chart and tide table'],
+    ]
+    for (const [id, first] of handout) expect(emergency(id).first, id).toBe(first)
+  })
+
+  it('no compass question marks an aluminium can as affecting the compass', () => {
+    const items = sectionById('hazards')!.bank.items.flatMap(i => (typeof i === 'function' ? Array.from({ length: 30 }, () => i()) : [i]))
+    expect(items.some(q => q.kind === 'multi' && /compass/i.test(q.prompt))).toBe(true)
+    for (const q of items) {
+      if (q.kind !== 'multi' || !/compass/i.test(q.prompt)) continue
+      const right = q.options.filter((_, i) => q.answers.includes(i))
+      expect(right.some(o => /can\b|aluminium|aluminum|brass|bronze/i.test(o)), q.prompt).toBe(false)
+    }
+  })
+})

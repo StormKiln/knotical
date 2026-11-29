@@ -17,7 +17,7 @@ interface Card {
 let dealt = 0
 const deal = (e: Emergency): Card => ({ n: ++dealt, e, scene: pick(e.scenes), options: shuffle([e.first, ...firstActionDistractors(e)]) })
 
-/** Scenario cards: name the FIRST action, then see the follow-up. Misses come back round until all ten are right. */
+/** Scenario cards: name the FIRST action, then see the follow-up. Misses come back round until every one is right. */
 export function EmergencyDrill() {
   const reduce = useReducedMotion()
   const [mode, setMode] = useState<Mode>('pick')
@@ -102,8 +102,10 @@ export function EmergencyDrill() {
 
       {done ? (
         <motion.div className="drill-done" initial={reduce ? false : { scale: 0.96, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} aria-live="polite">
-          <p className="ws-cat">All ten first moves, in {tries} cards.</p>
-          <p>That’s the whole of the handout’s Section C Q12. Run it again tomorrow: recall fades fastest in the first day.</p>
+          <p className="ws-cat">
+            All {EMERGENCIES.length} first moves, in {tries} cards.
+          </p>
+          <p>That’s the whole of the handout’s Section C Q12, plus the broken halyard and backstay from your Section VII slides. Run it again tomorrow: recall fades fastest in the first day.</p>
           <button type="button" className="btn" onClick={restart}>
             Shuffle and go again
           </button>
@@ -164,6 +166,16 @@ export function EmergencyDrill() {
                         </motion.li>
                       ))}
                     </ol>
+                    {card.e.more && (
+                      <details className="drill-more-box">
+                        <summary className="drill-more-h">More from your Section VII slides</summary>
+                        <ul className="drill-more">
+                          {card.e.more.map(m => (
+                            <li key={m}>{m}</li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
                     <button ref={next} type="button" className="btn" onClick={advance}>
                       {answer.right ? 'Next emergency' : 'Next (this one comes back)'}
                     </button>

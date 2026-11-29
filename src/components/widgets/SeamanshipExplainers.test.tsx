@@ -6,6 +6,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { HeelHelm } from './HeelHelm'
 import { LeeShore } from './LeeShore'
 import { EmergencyDrill } from './EmergencyDrill'
+import { SailSteer } from './SailSteer'
 import { EMERGENCIES } from '../../content/seamanship'
 import { Visual } from '../../visuals/Visual'
 import { bestPlan, heelState, SAIL_PLANS } from '../../visuals/heel'
@@ -68,7 +69,20 @@ describe('EmergencyDrill', () => {
     await user.click(screen.getByRole('button', { name: new RegExp(e.first) }))
     expect(screen.getByText('Right first move.')).toBeTruthy()
     for (const s of e.steps) expect(screen.getByText(s)).toBeTruthy()
-    expect(within(document.querySelector('.drill-score') as HTMLElement).getByText('1/10')).toBeTruthy()
+    expect(within(document.querySelector('.drill-score') as HTMLElement).getByText(`1/${EMERGENCIES.length}`)).toBeTruthy()
+  })
+})
+
+describe('SailSteer', () => {
+  it('names the helm and the trim for each turn, from the keyboard', async () => {
+    const user = userEvent.setup()
+    render(<SailSteer />)
+    expect(screen.getByText(/harden the jib and ease the main/i)).toBeTruthy()
+    screen.getByRole('radio', { name: 'Bear away' }).focus()
+    await user.keyboard('{ArrowRight}{ArrowRight}')
+    expect(screen.getByRole('radio', { name: 'Head up' }).getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByText(/ease the jib and harden the main/i)).toBeTruthy()
+    expect(screen.getByRole('img', { name: /Weather helm/ })).toBeTruthy()
   })
 })
 
@@ -79,10 +93,14 @@ describe('quiz pictures', () => {
         <Visual spec={{ type: 'heel', kn: 22, sail: 'full' }} />
         <Visual spec={{ type: 'leeshore', wind: 10 }} />
         <Visual spec={{ type: 'emergency', id: 'drag' }} />
+        <Visual spec={{ type: 'emergency', id: 'halyard' }} />
+        <Visual spec={{ type: 'emergency', id: 'backstay' }} />
       </>,
     )
     expect(screen.getByRole('img', { name: /tiller held \d+ degrees to windward/ })).toBeTruthy()
     expect(screen.getByRole('img', { name: /wind blowing from the north/ })).toBeTruthy()
     expect(screen.getByRole('img', { name: /the anchor drags/ })).toBeTruthy()
+    expect(screen.getByRole('img', { name: /a halyard breaks/ })).toBeTruthy()
+    expect(screen.getByRole('img', { name: /the backstay breaks/ })).toBeTruthy()
   })
 })

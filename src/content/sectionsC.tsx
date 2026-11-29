@@ -334,6 +334,9 @@ export const rules: Section = {
       body: (
         <>
           <SoundSignals />
+          <Callout tone="local" title="On the Ottawa River: Rule 34(g)">
+            <p>The signals above are Rule 34(a), which the course teaches. In the <strong>Great Lakes Basin</strong>, which the Collision Regulations define to include the Ottawa and St. Lawrence Rivers and their tributaries, Rule 34(g) applies instead when power-driven vessels in sight of one another meet or cross within half a mile: <strong>one short blast</strong> means “I intend to leave you on my port side”, <strong>two short blasts</strong> mean “I intend to leave you on my starboard side”, and the other vessel answers with the same signal to agree. Three short blasts still mean astern propulsion.</p>
+          </Callout>
           <p>
             <strong>In fog or restricted visibility:</strong>
           </p>

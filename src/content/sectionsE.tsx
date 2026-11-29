@@ -1,9 +1,10 @@
 import type { Section } from './types'
 import { meta } from './meta'
-import { ANCHOR_TYPES, ANCHORAGE_EXTRAS, ANCHORAGE_FOUR, BOTTOM_LABEL, anchorType, type AnchorType, CHAIN_ADVANTAGES, COB_RECOVERY, COIL_SECURING, COIL_STYLES, CURRENT_TERMS, POWER_HANDLING, TIDE_TERMS, VHF_BASICS, VHF_CALLS, VHF_WORDS, SCOPE_EXAMPLE, SCOPE_RULES, ratio, rodeNeeded, scopeRule, scopeSummary } from './terms'
+import { ANCHOR_TYPES, ANCHORAGE_EXTRAS, ANCHORAGE_FOUR, BOTTOM_LABEL, anchorType, type AnchorType, CHAIN_ADVANTAGES, COB_ENGINE, COB_FACTORS, COB_RECOVERY, COB_ROLES, COB_TECHNIQUES, REBOARD_METHODS, reboard, COIL_SECURING, COIL_STYLES, CURRENT_TERMS, POWER_HANDLING, TIDE_TERMS, VHF_BASICS, VHF_CALLS, VHF_WORDS, SCOPE_EXAMPLE, SCOPE_RULES, ratio, rodeNeeded, scopeRule, scopeSummary } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { COBManoeuvre, COBStepsList } from '../components/widgets/COBManoeuvre'
 import { COB_STEPS, WHO } from '../visuals/cobManoeuvre'
+import { ReboardExplainer } from '../components/widgets/Reboard'
 import { CurrentExplorer, TideExplorer } from '../components/widgets/Navigation'
 import { AnchoragePicker, AnchorSequence, KnotPractice, TelltaleTrim, UnderPower } from '../components/widgets/Explainers'
 import { BEST_CASES, BOAT, CONSIDERATIONS, CONSIDERATION_NAME, SINGLE_FAIL_CASES, TIDE_RANGE, type Conditions, type SpotResult } from '../visuals/anchorage'
@@ -950,7 +951,17 @@ export const undersail: Section = {
       title: 'Crew overboard',
       body: (
         <>
-          <p>The aim is to get back to the person fast without ever losing sight of them. Your course slides teach two ways back: the triangle method under sail, and using the engine. Step through each, or turn on the drill and call each command before you see it:</p>
+          <p>The aim is to get back to the person fast without ever losing sight of them. It happens to experienced sailors as well as new ones, so practise on any new or unfamiliar boat to learn how she handles before anyone goes over. Which method you use depends on {COB_FACTORS.map(f => f.name.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1')}.</p>
+          <p>
+            <strong>Who does what.</strong> Your course slides call the lookout the <strong>spotter</strong>.
+          </p>
+          <Legend items={COB_ROLES} />
+          <Recall title="Five techniques that work" items={COB_TECHNIQUES.map(t => (
+            <>
+              <strong>{t.title}.</strong> {t.why}
+            </>
+          ))} />
+          <p>Your course slides teach two ways back: the triangle method under sail, and using the engine. Step through each, or turn on the drill and call each command before you see it:</p>
           <COBManoeuvre />
           <details className="cobm-more">
             <summary>The triangle method in words</summary>
@@ -961,7 +972,17 @@ export const undersail: Section = {
             <COBStepsList method="power" />
           </details>
           <Recall title="Minimum actions" items={['Sound the alarm: “Crew overboard!”', 'Deploy a marker and buoyant objects', 'Appoint a lookout who points at the person and never looks away', 'Return using the triangle method (under sail)', 'Get the person back aboard']} />
+          <p>
+            <strong>Using the engine.</strong> There’s no rule saying you must or mustn’t, but if you do:
+          </p>
+          <Steps items={COB_ENGINE} />
+          <Callout tone="note" title="Windward or leeward?">
+            Your course slides keep the person <strong>to windward</strong> and pick them up on the windward side, so the boat can’t be pushed down on top of them. Some other schools come alongside with the person to leeward, where the boat drifts towards them; the exam answer for this course is windward.
+          </Callout>
           <Legend items={COB_RECOVERY} />
+          <p>Getting to them is half the battle; getting them aboard can be harder. Step through each way back aboard:</p>
+          <ReboardExplainer />
+          <p>Once they’re aboard, treat them for cold: handle them gently, get them dry and insulated, and watch for hypothermia (see <em>Cold water, hypothermia and carbon monoxide</em>).</p>
         </>
       ),
     },
@@ -980,7 +1001,7 @@ export const undersail: Section = {
       ...inLesson('cob', [
         multiFrom('Minimum actions in a crew-overboard situation (Select all that apply.)', ['Sound the alarm', 'Deploy a marker and buoyant objects', 'Appoint a lookout', 'Return to the person'], ['Lower the anchor immediately', 'Drop all sails at once', 'Turn downwind to build speed'], 'Afloat item 18: sound the alarm, deploy a marker and buoyant objects, appoint and keep a lookout, return by the triangle method, and get them back aboard.'),
         mc('Before using the engine for a crew-overboard recovery, what must you check?', 'That no lines are in the water to foul the propeller', ['That the anchor is ready to let go at the bow', 'That the fuel tank vent is closed for the run', 'That both sails are fully hoisted and drawing'], 'Afloat item 19 stresses on-board control of all lines: a sheet round the prop leaves you with no engine at the worst moment.'),
-        multiFrom('Methods of getting a person back aboard (Select all that apply.)', ['Boarding ladder', 'Rescue sling hoisted with a halyard', 'Parbuckling with a sail'], ['Towing them to shore alongside the boat', 'Hauling them up by the PFD shoulder straps alone'], 'The standard asks for at least two: a swim or boarding ladder, a rescue sling hauled with a halyard and winch, or parbuckling in a lowered sail.'),
+        multiFrom('Methods of getting a person back aboard (Select all that apply.)', [...REBOARD_METHODS.map(m => m.name), 'Parbuckling with a sail'], ['Towing them to shore alongside the boat', 'Hauling them up by the PFD shoulder straps alone'], `The standard asks for at least two. Your course slides give ${REBOARD_METHODS.filter(m => m.deck).map(m => m.name.toLowerCase()).join('; ')}; a rescue sling on a halyard and winch works too.`),
       ]),
       ...inLesson('sails', [
         mc('What does heaving to do?', 'Stops the boat, jib backed and tiller lashed to leeward', ['Turns the boat through the wind with the jib sheet freed', 'Drops both sails and holds the boat head to wind', 'Lets the boat run off downwind with the sails eased'], 'Tack without releasing the jib sheet, then put the tiller to leeward and lash it. The backed jib and main balance and the boat drifts slowly.'),
@@ -988,7 +1009,7 @@ export const undersail: Section = {
       ]),
       ...inLesson('cob', [
         fill('Someone falls overboard. What is the first thing you shout?', ['crew overboard', 'man overboard', 'person overboard', 'man overboard!', 'crew overboard!', 'overboard', 'mob', 'cob', 'man over board', 'crew over board'], 'Afloat item 18 starts with sounding the alarm: “Crew overboard!” Then marker and buoyancy, a lookout, and the return.', 'Type the alarm'),
-        tf('The lookout in a crew-overboard situation should help trim the sails too.', false, 'The lookout does one job only: keep pointing at the person.'),
+        tf('The lookout in a crew-overboard situation should help trim the sails too.', false, 'The lookout (your course slides call them the spotter) keeps eyes on and an arm pointed at the person, and tells the helm where they are; nothing else.'),
       ]),
       ...inLesson('sails', [
         mc('After hoisting, what do you do with the halyard tails?', 'Flake or coil them so they run free', ['Wrap them round the winch and cleat them', 'Tie them round the mast in a knot', 'Leave them in a pile in the cockpit'], 'Afloat item 14 includes flaking halyards, so they can run out cleanly when you need to drop a sail in a hurry.'),
@@ -1000,7 +1021,7 @@ export const undersail: Section = {
         mc('Where can you lower or furl the sails, according to the standard?', 'Under power, at anchor or on a mooring', ['Only alongside the dock, once lines are on', 'Only while running downwind under sail', 'Only once you’re inside the marina basin'], 'Afloat item 20: lower or furl sails while under power, at anchor or on a mooring, usually head to wind.'),
       ]),
       ...inLesson('cob', [
-        { kind: 'order', prompt: 'Put the crew-overboard recovery under power in order.', items: ['Bring the boat into irons', 'Start the engine', 'Lower or furl the sails', 'Make sure every line is aboard', 'Approach slowly, in neutral before reaching the person'], explain: 'Afloat item 19: stop the boat head to wind, start the engine, get the sails under control, check no lines can foul the prop, then manoeuvre gently to the person.' },
+        { kind: 'order', prompt: 'Put the crew-overboard recovery under power in order.', items: ['Bring the boat into irons', 'Make sure no lines are trailing in the water', 'Start the engine', 'Lower or furl the sails', 'Approach slowly, in neutral before reaching the person'], explain: 'Afloat item 19 with your course slides’ engine rule (Section VIII slide 12): stop the boat head to wind, check no lines are in the water before the engine starts (a sheet round a turning prop leaves you with no engine), start it, get the sails under control, then manoeuvre gently to the person in neutral.' },
         mc('With a two-person crew, one falls overboard. What must the person left aboard do?', 'Keep sight, throw buoyancy, stop the boat, call for help, return', ['Sail home quickly to get help, then come back for them', 'Jump in after them with a PFD and hold on to them', 'Go below to radio a Mayday before doing anything else'], 'The person aboard must not lose sight of the victim: throw buoyancy, stop the boat (heave to or tack), send a Mayday or DSC alert, and return.'),
         tf('The standard assumes the crew overboard is wearing a PFD and able to help themselves.', true, 'Afloat item 18 says to consider the crew overboard wearing a PFD and able to assist themselves. Both drills must be done without losing sight of the victim or marker.'),
         mc('In the triangle method, why bear away onto a broad reach after tacking?', 'To get downwind of them, so you can come up on a close reach', ['To build speed so you can tack back quickly towards them', 'To get upwind of them, so you can drift down onto them', 'To get far enough away to drop the sails safely'], 'The broad reach takes you below (downwind of) the person, which sets up the final close-reach approach where you can stop.'),
@@ -1021,6 +1042,29 @@ export const undersail: Section = {
         { ...fill('Using the engine, you’re coasting the last few boat lengths up to the person. What gear is the engine in?', ['neutral', 'in neutral', 'neutral gear'], 'Section VIII slide 12: in neutral as you coast up, and switched off once you reach them.', 'Type the gear'), key: 'cob:power-neutral' },
         { ...mc('In the triangle method, how does the boat turn back towards the person after the beam reach?', 'It tacks, bow through the wind, then bears away onto a broad reach', ['It gybes, stern through the wind, then heads up onto a close reach', 'It heaves to and drifts back down to them', 'It bears away onto a run and sails straight back'], 'Section VIII slides 8–10: tack rather than gybe, so everyone stays in control; the broad reach then takes you below the person to come up on a close reach.'), key: 'cob:tack-back' },
         { ...mc('In the triangle method, when does the helm head up onto the close reach towards the person?', 'When the person is about at right angles, far enough downwind of them', ['As soon as the boat has tacked', 'When the boat is directly upwind of the person', 'When the person is dead astern'], 'Section VIII slide 10: sail the broad reach until you can head up and approach on a close reach, with the person roughly at right angles.'), key: 'cob:when-head-up' },
+        { ...tf('You should approach a crew overboard on a close-hauled course.', false, 'Section VIII quiz: false. Come up on a close reach, which gives you the most control of your speed: ease the sails to slow down, trim to keep going. Close-hauled you can’t slow down by easing without stalling into irons.'), key: 'deck8:q1-close-hauled' },
+        { ...tf('A crew overboard should be picked up on the windward side.', true, 'Section VIII quiz: true. Keep them to windward and approach from downwind: the boat isn’t pushed down on top of them, you can come closer, and the helm judges it better. (Some other schools pick up to leeward; for this course, windward.)'), key: 'deck8:q2-windward' },
+        { ...tf('The spotter should change at least once during a crew-overboard recovery.', false, 'Section VIII quiz: false. Keep the same spotter from the shout until the person is back at the boat, unless you really have to change. Spare crew can be extra spotters.'), key: 'deck8:q3-spotter' },
+        { ...tf('The helm shouldn’t wait for the crew to trim the sails before turning onto a beam reach.', true, 'Section VIII quiz: true. On “Crew overboard!” the helm turns onto a beam reach at once and tells the crew to trim for it; the turn doesn’t wait for the sails.'), key: 'deck8:q4-helm-no-wait' },
+        { ...fill('What does your course call the crew member who keeps pointing at the person in the water?', ['spotter', 'the spotter', 'lookout', 'look out', 'look-out', 'the lookout', 'pointer'], 'The person who shouts “Crew overboard!” becomes the spotter (the standard says lookout) and keeps pointing at them until they’re back at the boat.', 'Type the role'), key: 'deck8:spotter-name' },
+        list('What are the spotter’s two duties?', [
+          ['Keep eyes on the person, and an arm pointed at them', 'keep eyes on them', 'keep eyes on the cob', 'keep pointing', 'point at them', 'point at the person', 'point', 'keep pointing at them', 'watch them', 'keep watching them', 'never lose sight of them', 'keep sight of them', 'keep them in sight', 'eyes on', 'point at the cob', 'keep an arm pointed at them'],
+          ['Keep the helm told where they are, without blocking the helm’s view', 'tell the helm where they are', 'inform the helm', 'keep the helm informed', 'tell the helm', 'guide the helm', 'direct the helm', 'tell the skipper where they are', 'keep the skipper informed', 'communicate with the helm', 'keep talking to the helm', 'help the helm return', 'help the helm get back to them'],
+        ], 'Section VIII slide 6: keep eyes on, and an arm pointed at, the person until they’re back at the boat; and keep the helm told where they are without getting in the helm’s line of sight.', { noun: 'duty', key: 'deck8:spotter-duties' }),
+        { ...mc('Why does your course say to tack rather than gybe while you return to a crew overboard?', 'A tack keeps the boat under control while crew may be standing or off balance', ['A gybe turns the boat too far away from the person', 'Tacking is faster, so you get back to them sooner', 'The rules of the road forbid gybing near a person in the water'], 'Section VIII slide 8: in the confusion crew may be standing or awkwardly placed; a tack is the controlled turn, especially in rough weather. An uncontrolled gybe can injure someone or put a second person over.'), key: 'deck8:tack-not-gybe' },
+        multiFrom('Why keep the crew overboard to windward as you come up to them? (Select all that apply.)', ['The boat is less likely to be pushed down on top of them', 'You can come closer to them', 'The helm can judge the approach better'], ['The sails shelter them from the wind', 'They can swim downwind to the boat more easily', 'The boom is on their side, ready to grab', 'It’s the only side with a boarding ladder'], 'Section VIII slide 8: keeping them to windward keeps them out from under the boat, lets you come closer, and the helm usually judges the approach better.'),
+        { ...num('Over about what speed might a person in the water be unable to hold on to a heaving line?', 1, 'knot', 'Section VIII slide 8: over about 1 knot they may not be able to grasp the line, so arrive almost stopped.', 0), key: 'deck8:one-knot' },
+        list('What three things decide which crew-overboard method you use?', COB_FACTORS.map(f => [f.name, ...f.accept]), 'Section VIII slide 4: the competence of the crew left aboard, the circumstances, and how manoeuvrable the boat is.', { noun: 'factor', key: 'deck8:factors' }),
+        tf('Practise crew-overboard manoeuvres on a new or unfamiliar boat before anyone actually falls over.', true, 'Section VIII slide 4: learn how the boat responds before you need it; it happens to experienced sailors too.'),
+        { kind: 'order', prompt: 'Using the engine to return to a crew overboard: put the steps in order.', items: COB_ENGINE, explain: 'Section VIII slide 12: no lines in the water before you start (or they wrap the prop), approach slowly from downwind, neutral as you coast up, and off once you reach them so it can’t be knocked into gear next to the person.', key: 'deck8:engine-order' },
+        { ...mc('Using the engine, what do you do with it once you reach the person in the water?', 'Switch it off', ['Keep it in forward at idle to hold position', 'Put it in reverse to stop the boat beside them', 'Leave it in neutral, ready to go'], 'Section VIII slide 12: coast up in neutral, then switch it off when you reach them so it can’t be put into gear by accident with a person beside the prop.'), key: 'deck8:engine-off' },
+        { ...mc('Why does staying close to the person in the water matter so much?', 'Cold water soon leaves them less able to help in their own rescue', ['They will swim back to where they fell in', 'The regulations require you to stay within a boat length', 'The heaving line is only 5 m long'], 'Section VIII slide 7: losing sight of them is the biggest danger, and cold water brings shock and hypothermia that make them less able to help themselves.'), key: 'deck8:stay-close' },
+        { kind: 'order', prompt: 'Put the triangle method in order, as your course slides give it.', items: ['Spotter shouts “Crew overboard!”', 'Throw buoyancy and shout “Are you OK?”', 'Helm turns onto a beam reach at once', '“Ready about, harden sheets, helm’s a-lee”', '“Bearing away, ease sheets for a broad reach”', 'Head up to a close reach and release the jib', 'Throw the heaving line and bring them alongside'], explain: 'Section VIII slides 9–10: the alarm, buoyancy and a check on them, a beam reach without waiting for trim, a tack with the sheets hardened so speed carries through, a broad reach to get below them, then up to a close reach with the jib let go and speed controlled by the main, the heaving line, and the person secured alongside.', key: 'deck8:triangle-order' },
+        list('Name the four ways your course slides give for getting a crew overboard back aboard.', REBOARD_METHODS.filter(m => m.deck).map(m => [m.name, ...m.accept]), 'Section VIII slide 13: a boarding ladder, a line draped over the hull to stand on, a partially inflated dinghy, and the jib used as a sling. Carry some form of re-boarding device.', { noun: 'method', key: 'deck8:reboard-four' }),
+        list('Name two ways of getting a person out of the water and back aboard.', REBOARD_METHODS.map(m => [m.name, ...m.accept]), 'Standard item 18e asks for at least two. Your course slides give a boarding ladder, a line over the hull to stand on, a partially inflated dinghy and the jib as a sling; a rescue sling on a halyard works too.', { noun: 'method', key: 'deck8:reboard-two', pick: 2 }),
+        { kind: 'match', prompt: 'Match each way back aboard to how it works.', pairs: REBOARD_METHODS.filter(m => m.deck).map(m => [m.name, m.short] as [string, string]), explain: 'Section VIII slide 13’s four methods. A cold person may not have the strength to climb, which is why the ones that lift or roll them (the jib sling, a halyard) matter.', key: 'deck8:aboard-match' },
+        { ...mc('The heaving line has reached the person. What do you do before rigging the way back aboard?', 'Pull them alongside and secure them to the boat', ['Let go of the line so it can’t pull them under', 'Motor slowly ahead to tow them to the ladder', 'Wait for them to swim round to the stern'], `Section VIII slide 10: pull them to the boat and secure them alongside, so they can’t drift away while you rig ${reboard('ladder').name.toLowerCase()}, line or sling.`), key: 'deck8:aboard-secure' },
+        { ...mc('Why might a boarding ladder alone not be enough?', 'A cold, tired person may not have the strength to climb it', ['Ladders aren’t allowed on boats under 9 m', 'It only works with the engine running', 'The person must take their PFD off to use it'], 'Cold water saps strength fast. Have a way to lift or roll them aboard too: a line to stand in, a half-inflated dinghy, or the jib (or a sling) on a halyard.'), key: 'deck8:aboard-ladder-cold' },
       ]),
     ],
   },

@@ -4,12 +4,12 @@
   width: 100%;
   height: auto;
   display: block;
-  border-radius: 14px;
+  border-radius: var(--r-md);
   border: 1px solid var(--line);
   margin-top: 4px;
 }
 .fog-star {
-  fill: #ffffff;
+  fill: var(--white);
 }
 .fog-sun {
   fill: #ffd36b;
@@ -17,7 +17,7 @@
   stroke-width: 3;
 }
 .fog-cloud ellipse {
-  fill: #5b6672;
+  fill: var(--muted);
 }
 .fog-heat path,
 .fog-heat-back path {
@@ -33,7 +33,7 @@
   stroke-dasharray: 5 5;
 }
 .fog-streak {
-  stroke: #ffffff;
+  stroke: var(--white);
   stroke-width: 2;
   stroke-linecap: round;
 }
@@ -44,7 +44,7 @@
   fill: #31597a;
 }
 .fog-ripple {
-  stroke: #7fb3d5;
+  stroke: var(--contour);
   stroke-width: 1.5;
   stroke-linecap: round;
   fill: none;
@@ -57,22 +57,22 @@
   fill: #1d3524;
 }
 .fog-layer {
-  fill: #f4f7fa;
+  fill: var(--paper);
   transition: opacity 0.4s;
 }
 .fog-scene-label rect {
   fill: rgba(15, 58, 92, 0.88);
 }
 .fog-scene-label text {
-  fill: #ffffff;
+  fill: var(--white);
   font-family: var(--ui);
-  font-size: 15px;
+  font-size: var(--fs-ui);
   font-weight: 600;
 }
 .fog-river-label {
-  fill: #e6f1f8;
+  fill: var(--sky-bg-2);
   font-family: var(--ui);
-  font-size: 13px;
+  font-size: var(--fs-xs);
 }
 
 /* advection */
@@ -87,31 +87,31 @@
 }
 .fog-wind line,
 .fog-wind path {
-  stroke: #0f3a5c;
+  stroke: var(--navy);
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
   fill: none;
 }
 .fog-boat path {
-  fill: #ffffff;
-  stroke: #0f3a5c;
+  fill: var(--white);
+  stroke: var(--navy);
   stroke-width: 1.5;
 }
 .fog-boat path.sail {
-  fill: #fdfaf2;
+  fill: var(--orange-bg);
 }
 .fog-boat line {
-  stroke: #0f3a5c;
+  stroke: var(--navy);
   stroke-width: 2;
 }
 .fog-chart-dew {
-  stroke: #1b5fae;
+  stroke: var(--blue);
   stroke-width: 2;
   stroke-dasharray: 7 5;
 }
 .fog-chart-water {
-  stroke: #1c2733;
+  stroke: var(--ink);
   stroke-width: 1.2;
   stroke-dasharray: 2 4;
   opacity: 0.7;
@@ -123,20 +123,20 @@
   stroke-linejoin: round;
 }
 .fog-chart-drop {
-  stroke: #1b5fae;
+  stroke: var(--blue);
   stroke-width: 1.5;
   stroke-dasharray: 3 3;
 }
 .fog-chart-dot {
-  fill: #ffffff;
-  stroke: #1b5fae;
+  fill: var(--white);
+  stroke: var(--blue);
   stroke-width: 3;
 }
 .fog-chart-text {
   font-family: var(--ui);
-  font-size: 14px;
+  font-size: var(--fs-sm);
   font-weight: 600;
-  fill: #1c2733;
+  fill: var(--ink);
 }
 .fog-chart-text.dew {
   fill: #154d8d;
@@ -146,36 +146,36 @@
 }
 .fog-axis {
   font-family: var(--ui);
-  font-size: 13px;
-  fill: #ffffff;
+  font-size: var(--fs-xs);
+  fill: var(--white);
 }
 
 /* steam */
 .fog-frost {
-  fill: #dfe7ee;
-  stroke: #b7c6d3;
+  fill: var(--sky-bg-2);
+  stroke: var(--line);
 }
 .fog-coldriver {
   fill: #24506f;
 }
 .fog-steam ellipse {
-  fill: #ffffff;
+  fill: var(--white);
 }
 
 /* readouts */
 .fog-status {
   font-family: var(--ui);
-  font-size: 16px;
-  border-radius: 12px;
+  font-size: var(--fs-md);
+  border-radius: var(--r-md);
   padding: 10px 14px;
   margin: 12px 0 0;
   border: 1px solid var(--line);
-  background: #f2f7fa;
+  background: var(--sky-bg);
   min-height: 3.4em;
 }
 .fog-status.foggy {
-  border-color: #7fb3d5;
-  background: #e8f1f8;
+  border-color: var(--contour);
+  background: var(--sky-bg-2);
 }
 .fog-gauge {
   margin-top: 12px;
@@ -186,28 +186,28 @@
 }
 .fog-gauge-label {
   margin: 0 0 4px;
-  font-size: 15px;
+  font-size: var(--fs-ui);
 }
 .fog-badge {
   display: inline-block;
-  background: #0f3a5c;
-  color: #ffffff;
-  border-radius: 999px;
+  background: var(--navy);
+  color: var(--white);
+  border-radius: var(--r-pill);
   padding: 0 10px;
   font-weight: 600;
 }
 .fog-track {
   position: relative;
   height: 12px;
-  border-radius: 6px;
-  background: linear-gradient(to right, #9cc9ea, #f6e3b4, #f2b38c);
+  border-radius: var(--r-xs);
+  background: linear-gradient(to right, #9cc9ea, var(--note-line), #f2b38c);
 }
 .fog-gap {
   position: absolute;
   top: 3px;
   height: 6px;
   background: rgba(28, 39, 51, 0.35);
-  border-radius: 3px;
+  border-radius: var(--r-2xs);
   transition:
     left 0.2s,
     width 0.2s;
@@ -219,12 +219,12 @@
   height: 22px;
   margin-left: -11px;
   border-radius: 50%;
-  border: 3px solid #ffffff;
+  border: 3px solid var(--white);
   box-shadow: 0 1px 3px rgba(15, 58, 92, 0.35);
   transition: left 0.2s;
 }
 .fog-mark.dew {
-  background: #1b5fae;
+  background: var(--blue);
   border-radius: 50% 50% 50% 0;
   rotate: -45deg;
 }
@@ -240,7 +240,7 @@
 .fog-ticks {
   position: relative;
   height: 18px;
-  font-size: 12px;
+  font-size: var(--fs-2xs);
   color: var(--ink-2);
 }
 .fog-ticks span {
@@ -249,7 +249,7 @@
   top: 2px;
 }
 .fog-key {
-  font-size: 13px;
+  font-size: var(--fs-xs);
   color: var(--ink-2);
   margin: 0;
   display: flex;
@@ -266,7 +266,7 @@
   background: #c0392b;
 }
 .fog-key-dew {
-  background: #1b5fae;
+  background: var(--blue);
   border-radius: 50% 50% 50% 0;
   rotate: -45deg;
   margin-left: 8px;

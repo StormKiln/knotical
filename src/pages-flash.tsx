@@ -47,7 +47,7 @@ export default function FlashHome() {
     document.title = 'Flashcards: Knotical'
   }, [])
   return (
-    <div className="quiz-page flash-page">
+    <div className="page-narrow quiz-page flash-page">
       <div className="quiz-head">
         <Link to="/" className="back">
           ← Chart
@@ -119,7 +119,7 @@ function FlashDeck({ id }: { id: string }) {
   const deal = () => begin(drawCards(deck, size, cid => getItemHistory(cid)?.lastOk))
 
   return (
-    <div className="quiz-page flash-page">
+    <div className="page-narrow quiz-page flash-page">
       <div className="quiz-head">
         <Link to={phase.kind === 'setup' ? '/cards' : `/cards/${id}`} className="back" onClick={() => phase.kind !== 'setup' && setPhase({ kind: 'setup' })}>
           ← {phase.kind === 'setup' ? 'Flashcards' : 'Deck options'}

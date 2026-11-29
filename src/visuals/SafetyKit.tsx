@@ -544,7 +544,7 @@ export function FlareBurnTimes() {
   const max = Math.max(...FLARE_SPECS.map(f => f.burnS))
   return (
     <div className="flare-burn">
-      <p className="flare-burn-title" id="flare-burn-title">
+      <p className="flare-burn-title box-title" id="flare-burn-title">
         How long each one burns
       </p>
       <ul aria-labelledby="flare-burn-title">

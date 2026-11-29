@@ -9,6 +9,7 @@ import { examWeight } from './quiz/examWeights'
 import { historyRank } from './quiz/seen'
 import { Segmented } from './components/ui'
 import { NotFound } from './pages'
+import { DrillLink } from './components/DrillLink'
 
 /** Keyed by section id: React Router reuses this component when only `:id` changes, which would keep the old answers. */
 export function QuizPage() {
@@ -37,6 +38,7 @@ function SectionQuiz() {
           ← {idx + 1}. {s.title}
         </Link>
         <h1>{s.short} quiz</h1>
+        <DrillLink sectionId={s.id} />
       </div>
       <QuizRunner key={round} questions={questions} focusFirst={round > 0} onFinish={pct => recordScore(s.id, pct)} onRestart={() => setRound(r => r + 1)} backLabel="Back to the lessons" onBack={() => nav(`/s/${s.id}`)} />
     </div>
@@ -93,7 +95,7 @@ export function ExamPage() {
         </Link>
         <h1>Mock exam</h1>
       </div>
-      <QuizRunner key={round} questions={questions} focusFirst deferFeedback={defer === 'end'} onFinish={recordExam} onRestart={() => setRound(r => r + 1)} backLabel="Back to the chart" onBack={() => nav('/')} />
+      <QuizRunner key={round} questions={questions} focusFirst streak={false} deferFeedback={defer === 'end'} onFinish={recordExam} onRestart={() => setRound(r => r + 1)} backLabel="Back to the chart" onBack={() => nav('/')} />
     </div>
   )
 }

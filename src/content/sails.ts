@@ -118,6 +118,9 @@ export const SAIL_PART_GROUPS: string[][] = [
  * New glossary terms for the parts section (MORE_TERMS stays the boat-wide list in parts.ts). Each term's lesson
  * is in SAIL_PART_LESSON. Fittings, furler and sheet-lead parts are taught on their own diagrams.
  */
+/** The roller-furling and hanked-on headsail gear, taught in the headsailgear lesson. */
+const HEADSAIL_GEAR = ['Hanked-on headsail', 'Foil', 'Furling drum', 'Furling line', 'Swivel', 'Boltrope', 'Jib sheet']
+
 export const SAIL_PART_TERMS: [string, string][] = [
   ['Headsail (foresail)', 'Any sail set in front of the mast, usually on the forestay, such as a jib or genoa.'],
   ['Kite', 'Sailors’ nickname for the spinnaker, the big downwind sail.'],
@@ -139,8 +142,31 @@ export const SAIL_PART_TERMS: [string, string][] = [
 
 /** Where each SAIL_PART_TERMS entry is taught in the parts section. */
 export const SAIL_PART_LESSON: Record<string, string> = Object.fromEntries(
-  SAIL_PART_TERMS.map(([t]) => [t, ['Head cringle', 'Partial battens', 'Cunningham cringle', 'Reef cringles (grommets)', 'Reefing'].includes(t) ? 'sails' : 'sailtypes']),
+  SAIL_PART_TERMS.map(([t]) => [t, ['Head cringle', 'Partial battens', 'Cunningham cringle', 'Reef cringles (grommets)', 'Reefing'].includes(t) ? 'sails' : HEADSAIL_GEAR.includes(t) ? 'headsailgear' : 'sailtypes']),
 )
+
+/** Sail-handling terms taught in the sails, headsail-gear and rigging lessons rather than on the explorer (parts.ts MORE_TERMS and the diagram's own parts). */
+const PART_LESSON: Record<string, string> = {
+  Jib: 'sailtypes',
+  'Storm jib': 'sailtypes',
+  Spinnaker: 'sailtypes',
+  Slides: 'sails',
+  Hanks: 'headsailgear',
+  'Roller furling': 'headsailgear',
+  'Running rigging': 'rigging',
+  'Standing rigging': 'rigging',
+  'Roller reefing': 'rigging',
+  'Spring line': 'rigging',
+  'Breast line': 'rigging',
+  Cunningham: 'rigging',
+  'Upper shrouds': 'rigging',
+  'Lower shrouds': 'rigging',
+  'Stemhead fitting': 'rigging',
+  'Shroud telltales': 'rigging',
+}
+
+/** The lesson of a parts-section glossary term (the sails and rigging lessons, else the boat explorer). */
+export const partLesson = (term: string): string => PART_LESSON[term] ?? SAIL_PART_LESSON[term] ?? 'explore'
 
 /** Extra spellings the typed glossary questions accept for SAIL_PART_TERMS. */
 export const SAIL_PART_ALIASES: Record<string, string[]> = {

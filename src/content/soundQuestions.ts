@@ -13,8 +13,8 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
 /** one answer option for a signal: the blasts in words, then as glyphs */
 const optionFor = (s: Signal) => (s.bell ? `A bell rung rapidly for 5 seconds (${glyphs('bell')})` : `${s.name.startsWith('Five') ? 'Five or more short blasts' : cap(patternText(s.pattern))} (${glyphs(s.pattern)})`)
 
-const SHORT_PROLONGED = 'A short blast is about 1 second and a prolonged blast 4 to 6 seconds (Rule 32).'
-const BLIND_BEND = ' One prolonged blast is also what a vessel sounds approaching a bend or an obstruction that hides other vessels (Rule 34(e)).'
+const SHORT_PROLONGED = 'A short blast is about 1 second and a prolonged blast 4 to 6 seconds (Collision Regulations, Rule 32).'
+const BLIND_BEND = ' One prolonged blast is also what a vessel sounds approaching a bend or an obstruction that hides other vessels (Collision Regulations, Rule 34(e)).'
 
 const explainFor = (s: Signal) => `${s.rule}. ${SHORT_PROLONGED}${s.name === 'One prolonged' ? BLIND_BEND : ''}`
 

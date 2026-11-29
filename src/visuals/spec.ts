@@ -6,6 +6,7 @@ import type { AnchorId } from '../content/terms'
 import type { Level, Situation } from './anchorage'
 import type { RowKind } from './rightOfWay'
 import type { HornPattern } from '../lib/horn'
+import type { KitId } from './SafetyKit'
 
 export type BuoyKind =
   | 'port'
@@ -103,6 +104,8 @@ export type VisualSpec =
   /** several signals to hear, one Play button each (#382) */
   | { type: 'hornset'; patterns: HornPattern[] }
   | { type: 'flag'; flag: 'diver' | 'alpha' }
+  /** the icon of one required safety item (PFD, heaving line, flares ...), from the safety-kit figure */
+  | { type: 'kit'; id: KitId }
   | { type: 'docklines'; highlight: string; layout?: 'bowin' | 'alongside' }
   /** the 14 July tide graph; `mark` is a cursor at that many minutes after midnight PST (the axis then reads in DST), as a string */
   | { type: 'tidegraph'; mark?: string }

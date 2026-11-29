@@ -20,6 +20,7 @@ import { AnchorTypeCards, HoldingTable } from '../visuals/AnchorTypes'
 import { labelDock } from '../quiz/labels'
 import { fill, inLesson, list, maskTerm, mc, multi, multiFrom, num, tf } from '../quiz/helpers'
 import { between, pick, sample } from '../lib/random'
+import { ftM } from '../lib/units'
 import type { Question } from '../quiz/types'
 import { dockLineQ, propWalkQ, tideChangeQ, telltaleFollowQ, telltaleQ } from './generatorsQ'
 import { CURRENT_TABLE, fmt, TIDE_TABLE, toMin } from '../visuals/tides'
@@ -287,7 +288,7 @@ export const HOLDING_QS: { prompt: string; test: (a: AnchorType) => boolean }[] 
 const holdingRow = (a: AnchorType) => (['mud', 'sand', 'weed', 'rock'] as const).map(b => `${BOTTOM_LABEL[b].toLowerCase()} ${a.bottoms[b] === 'no' ? '–' : a.bottoms[b]}`).join(', ')
 
 /* “Pick the anchorage” questions (#241): the cove chart with lettered spots */
-const setting = (c: Conditions) => `The wind is from the ${COMPASS_WORD[compass(c.wind)]}${c.level === 'tidal' ? ` and the tide range is ${TIDE_RANGE.tidal} ft` : ', with no tide'}. Your boat draws ${BOAT.draft} ft and carries ${BOAT.rode} ft of rode; use the course scope (${ratio(scopeRule(c.situation).course)} for ${scopeRule(c.situation).phrase}).`
+const setting = (c: Conditions) => `The wind is from the ${COMPASS_WORD[compass(c.wind)]}${c.level === 'tidal' ? ` and the tide range is ${TIDE_RANGE.tidal} ft` : ', with no tide'}. Your boat draws ${BOAT.draft} ft and carries ${ftM(BOAT.rode)} of rode; use the course scope (${ratio(scopeRule(c.situation).course)} for ${scopeRule(c.situation).phrase}).`
 const whyNot = (s: SpotResult) => `Spot ${s.id}: ${s.check.verdicts.filter(v => v.status === 'fail').map(v => v.text).join(' ')}`
 
 export const anchorageBestQ = (): Question => {
@@ -327,7 +328,7 @@ export const scopeQ = (): Question => {
   const d = between(8, 25)
   const b = between(2, 5)
   const r = pick(SCOPE_RULES)
-  return { ...num(`You’re anchoring for ${r.phrase} in ${d} ft of water (at high tide). Your bow is ${b} ft above the water. How much rode should you let out?`, (d + b) * r.course, 'ft', `The course’s scope for ${r.phrase} is ${ratio(r.course)}, measured from the bow down to the seabed at high tide. (${d} + ${b}) × ${r.course} = ${(d + b) * r.course} ft.${moreScope(r, d + b)}`, 0), visual: { type: 'scope', charted: d, rise: 0, bow: b, ratio: r.course } }
+  return { ...num(`You’re anchoring for ${r.phrase} in ${ftM(d)} of water (at high tide). Your bow is ${b} ft above the water. How much rode should you let out?`, (d + b) * r.course, 'ft', `The course’s scope for ${r.phrase} is ${ratio(r.course)}, measured from the bow down to the seabed at high tide. (${d} + ${b}) × ${r.course} = ${(d + b) * r.course} ft.${moreScope(r, d + b)}`, 0), visual: { type: 'scope', charted: d, rise: 0, bow: b, ratio: r.course } }
 }
 
 /** Slide 10's method: charted depth + tide rise + bow chock height, times the ratio. */
@@ -337,14 +338,14 @@ export const scopeTideQ = (): Question => {
   const b = between(2, 6)
   const r = pick(SCOPE_RULES)
   const rode = rodeNeeded(c, t, b, r.course)
-  return { visual: { type: 'scope', charted: c, rise: t, bow: b, ratio: r.course }, ...num(`The chart shows ${c} ft, the tide will rise ${t} ft while you’re there, and your bow chock is ${b} ft above the water. Using the course figure for ${r.phrase}, how much rode do you let out?`, rode, 'ft', `Height = charted depth + tide + bow height = ${c} + ${t} + ${b} = ${c + t + b} ft. ${r.label}: × ${r.course} = ${rode} ft.${moreScope(r, c + t + b)}`, 0), key: 'scope:tide-height' }
+  return { visual: { type: 'scope', charted: c, rise: t, bow: b, ratio: r.course }, ...num(`The chart shows ${ftM(c)}, the tide will rise ${t} ft while you’re there, and your bow chock is ${b} ft above the water. Using the course figure for ${r.phrase}, how much rode do you let out?`, rode, 'ft', `Height = charted depth + tide + bow height = ${c} + ${t} + ${b} = ${c + t + b} ft. ${r.label}: × ${r.course} = ${rode} ft.${moreScope(r, c + t + b)}`, 0), key: 'scope:tide-height' }
 }
 
 const scopeRatioQ = (): Question => {
   const d = between(6, 20)
   const b = between(2, 5)
   const r = pick(SCOPE_RULES).course
-  return { ...num(`You’re anchored in ${d} ft of water (high tide) with your bow ${b} ft above the water and ${(d + b) * r} ft of rode out. What scope is that? (Answer the first number of the ratio, e.g. 4 for 4:1.)`, r, ':1', `Scope = rode ÷ (depth + bow height) = ${(d + b) * r} ÷ (${d} + ${b}) = ${r}, so ${ratio(r)}.`, 0), visual: { type: 'scope', charted: d, rise: 0, bow: b, ratio: r } }
+  return { ...num(`You’re anchored in ${ftM(d)} of water (high tide) with your bow ${b} ft above the water and ${(d + b) * r} ft of rode out. What scope is that? (Answer the first number of the ratio, e.g. 4 for 4:1.)`, r, ':1', `Scope = rode ÷ (depth + bow height) = ${(d + b) * r} ÷ (${d} + ${b}) = ${r}, so ${ratio(r)}.`, 0), visual: { type: 'scope', charted: d, rise: 0, bow: b, ratio: r } }
 }
 
 const EX = SCOPE_EXAMPLE
@@ -546,7 +547,7 @@ export const anchoring: Section = {
       ]),
       ...inLesson('scope', [
         num('What scope does the course use for an overnight stay? (Give the first number of the ratio, e.g. 4 for 4:1.)', OVERNIGHT.course, ':1', `Course figures: ${scopeSummary('course')}. Many sailors use more (${scopeSummary('common')}); use your instructor’s figures if they differ.`, 0),
-        { ...num(`The chart shows ${EX.charted} ft, the tide will add ${EX.tide} ft, and your bow chock is ${EX.bow} ft above the water. How much rode do you let out for an overnight stay?`, EX_H * OVERNIGHT.course, 'ft', `The course’s worked example: ${EX.charted} + ${EX.tide} + ${EX.bow} = ${EX_H} ft, × ${OVERNIGHT.course} overnight = ${EX_H * OVERNIGHT.course} ft (lunch × ${scopeRule('lunch').course} = ${EX_H * scopeRule('lunch').course} ft; high wind and waves × ${scopeRule('rough').course} = ${EX_H * scopeRule('rough').course} ft).${moreScope(OVERNIGHT, EX_H)}`, 0), key: 'deck7B:slide10-example', visual: { type: 'scope', charted: EX.charted, rise: EX.tide, bow: EX.bow, ratio: OVERNIGHT.course } },
+        { ...num(`The chart shows ${ftM(EX.charted)}, the tide will add ${EX.tide} ft, and your bow chock is ${EX.bow} ft above the water. How much rode do you let out for an overnight stay?`, EX_H * OVERNIGHT.course, 'ft', `The course’s worked example: ${EX.charted} + ${EX.tide} + ${EX.bow} = ${EX_H} ft, × ${OVERNIGHT.course} overnight = ${EX_H * OVERNIGHT.course} ft (lunch × ${scopeRule('lunch').course} = ${EX_H * scopeRule('lunch').course} ft; high wind and waves × ${scopeRule('rough').course} = ${EX_H * scopeRule('rough').course} ft).${moreScope(OVERNIGHT, EX_H)}`, 0), key: 'deck7B:slide10-example', visual: { type: 'scope', charted: EX.charted, rise: EX.tide, bow: EX.bow, ratio: OVERNIGHT.course } },
         mc('Which is one of the advantages of a chain rode the course lists?', CHAIN_ADVANTAGES[1], ['It stretches more than nylon, so the boat surges less', 'It floats clear of rocks and weed on the bottom', 'It lets you anchor at a shorter scope in any weather'], `The course lists three: ${CHAIN_ADVANTAGES.map(a => a.charAt(0).toLowerCase() + a.slice(1)).join('; ')}. Its weight sags in a curve that has to straighten before the anchor feels a jerk.`),
         multiFrom('Advantages of a chain rode (Select all that apply.)', [...CHAIN_ADVANTAGES], ['It stretches more than nylon line', 'It floats clear of the bottom', 'It never needs a shackle to the anchor'], `The course’s three: ${CHAIN_ADVANTAGES.map(a => a.charAt(0).toLowerCase() + a.slice(1)).join('; ')}.`),
         tf('A fluke (Danforth) anchor needs more scope than other types.', true, 'The course’s description of the pivoting twin-fluke anchor: light and high-holding in sand and mud, but it needs more scope than the others. It suits a lunch hook or second anchor.'),

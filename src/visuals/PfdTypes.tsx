@@ -81,6 +81,16 @@ function Garment({ id }: { id: Kind['id'] }) {
   )
 }
 
+/** One garment on its round backdrop, for the label tiles. */
+export function PfdIcon({ id, size = 88 }: { id: Kind['id']; size?: number }) {
+  return (
+    <svg viewBox="0 0 100 104" width={size} height={(size * 104) / 100} aria-hidden="true">
+      <circle cx="50" cy="54" r="48" fill="#e6f1f8" />
+      <Garment id={id} />
+    </svg>
+  )
+}
+
 /** Three garments side by side, each with a buoyancy meter and the points that set it apart. */
 export function PfdTypes() {
   const reduce = useReducedMotion() ?? false

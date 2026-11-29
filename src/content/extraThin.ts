@@ -14,7 +14,7 @@ import { cap, lesson, mt, ord } from './extraHelpers'
 
 const FACTORS = ['Lack of judgement', 'Alcohol', 'Excessive speed', 'Lack of familiarity with the boat'] as const
 const INCIDENTS: Record<(typeof FACTORS)[number], string[]> = {
-  'Lack of judgement': ['The forecast is worsening, but the skipper keeps sailing out “to see how it goes” and leaves the lifejackets below.', 'Conditions turn bad and a skipper decides that wearing a PFD is not worth the bother.', 'A skipper takes a crew out past dusk with no lights aboard, ignoring a warning that the weather would turn.'],
+  'Lack of judgement': ['The forecast is worsening, but the skipper keeps sailing out “to see how it goes” and leaves the PFDs below.', 'Conditions turn bad and a skipper decides that wearing a PFD is not worth the bother.', 'A skipper takes a crew out past dusk with no lights aboard, ignoring a warning that the weather would turn.'],
   Alcohol: ['A skipper has a few beers at the dock, then casts off for the ride home.', 'After a long lunch with wine, the skipper takes the tiller for the return trip.', 'The crew pass drinks round while the skipper steers the motorboat back to the marina.'],
   'Excessive speed': ['Late for dinner, a skipper motors at full throttle through a crowded anchorage.', 'A skipper keeps the throttle wide open in thick fog on a busy channel.', 'A motorboat planes past a row of moored boats, throwing a big wake.'],
   'Lack of familiarity with the boat': ['A friend lends you a boat and you take it out without learning where the kill cord, fuel valve or reefing lines are.', 'On a first day aboard a bigger boat, a skipper sails well offshore with no checkout.', 'A charter skipper sets off without a briefing on the boat’s systems or the plan for emergencies.'],
@@ -136,7 +136,7 @@ const RULE_SCENES: Record<(typeof RULES8)[number], string[]> = {
   'Stay with the boat': ['Your dinghy capsizes 300 m from shore. You can swim, but the boat floats.', 'You are thrown in when the boat capsizes and the shore looks close.'],
   'Watch the weather': ['The forecast was fine at the dock, but the sky is darkening and the wind is rising.', 'You checked the forecast an hour ago, and now there is a squall line to the west.'],
   'Be prepared': ['Before leaving, you leave a float plan with a friend and run through a pre-departure checklist.', 'You tell a responsible person where you are going and when to expect you back.'],
-  'Wear your PFD': ['A guest sits on the bow with a lifejacket stowed in the locker.', 'Your lifejacket hangs on a hook below, undone, as you head out in a chop.'],
+  'Wear your PFD': ['A guest sits on the bow with a PFD stowed in the locker.', 'Your PFD hangs on a hook below, undone, as you head out in a chop.'],
   'Balance the load': ['Passengers and the cooler all pile up on one gunwale of a small boat.', 'Heavy gear is stowed high on deck while the passengers stand in the bow.'],
   'Know your distress signals': ['You have flares aboard but have never read the maker’s instructions.', 'You carry a signal kit and have never practised using it.'],
   'Never fend off with arms or legs': ['Coming alongside a bit fast, your crew puts out a foot to push the boat off the dock.', 'A crew member puts a hand between the hull and the dock to stop the bump.'],
@@ -307,7 +307,7 @@ export const THIN: Record<string, BankItem[]> = {
     ...lesson('rules', [
       safetyRuleQ,
       mc('Why do the rules for keeping safe say to stay with the boat?', 'People drown trying to swim ashore', ['The boat will always float', 'Swimming ashore is illegal in most Canadian waters', 'Rescuers only look for the boat'], 'Every year people drown trying to swim ashore; a boat is also much easier for rescuers to see than heads in the water.'),
-      mt('Match each situation to the rule for keeping safe.', [['Your guest’s lifejacket is stowed below', 'Wear your PFD'], ['The sky darkens an hour after you left', 'Watch the weather'], ['The cooler and crew pile up on one side', 'Balance the load'], ['A foot goes out to fend off the dock', 'Never fend off with arms or legs']], 'Four of the eight rules for keeping safe on your Section III slides.'),
+      mt('Match each situation to the rule for keeping safe.', [['Your guest’s PFD is stowed below', 'Wear your PFD'], ['The sky darkens an hour after you left', 'Watch the weather'], ['The cooler and crew pile up on one side', 'Balance the load'], ['A foot goes out to fend off the dock', 'Never fend off with arms or legs']], 'Four of the eight rules for keeping safe on your Section III slides.'),
     ]),
   ],
   knots: [

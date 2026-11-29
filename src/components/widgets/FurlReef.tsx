@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useReducedMotion } from 'framer-motion'
+import { useReducedMotion } from '../../lib/motion'
 import { SailDiagram } from '../../visuals/SailDiagrams'
 import { EXCESSIVE_HEEL } from '../../visuals/heel'
 import { heelTone } from '../../visuals/HeelScene'

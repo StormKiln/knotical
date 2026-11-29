@@ -1,11 +1,11 @@
 import { useEffect, useId, useMemo, useState, type FormEvent } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { Segmented, Steps } from '../ui'
 import { WindArrow, TopBoat } from '../../visuals/TopBoat'
 import { TackGybeBoat } from '../../visuals/TackGybeBoat'
 import { FRAMES, SPEAKER, TARGET, fit, track, type Frame, type Mode } from '../../visuals/tackGybe'
 import { norm } from '../../visuals/sailing'
-import { usePhase, useTween } from '../../lib/motion'
+import { useOnScreen, usePhase, useReducedMotion, useTween } from '../../lib/motion'
 import { gradeText } from '../../quiz/grade'
 import '../../tackGybe.css'
 import { StepDots } from '../StepDots'
@@ -73,7 +73,8 @@ export function TackGybe({ initial = 'tack' }: { initial?: Mode }) {
   const tiller = useTween(f.tiller, reduce, { stiffness: 90, damping: 14 })
   const boom = useTween(f.boom, reduce, { stiffness: mode === 'gybe' && f.id === 'stern' ? 160 : 55, damping: 13 })
   const jib = useTween(f.jib, reduce, { stiffness: 50, damping: 12 })
-  const phase = usePhase(!reduce && !!f.luff)
+  const [onScreenRef, onScreen] = useOnScreen<HTMLDivElement>()
+  const phase = usePhase(!reduce && !!f.luff && onScreen)
   const flog = f.luff ? Math.sin(phase * 17) : 0
 
   const running = playing && !last && !reduce
@@ -119,7 +120,7 @@ export function TackGybe({ initial = 'tack' }: { initial?: Mode }) {
   const tillerAlert = f.id === 'helmsalee' || f.id === 'gybeho'
 
   return (
-    <div className="widget tg">
+    <div className="widget tg" ref={onScreenRef}>
       <div className="tg-top">
         <Segmented
           label="Manoeuvre"

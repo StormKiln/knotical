@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion'
+import { useOnScreen } from '../lib/motion'
 import type { TelltaleState } from './telltales'
 
 /**
@@ -49,7 +50,10 @@ function Yarn({ a, colour, flutter, lift, still }: { a: { x: number; y: number }
   return <motion.path d={frames[0]} fill="none" stroke={colour} strokeWidth="3.2" strokeLinecap="round" animate={{ d: frames }} transition={{ duration: 0.45, repeat: Infinity, ease: 'linear' }} />
 }
 
-export function LuffSection({ state, attack = 15, still = false, size = 260 }: { state: TelltaleState; attack?: number; still?: boolean; size?: number }) {
+export function LuffSection({ state, attack = 15, still: stillProp = false, size = 260 }: { state: TelltaleState; attack?: number; still?: boolean; size?: number }) {
+  // the telltales flutter only while the picture is on screen
+  const [onScreenRef, onScreen] = useOnScreen<SVGSVGElement>()
+  const still = stillProp || !onScreen
   const ww = state === 'windward' || state === 'irons'
   const lw = state === 'leeward' || state === 'irons'
   // incoming wind, `attack` degrees off the line of the cloth at the luff, from the windward side
@@ -60,7 +64,7 @@ export function LuffSection({ state, attack = 15, still = false, size = 260 }: {
   })
   const label = state === 'both' ? 'both telltales streaming aft' : state === 'windward' ? 'the windward (inside) telltale lifting and fluttering, the leeward one streaming' : state === 'leeward' ? 'the leeward (outside) telltale fluttering, the windward one streaming' : 'the whole luff shaking and both telltales fluttering'
   return (
-    <svg viewBox="0 0 260 300" width={size} height={(size * 300) / 260} className="luff-section" role="img" aria-label={`Close-up of the jib near the luff, seen from above, with ${label}`}>
+    <svg ref={onScreenRef} viewBox="0 0 260 300" width={size} height={(size * 300) / 260} className="luff-section" role="img" aria-label={`Close-up of the jib near the luff, seen from above, with ${label}`}>
       <rect width="260" height="300" rx="12" fill="#eef5fa" />
       <defs>
         <marker id="tt-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">

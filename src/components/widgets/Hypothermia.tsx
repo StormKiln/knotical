@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion, type PanInfo } from 'framer-motion'
+import { AnimatePresence, motion, type PanInfo } from 'framer-motion'
+import { useReducedMotion } from '../../lib/motion'
 import { Segmented } from '../ui'
 import '../../coldWater.css'
 import { BodyFigure, DRESSED, HeatPack, PostureScene, type Palette } from '../../visuals/Body'

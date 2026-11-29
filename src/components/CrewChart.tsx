@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
+import { useReducedMotion } from '../lib/motion'
 import { SECTION_META as SECTIONS } from '../content/meta'
 import { PASS } from '../lib/progress'
 

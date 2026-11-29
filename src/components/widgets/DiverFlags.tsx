@@ -1,5 +1,6 @@
 import { useRef, useState, type PointerEvent } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useOnScreen, useReducedMotion } from '../../lib/motion'
 import '../../fuelDivers.css'
 
 /*
@@ -68,6 +69,9 @@ const VERDICT: Record<PassVerdict, { title: string; tone: string }> = {
 }
 
 function Bubbles({ x, y, move, seed = 0 }: { x: number; y: number; move: boolean; seed?: number }) {
+  // the bubbles rise only while they are on screen
+  const [onScreenRef, onScreen] = useOnScreen<SVGGElement>()
+  const rising = move && onScreen
   const pts = [
     [0, 0, 3],
     [7, -4, 2.2],
@@ -76,9 +80,9 @@ function Bubbles({ x, y, move, seed = 0 }: { x: number; y: number; move: boolean
     [-8, -6, 1.6],
   ]
   return (
-    <g aria-hidden>
+    <g aria-hidden ref={onScreenRef}>
       {pts.map(([dx, dy, r], i) =>
-        move ? (
+        rising ? (
           <motion.circle key={i} cx={x + dx} cy={y + dy} r={r} fill="#fff" stroke="#7fb3d5" strokeWidth="1" initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: [0, 1, 0], scale: [0.4, 1.2, 1.5] }} transition={{ duration: 1.8, repeat: Infinity, delay: (i * 0.35 + seed) % 1.8 }} />
         ) : (
           <circle key={i} cx={x + dx} cy={y + dy} r={r} fill="#fff" stroke="#7fb3d5" strokeWidth="1" />

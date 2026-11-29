@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { motion, useReducedMotion, type Transition } from 'framer-motion'
+import { motion, type Transition } from 'framer-motion'
+import { useReducedMotion } from '../../lib/motion'
 import { Segmented } from '../ui'
 import { BAND_ORDER, CLOUD, CLOUD_BANDS, CLOUDS, FAIR_DAY, LIFE_CYCLE, NIMBOSTRATUS_NOTE, OUTLOOKS, type CloudId, type Outlook } from '../../content/clouds'
 import { Bolt, CloudPicture, SkyScene } from '../../visuals/CloudAtlas'

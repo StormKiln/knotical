@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { useReducedMotion } from 'framer-motion'
 import { BEARING_STEPS, bearingPreset, bearingSeries, type BearingPreset, type BearingSample } from '../../visuals/bearing'
 import { CHANNEL, CHANNEL_STEPS, channelAt, stepAt, type SceneBoat } from '../../visuals/channelScene'
 import { Can, Nun } from '../../visuals/Channel'
 import { TopBoat, WindArrow } from '../../visuals/TopBoat'
 import { Segmented } from '../ui'
+import { useOnScreen, useReducedMotion } from '../../lib/motion'
 
 /** 0..1 progress that loops every `ms` (holding a moment at the end); stopped when `run` is false. */
 function useLoop(ms: number, run: boolean, restart: unknown) {
@@ -112,7 +112,8 @@ function HelmView({ s, stanchion, frames }: { s: BearingSample; stanchion: numbe
 function SteadyBearingScene() {
   const [preset, setPreset] = useState<BearingPreset>('collision')
   const reduce = useReducedMotion() ?? false
-  const t = useLoop(7000, !reduce, preset)
+  const [onScreenRef, onScreen] = useOnScreen<HTMLDivElement>()
+  const t = useLoop(7000, !reduce && onScreen, preset)
   const { you, other } = bearingPreset(preset)
   const series = bearingSeries(you, other, BEARING_STEPS)
   const idx = (u: number) => Math.round(u * (series.length - 1))
@@ -126,7 +127,7 @@ function SteadyBearingScene() {
       ? 'Collision course: the other boat stays lined up with the same stanchion while it gets bigger. The bearing line keeps the same angle as the range closes: risk of collision.'
       : 'Will pass clear: the other boat moves aft against the stanchion as it closes. The bearing line swings: it will pass astern.'
   return (
-    <div>
+    <div ref={onScreenRef}>
       <Segmented
         label="What the other boat does"
         value={preset}
@@ -175,13 +176,14 @@ function ChannelScene() {
   const reduce = useReducedMotion() ?? false
   const [still, setStill] = useState<number | null>(null)
   const [restart, setRestart] = useState(0)
+  const [onScreenRef, onScreen] = useOnScreen<HTMLDivElement>()
   const playing = !reduce && still === null
-  const loop = useLoop(14000, playing, restart)
+  const loop = useLoop(14000, playing && onScreen, restart)
   const t = loop ?? (still === null ? 0.6 : CHANNEL_STEPS[still].from + 0.06)
   const step = stepAt(t)
   const boats = channelAt(t)
   return (
-    <div>
+    <div ref={onScreenRef}>
       <svg viewBox="0 0 400 300" className="row-view channel-scene" role="img" aria-label={`A buoyed channel: ${CHANNEL_STEPS[step].title}. ${CHANNEL_STEPS[step].text}`}>
         <rect width="400" height="300" rx="12" fill="#cfe6f3" />
         <rect x={CHANNEL.left} width={CHANNEL.right - CHANNEL.left} height="300" fill="#a9d0e8" />

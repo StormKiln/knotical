@@ -1,5 +1,6 @@
 import { useRef, useState, type KeyboardEvent, type RefObject } from 'react'
-import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion, useAnimationControls } from 'framer-motion'
+import { useReducedMotion } from '../../lib/motion'
 import { CREW_DUTIES, DUTY_PAIRS, SKIPPER_DUTIES, type Duty, type DutyOwner } from '../../content/terms'
 import { sample, shuffle } from '../../lib/random'
 import '../../dutySorter.css'

@@ -1,5 +1,6 @@
 import { useId, useMemo, useState, type FormEvent } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useReducedMotion } from '../../lib/motion'
 import { DEFAULT_BOAT, isLarge, matchKit, requiredKit, type Boat, type KitLine, type Status } from '../../content/kit'
 
 /**

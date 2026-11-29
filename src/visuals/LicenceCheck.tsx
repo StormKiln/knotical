@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useReducedMotion } from '../lib/motion'
 import { Segmented } from '../components/ui'
 import { checkLicence, KW_PER_HP, powerText, VERDICT_TEXT, type Boat, type BoatType, type PowerUnit, type Verdict } from './licence'
 

@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useOnScreen, useReducedMotion } from '../../lib/motion'
 import { DeckPlan } from '../../visuals/DeckPlan'
 import { BRIEFING_STOPS, CHECKOUT, FORECAST } from '../../content/briefing'
 import '../../briefing.css'
@@ -72,6 +73,8 @@ function Ticks({ items, done, toggle, label }: { items: { id: string; item: stri
  */
 export default function BriefingWalkthrough() {
   const reduce = useReducedMotion() ?? false
+  // the pulse on the current stop loops only while the deck plan is on screen
+  const [onScreenRef, onScreen] = useOnScreen<HTMLDivElement>()
   const uid = useId()
   const [stage, setStage] = useState<StageId>('gear')
   const [gear, setGear] = useState<Set<string>>(new Set())
@@ -171,13 +174,13 @@ export default function BriefingWalkthrough() {
                 <span>Briefing someone new to boats</span>
               </label>
               <div className="bw-tour">
-                <div className="bw-plan">
+                <div className="bw-plan" ref={onScreenRef}>
                   <motion.div className="bw-plan-inner" style={{ transformOrigin: '0 0' }} animate={pan} transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 160, damping: 26 }}>
                     <DeckPlan label={`Top view of the example boat, bow to the right. Stop ${stop + 1}: ${s.gear}, ${s.where.toLowerCase()}.`} show={NO_HOTSPOTS}>
                       <g aria-hidden="true">
                         {BRIEFING_STOPS.map((st, i) => (
                           <g key={st.id} className={`bw-stop${i === stop ? ' on' : ''}${seen.has(st.id) ? ' seen' : ''}`} transform={`translate(${st.x} ${st.y})`} onClick={() => goStop(i)}>
-                            {i === stop && !reduce && (
+                            {i === stop && !reduce && onScreen && (
                               <motion.circle
                                 r="20"
                                 className="bw-pulse"

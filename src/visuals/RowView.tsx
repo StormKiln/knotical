@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
+import { useOnScreen, useReducedMotion } from '../lib/motion'
 import type { RowScenario } from './spec'
 import type { Avoidance } from './avoid'
 import { TopBoat, WindArrow } from './TopBoat'
@@ -12,6 +13,8 @@ const STEP_MS = 45
  */
 export function RowView({ scenario, animate = true, avoid, label }: { scenario: RowScenario; animate?: boolean; avoid?: Avoidance; label?: string }) {
   const reduce = useReducedMotion()
+  // the converging boats rock only while the picture is on screen
+  const [onScreenRef, onScreen] = useOnScreen<SVGSVGElement>()
   const hasSail = scenario.boats.some(b => b.type === 'sail')
   const steps = avoid ? Math.max(...Object.values(avoid.tracks).map(t => t.length)) : 0
   const [frame, setFrame] = useState(0)
@@ -34,7 +37,7 @@ export function RowView({ scenario, animate = true, avoid, label }: { scenario: 
   const extra = [scenario.you && `You are at the helm of Boat ${scenario.you}`, scenario.unsure && `you can’t see which tack Boat ${scenario.unsure} is on`].filter(Boolean).join('; ')
   const aria = label ?? (extra ? `${base}. ${extra[0].toUpperCase()}${extra.slice(1)}.` : base)
   return (
-    <svg viewBox="0 0 400 310" className="row-view" role="img" aria-label={aria}>
+    <svg ref={onScreenRef} viewBox="0 0 400 310" className="row-view" role="img" aria-label={aria}>
       <rect width="400" height="310" rx="12" fill="#cfe6f3" />
       {[...Array(9)].map((_, i) => (
         <path key={i} d={`M${(i * 97) % 380} ${30 + ((i * 61) % 260)} q10 -5 20 0 t20 0`} fill="none" stroke="#7fb3d5" strokeWidth="1.3" />
@@ -86,7 +89,7 @@ export function RowView({ scenario, animate = true, avoid, label }: { scenario: 
             ) : (
               <motion.g
                 initial={{ x: 0, y: 0 }}
-                animate={animate && !reduce && !scenario.you ? { x: [0, dx], y: [0, dy] } : { x: 0, y: 0 }}
+                animate={animate && !reduce && onScreen && !scenario.you ? { x: [0, dx], y: [0, dy] } : { x: 0, y: 0 }}
                 transition={{ duration: 3.2, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' }}
               >
                 <TopBoat x={b.x} y={b.y} heading={b.heading} type={b.type} showSails={!unsure} label={b.label} scale={1.15} hull={b.type === 'power' ? '#fdf1d8' : '#ffffff'} />

@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useLayoutEffect } from 'react'
+import { MotionConfig } from 'framer-motion'
 import { HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { Home, NotFound } from './pages'
 import { SECTION_META as SECTIONS } from './content/meta'
@@ -7,6 +8,8 @@ import { useReviewSummary } from './lib/history'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { PwaPrompts } from './components/PwaPrompts'
 import { loadSection, loadSections, prefetchSectionsWhenIdle } from './content/load'
+import { MotionToggle } from './components/MotionToggle'
+import { useMotionPaused } from './lib/motion'
 
 const SectionPage = lazy(() => import('./pages-section'))
 const QuizPage = lazy(() => import('./pages-quiz').then(m => ({ default: m.QuizPage })))
@@ -136,7 +139,10 @@ function RoutedPages() {
 }
 
 export default function App() {
+  // with the Pause animations switch on, framer-motion also skips the transform animations no widget checks for
+  const paused = useMotionPaused()
   return (
+    <MotionConfig reducedMotion={paused ? 'always' : 'user'}>
     <HashRouter>
       <a href="#main" className="skip" onClick={e => {
         e.preventDefault()
@@ -150,7 +156,11 @@ export default function App() {
       <main id="main" tabIndex={-1}>
         <RoutedPages />
       </main>
+      <footer className="site-foot">
+        <MotionToggle />
+      </footer>
       <PwaPrompts />
     </HashRouter>
+    </MotionConfig>
   )
 }

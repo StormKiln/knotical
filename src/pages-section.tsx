@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
-import { useReducedMotion } from 'framer-motion'
+import { useReducedMotion } from './lib/motion'
 import { SECTION_META, metaIndex } from './content/meta'
 import { findLesson, lessonIds } from './content/lessons'
 import { useSection } from './content/load'

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { animate, useReducedMotion } from 'framer-motion'
+import { animate } from 'framer-motion'
 import { LeeShoreChart, KIND_COLOUR } from '../../visuals/LeeShoreChart'
 import { COMPASS_WORD, NM, compass, downwind, driftHit, norm, upwindHit, type Hit, type Pt } from '../../visuals/leeShore'
-import { usePhase } from '../../lib/motion'
+import { useOnScreen, usePhase, useReducedMotion } from '../../lib/motion'
 import { LiveReadout } from '../LiveReadout'
 
 /** Assumed drift speed of a disabled boat, for turning room into time. */
@@ -85,7 +85,8 @@ export function LeeShore() {
   const [drift, setDrift] = useState<number | null>(null)
   const stop = useRef<(() => void) | null>(null)
   useEffect(() => () => stop.current?.(), [])
-  const phase = usePhase(!reduce)
+  const [onScreenRef, onScreen] = useOnScreen<HTMLDivElement>()
+  const phase = usePhase(!reduce && onScreen)
   const lee = driftHit(boat, wind)!
   const weather = upwindHit(boat, wind)!
   const drifting = drift !== null
@@ -110,7 +111,7 @@ export function LeeShore() {
   const from = COMPASS_WORD[compass(wind)]
   const label = `Chart of a bay, wind from the ${from}. Your boat is ${nm(lee.dist)} nautical miles upwind of ${where(lee)}, the lee shore${aground ? '; it has drifted onto it and is aground' : ''}.`
   return (
-    <div className="widget leeshore">
+    <div className="widget leeshore" ref={onScreenRef}>
       <p className="widget-sub">Turn the wind. Shores the wind blows onto turn red (lee shores); shores it blows off turn green (weather shores). Tap the water to move your boat.</p>
       <div className="lee-stage">
         <LeeShoreChart wind={wind} boat={boat} driftTo={at} aground={aground} phase={phase} label={label} onPick={drifting ? undefined : setBoat} />

@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useReducedMotion } from './lib/motion'
 import { SECTION_META as SECTIONS } from './content/meta'
 import { CrewChart } from './components/CrewChart'
 import { QrCode } from './components/QrCode'

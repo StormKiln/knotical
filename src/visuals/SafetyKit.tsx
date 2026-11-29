@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { Segmented } from '../components/ui'
+import { useOnScreen, useReducedMotion } from '../lib/motion'
 import { FigScroll } from '../components/FigScroll'
 
 /**
@@ -442,10 +443,13 @@ const COL: Record<'A' | 'B' | 'C' | 'D', number> = { A: 180, B: 310, C: 440, D: 
 export function FlareHeights() {
   const reduce = useReducedMotion() ?? false
   const go = !reduce
+  // the burning flare and drifting smoke loop only while the picture is on screen
+  const [onScreenRef, onScreen] = useOnScreen<SVGSVGElement>()
+  const loop = go && onScreen
   const label = { fontFamily: 'IBM Plex Sans Condensed, sans-serif' } as const
   const inView = { once: true, amount: 0.4 } as const
   return (
-    <svg viewBox="0 0 640 290" className="flare-heights" role="img" aria-label={`Side view of the four flare types: ${FLARE_SPECS.map(f => `type ${f.type}, ${f.height}`).join('; ')}.`}>
+    <svg ref={onScreenRef} viewBox="0 0 640 290" className="flare-heights" role="img" aria-label={`Side view of the four flare types: ${FLARE_SPECS.map(f => `type ${f.type}, ${f.height}`).join('; ')}.`}>
       <defs>
         <linearGradient id="fh-sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#0f2740" />
@@ -501,7 +505,7 @@ export function FlareHeights() {
         <path d="M-26 0 Q-26 -10 -14 -10 H14 Q26 -10 26 0 Z" fill="#f26b1d" stroke={INK} strokeWidth="1.5" />
         <line x1="4" y1="-10" x2="10" y2="-30" stroke={INK} strokeWidth="4" strokeLinecap="round" />
         <circle cx="11" cy="-38" r="20" fill="url(#fh-glow)" />
-        <motion.path d="M11 -30 C3 -33 4 -44 10 -50 C11 -43 16 -43 15 -38 C18 -40 18 -45 18 -47 C22 -40 19 -31 11 -30 Z" fill="#ff7a1c" animate={go ? { scaleY: [1, 1.15, 0.95, 1] } : undefined} transition={{ duration: 0.9, repeat: Infinity }} style={{ originX: '11px', originY: '-30px' }} />
+        <motion.path key={loop ? 'burning' : 'still'} d="M11 -30 C3 -33 4 -44 10 -50 C11 -43 16 -43 15 -38 C18 -40 18 -45 18 -47 C22 -40 19 -31 11 -30 Z" fill="#ff7a1c" animate={loop ? { scaleY: [1, 1.15, 0.95, 1] } : undefined} transition={{ duration: 0.9, repeat: Infinity }} style={{ originX: '11px', originY: '-30px' }} />
       </g>
 
       {/* D: orange smoke at the surface, drifting downwind */}
@@ -509,13 +513,13 @@ export function FlareHeights() {
         <rect x="-7" y="-10" width="14" height="12" rx="3" fill="#f26b1d" stroke={INK} strokeWidth="1.4" />
         {[0, 1, 2, 3, 4].map(i => (
           <motion.circle
-            key={i}
+            key={`${i}${loop}`}
             cx={6 + i * 9}
             cy={-18 - i * 9}
             r={8 + i * 3}
             fill="#ff8a1c"
             opacity={0.75 - i * 0.12}
-            animate={go ? { cx: [6 + i * 9, 10 + i * 10], cy: [-18 - i * 9, -22 - i * 10] } : undefined}
+            animate={loop ? { cx: [6 + i * 9, 10 + i * 10], cy: [-18 - i * 9, -22 - i * 10] } : undefined}
             transition={{ duration: 3, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut', delay: i * 0.2 }}
           />
         ))}

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform } from 'framer-motion'
+import { animate, motion, useMotionValue, useMotionValueEvent, useTransform } from 'framer-motion'
+import { useReducedMotion } from '../lib/motion'
 import { SECTION_META as SECTIONS } from '../content/meta'
 import { PASS, useProgress } from '../lib/progress'
 import { useReadiness } from '../lib/readiness'

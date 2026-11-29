@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
+import { useReducedMotion } from '../lib/motion'
 import confetti from 'canvas-confetti'
 import type { Question } from './types'
 import { QuestionView, answerText, type Answer } from './QuestionView'
@@ -135,7 +136,7 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
     const groups = loadedSections().map(sec => ({ sec, items: missed.filter(m => sectionOf(m.q) === sec) })).filter(g => g.items.length > 0)
     const loose = missed.filter(m => !sectionOf(m.q))
     return (
-      <MotionConfig reducedMotion="user">
+      <MotionConfig reducedMotion={reduce ? 'always' : 'user'}>
         <div className="results" ref={top}>
           <motion.div className={`results-head ${pass ? 'pass' : 'fail'}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
             <ScoreRing pct={pct} reduce={!!reduce} />
@@ -225,7 +226,7 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
 
   const showFeedback = !!a && !deferFeedback
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={reduce ? 'always' : 'user'}>
       <div className="runner" ref={top}>
         {practice && <p className="practice-note">Practice round: the questions you missed, reshuffled. Your best score is unchanged.</p>}
         <Passage total={questions.length} index={i} answers={answers} deferFeedback={deferFeedback} />

@@ -1,4 +1,6 @@
 import type { Section } from './types'
+import { extend } from './extras'
+import { runTackQ } from './generatorsQ'
 import { meta } from './meta'
 import { BY_THE_LEE, DIRS, PFD_CARE, PFD_IN_WATER, RECOMMENDED_GEAR, SAIL_ALIASES, SAIL_LESSON, SAIL_TERMS } from './terms'
 import { Callout, Figure, Legend, Recall, Steps, ExamVsToday } from '../components/ui'
@@ -458,17 +460,6 @@ const angleQ = (): Question => {
   }
 }
 
-/** On a run the tack is named opposite the boom (Part E, slides 8, 21). */
-const runTackQ = (): Question => {
-  const boom = coin() ? 'starboard' : 'port'
-  const tack = boom === 'starboard' ? 'Port tack' : 'Starboard tack'
-  return {
-    ...mc(`A boat is on a run, wind dead astern, with the boom out to ${boom}. Which tack is it on?`, tack, [tack === 'Port tack' ? 'Starboard tack' : 'Port tack', 'Neither: a run has no tack']),
-    explain: `On a run the tack is named for the side opposite the boom: boom to ${boom}, so ${tack.toLowerCase()} (Section I Part E, the deck's secondary definition of tack).`,
-    key: 'run-tack-boom',
-  }
-}
-
 export const sailing: Section = {
   ...meta('sailing'),
   lessons: [
@@ -710,7 +701,6 @@ export const sailing: Section = {
         fill('Describe it in two words: the boat is head to wind in the no-sail zone and the sails can’t drive it. It is _____.', ['in irons'], 'In irons (Course quiz, Section I Part E): about a quarter of the circle, roughly 45° either side of the wind.', 'Type the term'),
         list('Name the five points of sail.', [['Close-hauled', 'close hauled', 'closehauled'], ['Close reach'], ['Beam reach'], ['Broad reach'], ['Run', 'running']], 'From closest to the wind: close-hauled, close reach, beam reach, broad reach and run, the same five on each tack (Course quiz, Section I Part E).', { noun: 'point of sail', key: 'five-points-of-sail' }),
         tf('There are five points of sail on each tack.', true, 'True: close-hauled, close reach, beam reach, broad reach and run, mirrored on port and starboard tack (Section I Part E).'),
-        runTackQ,
         runTackQ,
         fill('Name the term: on a run, the foresail is set out on the opposite side from the mainsail.', ['wing on wing', 'wing and wing', 'goosewinged', 'goose winged', 'goosewinging', 'wing-on-wing'], 'Wing on wing (also wing and wing, or goosewinged). With the boom out to starboard that boat is on port tack (Section I Part E).', 'Type the term'),
         multiFrom('Which points of sail count as sailing downwind? (Select all that apply.)', ['Broad reach', 'Run'], ['Close-hauled', 'Close reach', 'Beam reach'], 'Once the wind is aft of the beam you are sailing downwind: a broad reach and a run (Section I Part E).'),
@@ -1109,3 +1099,5 @@ export const gear: Section = {
     ],
   },
 }
+
+extend({ parts, sailing, gear })

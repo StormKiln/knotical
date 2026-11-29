@@ -1,4 +1,5 @@
 import type { Section } from './types'
+import { extend } from './extras'
 import { meta } from './meta'
 import { BEFORE_DOCK, CHART_MARKS, COMMANDS, COMMAND_WORDS, CREW_DUTIES, INCIDENT_FACTORS, LIGHT_CHARACTERS, SKIPPER_DUTIES } from './terms'
 import { Callout, Figure, Legend, Recall, Steps, ExamVsToday } from '../components/ui'
@@ -1141,3 +1142,5 @@ export const buoys: Section = {
     ],
   },
 }
+
+extend({ crew, seamanship, charts, buoys })

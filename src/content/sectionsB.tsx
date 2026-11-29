@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { extend } from './extras'
 import type { Section } from './types'
 import { meta } from './meta'
 import { COLD_SHOCK, COLD_SURVIVAL, CO_POISONING, DIVE_FLAGS, EXPLOSION_HAZARDS, FIRE_SOURCES, FLARE_TYPES, HYPOTHERMIA, LOCAL_HAZARDS, REFUEL_STEPS, SAFE_RULES } from './terms'
@@ -687,3 +688,5 @@ export const distress: Section = {
     ],
   },
 }
+
+extend({ cold, hazards, distress })

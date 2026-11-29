@@ -62,9 +62,13 @@ export interface RowBoat {
   heading: number
   type: 'sail' | 'power'
   label: string
+  /** a short caption drawn under the boat: "Fishing", "Not under command" (#372) */
+  tag?: string
 }
 export interface RowScenario {
   boats: RowBoat[]
+  /** which side of the picture the wind blows from: 0 top (the default), 90 right, 180 bottom, 270 left (#372) */
+  wind?: 0 | 90 | 180 | 270
   /** label of the boat you are at the helm of: outlined and marked "You" */
   you?: string
   /** label of a sailboat whose tack you can't make out: drawn without sails, with a question mark */

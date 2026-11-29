@@ -1,6 +1,7 @@
 import type { RowBoat } from './spec'
 import type { RowCase } from './rightOfWay'
 import { NO_GO, norm, tackOf } from './sailing'
+import { turn } from './rotateScene'
 
 /**
  * The avoiding action that answers a right-of-way case, as a short simulation the trainer can play back: the
@@ -78,6 +79,14 @@ function run(sims: Sim[], steps = STEPS): Record<string, TrackPoint[]> {
 const start = (b: RowBoat): TrackPoint => ({ x: b.x, y: b.y, heading: b.heading })
 
 export function avoidingAction(c: Pick<RowCase, 'kind' | 'scenario' | 'answer'>): Avoidance {
+  const wind = c.scenario.wind ?? 0
+  if (!wind) return plain(c)
+  // a scene drawn with the wind from another side is planned with the wind from the top, then turned back (#372)
+  const upright = plain({ ...c, scenario: { ...c.scenario, wind: 0, boats: c.scenario.boats.map(b => turn(b, -wind)) } })
+  return { movers: upright.movers, tracks: Object.fromEntries(Object.entries(upright.tracks).map(([k, t]) => [k, t.map(p => turn(p, wind))])) }
+}
+
+function plain(c: Pick<RowCase, 'kind' | 'scenario' | 'answer'>): Avoidance {
   const [b0, b1] = c.scenario.boats
   const V = 1.8
 
@@ -92,7 +101,7 @@ export function avoidingAction(c: Pick<RowCase, 'kind' | 'scenario' | 'answer'>)
         speed: V,
         steer: (self: TrackPoint) => {
           const off = (self.x - o.x) * right.x + (self.y - o.y) * right.y
-          return off < 34 ? b.heading + 35 : b.heading
+          return off < CLEAR / 2 + 6 ? b.heading + 35 : b.heading
         },
       }
     })
@@ -122,11 +131,26 @@ export function avoidingAction(c: Pick<RowCase, 'kind' | 'scenario' | 'answer'>)
         speed: V * 1.35,
         steer: self => {
           const off = sign * sideOf(self)
-          return off < 62 ? giveWay.heading + sign * 30 : giveWay.heading
+          return off < CLEAR + 8 ? giveWay.heading + sign * 30 : giveWay.heading
         },
       },
     ]
     return { tracks: run(sims, 130), movers: [giveWay.label] }
+  }
+
+  // boats on reciprocal courses (a power boat and a sailboat, or two sailboats on opposite tacks, meeting bow to bow):
+  // the give-way boat steps aside, to starboard if it can sail that way, until it is clear, then resumes its course
+  if (Math.abs(delta(giveWay.heading, standOn.heading + 180)) < 20) {
+    const g0 = start(giveWay)
+    const tack = tackOf(giveWay.heading)
+    const canSail = (h: number) => giveWay.type !== 'sail' || tack === 'none' || sailable(h, tack) === norm(h)
+    const sign = canSail(giveWay.heading + 55) ? 1 : -1
+    const side = dir(giveWay.heading + sign * 90)
+    const sims: Sim[] = [
+      holdCourse,
+      { boat: giveWay, p: g0, speed: V, steer: self => (((self.x - g0.x) * side.x + (self.y - g0.y) * side.y) < CLEAR + 8 ? giveWay.heading + sign * 55 : giveWay.heading) },
+    ]
+    return { tracks: run(sims, 150), movers: [giveWay.label] }
   }
 
   // crossing, power/sail, opposite and same tack: alter course (and if need be slow down, Rule 8(e)) early, hold the
@@ -156,7 +180,7 @@ export function avoidingAction(c: Pick<RowCase, 'kind' | 'scenario' | 'answer'>)
 const SPEEDS = [1, 0.6, 0.35, 0.2]
 const ALTER = Array.from({ length: 15 }, (_, i) => (i + 2) * 10).flatMap(k => [k, -k]) // ±20° … ±160°
 /** centre-to-centre distance kept, in picture units (a boat is about 70 long) */
-const CLEAR = 75
+export const CLEAR = 75
 /** how far astern of the stand-on boat the give-way boat should cross its track */
 const ASTERN = 60
 

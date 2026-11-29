@@ -209,9 +209,9 @@ describe('label questions in the course', () => {
     for (let i = 0; i < 6; i++) {
       const labels = buildExam(banks, n).filter((q): q is Label => q.kind === 'label')
       expect(labels).toHaveLength(1)
-      // a mark a pin, and at least EXAM_LABEL_MARKS pins unless the diagram has fewer (lights has 4)
+      // a mark a pin, and at least EXAM_LABEL_MARKS pins unless the diagram asks fewer (the wind and lights diagrams can ask 3, #369)
       expect(labels[0].marks).toBe(labels[0].pins.length)
-      expect(labels[0].pins.length).toBeGreaterThanOrEqual(Math.min(EXAM_LABEL_MARKS, 4))
+      expect(labels[0].pins.length).toBeGreaterThanOrEqual(Math.min(EXAM_LABEL_MARKS, 3))
     }
   })
   it.each([20, 25, 33])('a %i-question exam has none', n => {

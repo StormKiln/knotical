@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { ratio, scopeRule } from '../../content/terms'
 
 /**
  * Setting the anchor, step by step, in side view (the ScopeCalculator's drawing, animated), with a small chart
@@ -27,8 +28,10 @@ interface Frame {
   bearings?: 'steady' | 'moving'
 }
 
-const SCOPE = 7
+/** overnight at the course figure (SCOPE_RULES); when it drags, let out more: the high-wind figure */
+const SCOPE = scopeRule('overnight').course
 const RODE = (DEPTH + BOWH) * SCOPE
+const MORE = scopeRule('rough').course
 
 const STEPS: Frame[] = [
   {
@@ -58,7 +61,7 @@ const STEPS: Frame[] = [
   },
   {
     title: 'Fall back, paying out rode',
-    note: `Let the wind push you back (or reverse slowly) while the crew pays out rode to the scope you want: overnight 7:1, so (${DEPTH} ft depth at high tide + ${BOWH} ft bow) × 7 = ${RODE} ft.`,
+    note: `Let the wind push you back (or reverse slowly) while the crew pays out rode to the scope you want: overnight ${ratio(SCOPE)} (course figure), so (${DEPTH} ft depth at high tide + ${BOWH} ft bow) × ${SCOPE} = ${RODE} ft.`,
     boat: 128,
     anchor: { x: SPOT, y: BED - 4, rot: 0 },
     rode: { sag: 70 },
@@ -107,11 +110,11 @@ const DRAG: Frame = {
 }
 const FIXED: Frame = {
   title: 'More scope: holding again',
-  note: `With 10:1 out (${(DEPTH + BOWH) * 10} ft) the pull on the anchor is flatter and it bites again. If it still drags, re-set it or re-anchor using the engine.`,
+  note: `Let out more rode: with ${ratio(MORE)} out (${(DEPTH + BOWH) * MORE} ft) the pull on the anchor is flatter and it bites again. If it still drags, re-set it or re-anchor using the engine.`,
   boat: 44,
   anchor: { x: 404, y: BED + 5, rot: 26 },
   rode: { sag: 30 },
-  out: (DEPTH + BOWH) * 10,
+  out: (DEPTH + BOWH) * MORE,
   engine: 'off',
   bearings: 'steady',
 }

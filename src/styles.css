@@ -15,8 +15,9 @@
   --stbd: #d2232a;
   --yellow: #f2c230;
   --line: #c9d6df;
-  --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
-  --ui: 'IBM Plex Sans Condensed', 'Arial Narrow', system-ui, sans-serif;
+  /* the Fallback faces (src/fonts.css) are local fonts resized to the web fonts' metrics, so the swap does not reflow */
+  --serif: 'Newsreader', 'Newsreader Fallback', Georgia, 'Times New Roman', serif;
+  --ui: 'IBM Plex Sans Condensed', 'Plex Fallback Narrow', 'Plex Fallback', 'Arial Narrow', system-ui, sans-serif;
   /* role colours: use these instead of hex literals so tints stay one family per role */
   --navy-deep: #0b1c2c;
   --magenta-deep: #8a0f5f;

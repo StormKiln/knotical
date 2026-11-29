@@ -1,0 +1,61 @@
+/*
+ * Fallback faces for the web fonts. Each is a local font scaled to the web font's average glyph width
+ * and vertical metrics, so text laid out before the woff2 files arrive takes the same space and the
+ * swap does not move the page. Values come from the fonts' hhea/hmtx tables, averaged over course text
+ * (size-adjust = web avg width / local avg width; the overrides are the web font's metrics / size-adjust).
+ * Used by --serif and --ui in styles.css. A local font that is not installed is skipped.
+ */
+@font-face {
+  font-family: 'Newsreader Fallback';
+  font-weight: 100 500;
+  src: local('Georgia');
+  size-adjust: 96.03%;
+  ascent-override: 76.54%;
+  descent-override: 27.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Newsreader Fallback';
+  font-weight: 600 900;
+  src: local('Georgia Bold'), local('Georgia-Bold');
+  size-adjust: 86.57%;
+  ascent-override: 84.9%;
+  descent-override: 30.61%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Plex Fallback Narrow';
+  font-weight: 100 500;
+  src: local('Arial Narrow'), local('ArialNarrow');
+  size-adjust: 110.37%;
+  ascent-override: 92.87%;
+  descent-override: 24.92%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Plex Fallback Narrow';
+  font-weight: 600 900;
+  src: local('Arial Narrow Bold'), local('ArialNarrow-Bold');
+  size-adjust: 107.15%;
+  ascent-override: 95.66%;
+  descent-override: 25.67%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Plex Fallback';
+  font-weight: 100 500;
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 90.52%;
+  ascent-override: 113.23%;
+  descent-override: 30.38%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Plex Fallback';
+  font-weight: 600 900;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 87.88%;
+  ascent-override: 116.64%;
+  descent-override: 31.29%;
+  line-gap-override: 0%;
+}

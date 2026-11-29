@@ -165,11 +165,13 @@ describe('buildQuiz', () => {
     expect(buildQuiz([{ items: [] }], 10)).toEqual([])
   })
 
-  it('reaches every lesson of the section: each in at least 95% of 1,000 quizzes (#276)', () => {
+  // 200 quizzes per section keeps this inside the CI budget (1,000 took ~49 s on GitHub runners)
+  it('reaches every lesson of the section: each in at least 95% of 200 quizzes (#276)', { timeout: 120_000 }, () => {
+    const QUIZZES = 200
     for (const s of SECTIONS) {
       const hits = new Map(s.lessons.map(l => [l.id, 0]))
-      for (let r = 0; r < 1000; r++) for (const id of new Set(buildQuiz([s.bank], 10).map(q => q.lesson!))) hits.set(id, (hits.get(id) ?? 0) + 1)
-      for (const [id, n] of hits) expect(n, `${s.id}/${id}`).toBeGreaterThanOrEqual(950)
+      for (let r = 0; r < QUIZZES; r++) for (const id of new Set(buildQuiz([s.bank], 10).map(q => q.lesson!))) hits.set(id, (hits.get(id) ?? 0) + 1)
+      for (const [id, n] of hits) expect(n, `${s.id}/${id}`).toBeGreaterThanOrEqual(QUIZZES * 0.95)
     }
   })
 

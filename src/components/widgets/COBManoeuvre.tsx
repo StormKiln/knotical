@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'rea
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Segmented, Steps } from '../ui'
 import { TopBoat, WindArrow } from '../../visuals/TopBoat'
-import { COB_STEPS, WHO, gradeCall, range, relBearing, simulate, type CobStep, type Method, type Sample } from '../../visuals/cobManoeuvre'
+import { WHO, cobSteps, gradeCall, range, relBearing, simulate, type CobStep, type Method, type Sample } from '../../visuals/cobManoeuvre'
 import { fit } from '../../visuals/tackGybe'
 import { norm, pointOfSail } from '../../visuals/sailing'
 import '../../tackGybe.css'
@@ -308,7 +308,7 @@ export function COBManoeuvre() {
 export function COBStepsList({ method }: { method: Method }) {
   return (
     <Steps
-      items={COB_STEPS[method].map((s: CobStep) => (
+      items={cobSteps(method).map((s: CobStep) => (
         <div key={s.id} className="tg-proc">
           <p className="tg-proc-title">
             {s.title}

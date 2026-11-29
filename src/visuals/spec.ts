@@ -85,6 +85,8 @@ export type VisualSpec =
   | { type: 'row'; scenario: RowScenario }
   | { type: 'fleet'; scenario: FleetScenario; focus?: string }
   | { type: 'symbol'; sym: ChartSym }
+  /** a light character as a Chart 1 period bar with a blinking lamp, e.g. `Oc(2) R 8s` (lightRhythm.ts, #234) */
+  | { type: 'lightchar'; char: string }
   | { type: 'flag'; flag: 'diver' | 'alpha' }
   | { type: 'docklines'; highlight: string; layout?: 'bowin' | 'alongside' }
   | { type: 'tidegraph'; mark?: string }

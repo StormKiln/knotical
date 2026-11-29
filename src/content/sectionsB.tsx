@@ -11,6 +11,7 @@ import { RadarReflector } from '../visuals/RadarReflector'
 import { DiverFlags } from '../components/widgets/DiverFlags'
 import { fill, list, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
 import { labelBody } from '../quiz/labels'
+import { COMPASS_AFFECTS, COMPASS_NO_EFFECT } from './seamanship'
 
 /**
  * Typed answers for each LOCAL_HAZARDS entry (Section III Part B slides 6–13), keyed by its name so the deck quiz's
@@ -339,8 +340,17 @@ export const hazards: Section = {
       body: (
         <>
           <p>
-            <strong>Protecting the compass:</strong> anything magnetic or electrical near it makes it lie. Keep phones, speakers, radios, tools, knives, cans and electrical wiring well away from it, and check it against known bearings.
+            <strong>Protecting the compass:</strong> anything magnetic or electrical near it makes it lie. Keep phones, speakers, radios, steel tools and knives, steel cans and electrical wiring well away from it, and check it against known bearings.
           </p>
+          <Legend
+            items={[
+              ['Affects the compass', COMPASS_AFFECTS.join(', ') + '.'],
+              ['Doesn’t affect it', COMPASS_NO_EFFECT.join(', ') + '.'],
+            ]}
+          />
+          <Callout tone="note" title="Aluminium cans are fine">
+            <p>Your Section VII Part D slides (slide 8) list aluminium, brass and bronze as metals that don’t deflect a compass, and Canadian drink cans are aluminium. It’s iron and steel that matter, including some stainless steels: hold a magnet to a fitting, or watch the compass as you bring it close, to find out.</p>
+          </Callout>
           <p>
             <strong>Deviation card:</strong> the boat’s own engine, wiring and metal pull the compass off by an amount that changes with heading. That error is called deviation, and a deviation card lists it heading by heading. Keep a current one aboard, and check it again whenever you install new equipment near the compass.
           </p>
@@ -464,7 +474,9 @@ export const hazards: Section = {
         mc('Which radar reflector does the course deck say is more effective?', 'Octahedral', ['Tubular', 'They are the same', 'Neither: radar can’t see small boats'], 'Course deck slide 23: an octahedral reflector, mounted in the catch-rain position, beats a tubular one. (Section II recommends a sectional panel type for small boats.)'),
         mc('Why might a big ship very close by not see you on its radar?', 'Its radar beam is narrow vertically and passes over you', ['Radar can’t see anything within a mile', 'Ships switch radar off near small boats', 'Your radar reflector only works far away'], 'Course deck slide 24: a ship’s radar beam is very narrow vertically, so close in it can “look over” a small boat. Keep well clear of big ships.'),
         tf('If a ship has radar, it has seen you.', false, 'False (course deck slide 25): no one may be watching the screen, the set may be off or badly tuned. A reflector never replaces a proper lookout and early, substantial action.'),
-        multiFrom('Which should be kept away from the compass? (Select all that apply.)', ['Mobile phones', 'Steel tools and knives', 'Speakers', 'Drink cans'], ['A paper chart', 'A wooden pencil', 'A plastic water bottle'], 'Anything magnetic, metallic (steel) or electrical deflects the compass. Paper, wood and plastic are fine.'),
+        multiFrom('Which should be kept away from the compass? (Select all that apply.)', ['Mobile phones', 'Steel tools and knives', 'Speakers', 'An electric motor'], ['An aluminium drink can', 'A brass winch-handle fitting', 'A bronze seacock', 'A plastic water bottle'], 'Iron, steel (and some stainless steels), magnets, motors and electrical devices deflect the compass; speakers hold magnets. Your Section VII Part D slide 8 lists aluminium, brass, bronze, plastics and fibreglass as having no effect.'),
+        tf('An aluminium drink can next to the compass will make it read wrong.', false, 'False. Section VII Part D slide 8: aluminium, brass, bronze, plastics and fibreglass don’t affect a compass. Iron, steel, some stainless steels, magnets, motors and electrical devices do.'),
+        tf('Some stainless steels can deflect a compass.', true, 'True (Section VII Part D slide 8). Some stainless steels are magnetic: test a fitting with a magnet, or watch the compass as you bring it close.'),
         fill('What is the chief danger to the crew when a mast comes into contact with a power line?', ['electrocution', 'electrocuted', 'being electrocuted', 'electric shock', 'electrical shock', 'shock'], 'Handout answer: electrocution. The current can travel down the mast and rigging to anyone touching the boat or standing in the water.', 'The danger'),
         tf('Electricity from a power line can arc to a mast that isn’t touching it.', true, 'High-voltage lines can arc across a gap, so keep well clear. Know your mast height (including antennas) and the charted clearance.'),
         fill('What action should you take when you see a flag denoting divers?', ['slow down and keep well clear', 'slow down and keep clear', 'slow down and stay well clear', 'slow down and stay clear', 'keep well clear and slow down', 'keep clear and slow down', 'slow down keep clear', 'slow down and give them a wide berth', 'slow down and steer clear'], 'Handout answer: slow down and keep well clear. Divers may surface anywhere near the flag.', 'Your action'),

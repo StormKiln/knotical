@@ -73,7 +73,7 @@ export const flareQ = (): Question => {
   return { ...mc(`What does a Type ${t.type} (${t.name.toLowerCase()}) signal give off?`, colour[t.type], (['A', 'B', 'C', 'D'] as const).filter(x => x !== t.type).map(x => colour[x]).slice(0, 3), `Types A, B and C are red; Type D is orange smoke for daytime. ${t.note}`), key: 'flare:type' }
 }
 
-/* ---------- light arcs (Rule 21) ---------- */
+/* ---------- light arcs (Collision Regulations, Rule 21) ---------- */
 
 const LIGHTS = [
   { name: 'each sidelight (red to port, green to starboard)', short: 'sidelight', arc: 112.5, edge: 'from dead ahead to 22.5° abaft the beam on its own side' },
@@ -85,13 +85,13 @@ const LIGHTS = [
 export const lightArcQ = (): Question => {
   const form = pick(['arc', 'which', 'sum', 'gap', 'half'] as const)
   const l = pick(LIGHTS)
-  if (form === 'arc') return { ...num(`Through how many degrees does ${l.name} shine?`, l.arc, '°', `${l.arc}°, ${l.edge} (Rule 21).`, l.arc === 112.5 ? 0.6 : 0), key: 'light-arc:arc' }
+  if (form === 'arc') return { ...num(`Through how many degrees does ${l.name} shine?`, l.arc, '°', `${l.arc}°, ${l.edge} (Collision Regulations, Rule 21).`, l.arc === 112.5 ? 0.6 : 0), key: 'light-arc:arc' }
   if (form === 'which') {
     const wrong = LIGHTS.filter(x => x !== l).map(x => cap(x.name.replace(/^an? |^the /, '')))
     const right = cap(l.name.replace(/^an? |^the /, ''))
-    return { ...mc(`Which light shines over an arc of ${l.arc}°?`, right, wrong, `${right}: ${l.arc}°, ${l.edge} (Rule 21). The two sidelights and the sternlight add up to 112.5 + 112.5 + 135 = 360.`), key: 'light-arc:which' }
+    return { ...mc(`Which light shines over an arc of ${l.arc}°?`, right, wrong, `${right}: ${l.arc}°, ${l.edge} (Collision Regulations, Rule 21). The two sidelights and the sternlight add up to 112.5 + 112.5 + 135 = 360.`), key: 'light-arc:which' }
   }
-  if (form === 'sum') return { ...num('The two sidelights and the sternlight together cover how many degrees?', 360, '°', '112.5 + 112.5 + 135 = 360: between them the hull lights cover the full circle, so from any direction you see at least one of them (Rule 21).', 0), key: 'light-arc:sum' }
+  if (form === 'sum') return { ...num('The two sidelights and the sternlight together cover how many degrees?', 360, '°', '112.5 + 112.5 + 135 = 360: between them the hull lights cover the full circle, so from any direction you see at least one of them (Collision Regulations, Rule 21).', 0), key: 'light-arc:sum' }
   if (form === 'gap') {
     const [given, ask, a] = pick([
       ['the two sidelights shine over 112.5° each (225° together)', 'the sternlight', 135],
@@ -101,8 +101,8 @@ export const lightArcQ = (): Question => {
     return { ...num(`A full circle is 360°. If ${given}, how many degrees does ${ask} shine over (or cover)?`, a, '°', `360 − ${360 - a} = ${a}°. The arcs of Rule 21 are 112.5° (each sidelight), 135° (sternlight) and 225° (masthead light).`, 0), key: 'light-arc:gap' }
   }
   const half = pick([[135, 'sternlight', 67.5], [225, 'masthead light', 112.5], [112.5, 'sidelight', 56.25]] as const)
-  if (half[0] === 112.5) return { ...mc('A sidelight shines from dead ahead to how many degrees abaft the beam?', '22.5°', ['45°', 'Exactly abeam (0°)', '67.5°'], '112.5° = 90° to the beam + 22.5° more (Rule 21). Beyond that you see only the sternlight, the sign of an overtaking situation.'), key: 'light-arc:abaft' }
-  return { ...num(`The ${half[1]} covers ${half[0]}°. Measured from dead ${half[1] === 'sternlight' ? 'astern' : 'ahead'}, how many degrees either side does it shine?`, half[2], '°', `${half[0]} ÷ 2 = ${half[2]}° each side of dead ${half[1] === 'sternlight' ? 'astern' : 'ahead'} (Rule 21).`, 0), key: 'light-arc:half' }
+  if (half[0] === 112.5) return { ...mc('A sidelight shines from dead ahead to how many degrees abaft the beam?', '22.5°', ['45°', 'Exactly abeam (0°)', '67.5°'], '112.5° = 90° to the beam + 22.5° more (Collision Regulations, Rule 21). Beyond that you see only the sternlight, the sign of an overtaking situation.'), key: 'light-arc:abaft' }
+  return { ...num(`The ${half[1]} covers ${half[0]}°. Measured from dead ${half[1] === 'sternlight' ? 'astern' : 'ahead'}, how many degrees either side does it shine?`, half[2], '°', `${half[0]} ÷ 2 = ${half[2]}° each side of dead ${half[1] === 'sternlight' ? 'astern' : 'ahead'} (Collision Regulations, Rule 21).`, 0), key: 'light-arc:half' }
 }
 
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
@@ -150,7 +150,7 @@ const STAGES = [
   { lo: 0, hi: 1, name: 'Cold-water shock', todo: 'Control your breathing and keep your head up; don’t try to swim yet', say: 'the gasp reflex and rapid breathing' },
   { lo: 1, hi: 10, name: 'The window of meaningful movement (cold incapacitation is coming)', todo: 'Use it now: get out, or climb onto something that floats, and signal for help', say: 'your arms and legs still work' },
   { lo: 10, hi: 60, name: 'Cold incapacitation has set in; hypothermia is building', todo: 'Don’t swim: stay still in the HELP or huddle position, PFD on, and conserve heat', say: 'your limbs are failing' },
-  { lo: 60, hi: 1e9, name: 'Severe hypothermia: unconsciousness is near', todo: 'You need rescue now: only a PFD keeps your airway clear if you pass out', say: 'hypothermia is knocking you out' },
+  { lo: 60, hi: 1e9, name: 'Severe hypothermia: unconsciousness is near', todo: 'You are past the hour mark: you may lose consciousness at any moment, so only the PFD holding your face up matters now', say: 'hypothermia is knocking you out' },
 ] as const
 
 export const coldPhaseQ = (): Question => {
@@ -161,7 +161,7 @@ export const coldPhaseQ = (): Question => {
   return { ...mc(`You fell into cold water ${t} ago and are still afloat in your PFD. What is the right priority?`, stage.todo, STAGES.filter(s => s !== stage).map(s => s.todo), `${why} After ${t}: ${stage.say}.`), key: 'cold-phase:do' }
 }
 
-/* ---------- fog signals (Rule 35) ---------- */
+/* ---------- fog signals (Collision Regulations, Rule 35) ---------- */
 
 const FOG = [
   { who: 'a power-driven vessel making way through the water', sig: 'One prolonged blast', gap: 'every 2 minutes at most', pattern: ['p'] },
@@ -178,8 +178,8 @@ export const fogSignalQ = (): Question => {
   const why = `Rule 35: ${f.who} sounds ${f.sig.toLowerCase()}, ${f.gap}. A vessel under 12 m may instead make some other efficient sound signal at intervals of not more than 2 minutes.`
   const visual = { type: 'horn' as const, pattern: (f.pattern === 'bell' ? 'bell' : [...f.pattern]) as ('p' | 's')[] | 'bell', mode: 'after' as const }
   if (form === 'signal') return { ...mc(`In fog, what does ${f.who} sound?`, f.sig, sample([...new Set(FOG.filter(x => x.sig !== f.sig).map(x => x.sig))], 3), why, visual), key: 'fog-signal:signal' }
-  if (form === 'who') return { ...mc(`In fog you hear: ${f.sig.toLowerCase()}. Which of these could be sounding it?`, cap(f.who), sample(FOG.filter(x => x.sig !== f.sig).map(x => cap(x.who)), 3), why), key: 'fog-signal:who' }
-  return { ...num(`In fog, ${f.who} repeats its signal at intervals of not more than how many minutes?`, f.pattern === 'bell' ? 1 : 2, 'minutes', why, 0), key: 'fog-signal:gap' }
+  if (form === 'who') return { ...mc(`In fog you hear: ${f.sig.toLowerCase()}. Which of these could be sounding it?`, cap(f.who), sample(FOG.filter(x => x.sig !== f.sig).map(x => cap(x.who)), 3), why, visual), key: 'fog-signal:who' }
+  return { ...num(`In fog, ${f.who} repeats its signal at intervals of not more than how many minutes?`, f.pattern === 'bell' ? 1 : 2, 'minutes', why, 0), visual, key: 'fog-signal:gap' }
 }
 
 /* ---------- run, tack and boom (sailing) ---------- */

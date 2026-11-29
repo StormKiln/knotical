@@ -98,14 +98,14 @@ export function RowView({ scenario, animate = true, avoid, label }: { scenario: 
             )}
             <line x1={b.x} y1={b.y} x2={b.x + dx * 3.2} y2={b.y + dy * 3.2} stroke="#0f3a5c" strokeDasharray="2 6" strokeWidth="2" strokeLinecap="round" opacity={avoid ? 0.3 : 0.55} />
             {avoid ? (
-              <TopBoat x={p.x} y={p.y} heading={p.heading} type={b.type} showSails={!unsure} label={b.label} scale={1.15} hull={b.type === 'power' ? '#fdf1d8' : '#ffffff'} />
+              <TopBoat x={p.x} y={p.y} heading={p.heading} wind={scenario.wind} type={b.type} showSails={!unsure} label={b.label} scale={1.15} hull={b.type === 'power' ? '#fdf1d8' : '#ffffff'} />
             ) : (
               <motion.g
                 initial={{ x: 0, y: 0 }}
                 animate={animate && !reduce && onScreen && !scenario.you ? { x: [0, dx], y: [0, dy] } : { x: 0, y: 0 }}
                 transition={{ duration: 3.2, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' }}
               >
-                <TopBoat x={b.x} y={b.y} heading={b.heading} type={b.type} showSails={!unsure} label={b.label} scale={1.15} hull={b.type === 'power' ? '#fdf1d8' : '#ffffff'} />
+                <TopBoat x={b.x} y={b.y} heading={b.heading} wind={scenario.wind} type={b.type} showSails={!unsure} label={b.label} scale={1.15} hull={b.type === 'power' ? '#fdf1d8' : '#ffffff'} />
               </motion.g>
             )}
           </g>

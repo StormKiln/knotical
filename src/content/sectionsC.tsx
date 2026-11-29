@@ -1,6 +1,6 @@
 import type { Section } from './types'
 import { extend } from './extras'
-import { rowNightQ, rowRuleQ, rowTypesQ, rowWhoQ } from './rowQ'
+import { rowNightQ, rowSpecialLightsQ, rowRuleQ, rowTypesQ, rowWhoQ } from './rowQ'
 import { Link } from 'react-router-dom'
 import { meta } from './meta'
 import { ACTS, FOG_TERMS, GIVE_WAY, LIGHT_TERMS, READING_LIGHTS, REG_TERMS, RULE_TERMS, SPEED_TERMS, VESSEL_TERMS, WEATHER_HAZARDS, WIND_WORDS } from './terms'
@@ -400,6 +400,7 @@ export const rules: Section = {
         rowWhoQ('opposite'),
         rowWhoQ('same'),
         rowWhoQ('overtaking'),
+        rowWhoQ('headon', 'named'),
         rowWhoQ('headonMix'),
         rowWhoQ('crossing'),
         rowWhoQ('powersail'),
@@ -409,6 +410,7 @@ export const rules: Section = {
         rowRuleQ,
         rowRuleQ,
         ...Array.from({ length: 3 }, () => rowNightQ),
+        rowSpecialLightsQ,
         ...Array.from({ length: 3 }, () => fleetQ(() => BALLOON, 'The handout’s balloon puzzle (Section B, question 1).')),
         fill('In the handout’s balloon puzzle (8 boats converging on a balloon), which boat is the stand-on vessel over all the others and picks up the balloon first? (Type its letter.)', ['c', 'boat c'], 'Handout, answer key key: Boat C. It is on starboard tack and the most leeward of the starboard-tack boats, so every sailboat either is on port tack or is to windward of it, and the power-driven boats D and G keep clear of all sail.', 'Boat letter'),
         ...Array.from({ length: 2 }, () => fleetQ(randomFleet, 'A new scene, built the same way as the handout’s balloon puzzle.')),

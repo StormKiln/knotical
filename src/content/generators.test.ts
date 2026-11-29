@@ -3,7 +3,10 @@ import { SECTIONS } from '.'
 import { answerText, gradeFill } from '../quiz/grade'
 import { resolve } from '../quiz/helpers'
 import type { Question } from '../quiz/types'
-import { avoidingAction } from '../visuals/avoid'
+import { avoidingAction, CLEAR, closest } from '../visuals/avoid'
+import { TopBoat } from '../visuals/TopBoat'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { DOCK_LINES } from '../visuals/DockLines'
 import { visible } from '../visuals/NavLights'
 import { norm, tackOf, twa } from '../visuals/sailing'
@@ -11,6 +14,7 @@ import { VARIANT_KINDS, nightCase, rotateScenario, variantCase, windyCase, type 
 import { chartScaleQ, coldPhaseQ, dockLineQ, flareQ, fogSignalQ, lengthBandQ, lightArcQ, propWalkQ, runTackQ, soundingQ, telltaleFollowQ, telltaleQ, tideChangeQ } from './generatorsQ'
 import { afloatQ, fireClassQ, pointActionQ } from './extraDepth'
 import { byTheLeeQ, cardinalQ, forecastPlanQ, incidentFactorQ, maydayNextQ, prelimNextQ, radioCallQ, reboardQ, safetyRuleQ, winchFaultQ } from './extraThin'
+import { extraItems } from './extras'
 import { rowNightQ, rowRuleQ, rowTypesQ, rowWhoQ } from './rowQ'
 
 /** what a student sees of one draw: the prompt, the keyed answer and the picture (not the option order) */
@@ -154,6 +158,42 @@ describe('right-of-way scenes follow the Collision Regulations (#372)', () => {
     }
   })
 
+  it('the drawn boom is on the leeward side for every kind and every wind side (#372)', () => {
+    const boomOf = (h: number, wind: number) => {
+      const html = renderToStaticMarkup(createElement('svg', null, createElement(TopBoat, { heading: h, wind })))
+      return html.match(/<g transform="translate\(0 -6\) rotate\((-?[\d.]+)\)"/)?.[1]
+    }
+    for (let i = 0; i < 600; i++) {
+      const c = windyCase(VARIANT_KINDS[i % VARIANT_KINDS.length])
+      const wind = c.scenario.wind ?? 0
+      for (const b of c.scenario.boats.filter(x => x.type === 'sail')) {
+        // the same boat in the wind-from-the-top frame, drawn with no wind turn
+        expect(boomOf(b.heading, wind), `${c.kind} wind ${wind}`).toBe(boomOf(norm(b.heading - wind), 0))
+        // and that frame's boom is to leeward: rotate(-boomRot) with boomRot = side * angle, side -1 on starboard tack
+        const up = norm(b.heading - wind)
+        const rot = +boomOf(b.heading, wind)!
+        if (tackOf(up) === 'starboard') expect(rot, 'starboard tack: boom to port').toBeGreaterThan(0)
+        if (tackOf(up) === 'port') expect(rot, 'port tack: boom to starboard').toBeLessThan(0)
+      }
+    }
+  })
+
+  it('the avoiding action keeps the boats at least CLEAR apart for every kind (#372)', () => {
+    for (let i = 0; i < 600; i++) {
+      const q = rowWhoQ(VARIANT_KINDS[i % VARIANT_KINDS.length])()
+      const v = q.visual as Extract<NonNullable<Question['visual']>, { type: 'row' }>
+      const a = avoidingAction({ kind: v.avoid!.kind, answer: v.avoid!.answer, scenario: v.scenario })
+      const [x, y] = Object.values(a.tracks)
+      expect(closest(x, y).d, `${VARIANT_KINDS[i % VARIANT_KINDS.length]}`).toBeGreaterThanOrEqual(CLEAR - 1)
+    }
+  })
+
+  it('two power-driven vessels meeting head-on has its own slot in the lesson (#372)', () => {
+    const items = SECTIONS.find(s => s.id === 'rules')!.bank.items.filter(i => typeof i === 'function')
+    const heads = items.filter(i => Array.from({ length: 12 }, () => resolve(i)).every(q => q.prompt.startsWith('Two power-driven vessels are meeting head-on')))
+    expect(heads.length).toBeGreaterThanOrEqual(1)
+  })
+
   it('the night cases show lights that match the answer', () => {
     const keys = new Set<string>()
     for (let i = 0; i < 600; i++) {
@@ -185,7 +225,8 @@ describe('right-of-way scenes follow the Collision Regulations (#372)', () => {
         expect(n.answer).toMatch(/^Give way/)
       }
     }
-    expect(keys.size).toBeGreaterThanOrEqual(8)
+    expect(keys.size).toBeGreaterThanOrEqual(6)
+    expect(new Set(Array.from({ length: 200 }, () => nightCase('specials').answer)).size).toBeGreaterThanOrEqual(4)
   })
 })
 
@@ -231,7 +272,7 @@ describe('numeric generators key the right numbers (#377)', () => {
       if (min < 1) expect(a).toMatch(/shock|breathing/i)
       else if (min < 10) expect(a).toMatch(/window|Use it now/)
       else if (min < 60) expect(a).toMatch(/incapacitation has set in|Don’t swim/)
-      else expect(a).toMatch(/Severe hypothermia|rescue now/)
+      else expect(a).toMatch(/Severe hypothermia|past the hour mark/)
     }
   })
 
@@ -257,5 +298,15 @@ describe('numeric generators key the right numbers (#377)', () => {
       const tack = q.prompt.match(/on (port|starboard) tack/)?.[1]
       if (tack) expect(answerText(q)).toBe(`The ${tack === 'port' ? 'starboard' : 'port'} side`)
     }
+  })
+})
+
+describe('the course’s disagreements are not asked about (#391)', () => {
+  it('no new item depends on the claw in weed or the plough in sand', () => {
+    const bad = (q: Question) => {
+      const t = JSON.stringify([q.prompt, q.kind === 'mcq' ? q.options[q.answer] : answerText(q)])
+      return (/claw|bruce/i.test(t) && /weed/i.test(t)) || (/plough|cqr|delta/i.test(t) && /\bsand\b/i.test(t))
+    }
+    for (const it of extraItems()) for (let i = 0; i < (typeof it === 'function' ? 80 : 1); i++) expect(bad(resolve(it)), resolve(it).prompt).toBe(false)
   })
 })

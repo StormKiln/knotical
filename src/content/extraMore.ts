@@ -14,14 +14,15 @@ const BOTTOMS = ['mud', 'sand', 'weed', 'rock'] as const
 /** True or false against the course’s holding table (slide 9). */
 export const anchorHoldTfQ = (): Question => {
   const b = pick(BOTTOMS)
-  const a = pick(ANCHOR_TYPES.filter(x => x.bottoms[b] !== 'fair'))
+  // the claw in weed and the plough in sand are two places the course's slide sets disagree: no question depends on them
+  const a = pick(ANCHOR_TYPES.filter(x => x.bottoms[b] !== 'fair' && !(x.id === 'claw' && b === 'weed') && !(x.id === 'plough' && b === 'sand')))
   const yes = a.bottoms[b] === 'yes'
   return { ...tf(`On the course’s holding table, the ${a.name.toLowerCase()} anchor is marked as holding in a ${b} bottom.`, yes, `${a.name}: ${yes ? 'marked “yes”' : 'not marked'} for ${b} on the holding table. ${a.use}`), key: `anchor-hold:${a.id}:${b}` }
 }
 
 /** Typed: name an anchor the table marks for this bottom. */
 export const anchorHoldFillQ = (): Question => {
-  const b = pick(['weed', 'rock'] as const)
+  const b = pick(['mud', 'rock'] as const)
   const yes = ANCHOR_TYPES.filter(a => a.bottoms[b] === 'yes')
   return { ...fill(`You plan to anchor over a ${b} bottom. Name one anchor type the course’s holding table marks as holding there.`, yes.flatMap(a => a.accept), `On the holding table, ${yes.map(a => a.name).join(', ')} hold in ${b}.`, 'Type an anchor'), key: `anchor-fill:${b}` }
 }
@@ -31,13 +32,13 @@ export const MORE: Record<string, BankItem[]> = {
     ...lesson('types', [
       anchorHoldTfQ,
       anchorHoldFillQ,
-      list('Name the three anchors the course’s holding table marks as holding in weed.', [ANCHOR_TYPES.find(a => a.id === 'plough')!.accept, ANCHOR_TYPES.find(a => a.id === 'claw')!.accept, ANCHOR_TYPES.find(a => a.id === 'kedge')!.accept], 'Plough (CQR, Delta), claw (Bruce) and kedge (Fisherman) are marked for weed; the fluke, grapnel and mushroom are not.', { noun: 'anchor', key: 'anchor-weed-three' }),
+      list('Name the two anchors the course’s holding table marks as holding in rock.', [ANCHOR_TYPES.find(a => a.id === 'kedge')!.accept, ANCHOR_TYPES.find(a => a.id === 'grapnel')!.accept], 'The kedge (Fisherman) and the grapnel are marked for rock; the fluke, plough and mushroom are not.', { noun: 'anchor', key: 'anchor-rock-two' }),
     ]),
   ],
   lights: [
     ...lesson('reading', [
       tf('At night, red and green sidelights seen together mean the other vessel is heading roughly towards you.', true, 'Both sidelights are visible only from ahead, within the arcs that overlap near the bow; seen from the side you see just one.'),
-      tf('A white masthead light above a red sidelight is a power-driven vessel showing you its port side.', true, 'The masthead light says it is power-driven (a sailboat under sail shows none); the red sidelight is its port side (Rules 21 and 23).'),
+      tf('A white masthead light above a red sidelight is a power-driven vessel showing you its port side.', true, 'The masthead light says it is power-driven (a sailboat under sail shows none); the red sidelight is its port side (Collision Regulations, Rules 21 and 23).'),
       fill('A vessel crosses ahead of you at night from your right to your left, and you see only a red light. Which of its sidelights is it?', ['port', 'port sidelight', 'the port sidelight', 'its port side', 'port side', 'port light'], 'Red is the port sidelight: you are looking at its port side, so it is moving from right to left across your bow.', 'Type the side'),
     ]),
   ],
@@ -82,7 +83,6 @@ export const MORE: Record<string, BankItem[]> = {
   ],
   regs: [
     ...lesson('registration', [
-      mc('You have just bought a licensed boat and the transfer is still going through. How long may you operate it with the transfer documents aboard?', 'Up to 30 days', ['Up to 7 days', 'Up to 90 days', 'Not at all until the new licence arrives'], 'After buying a licensed boat, the new owner may operate it for up to 30 days with the transfer documents aboard.'),
     ]),
   ],
 }

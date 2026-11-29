@@ -17,3 +17,6 @@ export function extend(sections: Record<string, Section>) {
     if (more && !s.bank.items.includes(more[0])) s.bank.items.push(...more)
   }
 }
+
+/** Every extra item, for tests. */
+export const extraItems = (): BankItem[] => Object.values(BY_SECTION).flat()

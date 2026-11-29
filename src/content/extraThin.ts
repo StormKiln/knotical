@@ -19,7 +19,7 @@ const INCIDENTS: Record<(typeof FACTORS)[number], string[]> = {
   'Excessive speed': ['Late for dinner, a skipper motors at full throttle through a crowded anchorage.', 'A skipper keeps the throttle wide open in thick fog on a busy channel.', 'A motorboat planes past a row of moored boats, throwing a big wake.'],
   'Lack of familiarity with the boat': ['A friend lends you a boat and you take it out without learning where the kill cord, fuel valve or reefing lines are.', 'On a first day aboard a bigger boat, a skipper sails well offshore with no checkout.', 'A charter skipper sets off without a briefing on the boat’s systems or the plan for emergencies.'],
 }
-/** Which of the four incident factors is at work? (Section VI slide 8.) */
+/** Which of the four incident factors is at work? (Course slides, Section VI, slide 8.) */
 export const incidentFactorQ = (): Question => {
   const f = pick(FACTORS)
   return { ...mc(`Which of the four incident factors on your Section VI slides is at work here? ${pick(INCIDENTS[f])}`, f, FACTORS.filter(x => x !== f), `The slides’ four factors behind most boating incidents are lack of judgement, alcohol, excessive speed and lack of familiarity with the boat. This is ${f.toLowerCase()}.`), key: 'crew:factor' }
@@ -85,10 +85,10 @@ export const forecastTimeQ = (): Question => {
 }
 
 const CARD = {
-  N: { name: 'north', bands: 'black over yellow', top: 'both cones point up', light: 'continuous quick (Q) or very quick (VQ) flashes', side: 'north' },
-  E: { name: 'east', bands: 'black, yellow, black', top: 'cones point apart (base to base)', light: '3 flashes (Q(3) or VQ(3))', side: 'east' },
-  S: { name: 'south', bands: 'yellow over black', top: 'both cones point down', light: '6 quick flashes and a long flash (Q(6)+LFl)', side: 'south' },
-  W: { name: 'west', bands: 'yellow, black, yellow', top: 'cones point together (point to point)', light: '9 flashes (Q(9) or VQ(9))', side: 'west' },
+  N: { name: 'north', bands: 'black over yellow', top: 'both cones point up', light: 'continuous quick or very quick flashes', side: 'north' },
+  E: { name: 'east', bands: 'black, yellow, black', top: 'cones point apart (base to base)', light: 'groups of 3 quick flashes', side: 'east' },
+  S: { name: 'south', bands: 'yellow over black', top: 'both cones point down', light: 'groups of 6 quick flashes and a long flash', side: 'south' },
+  W: { name: 'west', bands: 'yellow, black, yellow', top: 'cones point together (point to point)', light: 'groups of 9 quick flashes', side: 'west' },
 } as const
 const CARDS = ['N', 'E', 'S', 'W'] as const
 /** Cardinal marks: which side to pass, colours, topmark and light for a given mark. */
@@ -165,9 +165,9 @@ export const headsailPathQ = (): Question => {
 
 
 const PROCS = {
-  heaving: { name: 'throwing a heaving line', steps: ['coil or flake the line so it runs free', 'keep hold of the bitter end, or stand on it', 'shout to get the person’s attention', 'throw past them and upwind', 'pull them in steadily, hand over hand'], why: 'Afloat item 1b: ready the line, hold the bitter end, get their attention, throw past them and upwind so the line drifts onto them, then haul them in.' },
-  main: { name: 'bending on the mainsail', steps: ['feed the foot into the boom and attach the tack and the clew', 'slide the luff slides into the mast track', 'fit the battens', 'attach the halyard to the head', 'check the sail for tears and missing slides'], why: 'Afloat item 4: foot into the boom with the tack and clew, luff slides into the track, battens, halyard on the head, then check.' },
-  jib: { name: 'bending on a hanked jib', steps: ['shackle the tack to the stem fitting', 'clip the hanks onto the forestay from the bottom up', 'shackle the halyard to the head', 'lead the sheets through the fairleads and tie them to the clew'], why: 'Afloat item 4, hanked jib: tack to the stem fitting, hanks on from the bottom up, halyard to the head, then the sheets through the fairleads and bowlines on the clew.' },
+  heaving: { name: 'throwing a heaving line', steps: ['coil or flake the line so it runs free', 'keep hold of the bitter end, or stand on it', 'shout to get the person’s attention', 'throw past them and upwind', 'pull them in steadily, hand over hand'], why: 'Standard, afloat item 1b: ready the line, hold the bitter end, get their attention, throw past them and upwind so the line drifts onto them, then haul them in.' },
+  main: { name: 'bending on the mainsail', steps: ['feed the foot into the boom and attach the tack and the clew', 'slide the luff slides into the mast track', 'fit the battens', 'attach the halyard to the head', 'check the sail for tears and missing slides'], why: 'Standard, afloat item 4: foot into the boom with the tack and clew, luff slides into the track, battens, halyard on the head, then check.' },
+  jib: { name: 'bending on a hanked jib', steps: ['shackle the tack to the stem fitting', 'clip the hanks onto the forestay from the bottom up', 'shackle the halyard to the head', 'lead the sheets through the fairleads and tie them to the clew'], why: 'Standard, afloat item 4, hanked jib: tack to the stem fitting, hanks on from the bottom up, halyard to the head, then the sheets through the fairleads and bowlines on the clew.' },
 } as const
 /** What comes next when preparing the boat (undersail/prelims)? */
 export const prelimNextQ = (): Question => {
@@ -210,8 +210,8 @@ export const THIN: Record<string, BankItem[]> = {
   crew: [
     ...lesson('statistic', [
       incidentFactorQ,
-      mc('A skipper’s two beers at the dock are part of which incident factor?', 'Alcohol', ['Excessive speed', 'Lack of judgement only: drinking is not a separate factor', 'Lack of familiarity with the boat'], 'Alcohol is one of the four factors on your Section VI slides. It dulls judgement, balance and reactions, and impaired operation of a boat is a Criminal Code offence, as it is in a car.'),
-      tf('Impaired operation of a boat is a Criminal Code offence, as it is in a car.', true, 'Section VI slide 8 names alcohol among the four factors, and the Criminal Code covers impaired operation of a boat as it does a car.'),
+      mc('Before sailing home, a skipper finishes a drink at the clubhouse. Which of the four incident factors does that bring aboard?', 'Alcohol', ['Excessive speed', 'Lack of judgement only: drinking is not a separate factor', 'Lack of familiarity with the boat'], 'Alcohol is one of the four factors on your Section VI slides. It dulls judgement, balance and reactions, and impaired operation of a boat is a Criminal Code offence, as it is in a car.'),
+      tf('Impaired operation of a boat is a Criminal Code offence, as it is in a car.', true, 'Course slides, Section VI, slide 8 names alcohol among the four factors, and the Criminal Code covers impaired operation of a boat as it does a car.'),
       mc('You are about to take a friend’s unfamiliar boat out. Which of the four incident factors does a pre-trip checkout help keep off the boat?', 'Lack of familiarity with the boat', ['Excessive speed', 'Alcohol', 'Lack of judgement'], 'A checkout and this course help you know the boat before you take it out: that is the “lack of familiarity” factor.'),
       mc('Why do the four incident factors matter to a skipper?', 'A knowledgeable skipper who keeps all four off the boat avoids most reported incidents', ['They are the only four causes of incidents', 'They only apply to powerboats', 'They are the four things the exam always asks'], 'Your Section VI slides say most reported boating incidents come down to these four, so a responsible, knowledgeable skipper keeps all four off the boat.'),
       mt('Match each incident factor to the example behind it.', [['Lack of judgement', 'Not wearing a PFD when conditions turn bad'], ['Alcohol', 'Dulled balance and reactions at the helm'], ['Excessive speed', 'Too fast for the conditions, traffic or visibility'], ['Lack of familiarity', 'Not knowing the boat or the trip’s demands']], 'The slides’ four factors and their typical examples.'),
@@ -221,15 +221,15 @@ export const THIN: Record<string, BankItem[]> = {
   undersail: [
     ...lesson('prelims', [
       prelimNextQ,
-      ord('Throwing a heaving line to a person in the water: put the steps in order.', ['Coil or flake the line so it runs free', 'Keep hold of the bitter end, or stand on it', 'Shout to get the person’s attention', 'Throw past them and upwind, so the line drifts down onto them', 'Pull them in steadily, hand over hand'], 'Afloat item 1b: ready the line and anchor the bitter end, get their attention, throw past them and upwind so it drifts onto them, then haul them in. The line must be ready and held before you throw.', [[0, 3], [1, 3], [2, 3], [3, 4]]),
+      ord('Throwing a heaving line to a person in the water: put the steps in order.', ['Coil or flake the line so it runs free', 'Keep hold of the bitter end, or stand on it', 'Shout to get the person’s attention', 'Throw past them and upwind, so the line drifts down onto them', 'Pull them in steadily, hand over hand'], 'Standard, afloat item 1b: ready the line and anchor the bitter end, get their attention, throw past them and upwind so it drifts onto them, then haul them in. The line must be ready and held before you throw.', [[0, 3], [1, 3], [2, 3], [3, 4]]),
       mc('You throw a heaving line to a person in the water. Where do you aim?', 'Past them and upwind, so the line drifts down onto them', ['Straight at them, as hard as you can', 'Downwind of them, so it floats away from the boat', 'At the boat’s stern, so it does not tangle'], 'Item 1b: throw past them and upwind (or up-current) so the line drifts onto them.'),
       mc('Why do you keep hold of the bitter end, or stand on it, when you throw a heaving line?', 'So you do not throw the whole line away', ['So the line sinks faster', 'So the person can pull the boat to them', 'So the line does not tangle in the sails'], 'Item 1b: keep hold of the bitter end or stand on it, or the whole line goes with the throw and you have nothing to pull them in with.'),
       mc('Why practise putting on a PFD in the water?', 'You may end up in the water without one on', ['It is quicker than putting it on dry', 'Transport Canada requires it in the test only', 'It keeps the straps from tangling on deck'], 'Item 1a (practised on land): you may end up in the water without a PFD on, so know how to put one on there.'),
-      ord('Bending on the mainsail: put the steps in order.', ['Feed the foot into the boom and attach the tack and the clew', 'Slide the luff slides into the mast track', 'Fit the battens', 'Attach the halyard to the head', 'Check the sail for tears and missing slides'], 'Afloat item 4: foot into the boom with the tack and clew, luff slides into the track, battens in, halyard on the head, then check the sail.', [[0, 4], [1, 3], [2, 3], [3, 4]]),
+      ord('Bending on the mainsail: put the steps in order.', ['Feed the foot into the boom and attach the tack and the clew', 'Slide the luff slides into the mast track', 'Fit the battens', 'Attach the halyard to the head', 'Check the sail for tears and missing slides'], 'Standard, afloat item 4: foot into the boom with the tack and clew, luff slides into the track, battens in, halyard on the head, then check the sail.', [[0, 4], [1, 3], [2, 3], [3, 4]]),
       mc('You are bending on a hanked jib. What do you shackle to the stem fitting first?', 'The tack of the sail', ['The head of the sail', 'The clew of the sail', 'The jib sheet'], 'Hanked jib: shackle the tack to the stem fitting, clip the hanks onto the forestay from the bottom up, shackle the halyard to the head, then lead the sheets through the fairleads and tie them to the clew.'),
       mc('After bending on a sail, what should you look for?', 'Tears, and missing hanks or slides', ['Fresh paint on the boltrope', 'Whether the sail is the same colour as the other', 'Whether the sheets are the same length as the boat'], 'Item 4 check: look for tears and missing hanks or slides; flake and tie the sail on the boom, or furl a roller-furling headsail with a few turns of the sheet round it.'),
       mt('Match each preliminary to its afloat item.', [['Put on a PFD in the water; use a heaving line', 'Item 1'], ['Check the boat against the Transport Canada list and the Sail Canada checklist', 'Item 2'], ['Choose, attach, check and stow the sails', 'Item 4']], 'The preliminaries in the Sail Canada standard are afloat items 1, 2 and 4.'),
-      mc('Which two lists is the boat checked against before leaving the dock?', 'Transport Canada’s requirements and the Sail Canada Cruising Boat Checklist', ['The Collision Regulations and Chart 1', 'The tide table and the forecast', 'The float plan and the radio log'], 'Afloat item 2: check the gear against Transport Canada’s requirements and the Sail Canada Cruising Boat Checklist, a fuller pre-departure list of the boat’s gear and systems.'),
+      mc('Which two lists is the boat checked against before leaving the dock?', 'Transport Canada’s requirements and the Sail Canada Cruising Boat Checklist', ['The Collision Regulations and Chart 1', 'The tide table and the forecast', 'The float plan and the radio log'], 'Standard, afloat item 2: check the gear against Transport Canada’s requirements and the Sail Canada Cruising Boat Checklist, a fuller pre-departure list of the boat’s gear and systems.'),
     ]),
     ...lesson('aboard', [
       reboardQ,
@@ -282,7 +282,7 @@ export const THIN: Record<string, BankItem[]> = {
   buoys: [
     ...lesson('cardinal', [
       cardinalQ,
-      ord('Put the cardinal marks in order by the number of flashes in their light, from the continuous light to the most flashes.', ['North (continuous flashes)', 'East (3 flashes)', 'South (6 flashes and a long flash)', 'West (9 flashes)'], 'The lights follow a clock face: continuous at north, 3 flashes east, 6 south, 9 west.'),
+      ord('Put the cardinal marks in order by their lights, from the continuous light to the one with the most flashes.', ['North', 'East', 'South', 'West'], 'The lights follow a clock face: continuous at north, 3 flashes east, 6 south, 9 west.'),
       mt('Match each cardinal buoy to its colour bands.', [['North', 'Black over yellow'], ['South', 'Yellow over black'], ['East', 'Black, yellow, black'], ['West', 'Yellow, black, yellow']], 'The topmark cones point to where the black bands are: both up is black on top (north), both down is black on the bottom (south), apart is black top and bottom (east), together is black in the middle (west).'),
       tf('The two cones of a cardinal topmark point towards the black bands.', true, 'Both up: black on top, north. Both down: black on the bottom, south. Apart: black top and bottom, east. Together: black in the middle, west.'),
     ]),
@@ -327,7 +327,6 @@ export const THIN: Record<string, BankItem[]> = {
       tf('From 31 December 2027, a 7 m sailboat with no engine will need a pleasure craft licence.', true, 'From 31 December 2027, sailboats (wind-powered pleasure craft) over 6 m need a licence whatever their engine power (SOR/2025-272).'),
       mc('A 16-ton cruiser is in the Canadian Register of Vessels. Does it need a pleasure craft licence?', 'No: it follows the registry’s own marking rules', ['Yes: every boat needs one', 'Yes, but only on the Great Lakes', 'No, but it must carry a licence number anyway'], 'A boat registered in the Canadian Register of Vessels does not need a licence; it follows the registry’s own marking rules instead.'),
       multi('Which are correct about displaying a pleasure craft licence number? (Select all that apply.)', ['On both sides of the bow', 'Above the waterline', 'In block characters at least 7.5 cm high', 'In a colour that contrasts with the hull'], ['On the transom only', 'In cursive script, 5 cm high', 'In any colour that matches the hull'], 'The licence number goes on both sides of the bow, as far forward as practical and above the waterline, in block characters at least 7.5 cm (3 in) high that contrast with the hull.'),
-      mc('You paint the hull a dark blue. What colour should the licence number be?', 'A colour that contrasts with the hull, such as white', ['Dark blue, to match', 'Any colour but white', 'Black'], 'The number must contrast with the hull so it can be read easily.'),
     ]),
   ],
 }

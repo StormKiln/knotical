@@ -54,15 +54,18 @@ export const rowRuleQ = (): Question => {
 export const rowTypesQ = (): Question => rowWhoQ(pick<VariantKind>(['fishing', 'nuc', 'ram', 'motoring', 'headonMix']), 'either')()
 
 /** Night: the picture shows the other vessel's lights; the same give-way question. */
-export const rowNightQ = (): Question => {
-  const n = nightCase()
+export const rowNightQ = (): Question => rowNight(nightCase())
+/** Night lights of vessels not under command, restricted or fishing: described, with no picture of them. */
+export const rowSpecialLightsQ = (): Question => rowNight(nightCase('specials'))
+
+function rowNight(n: ReturnType<typeof nightCase>): Question {
   return {
     kind: 'mcq',
     key: n.key,
     prompt: n.prompt,
     options: [n.answer, ...n.wrong.slice(0, 3)],
     answer: 0,
-    explain: `${n.explain} (${RULE_TITLE[n.rule]}.)`,
+    explain: `${n.explain} (Collision Regulations, ${RULE_TITLE[n.rule]}.)`,
     visual: n.vessel ? { type: 'lights', vessel: n.vessel, aspect: n.aspect ?? 0 } : undefined,
   }
 }

@@ -101,7 +101,7 @@ function plain(c: Pick<RowCase, 'kind' | 'scenario' | 'answer'>): Avoidance {
         speed: V,
         steer: (self: TrackPoint) => {
           const off = (self.x - o.x) * right.x + (self.y - o.y) * right.y
-          return off < 34 ? b.heading + 35 : b.heading
+          return off < CLEAR / 2 + 6 ? b.heading + 35 : b.heading
         },
       }
     })
@@ -131,11 +131,26 @@ function plain(c: Pick<RowCase, 'kind' | 'scenario' | 'answer'>): Avoidance {
         speed: V * 1.35,
         steer: self => {
           const off = sign * sideOf(self)
-          return off < 62 ? giveWay.heading + sign * 30 : giveWay.heading
+          return off < CLEAR + 8 ? giveWay.heading + sign * 30 : giveWay.heading
         },
       },
     ]
     return { tracks: run(sims, 130), movers: [giveWay.label] }
+  }
+
+  // boats on reciprocal courses (a power boat and a sailboat, or two sailboats on opposite tacks, meeting bow to bow):
+  // the give-way boat steps aside, to starboard if it can sail that way, until it is clear, then resumes its course
+  if (Math.abs(delta(giveWay.heading, standOn.heading + 180)) < 20) {
+    const g0 = start(giveWay)
+    const tack = tackOf(giveWay.heading)
+    const canSail = (h: number) => giveWay.type !== 'sail' || tack === 'none' || sailable(h, tack) === norm(h)
+    const sign = canSail(giveWay.heading + 55) ? 1 : -1
+    const side = dir(giveWay.heading + sign * 90)
+    const sims: Sim[] = [
+      holdCourse,
+      { boat: giveWay, p: g0, speed: V, steer: self => (((self.x - g0.x) * side.x + (self.y - g0.y) * side.y) < CLEAR + 8 ? giveWay.heading + sign * 55 : giveWay.heading) },
+    ]
+    return { tracks: run(sims, 150), movers: [giveWay.label] }
   }
 
   // crossing, power/sail, opposite and same tack: alter course (and if need be slow down, Rule 8(e)) early, hold the
@@ -165,7 +180,7 @@ function plain(c: Pick<RowCase, 'kind' | 'scenario' | 'answer'>): Avoidance {
 const SPEEDS = [1, 0.6, 0.35, 0.2]
 const ALTER = Array.from({ length: 15 }, (_, i) => (i + 2) * 10).flatMap(k => [k, -k]) // ±20° … ±160°
 /** centre-to-centre distance kept, in picture units (a boat is about 70 long) */
-const CLEAR = 75
+export const CLEAR = 75
 /** how far astern of the stand-on boat the give-way boat should cross its track */
 const ASTERN = 60
 

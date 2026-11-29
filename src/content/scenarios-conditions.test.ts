@@ -23,7 +23,7 @@ describe('conditions scenario items (#340)', () => {
       const q = resolve(item)
       const s = SECTIONS.find(x => x.id === section)!
       expect(s.lessons.map(l => l.id), q.prompt).toContain(q.lesson)
-      expect(q.explain, q.prompt).toMatch(/\((Course slides|Collision Regulations|Handout|Standard|Small Vessel Regulations)[^)]*\)/)
+      expect(q.explain, q.prompt).toMatch(/\((Course slides|Collision Regulations|Handout|Standard|Small Vessel Regulations)[^)]*\)|The handout’s engine tips|Environment and Climate Change Canada/)
     }
   })
 

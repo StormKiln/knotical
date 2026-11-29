@@ -1174,10 +1174,16 @@ strong.starboard {
   gap: 20px;
   align-items: center;
 }
+/* the grab handle on a dial: a drag that starts here never scrolls the page (#282). Chrome ignores touch-action
+   on SVG shapes, so useTouchSafeDrag also cancels touchstart on it. */
+.drag-handle {
+  touch-action: none;
+}
 .dial-svg {
   width: 100%;
   max-width: 380px;
-  touch-action: none;
+  /* vertical swipes scroll the page; the handle (and sideways drags) turn the dial (#282) */
+  touch-action: pan-y;
   cursor: grab;
   overflow: visible;
 }
@@ -1538,7 +1544,8 @@ strong.starboard {
   width: 100%;
   height: auto;
   display: block;
-  touch-action: none;
+  /* vertical swipes scroll the page; sideways drags scrub the time (#282) */
+  touch-action: pan-y;
   cursor: ew-resize;
 }
 .tide-section,
@@ -2208,20 +2215,63 @@ strong.starboard {
 }
 .order-item {
   display: grid;
-  grid-template-columns: 30px 1fr auto;
+  grid-template-columns: minmax(30px, auto) minmax(0, 1fr) auto;
   gap: 10px;
   align-items: center;
   padding: 9px 10px;
   border-radius: var(--r-md);
   border: 2px solid var(--line);
   background: var(--white);
-  cursor: grab;
-  touch-action: none;
+  /* a swipe on the item scrolls the page; only the grip drags it (#282) */
+  touch-action: pan-y;
   font-size: var(--fs-lg);
   line-height: 1.3;
 }
-.order-item:active {
+.order-grip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: stretch;
+  margin: -9px 0 -9px -10px;
+  padding: 9px 0 9px 10px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.order-grip:active {
   cursor: grabbing;
+}
+.order-grip-dots {
+  color: var(--ink-2);
+  font-size: 14px;
+  letter-spacing: -2px;
+  line-height: 1;
+}
+.order-mark {
+  font-family: var(--ui);
+  font-weight: 700;
+}
+.order-item.correct .order-mark {
+  color: var(--port-text);
+}
+.order-item.wrong .order-mark {
+  color: var(--stbd);
+}
+/* narrow phones: tighter padding so the item text gets more of the width (#291). Stacking the arrows was
+   tried: it widens the text but makes every row at least two buttons tall (a 6-item list grew 444 → 616px). */
+@media (max-width: 400px) {
+  .q-card {
+    padding: 14px;
+  }
+  .order-item {
+    padding: 8px 6px 8px 8px;
+    gap: 6px;
+  }
+  .order-grip {
+    margin: -8px 0 -8px -8px;
+    padding: 8px 0 8px 8px;
+  }
 }
 .order-item.correct {
   border-color: var(--port);
@@ -3828,7 +3878,6 @@ strong.starboard {
   width: 100%;
   height: auto;
   max-height: 440px;
-  touch-action: none;
 }
 .body-zone {
   cursor: pointer;
@@ -5838,7 +5887,7 @@ strong.starboard {
 .wx-svg {
   width: 100%;
   max-width: 380px;
-  touch-action: none;
+  touch-action: pan-y;
   cursor: grab;
   border-radius: 50%;
   display: block;

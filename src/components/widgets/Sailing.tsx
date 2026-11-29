@@ -7,6 +7,7 @@ import { RigFront } from '../../visuals/RigFront'
 import { TopBoat, WindArrow } from '../../visuals/TopBoat'
 import { BANDS, NO_GO, bandOf, norm, tackOf, trim, twa } from '../../visuals/sailing'
 import { sailAngle } from '../../visuals/windGeometry'
+import { useTouchSafeDrag } from '../../lib/touchDrag'
 import { Segmented } from '../ui'
 import { LiveReadout } from '../LiveReadout'
 
@@ -113,6 +114,7 @@ export function PointsOfSailDial() {
     const dy = e.clientY - (r.top + r.height / 2)
     setHeading(Math.round(norm((Math.atan2(dx, -dy) * 180) / Math.PI)))
   }
+  const touch = useTouchSafeDrag(drag, '.drag-handle', ref)
   const band = bandOf(heading)
   const name = band.name
   const tack = tackOf(heading)
@@ -128,7 +130,7 @@ export function PointsOfSailDial() {
   }
   return (
     <div className="widget dial">
-      <svg ref={ref} viewBox="-170 -170 340 340" className="dial-svg" onPointerDown={drag} onPointerMove={drag} role="slider" aria-label="Boat heading relative to the wind" aria-valuenow={heading} aria-valuemin={0} aria-valuemax={359} aria-valuetext={`${name}${tack === 'none' ? '' : `, ${tack} tack`}, wind ${angle} degrees off the bow`} tabIndex={0} onKeyDown={e => {
+      <svg ref={ref} viewBox="-170 -170 340 340" className="dial-svg" {...touch} role="slider" aria-label="Boat heading relative to the wind" aria-valuenow={heading} aria-valuemin={0} aria-valuemax={359} aria-valuetext={`${name}${tack === 'none' ? '' : `, ${tack} tack`}, wind ${angle} degrees off the bow`} tabIndex={0} onKeyDown={e => {
         if (e.key === 'ArrowRight' || e.key === 'ArrowUp') setHeading(h => norm(h + 5))
         if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') setHeading(h => norm(h - 5))
       }}>
@@ -158,7 +160,10 @@ export function PointsOfSailDial() {
         </text>
         <motion.g animate={{ rotate: 0 }}>
           <line x1="0" y1="0" x2={Math.sin((heading * Math.PI) / 180) * 150} y2={-Math.cos((heading * Math.PI) / 180) * 150} stroke="#b0157a" strokeWidth="2" strokeDasharray="4 5" />
-          <circle cx={Math.sin((heading * Math.PI) / 180) * 150} cy={-Math.cos((heading * Math.PI) / 180) * 150} r="9" fill="#b0157a" stroke="#fff" strokeWidth="3" className="dial-handle" />
+          <g className="drag-handle">
+            <circle cx={Math.sin((heading * Math.PI) / 180) * 150} cy={-Math.cos((heading * Math.PI) / 180) * 150} r="24" fill="transparent" />
+            <circle cx={Math.sin((heading * Math.PI) / 180) * 150} cy={-Math.cos((heading * Math.PI) / 180) * 150} r="9" fill="#b0157a" stroke="#fff" strokeWidth="3" className="dial-handle" />
+          </g>
         </motion.g>
         <TopBoat heading={heading} scale={2.4} wingOnWing={wingOnWing} />
       </svg>

@@ -107,7 +107,7 @@ export default function SectionPage() {
             </section>
           ))}
           <div className="section-end">
-            <p>Ready? Ten questions, mixed styles, a new set each time.</p>
+            <p>Ready? Ten questions, mixed styles, from every lesson in the section, a new set each time.</p>
             <Link className="btn" to={`/s/${s.id}/quiz`}>
               Take the {s.short.toLowerCase()} quiz
             </Link>

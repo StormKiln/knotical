@@ -177,7 +177,7 @@ const SOURCES: Record<string, () => Card[]> = {
       }),
     ).concat(RANGE_CARDS)
   },
-  tides: () => [...pairs('tides', T.TIDE_TERMS, { lesson: 'tides' }), ...pairs('tides', T.CURRENT_TERMS, { lesson: 'currents' })],
+  tides: () => [...pairs('tides', T.TIDE_TERMS, { lesson: 'tides' }), ...pairs('tides', T.CURRENT_TERMS, { lesson: 'currents' }), ...T.TIDE_CARDS.flatMap(([t, m, lesson]) => pairs('tides', [[t, m]], { lesson }))],
   anchoring: () =>
     T.ANCHOR_TYPES.map(
       (a): Card => ({
@@ -191,7 +191,7 @@ const SOURCES: Record<string, () => Card[]> = {
         ask: 'Which anchor is this?',
         termLabel: 'Anchor',
       }),
-    ),
+    ).concat(pairs('anchoring', T.ANCHORING_CARDS, { lesson: 'scope' })),
   knots: () => [
     ...KNOTS.map(
       (k): Card => ({
@@ -223,8 +223,15 @@ const SOURCES: Record<string, () => Card[]> = {
     ...pairs('knots', T.COIL_SECURING, { lesson: 'lines', termLabel: 'Securing a coil' }),
   ],
   radio: () => [...pairs('radio', T.VHF_BASICS, { lesson: 'basics' }), ...pairs('radio', T.VHF_WORDS, { lesson: 'basics', termLabel: 'Procedure word' }), ...pairs('radio', T.VHF_CALLS, { lesson: 'mayday' })],
-  power: () => pairs('power', T.POWER_HANDLING, { lesson: 'manoeuvres' }),
-  undersail: () => pairs('undersail', T.COB_RECOVERY, { lesson: 'cob' }),
+  power: () => [...T.POWER_CARDS.filter(c => c[2] === 'engine').flatMap(([t, m, lesson]) => pairs('power', [[t, m]], { lesson })), ...pairs('power', T.POWER_HANDLING, { lesson: 'manoeuvres' }), ...T.POWER_CARDS.filter(c => c[2] === 'manoeuvres').flatMap(([t, m, lesson]) => pairs('power', [[t, m]], { lesson }))],
+  undersail: () => [
+    ...pairs('undersail', T.COB_ROLES, { lesson: 'cob', termLabel: 'Crew-overboard role' }),
+    ...pairs('undersail', T.COB_TECHNIQUES.map(t => [t.title, t.why] as const), { lesson: 'cob', termLabel: 'Technique', meaningLabel: 'Why' }),
+    ...pairs('undersail', T.COB_RECOVERY.filter(([k]) => k === 'Two-person crew'), { lesson: 'cob' }),
+    ...pairs('undersail', T.COB_RECOVERY.filter(([k]) => k === 'Recovery under power'), { lesson: 'cob-return' }),
+    ...pairs('undersail', T.COB_RECOVERY.filter(([k]) => k === 'Getting them aboard'), { lesson: 'aboard' }),
+    ...pairs('undersail', T.REBOARD_METHODS.filter(m => m.deck).map(m => [m.name, m.short] as const), { lesson: 'aboard', termLabel: 'Way back aboard' }),
+  ],
 }
 
 const cache = new Map<string, Card[]>()

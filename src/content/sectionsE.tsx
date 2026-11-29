@@ -1,6 +1,7 @@
+import { Link } from 'react-router-dom'
 import type { Section } from './types'
 import { meta } from './meta'
-import { ANCHOR_TYPES, ANCHORAGE_EXTRAS, ANCHORAGE_FOUR, BOTTOM_LABEL, anchorType, type AnchorType, CHAIN_ADVANTAGES, COB_ENGINE, COB_FACTORS, COB_RECOVERY, COB_ROLES, COB_TECHNIQUES, REBOARD_METHODS, AFTER_ANCHORING, ANCHOR_CALLS, BEFORE_ANCHORING, reboard, COIL_SECURING, COIL_STYLES, CURRENT_TERMS, POWER_HANDLING, TIDE_TERMS, VHF_BASICS, VHF_CALLS, VHF_WORDS, SCOPE_EXAMPLE, SCOPE_RULES, ratio, rodeNeeded, scopeRule, scopeSummary } from './terms'
+import { ANCHOR_TYPES, ANCHORAGE_EXTRAS, ANCHORAGE_FOUR, BOTTOM_LABEL, anchorType, type AnchorType, CHAIN_ADVANTAGES, COB_ENGINE, COB_FACTORS, COB_RECOVERY, COB_ROLES, COB_TECHNIQUES, REBOARD_METHODS, AFTER_ANCHORING, ANCHOR_CALLS, BEFORE_ANCHORING, reboard, COIL_SECURING, COIL_STYLES, CURRENT_TERMS, HEAVING_LINE, PFD_IN_WATER, POWER_HANDLING, TIDE_TERMS, VHF_BASICS, VHF_CALLS, VHF_WORDS, SCOPE_EXAMPLE, SCOPE_RULES, ratio, rodeNeeded, scopeRule, scopeSummary } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { COBManoeuvre, COBStepsList } from '../components/widgets/COBManoeuvre'
 import { COB_STEPS, WHO } from '../visuals/cobManoeuvre'
@@ -1009,13 +1010,13 @@ export const undersail: Section = {
         <>
           <p>The afloat test starts before you leave the dock. These are the preliminaries from the standard’s Section VIII.</p>
           <p>
-            <strong>Putting on a PFD in the water</strong> (item 1a, practised on land): you may end up in the water without one on, so know how to put it on there.
+            <strong>Putting on a PFD in the water</strong> (item 1a, practised on land): you may end up in the water without one on, so know how to put it on there. The five steps, ending in the <Link to={{ pathname: '/s/cold', search: '?lesson=hypothermia' }}>HELP position</Link>, are in{' '}
+            <Link to={{ pathname: '/s/gear', search: '?lesson=pfd' }}>PFDs and heaving lines</Link>.
           </p>
-          <Steps items={['Hold the PFD in front of you, open, with the inside facing you.', 'Put your arms through the armholes, one at a time.', 'Fasten every zip and buckle, then tighten the straps.', 'Keep still in the HELP position (or huddle with others) to save heat.']} />
           <p>
             <strong>Using a heaving line</strong> (item 1b):
           </p>
-          <Steps items={['Coil or flake the line so it runs free; many people split it into two coils, one to throw and one to pay out.', 'Keep hold of the bitter end, or stand on it, so you don’t throw the whole line away.', 'Shout to get the person’s attention.', 'Throw past them and upwind (or up-current), so the line drifts down onto them.', 'Once they have it, pull them in steadily, hand over hand.']} />
+          <Steps items={HEAVING_LINE} />
           <p>
             <strong>Checking the boat</strong> (item 2): check the gear against Transport Canada’s requirements and the <strong>Sail Canada Cruising Boat Checklist</strong>, a fuller pre-departure list of the boat’s gear and systems. Ask your instructor for the copy your school uses.
           </p>
@@ -1066,6 +1067,9 @@ export const undersail: Section = {
             Your course slides keep the person <strong>to windward</strong> and pick them up on the windward side, so the boat can’t be pushed down on top of them. Some other schools come alongside with the person to leeward, where the boat drifts towards them; the exam answer for this course is windward.
           </Callout>
           <Legend items={COB_RECOVERY} />
+          <p>
+            The heaving-line throw at the end is afloat item 1b: the steps are in <Link to={{ pathname: '/s/undersail', search: '?lesson=prelims' }}>Preliminaries</Link>.
+          </p>
           <p>Getting to them is half the battle; getting them aboard can be harder. Step through each way back aboard:</p>
           <ReboardExplainer />
           <p>Once they’re aboard, treat them for cold: handle them gently, get them dry and insulated, and watch for hypothermia (see <em>Cold water, hypothermia and carbon monoxide</em>).</p>
@@ -1115,7 +1119,7 @@ export const undersail: Section = {
       ...inLesson('prelims', [
         mc('Where do you aim a heaving line?', 'Past the person and upwind or up-current of them', ['Straight at the person’s head and shoulders', 'Short of the person, so they swim to it', 'Downwind of the person, so it blows away from the boat'], 'Throw past them and upwind (or up-current), so the line drifts down onto them. Short throws make a cold swimmer chase the line.'),
         tf('Keep hold of (or stand on) the bitter end of a heaving line before you throw it.', true, 'Otherwise the whole line can go over the side with the throw.'),
-        { kind: 'order', prompt: 'Putting on a PFD in the water: put the steps in order.', items: ['Hold it open in front of you, inside facing you', 'Put your arms through the armholes', 'Fasten every zip and buckle and tighten the straps', 'Keep still in the HELP position'], explain: 'Afloat item 1a. Get it open and facing you, arms in, fasten and tighten everything, then hold still in HELP to save heat.' },
+        { kind: 'order', prompt: 'Putting on a PFD in the water: put the steps in order.', items: PFD_IN_WATER.map(s => s.short), explain: 'Afloat item 1a. Float on it and get your breathing under control, open it in front of you, arms in, fasten and tighten everything, then hold still in HELP to save heat.' },
         { kind: 'order', prompt: 'Bending on a hanked jib: put the steps in order.', items: ['Shackle the tack to the stem fitting', 'Clip the hanks onto the forestay, bottom up', 'Shackle the halyard to the head', 'Lead the sheets through the fairleads and tie them to the clew'], explain: 'Afloat item 4: attach the tack first so the sail can’t blow away, hank on from the bottom up, attach the halyard to the head, then lead the sheets aft through the fairleads and tie them to the clew.' },
         fill('Besides Transport Canada’s requirements, which organization’s Cruising Boat Checklist does the standard ask you to check the boat against?', ['Sail Canada', 'Sail Canada checklist', 'Sail Canada cruising boat checklist', 'Voile Canada'], 'Afloat item 2: check the vessel’s gear against Transport Canada’s requirements and the Sail Canada Cruising Boat Checklist.', 'Type the organization'),
       ]),

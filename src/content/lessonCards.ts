@@ -22,7 +22,7 @@ export const EXTRA_CARDS: Record<string, ExtraCard[]> = {
   gear: [
     ...group('tc-conditions', 'Equipment condition', [
       ['Navigation lights: when required', 'Only if you operate between sunset and sunrise or in reduced visibility.'],
-      ['Radar reflector: who needs one', 'Boats under 20 m or built mostly of non-metallic materials: almost every Basic Cruising boat. It can be left off if the boat is too small to fit or use one.'],
+      ['Radar reflector: who needs one', 'Boats under 20 m or built mostly of non-metallic materials: almost every Basic Cruising boat. It can be left off if the boat is too small to fit or use one, operates away from radar navigation, or sails only in limited traffic, by day and in good conditions.'],
       ['Bailer or pump: when not needed', 'A boat that can’t hold enough water to capsize, or whose watertight compartments are sealed and not readily accessible.'],
       ['Where flares are required', 'Everywhere except a river, canal or lake where you can never be more than 1 nautical mile from shore. Carry them on any ocean, or on a river that flows into open water.'],
       ['Compass exemption', 'The handout (the exam answer): a boat of 8 m or less “in sight of navigation lights”. The Small Vessel Regulations, s. 215, say “within sight of seamarks”, by day as well as night.'],

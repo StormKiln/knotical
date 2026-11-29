@@ -115,6 +115,15 @@ export function rowCase(kind: RowKind = pick(['opposite', 'opposite', 'same', 's
   }
 }
 
+/** One fixed picture for each “who gives way” flashcard (#341): wind from the top, Boat A and Boat B converging. */
+export const SITUATION_SCENARIOS: Record<'opposite' | 'same' | 'overtaking' | 'headon' | 'crossing', RowScenario> = {
+  opposite: { boats: [boat('sail', sb(100), 120, 'A'), boat('sail', pt(100), 120, 'B')] },
+  same: { boats: [boat('sail', sb(50), 125, 'A'), boat('sail', sb(125), 125, 'B')] },
+  overtaking: { boats: [boat('power', 20, 40, 'A'), { ...boat('power', 20, 140, 'B'), x: boat('power', 20, 140, 'B').x + 14 }] },
+  headon: { boats: [boat('power', 20, 120, 'A'), boat('power', 200, 120, 'B')] },
+  crossing: { boats: [boat('power', 20, 120, 'A'), boat('power', 290, 120, 'B')] },
+}
+
 /* ---------- Section IV Part B deck, slides 11–13: the figures as fixed cases ---------- */
 
 /**

@@ -17,6 +17,7 @@ import { CLOUDS } from '../content/clouds'
 import { shuffle } from '../lib/random'
 import { patternOf, SIGNALS } from '../lib/horn'
 import { headingFor } from '../visuals/sailing'
+import { SITUATION_SCENARIOS as ROW } from '../visuals/rightOfWay'
 
 /**
  * Flashcard decks, built from the data the lessons already render (content/terms.ts, parts, buoys, chart symbols,
@@ -336,6 +337,7 @@ const lamp = (vessel: LightVessel, aspect: number) => backPic({ type: 'lights', 
 const kit = (id: KitId, back?: boolean): Pic => (back ? backPic({ type: 'kit', id }) : pic({ type: 'kit', id }, 'Which required item is this, and when must you carry it?'))
 const onTack = (point: 'Close-hauled' | 'Beam reach', tack: 'port' | 'starboard') => ({ type: 'pos', heading: headingFor(point, tack) }) as const
 const TACK_ASK = 'What is this boat doing?'
+const ROW_ASK = 'Wind from the top. Which situation is this, and who keeps clear?'
 
 /**
  * Pictures for cards whose term is a name or a situation (#341), by section and term, using the existing visuals. A
@@ -352,6 +354,13 @@ const PICTURES: Record<string, Record<string, Pic>> = {
     Reaching: pic(onTack('Beam reach', 'port'), TACK_ASK),
     'Heading up': pic({ type: 'turn', heading: headingFor('Beam reach', 'starboard'), up: true }, 'What is the helm doing?'),
     'Bearing away': pic({ type: 'turn', heading: headingFor('Beam reach', 'starboard'), up: false }, 'What is the helm doing?'),
+  },
+  rules: {
+    'Sail, opposite tacks (Rule 12)': pic({ type: 'row', scenario: ROW.opposite }, ROW_ASK),
+    'Sail, same tack (Rule 12)': pic({ type: 'row', scenario: ROW.same }, ROW_ASK),
+    'Overtaking (Rule 13)': pic({ type: 'row', scenario: ROW.overtaking }, ROW_ASK),
+    'Head-on, power (Rule 14)': pic({ type: 'row', scenario: ROW.headon }, ROW_ASK),
+    'Crossing, power (Rule 15)': pic({ type: 'row', scenario: ROW.crossing }, ROW_ASK),
   },
   gear: {
     'PFD or lifejacket': kit('pfd'),

@@ -6,18 +6,22 @@ import { resolve } from '../quiz/helpers'
  * Explanation citations (#360). A source is cited in one of three ways, so a student can tell what it points to:
  *   course slides   (Course slides, Section III Part B, slide 18)  or  (Course slides, slide 18) when the section is not known
  *   regulations     (Collision Regulations, Rule 12(a)(ii))  and  (Small Vessel Regulations, s. 208)
- *   the handout     (Handout, Section A Q6)  or  (Handout, p. 13)
+ *   the handout     (Handout, Section A Q6)  or  (Handout, p. 13), and “Handout, answer key”
+ *   the course quiz Course quiz, Section IX;  the standard: Standard, afloat item 12
  * This test rejects the older forms in every question explanation.
  */
 const OLD_FORMS: [string, RegExp][] = [
   ['a bare “(Rule N)”', /\(Rules? \d/],
   ['lower-case “course slide N”', /[Cc]ourse slides? \d/],
-  ['“Section X slide N” without “Course slides,” in front', /(?<!Course slides, )Section [IVX]+(?: Part [A-Z])?(?: deck)?,? slides? \d/],
+  ['“Section X slide N” without “Course slides,” in front', /(?<!Course (?:slides|quiz), )Section [IVX]+(?: Part [A-Z])?(?: deck)?,? slides? \d/],
   ['a bare “Slide N” or “(slide N)”', /(?:^|[(])[Ss]lides? \d/],
   ['a parenthetical “(Section X slides)”', /\(Section [IVX]+(?: Part [A-Z])?(?: deck)? slides\)/],
   ['“Small Vessel Regulations s. N” without a comma', /Small Vessel Regulations s\. /],
   ['“handout sample exam, Section A, question N”', /[Hh]andout sample exam, Section [A-Z], question/],
   ['“handout p. N” or “handout page N”', /\b[Hh]andout (?:p\.|page) \d/],
+  ['“Section X quiz” or “Part A deck quiz” without “Course quiz,”', /(?<!Course quiz, )Section [IVX]+(?: Part [A-Z])? quiz|Part [A-Z] deck quiz/],
+  ['“Afloat item N” without “Standard,”', /Afloat item \d/],
+  ['“handout answer”', /[Hh]andout answer/],
 ]
 
 /** Every explanation the banks can produce: fixed items once, generators several times. */

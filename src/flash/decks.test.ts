@@ -250,4 +250,12 @@ describe('picture cards (#341)', () => {
     expect(lamps('Single white light')).not.toContain('red')
     expect(lamps('Single white light')).not.toContain('green')
   })
+  it('draws the five who-gives-way cards with two boats converging, wind from the top', () => {
+    const terms = ['Sail, opposite tacks (Rule 12)', 'Sail, same tack (Rule 12)', 'Overtaking (Rule 13)', 'Head-on, power (Rule 14)', 'Crossing, power (Rule 15)']
+    for (const t of terms) {
+      const p = sectionDeck('rules').find(c => c.term === t)?.picture
+      expect(p?.type === 'visual' && p.spec.type === 'row', t).toBe(true)
+      if (p?.type === 'visual' && p.spec.type === 'row') expect(p.spec.scenario.boats.map(b => b.label)).toEqual(['A', 'B'])
+    }
+  })
 })

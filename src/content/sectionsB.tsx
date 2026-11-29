@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import type { Section } from './types'
 import { meta } from './meta'
 import { COLD_SHOCK, COLD_SURVIVAL, CO_POISONING, DIVE_FLAGS, EXPLOSION_HAZARDS, FIRE_SOURCES, FLARE_TYPES, HYPOTHERMIA, LOCAL_HAZARDS, REFUEL_STEPS, SAFE_RULES } from './terms'
-import { Callout, Legend, Recall, Steps, Figure } from '../components/ui'
+import { Callout, Legend, Recall, Steps, Figure, ExamVsToday } from '../components/ui'
 import { ColdWaterTimeline } from '../components/widgets/Safety'
 import { FLARE_SPECS, FlareTypesFigure } from '../visuals/SafetyKit'
 import { ColdWaterPositions, HypothermiaBody } from '../components/widgets/Hypothermia'
@@ -61,9 +61,13 @@ export const cold: Section = {
             items={['Keep calm and control your breathing. Don’t panic.', 'Keep your clothes, hat and shoes on.', 'Stay as still as you can. Don’t swim.', 'Float in the HELP position.', 'Get out of the water if you can, even partly.', 'No PFD? Tread water.', 'Small boat capsized? Stay with the boat.']}
           />
           <Legend items={COLD_SURVIVAL} />
-          <Callout tone="note" title="Treading water: the slides and current advice">
-            <p>Your Section III slides say that without a PFD the best you can do is tread water; that’s the course answer. The same slides point out it cools you about 35% faster than holding still in a PFD, so current Lifesaving Society advice is to grab anything that floats, or float still on your back, and move as little as you can. Either way, the real lesson is to wear the PFD.</p>
-          </Callout>
+          <ExamVsToday
+            topic="Treading water"
+            exam="Your Section III slides say that without a PFD the best you can do is tread water; that’s the course answer."
+            today="The same slides point out it cools you about 35% faster than holding still in a PFD, so current Lifesaving Society advice is to grab anything that floats, or float still on your back, and move as little as you can."
+          >
+            <p>Either way, the real lesson is to wear the PFD.</p>
+          </ExamVsToday>
         </>
       ),
     },
@@ -103,9 +107,11 @@ export const cold: Section = {
           <p>
             <strong>Treatment:</strong> handle very gently and keep them lying flat. Remove wet clothing gently and wrap the torso in a sleeping bag or blankets (a hypothermia wrap), then warm only the core with warm objects (40–45 °C) at the chest, armpits and groin. Call the Coast Guard on the VHF (Mayday or Pan-Pan) and head for the nearest medical aid. Give rescue breathing if they aren’t breathing, and CPR if the heart has stopped.
           </p>
-          <Callout tone="note" title="Two older methods in your slides">
-            <p>Your Section III slides (from 2014) also suggest wrapping the casualty, unclothed, together with another unclothed person, and directing steam from a kettle under a makeshift hood over the head. Current Lifesaving Society and Red Cross advice no longer recommends steam (it can scald) and treats body-to-body warming as a fallback when there’s nothing better. Current advice is also simply warm, sweet, non-alcoholic drinks for a fully alert person, without a caffeine rule. Know the slides’ points for the course, and use the current methods on the water.</p>
-          </Callout>
+          <ExamVsToday
+            topic="Rewarming: two older methods"
+            exam="Your Section III slides (from 2014) also suggest wrapping the casualty, unclothed, together with another unclothed person, and directing steam from a kettle under a makeshift hood over the head. Know the slides’ points for the course."
+            today="Current Lifesaving Society and Red Cross advice no longer recommends steam (it can scald) and treats body-to-body warming as a fallback when there’s nothing better. Current advice is also simply warm, sweet, non-alcoholic drinks for a fully alert person, without a caffeine rule. Use the current methods on the water."
+          />
           <p>
             <strong>In cold water with a PFD:</strong> stay as still as you can, keep your clothes on (they insulate, the water trapped next to your skin warms up, and air trapped in them helps you float; do your PFD up snugly), and adopt the <strong>HELP</strong> position (Heat Escape Lessening Posture: knees drawn up to your chest, legs together, arms crossed tightly over your chest). Your slides add the detail: elbows tight to your sides, thighs together, lower legs crossed, and your head out of the water. With others, <strong>huddle</strong> together, chests touching, to share heat and be easier to spot.
           </p>
@@ -456,11 +462,11 @@ export const hazards: Section = {
         },
       ]),
       ...inLesson('local', [
-        // Section III Part B deck quiz (slide 41): any five of the slide 6–13 hazards (#166 item 8: Part A's hazards not counted)
+        // Section III Part B quiz (slide 41): any five of the slide 6–13 hazards (#166 item 8: Part A's hazards not counted)
         list(
           'Name five hazards to look out for, or consider, when sailing.',
           LOCAL_HAZARDS.flatMap(([name]) => LOCAL_HAZARD_ANSWERS[name] ?? []),
-          'Course deck slides 6–13: overhead obstacles and bridges, power lines, underwater cables, shoals and shoaling waves, tides, currents, sudden or outflow winds, swimming areas, being too close to shore, low-head dams, and rapids or white water. Any five count.',
+          'Section III Part B slides 6–13: overhead obstacles and bridges, power lines, underwater cables, shoals and shoaling waves, tides, currents, sudden or outflow winds, swimming areas, being too close to shore, low-head dams, and rapids or white water. Any five count.',
           { noun: 'hazard', key: 'deck3B:hazards-five', pick: 5 },
         ),
         mc('What makes a low-head dam so dangerous?', 'The current recirculating below it can trap a boat or a swimmer', ['Its tall concrete wall is hard to see in fog', 'It drains the water so fast the river runs dry below it', 'It blocks VHF signals along that stretch of river'], 'From upstream it can look like a harmless step in the water, but the current circulating back below it can hold a boat or swimmer. Find out where they are and keep well clear.'),
@@ -471,10 +477,10 @@ export const hazards: Section = {
       ]),
       ...inLesson('compass', [
         // Section III Part B slides 21–25
-        multiFrom('Which are precautions or limitations to remember with a radar reflector? (Select all that apply.)', ['A wet sail in front of it can block it', 'Mount it high, at least 4 m up', 'Mount it in the catch-rain position', 'Rough seas or a badly tuned radar can give a poor image or none'], ['It works best mounted low near the waterline', 'It makes a lookout unnecessary in fog', 'Mount it balanced on one point'], 'Course deck slide 22: wet sails block it; at least 4 m up (the deck says off the water, Section II says above the deck: #166); catch-rain position; rough seas, heavy weather or a badly tuned radar may show a poor echo or none.'),
-        mc('Which radar reflector does the course deck say is more effective?', 'Octahedral', ['Tubular', 'They are the same', 'Neither: radar can’t see small boats'], 'Course deck slide 23: an octahedral reflector, mounted in the catch-rain position, beats a tubular one. (Section II recommends a sectional panel type for small boats.)'),
-        mc('Why might a big ship very close by not see you on its radar?', 'Its radar beam is narrow vertically and passes over you', ['Radar can’t see anything within a mile', 'Ships switch radar off near small boats', 'Your radar reflector only works far away'], 'Course deck slide 24: a ship’s radar beam is very narrow vertically, so close in it can “look over” a small boat. Keep well clear of big ships.'),
-        tf('If a ship has radar, it has seen you.', false, 'False (course deck slide 25): no one may be watching the screen, the set may be off or badly tuned. A reflector never replaces a proper lookout and early, substantial action.'),
+        multiFrom('Which are precautions or limitations to remember with a radar reflector? (Select all that apply.)', ['A wet sail in front of it can block it', 'Mount it high, at least 4 m up', 'Mount it in the catch-rain position', 'Rough seas or a badly tuned radar can give a poor image or none'], ['It works best mounted low near the waterline', 'It makes a lookout unnecessary in fog', 'Mount it balanced on one point'], 'Section III Part B slide 22: wet sails block it; at least 4 m up (the Section III Part B slides say off the water, the Section II slides above the deck: #166); catch-rain position; rough seas, heavy weather or a badly tuned radar may show a poor echo or none.'),
+        mc('Which radar reflector does the course deck say is more effective?', 'Octahedral', ['Tubular', 'They are the same', 'Neither: radar can’t see small boats'], 'Section III Part B slide 23: an octahedral reflector, mounted in the catch-rain position, beats a tubular one. (The Section II slides recommend a sectional panel type for small boats.)'),
+        mc('Why might a big ship very close by not see you on its radar?', 'Its radar beam is narrow vertically and passes over you', ['Radar can’t see anything within a mile', 'Ships switch radar off near small boats', 'Your radar reflector only works far away'], 'Section III Part B slide 24: a ship’s radar beam is very narrow vertically, so close in it can “look over” a small boat. Keep well clear of big ships.'),
+        tf('If a ship has radar, it has seen you.', false, 'False (Section III Part B slide 25): no one may be watching the screen, the set may be off or badly tuned. A reflector never replaces a proper lookout and early, substantial action.'),
         multiFrom('Which should be kept away from the compass? (Select all that apply.)', ['Mobile phones', 'Steel tools and knives', 'Speakers', 'An electric motor'], ['An aluminium drink can', 'A brass winch-handle fitting', 'A bronze seacock', 'A plastic water bottle'], 'Iron, steel (and some stainless steels), magnets, motors and electrical devices deflect the compass; speakers hold magnets. Your Section VII Part D slide 8 lists aluminium, brass, bronze, plastics and fibreglass as having no effect.'),
         tf('An aluminium drink can next to the compass will make it read wrong.', false, 'False. Section VII Part D slide 8: aluminium, brass, bronze, plastics and fibreglass don’t affect a compass. Iron, steel, some stainless steels, magnets, motors and electrical devices do.'),
         tf('Some stainless steels can deflect a compass.', true, 'True (Section VII Part D slide 8). Some stainless steels are magnetic: test a fitting with a magnet, or watch the compass as you bring it close.'),
@@ -612,18 +618,18 @@ export const distress: Section = {
       ]),
       ...inLesson('flares', [
         // Section III Part B slides 14–20; numbers from FLARE_SPECS, the data the flare figure draws
-        multiFrom('How should flares be stored aboard? (Select all that apply.)', ['In a cool, dry place', 'In a watertight container', 'Where you can reach them quickly'], ['In the bilge, where it stays cool', 'Locked away below, out of reach of the crew', 'Next to the engine, where they stay dry'], 'Course deck slide 14: cool, dry, in a watertight container, and readily accessible. They’re valid for 4 years from the date of manufacture.'),
-        multiFrom('Who can advise you on disposing of expired flares? (Select all that apply.)', ['Your local fire department', 'The police', 'A Transport Canada Centre'], ['The marina’s garbage collection', 'Any recycling depot', 'Nobody: fire them off on the next holiday'], 'Course deck slide 15: ask the fire department, the police or a Transport Canada Centre (the retailer may take them back too), and handle them with care. Never put them in the garbage or the water.'),
-        tf('Firing a distress flare when you are not in distress is prohibited.', true, 'True (course deck slide 16; Collision Regulations). Distress signals are only for distress: a false alarm sends rescuers out and makes real signals less trusted.'),
-        num('About how high does a Type A (rocket parachute) flare climb?', FLARE_SPECS[0].heightM, 'm', `Type A: ${FLARE_SPECS[0].height}, then one red star drifts down under its parachute, burning ${FLARE_SPECS[0].burn} (course deck slide 17).`, 0),
-        num('A Type A (parachute) flare burns for at least how many seconds?', FLARE_SPECS[0].burnS, 's', `${FLARE_SPECS[0].burn} (course deck slide 17), the longest of the aerial flares, falling slowly under its parachute from ${FLARE_SPECS[0].height}.`, 0),
-        num('About how high do the stars of a Type B (multi-star) flare go?', FLARE_SPECS[1].heightM, 'm', `Type B: two red stars at ${FLARE_SPECS[1].height}, each burning ${FLARE_SPECS[1].burn} (course deck slide 18).`, 0),
+        multiFrom('How should flares be stored aboard? (Select all that apply.)', ['In a cool, dry place', 'In a watertight container', 'Where you can reach them quickly'], ['In the bilge, where it stays cool', 'Locked away below, out of reach of the crew', 'Next to the engine, where they stay dry'], 'Section III Part B slide 14: cool, dry, in a watertight container, and readily accessible. They’re valid for 4 years from the date of manufacture.'),
+        multiFrom('Who can advise you on disposing of expired flares? (Select all that apply.)', ['Your local fire department', 'The police', 'A Transport Canada Centre'], ['The marina’s garbage collection', 'Any recycling depot', 'Nobody: fire them off on the next holiday'], 'Section III Part B slide 15: ask the fire department, the police or a Transport Canada Centre (the retailer may take them back too), and handle them with care. Never put them in the garbage or the water.'),
+        tf('Firing a distress flare when you are not in distress is prohibited.', true, 'True (Section III Part B slide 16; Collision Regulations). Distress signals are only for distress: a false alarm sends rescuers out and makes real signals less trusted.'),
+        num('About how high does a Type A (rocket parachute) flare climb?', FLARE_SPECS[0].heightM, 'm', `Type A: ${FLARE_SPECS[0].height}, then one red star drifts down under its parachute, burning ${FLARE_SPECS[0].burn} (Section III Part B slide 17).`, 0),
+        num('A Type A (parachute) flare burns for at least how many seconds?', FLARE_SPECS[0].burnS, 's', `${FLARE_SPECS[0].burn} (Section III Part B slide 17), the longest of the aerial flares, falling slowly under its parachute from ${FLARE_SPECS[0].height}.`, 0),
+        num('About how high do the stars of a Type B (multi-star) flare go?', FLARE_SPECS[1].heightM, 'm', `Type B: two red stars at ${FLARE_SPECS[1].height}, each burning ${FLARE_SPECS[1].burn} (Section III Part B slide 18).`, 0),
         // #166 item 7: the 2014 deck's single-star rule, kept pending the instructor
-        num('With a single-star Type B launcher, you fire two cartridges within how many seconds?', 15, 's', 'Within 15 seconds (course deck slide 18), so a single-star launcher needs double the number of cartridges to count as the required Type B flares.', 0),
-        mc('What is a Type C (hand-held) flare best used for?', 'Pinpointing your position for an air search', ['Attracting attention from far over the horizon', 'Signalling by day only, as smoke', 'Lighting up the water to find a person overboard'], 'Course deck slide 19: a hand-held flare has limited visibility on the water but is best for pinpointing you for an aircraft or a nearby rescuer. Hold it clear, downwind, and don’t look at it.'),
-        num('A Type C (hand-held) flare burns for at least how many minutes?', FLARE_SPECS[2].burnS / 60, 'min', `${FLARE_SPECS[2].burn} (course deck slide 19).`, 0),
-        num('About how many minutes does a Type D (smoke) signal give off orange smoke?', FLARE_SPECS[3].burnS / 60, 'min', `${FLARE_SPECS[3].burn} of dense orange smoke, by day only (course deck slide 20). Some pleasure-craft ones last 1 minute and come in threes.`, 0),
-        mc('On which side of the boat should you set off a Type D smoke signal?', 'Downwind (leeward)', ['Upwind (windward)', 'Whichever side is nearest the rescuer', 'In the cockpit, sheltered from the wind'], 'Downwind (course deck slide 20), so the smoke blows away from the boat and the crew instead of over you.'),
+        num('With a single-star Type B launcher, you fire two cartridges within how many seconds?', 15, 's', 'Within 15 seconds (Section III Part B slide 18), so a single-star launcher needs double the number of cartridges to count as the required Type B flares.', 0),
+        mc('What is a Type C (hand-held) flare best used for?', 'Pinpointing your position for an air search', ['Attracting attention from far over the horizon', 'Signalling by day only, as smoke', 'Lighting up the water to find a person overboard'], 'Section III Part B slide 19: a hand-held flare has limited visibility on the water but is best for pinpointing you for an aircraft or a nearby rescuer. Hold it clear, downwind, and don’t look at it.'),
+        num('A Type C (hand-held) flare burns for at least how many minutes?', FLARE_SPECS[2].burnS / 60, 'min', `${FLARE_SPECS[2].burn} (Section III Part B slide 19).`, 0),
+        num('About how many minutes does a Type D (smoke) signal give off orange smoke?', FLARE_SPECS[3].burnS / 60, 'min', `${FLARE_SPECS[3].burn} of dense orange smoke, by day only (Section III Part B slide 20). Some pleasure-craft ones last 1 minute and come in threes.`, 0),
+        mc('On which side of the boat should you set off a Type D smoke signal?', 'Downwind (leeward)', ['Upwind (windward)', 'Whichever side is nearest the rescuer', 'In the cockpit, sheltered from the wind'], 'Downwind (Section III Part B slide 20), so the smoke blows away from the boat and the crew instead of over you.'),
         num('How many types of approved pyrotechnic distress signal (flare) are there?', 4, 'types', 'Four: Type A (rocket parachute), B (multi-star), C (hand-held) and D (smoke).', 0),
         { kind: 'match', prompt: 'Match each flare type to its description.', pairs: [['Type A', 'Rocket parachute'], ['Type B', 'Multi-star'], ['Type C', 'Hand-held'], ['Type D', 'Smoke (daytime)']], explain: 'A: rocket parachute (highest, seen farthest). B: multi-star (two or more red stars). C: hand-held (pinpoints your position). D: orange smoke, daytime only.' },
         mc('Which flare type is meant for daytime use only?', 'Type D (smoke)', ['Type A (parachute)', 'Type B (multi-star)', 'Type C (hand-held)'], 'Type D is orange smoke, which can’t be seen at night. Types A, B and C are red flares visible day or night.'),

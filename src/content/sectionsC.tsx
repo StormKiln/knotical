@@ -2,7 +2,7 @@ import type { Section } from './types'
 import { Link } from 'react-router-dom'
 import { meta } from './meta'
 import { ACTS, FOG_TERMS, GIVE_WAY, LIGHT_TERMS, READING_LIGHTS, REG_TERMS, RULE_TERMS, SPEED_TERMS, VESSEL_TERMS, WEATHER_HAZARDS, WIND_WORDS } from './terms'
-import { Callout, HazardTable, Legend, Recall, Steps } from '../components/ui'
+import { Callout, HazardTable, Legend, Recall, Steps, ExamVsToday } from '../components/ui'
 import { LightsExplorer, NightIdDrill, RowTrainer, SetYourLights, SoundSignals } from '../components/widgets/Rules'
 import { SteadyBearing } from '../components/widgets/Bearing'
 import { BalloonPuzzle } from '../components/widgets/Fleet'
@@ -74,11 +74,16 @@ export const lights: Section = {
           </Callout>
           <Callout tone="note" title="Tricolour or hull lights, never both">
             <p>A sailing vessel under 20 m may show a <strong>tricolour</strong> at the top of the mast instead of the sidelights and sternlight on the hull. Being high up, it’s easier to see over waves. Use one set or the other, never both together and never with a masthead light. It is for sailing only: under power, switch to the hull sidelights and sternlight plus the masthead light.</p>
-            <p>The optional <strong>all-round red over green</strong> goes at the masthead <em>as well as</em> the hull sidelights and sternlight, never with the tricolour, and again only under sail (Rule 25(c)). One slide in the course deck says it may stay on under power; the regulation doesn’t allow that, because the red-over-green says “I am sailing”.</p>
+            <p>The optional <strong>all-round red over green</strong> goes at the masthead <em>as well as</em> the hull sidelights and sternlight, never with the tricolour, and again only under sail (Rule 25(c)). One of the Section III Part B slides says it may stay on under power; the regulation doesn’t allow that, because the red-over-green says “I am sailing”.</p>
           </Callout>
           <Callout tone="note" title="Canoes, kayaks, rowboats and small sailboats">
-            <p>A canoe, kayak, rowboat or rowing shell (the course deck says under 6 m), or a sailboat under 7 m, should show the sailing lights if it can. If it can’t, it must have a <strong>flashlight or lantern showing a white light</strong> ready to show in time to prevent a collision. The course deck words this as a white light that shines all round (360°); either answer describes the same white light.</p>
+            <p>A canoe, kayak, rowboat or rowing shell, or a sailboat under 7 m, should show the sailing lights if it can. If it can’t, it must have a <strong>flashlight or lantern showing a white light</strong> ready to show in time to prevent a collision.</p>
           </Callout>
+          <ExamVsToday
+            topic="Small craft lights"
+            exam="The course slides limit the canoe, kayak and rowboat rule to boats under 6 m, and word the light as a white light that shines all round (360°)."
+            today="The Collision Regulations give no length limit for a vessel under oars, and say a flashlight or lantern showing white; either answer describes the same white light."
+          />
           <LightsExplorer />
           <p>
             Further reading: Transport Canada’s{' '}
@@ -116,8 +121,8 @@ export const lights: Section = {
     items: [
       ...inLesson('arcs', [
         labelLights,
-        // Section III Part B deck quiz (slide 41)
-        { ...fill('Fill in the blank: a sailboat’s tricolour must be turned _____ when the boat is under power.', ['off', 'turned off', 'switched off', 'shut off', 'turn off', 'switch off', 'out'], 'Off (course deck slide 36). The tricolour is for sailing only: once the engine is in gear you’re power-driven, so show the hull sidelights and sternlight plus the masthead light.', 'One word'), key: 'deck3B:tricolour-off' },
+        // Section III Part B quiz (slide 41)
+        { ...fill('Fill in the blank: a sailboat’s tricolour must be turned _____ when the boat is under power.', ['off', 'turned off', 'switched off', 'shut off', 'turn off', 'switch off', 'out'], 'Off (Section III Part B slide 36). The tricolour is for sailing only: once the engine is in gear you’re power-driven, so show the hull sidelights and sternlight plus the masthead light.', 'One word'), key: 'deck3B:tricolour-off' },
         list(
           'Under what three circumstances must navigation lights be shown?',
           [
@@ -129,12 +134,12 @@ export const lights: Section = {
           { key: 'deck3B:lights-when', noun: 'circumstance' },
         ),
         // recall items for the rest of the deck (slides 26–36)
-        mc('Besides where a vessel is, what do its navigation lights tell you?', 'What kind of vessel it is and what it’s doing (sailing, under power, at anchor)', ['How fast it’s going', 'How many people are aboard', 'Which port it’s heading for'], 'Lights show a vessel’s position and type (course deck slide 26), and from which lights you can see, which way it’s pointing.'),
-        multiFrom('The small-craft lighting rule (a white light ready to show) covers which boats? (Select all that apply.)', ['Canoe', 'Kayak', 'Rowboat', 'Rowing shell', 'Sailboat under 7 m'], ['A 10 m sailboat under sail', 'A power-driven vessel under 12 m', 'A 9 m sailboat at anchor'], 'Course deck slides 28–29: canoes, kayaks, rowboats and rowing shells (under 6 m in the deck), and sailboats under 7 m. Rule 25(d): show the sailing lights if practicable, otherwise a flashlight or lantern showing white, ready in time. A powerboat always needs its lights; a boat at anchor shows the anchor light.'),
-        // course deck slide 28; Rule 25(d)(ii) has no length limit for a boat under oars (#166 item 3)
-        num('In the course materials, canoes, kayaks, rowboats and rowing shells under how many metres may use a white light instead of fixed navigation lights?', 6, 'm', 'Under 6 m (course deck slide 28). The Collision Regulations give no length limit for a vessel under oars: any rowing boat may show a flashlight or lantern instead, if it can’t show the sailing lights.', 0),
-        num('A sailboat under how many metres may show a white light (flashlight or lantern) instead of fixed navigation lights, if they aren’t practicable?', 7, 'm', 'Under 7 m (Rule 25(d) and course deck slide 29). It should show the sailing lights if practicable; if not, a flashlight or lantern showing white, ready to show in time to prevent a collision.', 0),
-        fill('Sails up, engine running and in gear: what kind of vessel are you under the Collision Regulations? (A _____ vessel.)', ['power-driven', 'power driven', 'powerdriven', 'power', 'powered', 'power-driven vessel', 'power driven vessel', 'powerboat', 'power boat', 'motor vessel', 'motorboat'], 'A power-driven vessel (course deck slide 30: “a powerboat”), however much sail is up. Show the masthead light and keep clear as a powerboat would.', 'Type the kind'),
+        mc('Besides where a vessel is, what do its navigation lights tell you?', 'What kind of vessel it is and what it’s doing (sailing, under power, at anchor)', ['How fast it’s going', 'How many people are aboard', 'Which port it’s heading for'], 'Lights show a vessel’s position and type (Section III Part B slide 26), and from which lights you can see, which way it’s pointing.'),
+        multiFrom('The small-craft lighting rule (a white light ready to show) covers which boats? (Select all that apply.)', ['Canoe', 'Kayak', 'Rowboat', 'Rowing shell', 'Sailboat under 7 m'], ['A 10 m sailboat under sail', 'A power-driven vessel under 12 m', 'A 9 m sailboat at anchor'], 'Section III Part B slides 28–29: canoes, kayaks, rowboats and rowing shells (under 6 m in the deck), and sailboats under 7 m. Rule 25(d): show the sailing lights if practicable, otherwise a flashlight or lantern showing white, ready in time. A powerboat always needs its lights; a boat at anchor shows the anchor light.'),
+        // Section III Part B slide 28; Rule 25(d)(ii) has no length limit for a boat under oars (#166 item 3)
+        num('In the course materials, canoes, kayaks, rowboats and rowing shells under how many metres may use a white light instead of fixed navigation lights?', 6, 'm', 'Under 6 m (Section III Part B slide 28). The Collision Regulations give no length limit for a vessel under oars: any rowing boat may show a flashlight or lantern instead, if it can’t show the sailing lights.', 0),
+        num('A sailboat under how many metres may show a white light (flashlight or lantern) instead of fixed navigation lights, if they aren’t practicable?', 7, 'm', 'Under 7 m (Rule 25(d) and Section III Part B slide 29). It should show the sailing lights if practicable; if not, a flashlight or lantern showing white, ready to show in time to prevent a collision.', 0),
+        fill('Sails up, engine running and in gear: what kind of vessel are you under the Collision Regulations? (A _____ vessel.)', ['power-driven', 'power driven', 'powerdriven', 'power', 'powered', 'power-driven vessel', 'power driven vessel', 'powerboat', 'power boat', 'motor vessel', 'motorboat'], 'A power-driven vessel (Section III Part B slide 30: “a powerboat”), however much sail is up. Show the masthead light and keep clear as a powerboat would.', 'Type the kind'),
         list(
           'Name the four navigation lights a power-driven vessel shows underway.',
           [
@@ -143,14 +148,14 @@ export const lights: Section = {
             ['sternlight', 'stern light', 'white sternlight', 'white stern light'],
             ['masthead light', 'mast head light', 'masthead', 'steaming light', 'white masthead light'],
           ],
-          'Course deck slide 32: port sidelight (red, 112.5°), starboard sidelight (green, 112.5°), sternlight (white, 135°) and masthead light (white, 225°).',
+          'Section III Part B slide 32: port sidelight (red, 112.5°), starboard sidelight (green, 112.5°), sternlight (white, 135°) and masthead light (white, 225°).',
           { noun: 'light' },
         ),
-        fill('What may a sailing vessel show at the top of its mast, in addition to its sidelights and sternlight? (Two all-round lights: _____ over _____.)', ['red over green', 'red green', 'red and green', 'red-over-green', 'all round red over green', 'all-round red over green', 'red over green lights'], 'All-round red over green (Rule 25(c), course deck slide 34): optional, sailing only, never with the tricolour.', 'Colours, top first'),
-        tf('A tricolour may be shown together with the sidelights and sternlight on the hull.', false, 'False (course deck slide 36). The tricolour replaces the hull sidelights and sternlight: show one or the other, never both.'),
-        tf('A tricolour may be shown together with a masthead (steaming) light.', false, 'False (course deck slide 36). A masthead light says you’re under power, and the tricolour is for sailing only, so the two never go together.'),
+        fill('What may a sailing vessel show at the top of its mast, in addition to its sidelights and sternlight? (Two all-round lights: _____ over _____.)', ['red over green', 'red green', 'red and green', 'red-over-green', 'all round red over green', 'all-round red over green', 'red over green lights'], 'All-round red over green (Rule 25(c), Section III Part B slide 34): optional, sailing only, never with the tricolour.', 'Colours, top first'),
+        tf('A tricolour may be shown together with the sidelights and sternlight on the hull.', false, 'False (Section III Part B slide 36). The tricolour replaces the hull sidelights and sternlight: show one or the other, never both.'),
+        tf('A tricolour may be shown together with a masthead (steaming) light.', false, 'False (Section III Part B slide 36). A masthead light says you’re under power, and the tricolour is for sailing only, so the two never go together.'),
         // #166 item 1: slide 36 says the red over green may stay on under power; Rule 25(c) says sailing only
-        tf('A sailboat motoring with its engine in gear may keep its all-round red over green lights on.', false, 'False under the Collision Regulations: Rule 25(c) allows red over green only for a sailing vessel, and with the engine in gear you are power-driven. (One slide in the course deck says they may be shown under power; the regulation doesn’t allow it.)'),
+        tf('A sailboat motoring with its engine in gear may keep its all-round red over green lights on.', false, 'False under the Collision Regulations: Rule 25(c) allows red over green only for a sailing vessel, and with the engine in gear you are power-driven. (One of the Section III Part B slides says they may be shown under power; the regulation doesn’t allow it.)'),
         fill('Navigation lights are shown from sunset to _____ (and in restricted visibility).', ['sunrise', 'dawn'], 'Handout answer: from sunset to sunrise, and in restricted visibility such as fog or heavy rain.'),
         num('Through how many degrees does each sidelight shine?', 112.5, '°', 'Each sidelight covers 112.5°, from dead ahead to 22.5° abaft the beam.', 0.01),
         num('Through how many degrees does the sternlight shine?', 135, '°', 'The white sternlight covers the 135° astern that the two sidelights don’t: 112.5 + 112.5 + 135 = 360.', 0),
@@ -340,7 +345,7 @@ export const rules: Section = {
             ]}
           />
           <p>
-            The handout lists nine of these (its exam asks for six); your Section V course slides add PFDs, a radar watch, listening for engines and anchoring well clear of the channel (its quiz asks for five). Any from either list count. Why fog forms, and when to expect it: <Link to={{ pathname: '/s/weather', search: '?lesson=fog' }}>fog and reduced visibility</Link>.
+            The handout lists nine of these (its exam asks for six); your Section V slides add PFDs, a radar watch, listening for engines and anchoring well clear of the channel (its quiz asks for five). Any from either list count. Why fog forms, and when to expect it: <Link to={{ pathname: '/s/weather', search: '?lesson=fog' }}>fog and reduced visibility</Link>.
           </p>
           <p>Boats under 12 m don’t have to give the full fog signals, but if they don’t, they must make some other efficient sound signal at least every 2 minutes.</p>
           <p>
@@ -425,7 +430,7 @@ export const rules: Section = {
           key: 'deck4B:s13b-letter',
           visual: { type: 'row', scenario: DECK4B_CASES.find(c => c.id === 'deck4B:s13b')!.scenario },
         },
-        tf('The give-way rules for crossing, overtaking and sailing vessels (Rules 12 to 18) apply only when vessels are in sight of one another.', true, 'Rule 11: the Section II rules apply to vessels in sight of one another. In restricted visibility, when you can’t see each other, Rule 19 applies instead.'),
+        tf('The give-way rules for crossing, overtaking and sailing vessels (Rules 12 to 18) apply only when vessels are in sight of one another.', true, 'Rule 11: the rules in Section II of Part B of the Collision Regulations apply to vessels in sight of one another. In restricted visibility, when you can’t see each other, Rule 19 applies instead.'),
         fill('On opposite tacks, the boat on _____ tack keeps clear.', ['port', 'port tack'], 'Rule 12: when two sailing vessels are on opposite tacks, the port-tack boat keeps clear of the starboard-tack boat.'),
         fill('Two sailboats on the same tack are converging. Which one keeps clear: the windward or the leeward boat?', ['windward', 'windward boat', 'the windward boat', 'upwind', 'upwind boat'], 'Rule 12: on the same tack, the windward boat keeps clear of the leeward boat.'),
         mc('Which is the preferred side when overtaking another vessel?', 'Neither; the overtaking vessel just keeps clear', ['The port side, leaving the other boat to starboard', 'The starboard side, leaving the other boat to port', 'The windward side, so you stay out of its wind shadow'], 'Handout answer: there is none, you just need to keep clear. Rule 13 makes the overtaking vessel responsible until it is past and clear, whichever side it passes.'),
@@ -567,14 +572,21 @@ export const regs: Section = {
               ['Registration', <>Course slides: a boat of <strong>15 gross tons or more</strong> must be registered. Kept in the <strong>Canadian Register of Vessels</strong> (Transport Canada, Marine Safety). Identified by its <strong>name</strong> rather than a licence number, and its official number.</>],
             ]}
           />
-          <Callout tone="exam" title="On the course exam">
-            <p>A boat of <strong>15 gross tons or more</strong> is <strong>registered</strong>, a different process from licensing, and is identified by its <strong>name</strong> rather than a licence number. Every boat should be documented, <strong>especially a dinghy or tender</strong> that goes with a larger boat.</p>
-          </Callout>
-          <Callout tone="note" title="What the rules say today">
-            <p>
-              The 15-ton line comes from the old Canada Shipping Act. Under the Canada Shipping Act, 2001, registration is <strong>optional for a pleasure craft of any size</strong>, and a registered boat is marked with its name and its <strong>official number</strong>. Your 2014 slides also name the Canada Border Services Agency as the licensing office; licences are now issued by <strong>Transport Canada</strong>. Use the course answers on the exam; this is the rule you’ll meet when you buy a boat.
-            </p>
-          </Callout>
+          <ExamVsToday
+            topic="Registration"
+            rows={[
+              {
+                fact: 'Who must register',
+                exam: <>A boat of <strong>15 gross tons or more</strong> is <strong>registered</strong>, a different process from licensing, and is identified by its <strong>name</strong> rather than a licence number. Every boat should be documented, <strong>especially a dinghy or tender</strong> that goes with a larger boat.</>,
+                today: <>The 15-ton line comes from the old Canada Shipping Act. Under the Canada Shipping Act, 2001, registration is <strong>optional for a pleasure craft of any size</strong>, and a registered boat is marked with its name and its <strong>official number</strong>.</>,
+              },
+              {
+                fact: 'Who issues licences',
+                exam: 'Your 2014 slides name the Canada Border Services Agency as the licensing office.',
+                today: <>Licences are now issued by <strong>Transport Canada</strong>. Use the course answers on the exam; this is the rule you’ll meet when you buy a boat.</>,
+              },
+            ]}
+          />
           {/* the licence and registration rows of REG_TERMS are covered by the comparison above */}
           <Legend items={REG_TERMS.filter(([t]) => !['Pleasure craft licence', 'Registration'].includes(t)).map(([a, b]) => [a, b])} />
           <Recall
@@ -619,9 +631,11 @@ export const regs: Section = {
               ['Engine power limits', SPEED_TERMS.find(([t]) => t === 'Engine power limits')![1]],
             ]}
           />
-          <Callout tone="exam" title="The regulation’s name">
-            <p>Your 2014 slides call them the <strong>Boating Restriction Regulations</strong>. Those were replaced by the <strong>Vessel Operation Restriction Regulations</strong> in 2008. Either name should be understood, but the current one is the VORR.</p>
-          </Callout>
+          <ExamVsToday
+            topic="The regulation’s name"
+            exam={<>Your 2014 slides call them the <strong>Boating Restriction Regulations</strong>. Either name should be understood.</>}
+            today={<>Those were replaced by the <strong>Vessel Operation Restriction Regulations</strong> in 2008; the current name is the VORR.</>}
+          />
           <h3>{SHORE_KMH} km/h within {SHORE_M} m of shore</h3>
           <p>
             The rule you’ll meet most around Ottawa: a power-driven or electric boat may not go faster than <strong>{SHORE_KMH} km/h within {SHORE_M} m of shore</strong>. It isn’t Canada-wide (Quebec isn’t on the list). It applies in:
@@ -859,11 +873,14 @@ const sailQ = (): Question => {
   const sel = sailSelection(kn)!
   const others = SAIL_SELECTION.filter(r => r !== sel.row).map(rowWords)
   return {
-    ...mc(`True wind is ${kn} knots. Which sails does the course table (Section V) suggest?`, rowWords(sel.row), others, `Course slide 24: ${rowRange(sel.row)}, ${rowWords(sel.row).toLowerCase()}.${kn >= 15 ? ' That wind is beyond the Basic Cruising scope of under 15 knots.' : ''}`),
+    ...mc(`True wind is ${kn} knots. Which sails does the course table (Section V slides) suggest?`, rowWords(sel.row), others, `Course slide 24: ${rowRange(sel.row)}, ${rowWords(sel.row).toLowerCase()}.${kn >= 15 ? ' That wind is beyond the Basic Cruising scope of under 15 knots.' : ''}`),
     key: 'deck5:sails-table',
   }
 }
 
+
+/** Wind words the weather/wind lesson shows in its On the exam box instead of the legend (#274). */
+const IN_THE_WARNING_BOX = ['Strong wind warning', 'Small craft warning']
 export const weather: Section = {
   ...meta('weather'),
   lessons: [
@@ -879,9 +896,11 @@ export const weather: Section = {
               ['Other sources', 'Commercial radio, the airport weather office, weather websites, and your own eyes on the sky.'],
             ]}
           />
-          <Callout tone="note" title="Weatheradio has been shut down">
-            <p>Environment Canada discontinued Weatheradio (the 162 MHz broadcasts a radio’s WX key tunes to) and its Hello Weather phone line in 2026. Around Ottawa a WX channel may now be silent: use weather.gc.ca, WeatherCAN, or the Coast Guard broadcast where you can receive it. Your course slides, from 2014, also list a TV weather channel, phoning Environment Canada, weather fax and the newspaper; the phone numbers on them are out of date, a weather fax is a ship’s service, and a newspaper is too old for a go/no-go decision.</p>
-          </Callout>
+          <ExamVsToday
+            topic="Where to get the weather"
+            exam="Your course slides, from 2014, also list a TV weather channel, phoning Environment Canada, weather fax and the newspaper."
+            today="Environment Canada discontinued Weatheradio (the 162 MHz broadcasts a radio’s WX key tunes to) and its Hello Weather phone line in 2026. Around Ottawa a WX channel may now be silent: use weather.gc.ca, WeatherCAN, or the Coast Guard broadcast where you can receive it. The phone numbers on the slides are out of date, a weather fax is a ship’s service, and a newspaper is too old for a go/no-go decision."
+          />
           <p>Before you go, decide: is it safe for this boat and this crew? What will change over the next six hours, and what does that mean for the plan? If the forecast says “increasing to 20 knots this afternoon”, plan to be home before then.</p>
         </>
       ),
@@ -927,13 +946,22 @@ export const weather: Section = {
       body: (
         <>
           <WindScale />
-          <Legend items={WIND_WORDS} />
-          <Callout tone="exam" title="Strong wind warning: write 22–33 on the exam">
-            <p>The course handout’s answer key gives a strong wind warning as <strong>22–33 knots</strong>, so that is the answer for this course’s written exam. Environment Canada’s current definition starts lower, at <strong>20–33 knots</strong>, so on the water treat a forecast of 20 knots as a strong-wind day. The gale (34–47) and storm (48–63) numbers match in both.</p>
-            <p>
-              Your Section V course slides give each warning as the wind it is expected to <em>exceed</em>: the old <strong>small craft warning</strong> (now the strong wind warning) over 20 knots, a <strong>gale</strong> over <strong>34 knots</strong>, a storm over 47 and a hurricane over 64. So if a quiz asks “what is the expected wind speed in a gale?”, <strong>34 knots</strong> (and over) is the answer; the 34–47 range says the same.
-            </p>
-          </Callout>
+          <Legend items={WIND_WORDS.filter(([t]) => !IN_THE_WARNING_BOX.includes(t))} />
+          <ExamVsToday
+            topic="Warning wind speeds"
+            rows={[
+              {
+                fact: 'Strong wind warning',
+                exam: <>The course handout’s answer key gives <strong>22–33 knots</strong>, so that is the answer for this course’s written exam. Your Section V slides give it under its old name, the <strong>small craft warning</strong>: winds expected to exceed 20 knots.</>,
+                today: <>Environment Canada’s current definition starts lower, at <strong>20–33 knots</strong>, so on the water treat a forecast of 20 knots as a strong-wind day. It’s only issued for certain areas and seasons (on the Great Lakes, 1 May to 30 November).</>,
+              },
+              {
+                fact: 'Gale warning',
+                exam: <>Your Section V slides give each warning as the wind it is expected to <em>exceed</em>: a gale over <strong>34 knots</strong> (a storm over 47, a hurricane over 64). So if a quiz asks “what is the expected wind speed in a gale?”, <strong>34 knots</strong> (and over) is the answer.</>,
+                today: '34–47 knots, in the handout and Environment Canada alike, which says the same; the storm warning is 48–63 in both.',
+              },
+            ]}
+          />
           <h3>Which sails for the wind</h3>
           <p>The Section V course table matches the sails to the true wind speed: change down from the genoa to the jib, then reef the main, and above about 26 knots carry one sail only. Above 34 knots (a gale) the table stops. Most of it is far beyond Basic Cruising (under 15 knots), but it shows the order you reduce sail in. The wind scale above and the <Link to={{ pathname: '/s/parts', search: '?lesson=sailtypes' }}>headsail explainer</Link> both draw the sails it suggests.</p>
           <Legend items={SAIL_SELECTION_TERMS} />
@@ -1058,7 +1086,7 @@ export const weather: Section = {
         fill('Winds for a strong wind warning are expected to be _____ knots. (Give the range.)', ['22-33', '22 to 33', '22-33 knots', '22 to 33 knots', '22 33'], 'Handout answer key: 22–33 knots, so write that on the exam. Environment Canada’s current definition is 20–33 knots.', 'e.g. 10-20'),
         fill('Winds for a gale warning are expected to be _____ knots. (Give the range.)', ['34-47', '34 to 47', '34-47 knots', '34 to 47 knots', '34 47', '34 and over', '34 or more', 'over 34', '34+'], 'Gale warning: 34–47 knots (handout and Environment Canada agree). Your Section V slides put it as winds expected to exceed 34 knots.', 'e.g. 10-20'),
         { ...fill('What is the expected wind speed in a gale?', GALE_ANSWERS, 'Section V quiz Q3: 34 knots. The course slides give a gale warning as winds expected to exceed 34 knots; the handout and Environment Canada give the range, 34 to 47 knots.', 'Knots'), key: 'deck5:q3-gale' },
-        { kind: 'match', prompt: 'Match each warning to the wind your Section V course slides say it is expected to exceed.', pairs: [['Small craft warning', '20 knots'], ['Gale warning', '34 knots'], ['Storm warning', '47 knots'], ['Hurricane', '64 knots']], explain: 'Course slide 23. “Small craft warning” is the old name: Environment Canada now issues a strong wind warning for 20–33 knots (the handout’s exam answer is 22–33). Gale 34–47, storm 48–63, hurricane force 64 and over.', key: 'deck5:q3-exceed' },
+        { kind: 'match', prompt: 'Match each warning to the wind your Section V slides say it is expected to exceed.', pairs: [['Small craft warning', '20 knots'], ['Gale warning', '34 knots'], ['Storm warning', '47 knots'], ['Hurricane', '64 knots']], explain: 'Course slide 23. “Small craft warning” is the old name: Environment Canada now issues a strong wind warning for 20–33 knots (the handout’s exam answer is 22–33). Gale 34–47, storm 48–63, hurricane force 64 and over.', key: 'deck5:q3-exceed' },
         { ...mc('“Small craft warning”, the name on your 2014 course slides, is the old name for…', 'A strong wind warning', ['A gale warning', 'A storm warning', 'A waterspout warning'], 'Environment Canada now calls it a strong wind warning: 20–33 knots (the handout’s exam answer is 22–33). The slides give it as winds over 20 knots.'), key: 'deck5:small-craft' },
         ...Array.from({ length: 3 }, () => sailQ),
         { ...tf('Above about 26 knots of true wind, the course table drops to a single sail: a jib or a reefed main.', true, 'Course slide 24: 27–34 knots, jib or reefed main. Up to 26 knots it is a headsail and a main (reefed from 19).'), key: 'deck5:sails-one' },

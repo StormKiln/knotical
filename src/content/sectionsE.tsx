@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import type { Section } from './types'
 import { meta } from './meta'
 import { ANCHOR_TYPES, ANCHORAGE_EXTRAS, ANCHORAGE_FOUR, BOTTOM_LABEL, anchorType, type AnchorType, CHAIN_ADVANTAGES, COB_ENGINE, COB_FACTORS, COB_RECOVERY, COB_ROLES, COB_TECHNIQUES, REBOARD_METHODS, AFTER_ANCHORING, ANCHOR_CALLS, BEFORE_ANCHORING, reboard, COIL_SECURING, COIL_STYLES, CURRENT_TERMS, HEAVING_LINE, PFD_IN_WATER, POWER_HANDLING, TIDE_TERMS, VHF_BASICS, VHF_CALLS, VHF_WORDS, SCOPE_EXAMPLE, SCOPE_RULES, ratio, rodeNeeded, scopeRule, scopeSummary } from './terms'
-import { Callout, Legend, Recall, Steps } from '../components/ui'
+import { Callout, Legend, Recall, Steps, ExamVsToday } from '../components/ui'
 import { COBManoeuvre, COBStepsList } from '../components/widgets/COBManoeuvre'
 import { WHO, cobSteps, type CobCall } from '../visuals/cobManoeuvre'
 import { ReboardExplainer } from '../components/widgets/Reboard'
@@ -377,7 +377,7 @@ export const anchoring: Section = {
           </Callout>
           <Callout tone="note" title="Section IX sums them up a little differently">
             <p>
-              Your Section IX slides (slide 5) agree on most of this: the fluke for soft bottoms, the kedge and grapnel for rock (both carried as secondary anchors; the grapnel is also handy for fishing up lost gear), the plough best in mud and clay, the claw good in silt. Two cells differ from the Section VII table: Section IX says the plough is <strong>not great in sand</strong> and the claw is <strong>not good in weed</strong>. The table above stays as Section VII has it until your instructor says which to learn; questions here don’t hinge on either cell.
+              Your Section IX slides (slide 5) agree on most of this: the fluke for soft bottoms, the kedge and grapnel for rock (both carried as secondary anchors; the grapnel is also handy for fishing up lost gear), the plough best in mud and clay, the claw good in silt. Two cells differ from the Section VII table: Section IX says the plough is <strong>not great in sand</strong> and the claw is <strong>not good in weed</strong>. The table above stays as the Section VII slides have it until your instructor says which to learn; questions here don’t hinge on either cell.
             </p>
           </Callout>
         </>
@@ -404,12 +404,11 @@ export const anchoring: Section = {
             <strong>Check the day’s tidal range first.</strong> The biggest difference between high and low water tells you two things: whether you’ll still be afloat at low tide, and whether the rode you let out will still give enough scope at high tide.
           </p>
           <ScopeCalculator />
-          <Callout tone="exam" title="Course figures">
-            <p>{scopeSummary('course').replace(/^./, c => c.toUpperCase())}. Always use the depth at high tide plus the bow height.</p>
-          </Callout>
-          <Callout tone="note" title="Many sailors use more">
-            <p>Plenty of references and skippers use more: about {SCOPE_RULES.map(r => `${ratio(r.common)} for ${r.phrase}`).join(', ')}, especially with a mostly rope rode. When in doubt and there’s room to swing, let out more. On the exam, give the course figures unless your instructor says otherwise.</p>
-          </Callout>
+          <ExamVsToday
+            topic="How much scope"
+            exam={<>{scopeSummary('course').replace(/^./, c => c.toUpperCase())}. Always use the depth at high tide plus the bow height. Give the course figures unless your instructor says otherwise.</>}
+            today={<>Plenty of references and skippers use more: about {SCOPE_RULES.map(r => `${ratio(r.common)} for ${r.phrase}`).join(', ')}, especially with a mostly rope rode. When in doubt and there’s room to swing, let out more.</>}
+          />
         </>
       ),
     },
@@ -548,7 +547,7 @@ export const anchoring: Section = {
         { ...fill('As the crew hauls the anchor rode in, what do they do with it so it’s ready to run next time?', ['flake it', 'flake', 'flaking', 'flake it neatly', 'flaking it', 'flake the rode', 'coil it', 'coil', 'coil it neatly', 'flake or coil it'], 'Section IX slide 14: flake it neatly as it comes in, so it runs out cleanly next time.', 'Type what they do'), key: 'deck9:flake' },
         { ...mc('When does the crew tell the helm while weighing anchor?', 'As soon as the anchor breaks free of the bottom', ['Only once the anchor is washed and stowed', 'When half the rode is back aboard', 'Only if the anchor won’t come up'], 'Section IX slide 14: once it’s off the bottom the boat is drifting, so the helm needs to know at once to steer clear of other boats and shallows.'), key: 'deck9:off-bottom' },
         { ...tf('An anchor coated in mud or clay should be washed before it’s stowed.', true, 'Section IX slide 14: wash it off, then stow and secure it.'), key: 'deck9:wash' },
-        { kind: 'order', prompt: 'Put the steps of weighing anchor in order (Section IX).', items: ['Helm: main up if wanted, sheet fully eased; engine on', 'Helm: “Ready to weigh anchor”', 'Crew takes off the hitches, keeping a full turn: “Ready”', 'Helm: “Raise the anchor”', 'Crew hauls in and flakes the rode until it’s straight up and down', 'Crew tells the helm the anchor is off the bottom', 'Wash, stow and secure the anchor'], explain: 'Section IX slides 13–14: prepare (main eased, engine on), the two calls, haul and flake (motoring gently up only if needed), call it off the bottom, then wash and stow.', key: 'deck9:weigh-order' },
+        { kind: 'order', prompt: 'Put the steps of weighing anchor in order (Section IX slides).', items: ['Helm: main up if wanted, sheet fully eased; engine on', 'Helm: “Ready to weigh anchor”', 'Crew takes off the hitches, keeping a full turn: “Ready”', 'Helm: “Raise the anchor”', 'Crew hauls in and flakes the rode until it’s straight up and down', 'Crew tells the helm the anchor is off the bottom', 'Wash, stow and secure the anchor'], explain: 'Section IX slides 13–14: prepare (main eased, engine on), the two calls, haul and flake (motoring gently up only if needed), call it off the bottom, then wash and stow.', key: 'deck9:weigh-order' },
       ]),
       ...inLesson('setting', [
         mc('Your anchor is dragging. What is the first action?', 'Increase scope (let out more rode)', ['Pull in some rode to tighten the pull', 'Raise the anchor and motor away at once', 'Drop a second anchor off the bow at once'], 'The handout’s first action is to increase scope. If it still drags, re-set or re-anchor, using the engine as needed.'),
@@ -562,13 +561,13 @@ export const anchoring: Section = {
         { ...num('Once the rode is taut, for about how many seconds do you run the engine at half throttle astern to set the anchor?', 30, 's', 'Section IX slide 11: about 30 seconds at half throttle astern, watching abeam to see the boat stop. If it hasn’t set by then, re-anchor.', 0), key: 'deck9:set-30s' },
         { ...mc('With the engine at half throttle astern, how can the crew tell the anchor is setting?', 'The rode ahead lifts out of the water and goes taut', ['They can feel the anchor bumping along the bottom', 'The rode goes slack and hangs straight down from the bow', 'The bow swings steadily from side to side'], 'Section IX slide 11: a setting anchor pulls the rode up taut out of the water; if you can feel it bumping along the bottom, it isn’t setting. The helm often feels it bite as a jerk on the tiller or wheel.'), key: 'deck9:feel-set' },
         { ...tf('If the anchor hasn’t set after about 30 seconds at half throttle astern, you have to re-anchor.', true, 'Section IX slide 11: raise it and try again, in the same spot or a better one.'), key: 'deck9:reanchor' },
-        { kind: 'order', prompt: 'Put these steps of anchoring under power in order (Section IX).', items: ['Helm: “Ready to lower the anchor”', 'Crew: “Ready”', 'Helm stops head to wind: “Lower the anchor”', 'Crew lowers it and says when it’s on the bottom', 'Helm motors slowly astern while the crew pays out the scope', 'Crew cleats the rode and says it’s all out', 'About 30 seconds at half throttle astern to set it'], explain: 'Section IX slides 9–11: the helm calls, the crew answers; the anchor goes down with the boat stopped head to wind, the scope goes out as the boat backs, then the set test.', key: 'deck9:calls-order' },
+        { kind: 'order', prompt: 'Put these steps of anchoring under power in order (Section IX slides).', items: ['Helm: “Ready to lower the anchor”', 'Crew: “Ready”', 'Helm stops head to wind: “Lower the anchor”', 'Crew lowers it and says when it’s on the bottom', 'Helm motors slowly astern while the crew pays out the scope', 'Crew cleats the rode and says it’s all out', 'About 30 seconds at half throttle astern to set it'], explain: 'Section IX slides 9–11: the helm calls, the crew answers; the anchor goes down with the boat stopped head to wind, the scope goes out as the boat backs, then the set test.', key: 'deck9:calls-order' },
         { ...fill('Along with “Lower the anchor”, what does the helm tell the crew, so they know how much scope to pay out?', ['depth', 'the depth', 'water depth', 'the water depth', 'depth of water', 'depth of the water', 'the depth of the water', 'how deep it is', 'how deep', 'the depth reading', 'depth sounder reading'], 'Section IX slide 9: the helm gives the depth from the depth sounder. The crew doesn’t pay out the scope yet; that happens as the boat moves astern.', 'Type what the helm says'), key: 'deck9:tell-depth' },
         { ...tf('When the helm calls “Lower the anchor”, the crew lays out all the scope at once, before the boat starts moving astern.', false, 'Section IX slides 9–10: the anchor goes straight down to the bottom first. The crew pays out the scope as the helm motors slowly astern.'), key: 'deck9:scope-later' },
         { ...mc('Before the crew calls “Ready” to lower the anchor, what must they check?', 'The bitter end is made fast to the boat and the rode is free to run', ['The engine is in neutral and the depth sounder is off', 'The anchor is untied and lying loose on the foredeck', 'The rode is flaked in the cockpit, ready to throw'], 'Section IX slide 9: make sure the bitter end is secured (so you can’t lose the lot over the side) and the rode will run out without snagging.'), key: 'deck9:ready-check' },
         { ...mc('Where does the crew make the rode fast once the scope is out?', 'To a large cleat on the bow', ['To a jib-sheet winch in the cockpit', 'To a cleat at the stern', 'To the bow pulpit rail'], 'Section IX slide 10: a large bow cleat. It takes the whole load of the boat lying to her anchor.'), key: 'deck9:bow-cleat' },
         { ...mc('Before you anchor, what do you do with the headsail?', 'Lower and bag it, and push the bag up to the pulpit to clear the foredeck', ['Leave it hoisted and sheeted in hard to hold the bow into the wind', 'Lower it and leave it loose on the foredeck, ready to rehoist', 'Furl it halfway so it can be used to back the boat'], 'Section IX slide 8: get it down and bagged and push the bag forward, so the crew has a clear foredeck to work the anchor.'), key: 'deck9:headsail' },
-        { ...fill('You’re staying at anchor overnight. What light do you show?', ['all-round white', 'all round white', 'all-round white light', 'all round white light', 'white all-round light', 'white all round light', 'white all-round', 'anchor light', 'an anchor light', 'the anchor light', 'white anchor light', 'a white all-round light', 'an all-round white light', '360 white light', 'white 360 light', 'all-round white anchor light', 'one white all-round light'], 'Section IX slide 12: the all-round white light (the anchor light), shown where it can best be seen. See the lights lesson in Section IV.', 'Type the light'), key: 'deck9:anchor-light' },
+        { ...fill('You’re staying at anchor overnight. What light do you show?', ['all-round white', 'all round white', 'all-round white light', 'all round white light', 'white all-round light', 'white all round light', 'white all-round', 'anchor light', 'an anchor light', 'the anchor light', 'white anchor light', 'a white all-round light', 'an all-round white light', '360 white light', 'white 360 light', 'all-round white anchor light', 'one white all-round light'], 'Section IX slide 12: the all-round white light (the anchor light), shown where it can best be seen. See the Navigation lights section.', 'Type the light'), key: 'deck9:anchor-light' },
         (): Question => ({ ...multiFrom('Once the boat has settled to her anchor (Select all that apply.)', ['Shut off the engine', 'Lower and furl the main if it’s still up', 'Take bearings to check for dragging', 'At night, show the all-round white light', 'Let out more scope if the weather calls for it'], ['Hoist the headsail ready to leave', 'Leave the engine in gear astern', 'Show red and green sidelights all night'], 'Section IX slide 12: engine off, main down and furled, bearings taken, the anchor light at night, and more scope if the weather turns.')(), key: 'deck9:after' }),
       ]),
       /* Section IX (#266): ground tackle, the rode and slide 5's anchor notes (where Section VII and IX agree) */
@@ -680,9 +679,13 @@ export const knots: Section = {
           <p>
             Lying <strong>alongside</strong>, three things do the work. <strong>Breast lines</strong> run roughly square to the boat, about 90° to its centreline, one at the bow and one at the stern, and hold it in against the dock. <strong>Spring lines</strong> run at an angle and cross near the middle of the boat: they stop it moving forward and back along the dock. <strong>Fenders</strong> are inflated cushions between hull and dock. Switch the picture to “Cast off a line” to see which movement each one stops.
           </p>
-          <Callout tone="note" title="Spelling and naming">
-            <p>Your course slides spell the first one “brest line”; the usual spelling is “breast line”, and the app accepts both. A spring is often named by which way it leads, and schools differ on whether a forward spring is the one that leads forward or the one made fast forward, so learn each by what it stops.</p>
-          </Callout>
+          <ExamVsToday
+            topic="Breast line"
+            exam="Your course slides spell the first one “brest line”; the app accepts both."
+            today="The usual spelling is “breast line”."
+          >
+            <p>A spring is often named by which way it leads, and schools differ on whether a forward spring is the one that leads forward or the one made fast forward, so learn each by what it stops.</p>
+          </ExamVsToday>
           <p>
             <strong>Leaving the boat for the night</strong> (afloat item 22): stop the engine (neutral, idle, kill switch), close the fuel vent, disconnect the fuel line on an outboard and tilt it up, switch off electrics, coil and stow lines, furl or cover sails, close hatches, and double-check the dock lines and fenders.
           </p>
@@ -994,7 +997,7 @@ export const undersail: Section = {
       title: 'Preliminaries: PFD, heaving line and bending on sails',
       body: (
         <>
-          <p>The afloat test starts before you leave the dock. These are the preliminaries from the standard’s Section VIII.</p>
+          <p>The afloat test starts before you leave the dock. These are the preliminaries in the Sail Canada standard, afloat items 1, 2 and 4.</p>
           <p>
             <strong>Putting on a PFD in the water</strong> (item 1a, practised on land): you may end up in the water without one on, so know how to put it on there. The five steps, ending in the <Link to={{ pathname: '/s/cold', search: '?lesson=hypothermia' }}>HELP position</Link>, are in{' '}
             <Link to={{ pathname: '/s/gear', search: '?lesson=pfd' }}>PFDs and heaving lines</Link>.
@@ -1071,9 +1074,11 @@ export const undersail: Section = {
             <strong>Using the engine.</strong> There’s no rule saying you must or mustn’t, but if you do:
           </p>
           <Steps items={COB_ENGINE} />
-          <Callout tone="note" title="Windward or leeward?">
-            Your course slides keep the person <strong>to windward</strong> and pick them up on the windward side, so the boat can’t be pushed down on top of them. Some other schools come alongside with the person to leeward, where the boat drifts towards them; the exam answer for this course is windward.
-          </Callout>
+          <ExamVsToday
+            topic="Windward or leeward?"
+            exam={<>Your course slides keep the person <strong>to windward</strong> and pick them up on the windward side, so the boat can’t be pushed down on top of them. The exam answer for this course is windward.</>}
+            today="Some other schools come alongside with the person to leeward, where the boat drifts towards them."
+          />
           <Legend items={COB_RECOVERY} />
           <p>
             The heaving-line throw at the end is afloat item 1b: the steps are in <Link to={{ pathname: '/s/undersail', search: '?lesson=prelims' }}>Preliminaries</Link>.

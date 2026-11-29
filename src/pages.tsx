@@ -63,6 +63,9 @@ export function Home() {
           <p className="fine">
             Studying with friends? <Link to="/crew">Share your chart with the crew</Link>.
           </p>
+          <p className="fine">
+            <strong>About the sources.</strong> The <strong>course slides</strong> are cited by their titles, such as “Section IV Part B slides”, and each slide set’s end quiz as “Section IV quiz”; the <strong>course handout</strong> carries the exam’s answer key. The <strong>Sail Canada standard</strong> is cited by item number (“the Sail Canada standard, item 27”), and this app’s sections by name. Where the course differs from Transport Canada or Environment Canada today, an <em>On the exam / On the water today</em> box shows both: write the course answer on the exam.
+          </p>
           <p className="fine">Each section on the chart is a buoy. Tap one to choose its lessons or its quiz. Passed sections light up.</p>
         </div>
         <p className="fine disclaimer">

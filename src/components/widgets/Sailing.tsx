@@ -9,6 +9,7 @@ import { BANDS, NO_GO, bandOf, norm, tackOf, trim, twa } from '../../visuals/sai
 import { sailAngle } from '../../visuals/windGeometry'
 import { useTouchSafeDrag } from '../../lib/touchDrag'
 import { Segmented } from '../ui'
+import { StableSlot } from '../StableSlot'
 import { LiveReadout } from '../LiveReadout'
 
 const GROUPS: { value: Part['group'] | 'all'; label: string }[] = [
@@ -25,15 +26,6 @@ const VIEWS: Record<View, { label: string; parts: readonly Part[]; box: [x: numb
   side: { label: 'Side', parts: PARTS, box: [80, 20, 680, 590] },
   top: { label: 'Top', parts: DECK_PARTS, box: [0, 0, 840, 360] },
   front: { label: 'Bow-on', parts: RIG_FRONT_PARTS, box: [0, 0, 520, 640] },
-}
-
-/** Park the name card in the corner of the diagram farthest from the part it describes; the wide, short deck plan has no room, so there it sits below. */
-function cardCorner(p: Part, view: View) {
-  if (view === 'top') return 'below'
-  const [x0, y0, w, h] = VIEWS[view].box
-  const right = (p.x - x0) / w < 0.5
-  const bottom = (p.y - y0) / h < 0.5
-  return `${bottom ? 'b' : 't'}${right ? 'r' : 'l'}`
 }
 
 /**
@@ -66,15 +58,27 @@ export function AnatomyExplorer({ views = ['side', 'top'], group: initialGroup =
       {views.length > 1 && <Segmented label="View" value={view} options={views.map(v => ({ value: v, label: VIEWS[v].label }))} onChange={pickView} />}
       <div className="anatomy-stage">
         {view === 'side' ? <BoatProfile {...diagram} /> : view === 'top' ? <DeckPlan {...diagram} /> : <RigFront {...diagram} />}
+      </div>
+      {/* the card sits under the diagram, never over a hotspot; the hidden copies of every card in this view size the
+          slot to the longest one, so the chips below don't jump as the selection changes (#278, #279) */}
+      <StableSlot
+        className="anatomy-card-slot"
+        sizes={parts.map(p => (
+          <div key={p.id} className="anatomy-card">
+            <p className="anatomy-name">{p.name}</p>
+            <p>{p.def}</p>
+          </div>
+        ))}
+      >
         <AnimatePresence mode="wait">
           {part && (
-            <motion.div key={`${view}-${part.id}`} className="anatomy-card" data-corner={cardCorner(part, view)} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.18 }}>
+            <motion.div key={`${view}-${part.id}`} className="anatomy-card" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.18 }}>
               <p className="anatomy-name">{part.name}</p>
               <p>{part.def}</p>
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
+      </StableSlot>
       <div className="anatomy-list">
         {filtered && <Segmented label="Filter parts" value={group} options={GROUPS} onChange={pickGroup} />}
         <div className="chips">
@@ -167,20 +171,8 @@ export function PointsOfSailDial() {
         </motion.g>
         <TopBoat heading={heading} scale={2.4} wingOnWing={wingOnWing} />
       </svg>
-      <LiveReadout className="dial-readout">
-        <p className="dial-pos">{name}</p>
-        <p className="dial-range">{band.range}</p>
-        <p>
-          {tack === 'none' ? (angle === 0 ? 'Head to wind' : <>Dead downwind: the tack is named opposite the boom, so <strong className={trim(heading).side > 0 ? 'port' : 'starboard'}>{trim(heading).side > 0 ? 'port' : 'starboard'} tack</strong></>) : <>On <strong className={tack}>{tack} tack</strong></>}, with the wind {angle}° off the bow
-        </p>
-        <p>{sail === 0 ? 'Sails flapping, no drive.' : <>Sails eased about {sail}° off the centreline{wingOnWing ? ', jib out on the other side: wing on wing' : ''}.</>}</p>
-        {nearRun && (
-          <label className="dial-wing">
-            <input type="checkbox" checked={wing} onChange={e => setWing(e.target.checked)} /> Wing on wing (jib on the opposite side)
-          </label>
-        )}
-        <p className="hint">Drag the magenta handle around the circle, or use the arrow keys.</p>
-        <div className="chips">
+      <div className="dial-side">
+        <div className="chips dial-presets" role="group" aria-label="Preset headings">
           {[
             ['Starboard close-hauled', 314],
             ['Port beam reach', 90],
@@ -193,7 +185,21 @@ export function PointsOfSailDial() {
             </button>
           ))}
         </div>
-      </LiveReadout>
+        <LiveReadout className="dial-readout">
+          <p className="dial-pos">{name}</p>
+          <p className="dial-range">{band.range}</p>
+          <p>
+            {tack === 'none' ? (angle === 0 ? 'Head to wind' : <>Dead downwind: the tack is named opposite the boom, so <strong className={trim(heading).side > 0 ? 'port' : 'starboard'}>{trim(heading).side > 0 ? 'port' : 'starboard'} tack</strong></>) : <>On <strong className={tack}>{tack} tack</strong></>}, with the wind {angle}° off the bow
+          </p>
+          <p>{sail === 0 ? 'Sails flapping, no drive.' : <>Sails eased about {sail}° off the centreline{wingOnWing ? ', jib out on the other side: wing on wing' : ''}.</>}</p>
+          {nearRun && (
+            <label className="dial-wing">
+              <input type="checkbox" checked={wing} onChange={e => setWing(e.target.checked)} /> Wing on wing (jib on the opposite side)
+            </label>
+          )}
+        </LiveReadout>
+        <p className="hint">Drag the magenta handle around the circle, or use the arrow keys.</p>
+      </div>
     </div>
   )
 }

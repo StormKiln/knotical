@@ -329,7 +329,7 @@ export function AnchorSequence() {
               Rode out: {f.out} ft
             </text>
           )}
-          <text x={W - 10} y="282" textAnchor="end" fontSize="11" fill="#4a5967" fontFamily="IBM Plex Sans Condensed">
+          <text x={W - 10} y="282" textAnchor="end" fontSize="11" fill="#0f3a5c" fontFamily="IBM Plex Sans Condensed">
             Not to scale
           </text>
         </svg>

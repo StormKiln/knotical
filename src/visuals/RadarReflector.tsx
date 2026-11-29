@@ -300,7 +300,7 @@ export function RadarReflector() {
       <ReflectorMounting />
       <RadarBeam />
       <figcaption>
-        Mount the reflector high, in the catch-rain position; an octahedral or panel type beats a tubular one. This course deck says 4 m off the water; your Section II slides say 4 m above the deck. Don’t depend on it blindly: a wet sail, rough seas or poor radar tuning weaken the echo, and close to a big ship its narrow beam can pass right over you.
+        Mount the reflector high, in the catch-rain position; an octahedral or panel type beats a tubular one. Your Section III Part B slides say 4 m off the water; your Section II slides say 4 m above the deck. Don’t depend on it blindly: a wet sail, rough seas or poor radar tuning weaken the echo, and close to a big ship its narrow beam can pass right over you.
       </figcaption>
     </figure>
   )

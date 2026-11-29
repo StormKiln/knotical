@@ -75,7 +75,7 @@ export const EMERGENCIES: Emergency[] = [
     more: [
       'Sail to your destination and radio for a tow in.',
       'Or sail to a calm anchorage, turn the shaft by hand with the engine off and try to unwind whatever is wrapped round it.',
-      'Or, in calm, warm water only, put a crew member over the side on a safety harness and a line to the boat to cut it away. Cold water brings cold-water shock (Section III): don’t.',
+      'Or, in calm, warm water only, put a crew member over the side on a safety harness and a line to the boat to cut it away. Cold water brings cold-water shock (see the Cold water section): don’t.',
       'Prevention: look for lines in the water before you start the engine and while motoring.',
     ],
     typed: ['stop the engine', 'stop engine', 'turn off the engine', 'turn the engine off', 'kill the engine', 'shut off the engine', 'shut down the engine', 'engine off', 'switch off the engine'],

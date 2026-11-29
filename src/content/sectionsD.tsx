@@ -14,12 +14,13 @@ import type { BuoyKind, ChannelRoute, ChartSym } from '../visuals/spec'
 import { SYMBOL_INFO } from '../visuals/ChartSymbol'
 import { LIGHT } from '../visuals/Buoy'
 import { REEF_DEFINITION, REEF_TIGHTNESS } from './sails'
-import { EMERGENCIES, HEEL_COSTS, HEEL_COSTS_PROSE, LEE_SHORE, REEF_SIGNS, REEF_STEPS, WEATHER_HELM, firstActionDistractors, followUp, lower } from './seamanship'
+import { CANT_FREE_EXTRA, CANT_FREE_STEPS, EMERGENCIES, HEEL_COSTS, HEEL_COSTS_PROSE, LEE_SHORE, REEF_SIGNS, REEF_STEPS, STEERING_LAST, STEERING_METHODS, WEATHER_HELM, firstActionDistractors, followUp, lower } from './seamanship'
 import { COMPASS_WORD, SIDE_LETTER, compass, downwind, norm, sideFor } from '../visuals/leeShore'
 import { heelState, type SailPlanId } from '../visuals/heel'
 import { HeelHelm } from '../components/widgets/HeelHelm'
 import { LeeShore } from '../components/widgets/LeeShore'
 import { EmergencyDrill } from '../components/widgets/EmergencyDrill'
+import { SailSteer } from '../components/widgets/SailSteer'
 
 /* ============ 11. Skipper & crew ============ */
 
@@ -354,27 +355,54 @@ export const seamanship: Section = {
       title: 'First action in an emergency',
       body: (
         <>
-          <p>Each emergency has a first move you should be able to name instantly, then the follow-up. Drill them until they’re automatic: a miss comes back round until you’ve got all ten.</p>
+          <p>Each emergency has a first move you should be able to name instantly, then the follow-up. Drill them until they’re automatic: a miss comes back round until you’ve got all {EMERGENCIES.length}. Ten come from the handout’s answer key; the broken halyard and the broken backstay are from your Section VII slides.</p>
           <EmergencyDrill />
           <details className="emerg-all">
-            <summary>All ten at a glance</summary>
+            <summary>All {EMERGENCIES.length} at a glance</summary>
             <div className="emerg-grid">
               {EMERGENCIES.map(e => (
                 <div key={e.id} className="emerg-card">
                   <p className="emerg-what">{e.what}</p>
                   <p className="emerg-first">{e.first}</p>
                   <p>{followUp(e)}</p>
+                  {e.more && (
+                    <>
+                      <p className="emerg-more-h">More</p>
+                      <ul className="emerg-more">
+                        {e.more.map(m => (
+                          <li key={m}>{m}</li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
                 </div>
               ))}
             </div>
           </details>
           <Legend
             items={[
-              ['Kedging', 'Pulling the boat off with an anchor: row or carry the anchor out to deep water, set it, and winch the boat towards it.'],
-              ['Broken halyard', 'Get the sail down and secured, then use a spare halyard (like the spinnaker halyard). Don’t send anyone up the mast underway.'],
-              ['Standing rigging fails', 'Turn so the broken wire is on the leeward (unloaded) side, then reduce sail and rig a halyard as a temporary support.'],
+              ['Kedging', 'Pulling the boat off with an anchor: row or carry the anchor out to deep water, set it, lead the rode through a fairlead to your biggest winch, and grind the boat towards it.'],
+              ['Broken halyard', 'First ease the sheet, so the sail spills its wind and comes down under control. Then lower it completely, take the broken halyard off its head, and hoist on a spare (like the spinnaker halyard) or carry on under the engine or the other sail. Don’t send anyone up the mast underway.'],
+              ['Standing rigging fails', 'Turn to take the load off the broken wire: tack for a windward shroud, turn downwind for the forestay, harden the mainsheet and turn into the wind for the backstay. Then reduce sail, rig a halyard as a temporary support, and get to where it can be repaired.'],
             ]}
           />
+          <h3>Aground and can’t get off</h3>
+          <p>On a soft bottom, try the ways off first: motor or sail off (watch the engine temperature: stirred-up mud can block the cooling water intake), a quick gybe or tack, kedging, heeling and lightening ship, alone or together. If none works, you wait for the water to come back. Your Section VII slides’ steps:</p>
+          <Steps items={CANT_FREE_STEPS.map(x => x.text)} />
+          <p>A tow from another pleasure boat is the very last resort: few have the skills or gear, boats get damaged and a snapping line can injure the crew. If nothing works and no rising water is coming, call a commercial towing company.</p>
+          <Callout tone="local" title="On the Ottawa River">
+            <p>The slides’ “wait for the tide” assumes salt water. The Ottawa has no tide: the level changes slowly with river flow and the dams, so waiting rarely floats you off. Here the realistic next step is a commercial tow or other assistance. Learn the slide’s steps for the exam all the same.</p>
+          </Callout>
+          <h3>Steering with no steering</h3>
+          <p>When the steering fails, the first action is to devise another way to control the boat. Your Section VII slides give these:</p>
+          <Legend items={STEERING_METHODS.map(m => [m.name, m.text])} />
+          <p>{STEERING_LAST}</p>
+          <SailSteer />
+          <Callout tone="exam" title="Annoyance or emergency?">
+            <p>
+              Your slides class most of these as annoyances rather than real emergencies. Running aground, holing the boat and a major leak are the true emergencies, unless the trouble happens close to a <Link to={{ pathname: '/s/seamanship', search: '?lesson=lee' }}>lee shore</Link>: then radio for assistance. Good maintenance, careful navigation and proper anchoring prevent most of them; look for lines in the water before you start the engine.
+            </p>
+          </Callout>
         </>
       ),
     },
@@ -421,8 +449,24 @@ export const seamanship: Section = {
         tf('If a shroud breaks, you should tack so the broken side becomes the leeward side.', true, 'Tacking puts the broken shroud on the leeward (unloaded) side. Then rig a halyard as a temporary shroud and reduce sail.'),
         tf('If the forestay breaks, head up into the wind.', false, 'Turn downwind, so the load goes onto the backstay. Then use the jib halyard as a temporary forestay.'),
         mc('The handout’s sample exam asks about soft wooden plugs. What are they for, and where are they kept?', 'To plug a hole in the hull; kept tied to each through-hull', ['To plug the fuel tank vent; kept in the engine toolbox', 'To jam a riding turn on a winch; kept in the cockpit', 'To seal the anchor locker drain; kept in the bow locker'], 'Soft wooden plugs are hammered into a failed through-hull or hole to stop water coming in, so they’re kept right at the through-hulls where you’ll need them.'),
-        mc('A halyard breaks while you’re sailing. What do you do?', 'Get the sail down and secured, then use a spare halyard', ['Send a crew member up the mast at once to re-reeve it', 'Keep sailing and let the sail flog until you reach the dock', 'Tie the broken ends with a sheet bend and hoist again'], 'Control the sail first. Rig a spare halyard (such as the spinnaker halyard) rather than sending anyone up the mast underway.'),
+        mc('A halyard breaks while you’re sailing. What do you do first?', 'Ease the sheet', ['Send a crew member up the mast at once to re-reeve it', 'Harden the sheet to hold the sail up', 'Tie the broken ends with a sheet bend and hoist again'], 'Section VII Part D slide 21: first ease the sheet, so the sail spills its wind and comes down under control. Then lower it completely, take the broken halyard off its head and use a spare halyard, or carry on under the engine or the other sail. Don’t send anyone up the mast underway.'),
         mc('The steering fails. Which of these is a way to keep control?', 'Fit the emergency tiller, or balance the sails to steer', ['Shut down the engine and wait for the wind to drop', 'Raise more sail so the boat holds a straight course', 'Steer by moving the crew’s weight fore and aft'], 'The handout’s first action is to devise other control methods: an emergency tiller, sail balance, or heaving to, and anchor if you’re drifting into danger.'),
+        list('What steps should you take if you run aground and can’t free the boat?', [...CANT_FREE_STEPS.map(x => x.accept), ...CANT_FREE_EXTRA], `Section VII Part D slide 18: ${CANT_FREE_STEPS.map(x => lower(x.text).replace(/\.$/, '')).join('; ')}. Slide 17: a tow from another pleasure boat is the last resort; with no rising water coming, call a commercial tow. On the Ottawa River, with no tide, that tow is the realistic next step.`, { noun: 'step', key: 'deck7D:q3-cant-free', pick: 4 }),
+        list('Name two ways you can steer a boat if the steering fails.', STEERING_METHODS.map(m => m.accept), `Section VII Part D slides 11–12: ${STEERING_METHODS.map(m => lower(m.name)).join(', ')} (downwind only). ${STEERING_LAST}`, { noun: 'way', key: 'deck7D:q4-steering', pick: 2 }),
+        mc('The backstay breaks. What is your first action?', 'Harden the mainsheet and turn into the wind', ['Turn downwind', 'Tack', 'Ease the mainsheet and bear away'], 'Section VII Part D slide 20: sheet the main in as hard as you can and turn into the wind at the same time. The hard-sheeted main pulls the masthead aft, and heading up takes the push off the front of the mast. (Turning downwind is for a broken forestay; tacking for a windward shroud.)', { type: 'emergency', id: 'backstay' }),
+        { kind: 'match', prompt: 'Match each broken wire to the first action.', pairs: [['A windward shroud', 'Tack'], ['The forestay', 'Turn downwind'], ['The backstay', 'Harden the mainsheet and turn into the wind']], explain: 'Section VII Part D slide 20: position the boat to take the strain off the mast. Tacking puts a broken windward shroud to leeward; turning downwind loads the backstay instead of the forestay; a hard main and heading up stand in for a broken backstay. Then reduce sail and repair, or get to where it can be fixed.' },
+        mc('Your steering has failed. To make the boat bear away using only the sails, what do you do?', 'Harden the jib and ease the main', ['Ease the jib and harden the main', 'Harden both sails', 'Ease both sails'], 'Section VII Part D slide 11: harden the foresail and ease the main to create lee helm and bear away; do the opposite (ease the jib, harden the main) for weather helm to head up; balance them to go straight.'),
+        mc('Steering with the sails, you want to head up into the wind. Which helm do you create?', 'Weather helm: ease the jib and harden the main', ['Lee helm: harden the jib and ease the main', 'Weather helm: harden the jib and ease the main', 'Lee helm: ease both sails'], 'Section VII Part D slide 11: weather helm turns the boat towards the wind, so ease the foresail and harden the main. Lee helm (jib hard, main eased) turns it away.'),
+        tf('Trailing a weighted line from both stern quarters is a way to steer that works on any point of sail.', false, 'False. Section VII Part D slide 12: it only works sailing downwind. Shorten the line on the side you want to turn towards.'),
+        mc('You’ve run aground on mud and are motoring off. Why keep an eye on the engine temperature?', 'Stirred-up mud or sand can block the cooling water intake', ['A hot engine means the propeller is touching bottom', 'Reversing always overheats a diesel', 'It tells you how deep the water is under the keel'], 'Section VII Part D slide 14: overheating while motoring off can mean the stirred-up bottom is blocking the cooling water intake. Stop before you cook the engine.'),
+        mc('Another pleasure boat offers to tow you off the shoal. What do your slides say about that?', 'It should be a very last resort', ['Always accept: it’s the fastest way off', 'Accept, but only on a short towline', 'Accept only if they are bigger than you'], 'Section VII Part D slide 17: few pleasure boaters have the skills or gear to tow safely; boats get damaged and snapping lines injure crew. If nothing else works and no rising water is coming, call a commercial towing company.'),
+        mc('You’re aground and must wait for the water to come back. Which way should you heel the boat?', 'With the mast towards the shore', ['With the mast towards open water', 'Upright, held with lines both sides', 'Whichever way the wind blows it'], 'Section VII Part D slide 18: heel her with the mast towards shore, so that waves rolling in as the water returns can’t break into the cockpit. Set the anchor out to seaward too.'),
+        tf('If a leak is near the waterline, heeling the boat the other way can lift it out of the water.', true, 'Section VII Part D slide 10: heel to the opposite side to raise the leak above the water. For a bigger hole, brace cushions or blankets over it; forward of the beam, drape a sail round the bow.'),
+        mc('A leak is forward of the beam and you can’t reach it. What can you do with a sail?', 'Drape it round the bow so water pressure holds it against the hull', ['Hoist it to sail faster to port', 'Stuff it into the bilge pump intake', 'Tie it round the mast to stop the leak'], 'Section VII Part D slide 10: as the boat moves forward, the water pressure holds the sail tightly against the hull over the hole.'),
+        tf('You should abandon a leaking boat as soon as you think it might sink.', false, 'False. Section VII Part D slide 10: send a distress call and fire flares, but stay with the boat until the last possible moment, or beach it. Unsure how serious it is? Radio the Coast Guard for advice.'),
+        mc('The fire is out. What do your slides say to do next?', 'Assess the damage, radio for help if needed, and make for the nearest port', ['Restart the stove to check it works', 'Carry on with the planned passage', 'Open all the hatches and leave the extinguisher below'], 'Section VII Part D slide 23: assess the damage, radio for assistance if required and make for the nearest port. (While it’s burning: shut off the fuel, fight it at its base and call Mayday if it isn’t out quickly.)'),
+        mc('You’ve stopped the engine with a line wrapped round the propeller. Which is one of your slides’ options?', 'Sail to your destination and radio for a tow in', ['Restart the engine in reverse at full power to unwind it', 'Send a swimmer down in cold, rough water at once', 'Keep motoring slowly until it frees itself'], 'Section VII Part D slide 19: sail to your destination and radio for a tow in; or sail to a calm, warm anchorage and turn the shaft by hand to unwind it; or put a crew member over the side on a harness and line to cut it away. Never send anyone into cold or rough water (cold-water shock, Section III).'),
+        tf('Your slides say most of these mishaps only become real emergencies close to a lee shore, when you should radio for help.', true, 'Section VII Part D slide 22: apart from running aground, holing the boat or a major leak, they are annoyances, unless you are close to a lee shore: then radio for assistance.'),
         tf('If your boat capsizes, you should stay with the boat.', true, 'After confirming everyone is present and safe, stay with the boat: it floats, and it’s much easier for rescuers to see than a head in the water.'),
         mc('The boat is taking on water. What is the first thing to do?', 'Bail or pump to find out how bad it is and where it’s from', ['Call Mayday at once, before checking where it’s coming from', 'Get everyone into the life raft and abandon the boat', 'Motor at full speed for the nearest harbour and haul out'], 'The handout’s first action: bail or pump to determine the extent and source of the leak, then plug it.'),
       ]),

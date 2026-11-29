@@ -50,12 +50,14 @@ export const cold: Section = {
           <Callout tone="warn" title="What actually improves survival">
             <p>Wear your PFD: it holds you up through the gasp reflex. Then get your breathing under control, get out or onto something as fast as possible (even a capsized hull), and don’t swim unless rescue is very close. Swimming pumps cold water past your skin.</p>
           </Callout>
+          <h3>Why water is so dangerous</h3>
           <p>
             <strong>Why water is so dangerous:</strong> water draws heat out of your body far faster than air at the same temperature, so a lake at 15 °C cools you much faster than a 15 °C day. How long you last depends on your clothing, how much you move, your body size and body fat, your age and health, any injury, and your will to live.
           </p>
           <p>
             <strong>Control your breathing:</strong> the first shock usually makes you over-breathe (hyperventilate). You can breathe in water, and over-breathing blows off so much carbon dioxide that you can faint, and then drown. It passes within about a minute, so keep calm, keep your face out of the water and slow your breathing down deliberately.
           </p>
+          <h3>Surviving in cold water</h3>
           <Recall
             title="Seven steps to survive in cold water (Section III slides)"
             items={['Keep calm and control your breathing. Don’t panic.', 'Keep your clothes, hat and shoes on.', 'Stay as still as you can. Don’t swim.', 'Float in the HELP position.', 'Get out of the water if you can, even partly.', 'No PFD? Tread water.', 'Small boat capsized? Stay with the boat.']}
@@ -73,7 +75,7 @@ export const cold: Section = {
     },
     {
       id: 'hypothermia',
-      title: 'Hypothermia',
+      title: 'Recognising and preventing hypothermia',
       body: (
         <>
           <p>Hypothermia is the body’s core temperature dropping below normal. It’s a very real hazard on Canadian waters, and you don’t have to fall in to get it: being damp from rain or spray, or sweating from hard work and then sitting still in the wind, can do it on a long cold sail. A good skipper watches for it and prevents it rather than reacting once it’s happened.</p>
@@ -86,10 +88,23 @@ export const cold: Section = {
             title="Six ways to prevent hypothermia (Section III slides)"
             items={['Carry enough spare clothing for the worst conditions you expect.', 'Keep dry: wet clothing loses heat much faster.', 'Eat well and have hot drinks, never alcohol.', 'Watch yourself and your crew for the early signs.', 'Wear your safety harness when working on deck is hazardous.', 'Wear your PFD: it keeps you warmer, and higher in the water if you go in.']}
           />
-          <h3>Mild hypothermia</h3>
+          <h3>In the water</h3>
           <p>
-            <strong>Signs:</strong> uncontrollable shivering and an intense feeling of cold, numb hands and feet, clumsiness and loss of coordination, fatigue and weakness, and judgement that may be impaired (so they may insist they’re fine).
+            <strong>In cold water with a PFD:</strong> stay as still as you can, keep your clothes on (they insulate, the water trapped next to your skin warms up, and air trapped in them helps you float; do your PFD up snugly), and adopt the <strong>HELP</strong> position (Heat Escape Lessening Posture: knees drawn up to your chest, legs together, arms crossed tightly over your chest). Your slides add the detail: elbows tight to your sides, thighs together, lower legs crossed, and your head out of the water. With others, <strong>huddle</strong> together, chests touching, to share heat and be easier to spot.
           </p>
+          <ColdWaterPositions />
+        </>
+      ),
+    },
+    {
+      id: 'treating',
+      title: 'Treating hypothermia',
+      body: (
+        <>
+          <p>
+            Treat by the stage you see: the signs of each are in <Link to={{ pathname: '/s/cold', search: '?lesson=hypothermia' }}>Recognising and preventing hypothermia</Link>. Judgement goes early, so a mildly hypothermic person may insist they’re fine.
+          </p>
+          <h3>Mild hypothermia</h3>
           <p>
             <strong>Treatment</strong> (they’re conscious and talking clearly): get them out of the wind, gently, into the cabin if you have one. Take off the wet clothes, handling them gently, and put on dry layers, with a hat and scarf to cover the head and neck. Wrap them up and warm the core: heat packs or lukewarm objects (your slides give <strong>40–45 °C</strong>, 110–120 °F) at the chest, armpits and groin, or body contact. Give a warm, sweet, non-alcoholic drink, such as milk or soup, and a sweet, high-energy snack once they’re fully alert.
           </p>
@@ -102,7 +117,7 @@ export const cold: Section = {
           </p>
           <h3>Severe hypothermia</h3>
           <p>
-            Severe hypothermia is life-threatening and has to be dealt with quickly. <strong>Signs:</strong> shivering slows or stops; the person becomes stiff, apathetic, exhausted and drowsy, with slurred speech and clouded consciousness, then unconscious. They may <strong>appear dead</strong>: little or no breathing, dilated pupils, cold, waxy skin. Don’t give up on them; start care anyway.
+            Severe hypothermia is life-threatening and has to be dealt with quickly. If they <strong>appear dead</strong> (little or no breathing, dilated pupils, cold, waxy skin), don’t give up on them; start care anyway.
           </p>
           <p>
             <strong>Treatment:</strong> handle very gently and keep them lying flat. Remove wet clothing gently and wrap the torso in a sleeping bag or blankets (a hypothermia wrap), then warm only the core with warm objects (40–45 °C) at the chest, armpits and groin. Call the Coast Guard on the VHF (Mayday or Pan-Pan) and head for the nearest medical aid. Give rescue breathing if they aren’t breathing, and CPR if the heart has stopped.
@@ -112,10 +127,6 @@ export const cold: Section = {
             exam="Your Section III slides (from 2014) also suggest wrapping the casualty, unclothed, together with another unclothed person, and directing steam from a kettle under a makeshift hood over the head. Know the slides’ points for the course."
             today="Current Lifesaving Society and Red Cross advice no longer recommends steam (it can scald) and treats body-to-body warming as a fallback when there’s nothing better. Current advice is also simply warm, sweet, non-alcoholic drinks for a fully alert person, without a caffeine rule. Use the current methods on the water."
           />
-          <p>
-            <strong>In cold water with a PFD:</strong> stay as still as you can, keep your clothes on (they insulate, the water trapped next to your skin warms up, and air trapped in them helps you float; do your PFD up snugly), and adopt the <strong>HELP</strong> position (Heat Escape Lessening Posture: knees drawn up to your chest, legs together, arms crossed tightly over your chest). Your slides add the detail: elbows tight to your sides, thighs together, lower legs crossed, and your head out of the water. With others, <strong>huddle</strong> together, chests touching, to share heat and be easier to spot.
-          </p>
-          <ColdWaterPositions />
         </>
       ),
     },
@@ -173,7 +184,7 @@ export const cold: Section = {
         { ...num('Without a PFD you tread water. About how much faster do you cool than when holding still in a PFD (course figure, %)?', 35, '%', 'About 35% faster, says your Section III slides: an excellent reason to wear your PFD. Current advice without a PFD is to hold onto anything that floats or float still on your back.', 0), key: 'deck3A:tread-35' },
         { ...tf('Drownproofing (floating face down and lifting your head to breathe every 10–15 seconds) is a good way to survive in cold water.', false, 'Don’t use it in cold water: with your head in the water you lose heat fast. Your slides call it the express route to fatal hypothermia.'), key: 'deck3A:drownproofing' },
       ]),
-      ...inLesson('hypothermia', [
+      ...inLesson('treating', [
         multiFrom('Which are signs of mild hypothermia? (Select all that apply.)', ['Shivering', 'Numb hands and feet', 'Clumsiness'], ['Shivering has stopped', 'Unconsciousness', 'Flushed hot skin'], 'Handout answer: shivering and numbness of the hands and feet (with clumsiness). Shivering that stops, confusion or unconsciousness mean it has become severe.'),
         multiFrom('Which are signs of moderate to severe hypothermia? (Select all that apply.)', ['Shivering slows or stops', 'Confusion and slurred speech', 'Drowsiness', 'Weak, slow pulse and breathing'], ['Vigorous shivering only', 'Flushed, sweaty skin', 'Fast, deep breathing and high energy'], 'As the core cools further, shivering fades, the brain slows (confusion, slurred speech, drowsiness), and pulse and breathing become weak and slow before unconsciousness.'),
         multiFrom('When treating mild hypothermia, which should you NOT do? (Select all that apply.)', ['Apply warmth to the arms and legs', 'Give alcohol', 'Massage or handle roughly'], ['Replace wet clothes with dry', 'Shelter them from the wind', 'Warm the core'], 'Handout answer: don’t warm the arms and legs, don’t give alcohol, don’t massage or handle roughly. Warming the limbs sends cold blood back to the core; alcohol increases heat loss through the skin.'),
@@ -181,35 +192,9 @@ export const cold: Section = {
         mc('Why should a severely hypothermic person be handled gently and kept flat?', 'Rough handling can trigger a dangerous heart rhythm', ['Moving them makes them shiver, which wastes energy', 'Lying flat keeps the cold blood in the arms and legs', 'Sitting them up makes them drowsy and harder to wake'], 'A very cold heart is irritable: jostling or sitting them up can trigger ventricular fibrillation (cardiac arrest). Keep them flat, insulate, warm only the core, get medical help and be ready to start CPR.'),
         mc('A crew member is confused, has stopped shivering and is barely responsive after a long cold sail. What should you do?', 'Handle gently, keep flat, warm only the core, call for help', ['Walk them around the deck to get their blood moving', 'Give a hot drink with a little brandy and rub their limbs', 'Put them in a hot shower to rewarm them as fast as possible'], 'These are signs of severe hypothermia. Gentle handling, lying flat and core-only warming; call for help (Mayday or Pan-Pan) and be ready to start CPR.'),
         tf('Alcohol helps a hypothermic person warm up.', false, 'Alcohol opens up the blood vessels in the skin so the body loses heat faster, and it dulls judgement. Never give it.'),
-        fill('The main heat-loss areas of the body are the groin and the _____ (and sides of the chest).', ['armpits', 'armpit', 'underarms'], 'Handout answer: the groin, and the armpits and sides of the chest. The head and neck also lose a lot of heat, which is why a hat helps.'),
-        multiFrom('Which help prevent hypothermia on a cold, wet sail? (Select all that apply.)', ['Dress in layers with a windproof, waterproof shell', 'Wear a hat', 'Stay dry, eat and drink', 'Wear a PFD', 'Watch your crew for signs'], ['Wear cotton next to your skin', 'Drink alcohol to stay warm', 'Skip meals to stay alert'], 'Layers under a waterproof shell, a hat, staying dry, food and drink, and a PFD (which insulates the core). People rarely notice their own hypothermia, so watch each other.'),
-        multiFrom('You’re in cold water wearing a PFD. Which actions increase survival time? (Select all that apply.)', ['Stay as still as possible', 'Keep your clothing on', 'Adopt the HELP position', 'Huddle with others'], ['Swim hard to keep warm', 'Take off heavy clothing', 'Drink alcohol to stay warm'], 'Handout answer: stay as still as possible, keep clothing on, adopt the HELP position. With others, huddle. Swimming pumps cold water past your skin and speeds cooling.'),
-        fill('What does the acronym HELP stand for?', ['heat escape lessening posture', 'heat escape lessening position', 'heat escape lessening postures'], 'Heat Escape Lessening Posture: knees drawn up to the chest, legs together, arms crossed tightly over the chest, protecting the main heat-loss areas.', 'Spell it out'),
-        mc('Which describes the HELP position?', 'Knees drawn up to your chest, legs together, arms crossed tightly over your chest', ['Floating on your back, arms and legs spread wide to stay on the surface', 'Lying face down, arms stretched forward, kicking gently to stay warm', 'Upright, treading water slowly, arms moving to keep the blood flowing'], 'HELP protects the groin, armpits and sides of the chest, the areas that lose the most heat. Spreading out or treading water loses heat faster.'),
         fill('Name one thing NOT to do when treating mild hypothermia.', ['warm the arms and legs', 'apply warmth to the arms and legs', 'warm the limbs', 'apply heat to the arms and legs', 'heat the arms and legs', 'give alcohol', 'alcohol', 'massage', 'massage them', 'massage or handle roughly', 'handle roughly', 'treat roughly', 'rub them', 'rub the arms and legs', 'rub their limbs'], 'Handout answer (all three for the exam): don’t apply warmth to the arms and legs, don’t give alcohol, don’t massage or treat roughly.', 'One thing not to do'),
-        fill('Name one action that increases your survival time in cold water when you’re wearing a PFD.', ['stay still', 'stay as still as possible', 'keep still', 'dont move', 'keep your clothes on', 'keep clothing on', 'keep your clothing on', 'help', 'help position', 'adopt the help position', 'assume the help position', 'heat escape lessening posture', 'huddle', 'huddle together'], 'Handout answer: stay as still as possible, keep clothing on, assume the HELP position. With others, huddle.', 'One action'),
         fill('Name one sign of mild hypothermia (the handout gives two).', ['shivering', 'shiver', 'numbness', 'numb hands', 'numb feet', 'numb hands and feet', 'numbness of hands and feet', 'numbness of the hands and feet', 'clumsiness', 'clumsy'], 'Handout answer: shivering, and numbness of the hands and feet.', 'One sign'),
-        mc('Several of you are in the water wearing PFDs. What is the best way to increase survival time?', 'Huddle together, chests touching', ['Spread out to search for help', 'Swim for shore separately', 'Take turns treading water'], 'Huddling shares body heat, protects the chest, helps morale, and a group is easier for rescuers to spot than single heads.'),
-        { ...fill('The area marked X on the figure is one of the main heat-loss areas in the handout answer. Name it.', ['groin', 'the groin', 'groin area', 'crotch'], 'The groin. The handout answer: the main heat-loss areas are the groin, and the armpits and sides of the chest. In HELP you press your legs together to protect it.', 'Name the area'), visual: { type: 'body', marks: [{ label: 'X', region: 'groin' }] } },
-        mc('Which lettered area on the figure is one of the main heat-loss areas in the handout answer?', 'Area B', ['Area A', 'Area C', 'Area D'], 'B: the armpits and sides of the chest. With the groin, they are the main heat-loss areas in the handout answer. The arms (A), legs (C) and feet (D) cool early, but they are not the answer, and you never warm them.', { type: 'body', marks: [{ label: 'A', region: 'arms' }, { label: 'B', region: 'armpits' }, { label: 'C', region: 'legs' }] }),
         tf('A crew member has mild hypothermia. Putting a heat pack where the figure shows, on the forearm, is the right way to rewarm them.', false, 'Never warm the arms and legs: it opens their blood vessels and sends cold blood back to the core. Put heat packs on the core: chest, armpits and groin.', { type: 'body', pack: 'arms' }),
-        { ...fill('You’re alone in cold water wearing a PFD. Name the position shown.', ['help', 'help position', 'the help position', 'heat escape lessening posture', 'heat escape lessening position'], 'HELP, the Heat Escape Lessening Posture: knees drawn up to the chest, legs together, arms crossed tightly over the chest. It protects the groin, armpits and sides of the chest.', 'Name it'), visual: { type: 'posture', posture: 'help' } },
-        mc('Three of you are in cold water in PFDs, as shown. Why does this increase survival time?', 'You share body heat and protect each other’s chests', ['It keeps your arms working so you can swim to shore', 'It lets each of you take turns treading water to keep warm', 'It spreads you out so rescuers search a wider area'], 'The huddle: chests touching and arms around each other. You share heat, protect the heat-loss areas, keep spirits up, and a group is easier to spot than single heads.', { type: 'posture', posture: 'huddle' }),
-        list('Name two of the main areas of heat loss from the body.', [
-          ['groin', 'groin area', 'crotch'],
-          ['armpits', 'armpit', 'underarms', 'underarm', 'sides of chest', 'sides of the chest', 'armpits and sides of chest', 'armpits and sides of the chest', 'sides of chest and underarms'],
-          ['head', 'head and neck', 'neck', 'the head'],
-        ], 'The handout’s exam answer is the groin and the armpits and sides of the chest. Your Section III slides add the head. Any two of the three are accepted here.', { noun: 'area', key: 'deck3A:heat-loss', pick: 2 }),
-        labelBody,
-        list('Name four ways to prevent hypothermia on a cold sail (Section III slides).', [
-          ['spare clothing', 'carry spare clothing', 'extra clothes', 'spare clothes', 'clothing changes', 'carry enough clothing', 'dress warmly', 'layers', 'dress in layers'],
-          ['keep dry', 'stay dry', 'waterproofs', 'wear waterproofs'],
-          ['eat well', 'eat', 'eat and drink', 'hot drinks', 'hot non alcoholic drinks', 'drink hot drinks', 'eat well and drink hot drinks', 'food'],
-          ['watch yourself and your crew', 'watch the crew', 'watch your crew', 'watch for signs', 'watch each other', 'look out for each other'],
-          ['harness', 'wear a harness', 'wear your harness', 'safety harness', 'wear a safety harness'],
-          ['pfd', 'wear a pfd', 'wear your pfd', 'lifejacket', 'wear a lifejacket'],
-        ], 'The slides’ six: carry enough spare clothing for the worst conditions; keep dry; eat well and have hot non-alcoholic drinks; watch yourself and your crew; wear a harness when deck work is hazardous; and wear your PFD.', { noun: 'way', key: 'deck3A:prevent', pick: 4 }),
-        { ...fill('Hypothermia can happen without falling in. Name one way.', ['getting wet', 'getting damp', 'damp', 'wet', 'wet clothes', 'wet clothing', 'rain', 'spray', 'rain or spray', 'getting wet from rain', 'getting wet from spray', 'sweating', 'sweat', 'sweating then inactivity', 'sweating then sitting still', 'sweating and then sitting still', 'perspiration', 'cold wind', 'wind chill', 'windchill', 'long cold sail'], 'Getting damp from rain or spray, or sweating from hard work and then sitting still, can cool you down on a long cold sail. Skippers should prevent it rather than react.', 'One way'), key: 'deck3A:dry-cause' },
         list('Name two signs of mild hypothermia.', [
           ['shivering', 'shiver', 'uncontrollable shivering'],
           ['numb hands and feet', 'numbness', 'numb hands', 'numb feet', 'numbness of the hands and feet'],
@@ -243,6 +228,34 @@ export const cold: Section = {
           ['handle gently', 'handle them gently', 'keep them flat', 'lie them flat', 'gentle handling'],
         ], 'Your slides: remove wet clothing gently, wrap the torso (a sleeping bag or blanket), warm objects at 40–45 °C, call the Coast Guard on the VHF, head for the nearest medical aid, rescue breathing if needed and CPR if the heart has stopped. Always handle gently and keep them lying flat.', { noun: 'step', key: 'deck3A:severe-care', pick: 4 }),
       ]),
+      ...inLesson('hypothermia', [
+        fill('The main heat-loss areas of the body are the groin and the _____ (and sides of the chest).', ['armpits', 'armpit', 'underarms'], 'Handout answer: the groin, and the armpits and sides of the chest. The head and neck also lose a lot of heat, which is why a hat helps.'),
+        multiFrom('Which help prevent hypothermia on a cold, wet sail? (Select all that apply.)', ['Dress in layers with a windproof, waterproof shell', 'Wear a hat', 'Stay dry, eat and drink', 'Wear a PFD', 'Watch your crew for signs'], ['Wear cotton next to your skin', 'Drink alcohol to stay warm', 'Skip meals to stay alert'], 'Layers under a waterproof shell, a hat, staying dry, food and drink, and a PFD (which insulates the core). People rarely notice their own hypothermia, so watch each other.'),
+        multiFrom('You’re in cold water wearing a PFD. Which actions increase survival time? (Select all that apply.)', ['Stay as still as possible', 'Keep your clothing on', 'Adopt the HELP position', 'Huddle with others'], ['Swim hard to keep warm', 'Take off heavy clothing', 'Drink alcohol to stay warm'], 'Handout answer: stay as still as possible, keep clothing on, adopt the HELP position. With others, huddle. Swimming pumps cold water past your skin and speeds cooling.'),
+        fill('What does the acronym HELP stand for?', ['heat escape lessening posture', 'heat escape lessening position', 'heat escape lessening postures'], 'Heat Escape Lessening Posture: knees drawn up to the chest, legs together, arms crossed tightly over the chest, protecting the main heat-loss areas.', 'Spell it out'),
+        mc('Which describes the HELP position?', 'Knees drawn up to your chest, legs together, arms crossed tightly over your chest', ['Floating on your back, arms and legs spread wide to stay on the surface', 'Lying face down, arms stretched forward, kicking gently to stay warm', 'Upright, treading water slowly, arms moving to keep the blood flowing'], 'HELP protects the groin, armpits and sides of the chest, the areas that lose the most heat. Spreading out or treading water loses heat faster.'),
+        fill('Name one action that increases your survival time in cold water when you’re wearing a PFD.', ['stay still', 'stay as still as possible', 'keep still', 'dont move', 'keep your clothes on', 'keep clothing on', 'keep your clothing on', 'help', 'help position', 'adopt the help position', 'assume the help position', 'heat escape lessening posture', 'huddle', 'huddle together'], 'Handout answer: stay as still as possible, keep clothing on, assume the HELP position. With others, huddle.', 'One action'),
+        mc('Several of you are in the water wearing PFDs. What is the best way to increase survival time?', 'Huddle together, chests touching', ['Spread out to search for help', 'Swim for shore separately', 'Take turns treading water'], 'Huddling shares body heat, protects the chest, helps morale, and a group is easier for rescuers to spot than single heads.'),
+        { ...fill('The area marked X on the figure is one of the main heat-loss areas in the handout answer. Name it.', ['groin', 'the groin', 'groin area', 'crotch'], 'The groin. The handout answer: the main heat-loss areas are the groin, and the armpits and sides of the chest. In HELP you press your legs together to protect it.', 'Name the area'), visual: { type: 'body', marks: [{ label: 'X', region: 'groin' }] } },
+        mc('Which lettered area on the figure is one of the main heat-loss areas in the handout answer?', 'Area B', ['Area A', 'Area C', 'Area D'], 'B: the armpits and sides of the chest. With the groin, they are the main heat-loss areas in the handout answer. The arms (A), legs (C) and feet (D) cool early, but they are not the answer, and you never warm them.', { type: 'body', marks: [{ label: 'A', region: 'arms' }, { label: 'B', region: 'armpits' }, { label: 'C', region: 'legs' }] }),
+        { ...fill('You’re alone in cold water wearing a PFD. Name the position shown.', ['help', 'help position', 'the help position', 'heat escape lessening posture', 'heat escape lessening position'], 'HELP, the Heat Escape Lessening Posture: knees drawn up to the chest, legs together, arms crossed tightly over the chest. It protects the groin, armpits and sides of the chest.', 'Name it'), visual: { type: 'posture', posture: 'help' } },
+        mc('Three of you are in cold water in PFDs, as shown. Why does this increase survival time?', 'You share body heat and protect each other’s chests', ['It keeps your arms working so you can swim to shore', 'It lets each of you take turns treading water to keep warm', 'It spreads you out so rescuers search a wider area'], 'The huddle: chests touching and arms around each other. You share heat, protect the heat-loss areas, keep spirits up, and a group is easier to spot than single heads.', { type: 'posture', posture: 'huddle' }),
+        list('Name two of the main areas of heat loss from the body.', [
+          ['groin', 'groin area', 'crotch'],
+          ['armpits', 'armpit', 'underarms', 'underarm', 'sides of chest', 'sides of the chest', 'armpits and sides of chest', 'armpits and sides of the chest', 'sides of chest and underarms'],
+          ['head', 'head and neck', 'neck', 'the head'],
+        ], 'The handout’s exam answer is the groin and the armpits and sides of the chest. Your Section III slides add the head. Any two of the three are accepted here.', { noun: 'area', key: 'deck3A:heat-loss', pick: 2 }),
+        labelBody,
+        list('Name four ways to prevent hypothermia on a cold sail (Section III slides).', [
+          ['spare clothing', 'carry spare clothing', 'extra clothes', 'spare clothes', 'clothing changes', 'carry enough clothing', 'dress warmly', 'layers', 'dress in layers'],
+          ['keep dry', 'stay dry', 'waterproofs', 'wear waterproofs'],
+          ['eat well', 'eat', 'eat and drink', 'hot drinks', 'hot non alcoholic drinks', 'drink hot drinks', 'eat well and drink hot drinks', 'food'],
+          ['watch yourself and your crew', 'watch the crew', 'watch your crew', 'watch for signs', 'watch each other', 'look out for each other'],
+          ['harness', 'wear a harness', 'wear your harness', 'safety harness', 'wear a safety harness'],
+          ['pfd', 'wear a pfd', 'wear your pfd', 'lifejacket', 'wear a lifejacket'],
+        ], 'The slides’ six: carry enough spare clothing for the worst conditions; keep dry; eat well and have hot non-alcoholic drinks; watch yourself and your crew; wear a harness when deck work is hazardous; and wear your PFD.', { noun: 'way', key: 'deck3A:prevent', pick: 4 }),
+        { ...fill('Hypothermia can happen without falling in. Name one way.', ['getting wet', 'getting damp', 'damp', 'wet', 'wet clothes', 'wet clothing', 'rain', 'spray', 'rain or spray', 'getting wet from rain', 'getting wet from spray', 'sweating', 'sweat', 'sweating then inactivity', 'sweating then sitting still', 'sweating and then sitting still', 'perspiration', 'cold wind', 'wind chill', 'windchill', 'long cold sail'], 'Getting damp from rain or spray, or sweating from hard work and then sitting still, can cool you down on a long cold sail. Skippers should prevent it rather than react.', 'One way'), key: 'deck3A:dry-cause' },
+      ]),
       ...inLesson('co', [
         fill('Name the colourless, odourless gas from engines, generators and heaters whose symptoms look like seasickness.', ['carbon monoxide', 'co'], 'Carbon monoxide (CO). Only a CO alarm detects it.', 'Name the gas'),
         tf('Carbon monoxide has a strong smell, so you’ll notice it before it harms you.', false, 'CO is colourless, odourless and tasteless. Only an alarm detects it.'),
@@ -271,16 +284,19 @@ export const hazards: Section = {
           <p>Fire needs fuel, heat and oxygen. On a boat there’s plenty of all three, and nowhere to walk away to.</p>
           <FireTriangleExplorer />
           <Legend items={FIRE_SOURCES} />
+          <h3>Explosion hazards</h3>
           <p>Everyone thinks of fuel and propane; hardly anyone thinks about how explosive hydrogen and methane are.</p>
           <Recall title="Four explosion hazards (Section III slides)" items={EXPLOSION_HAZARDS.map(([gas, source]) => `${gas}: ${source}`)} />
           <GasExplorer />
           <p>
             <strong>Prevention:</strong> sniff and ventilate the bilge before starting a gas engine; fit a propane solenoid and sniffer and turn the gas off at the tank after use; maintain wiring and fuel lines; never leave the stove unattended; keep extinguishers charged and reachable.
           </p>
+          <h3>Fire classes and extinguishers</h3>
           <p>
             <strong>Fire classes:</strong> extinguishers are rated for the kind of fire. Class A is ordinary combustibles (wood, paper, cloth), class B is flammable liquids and gases, class C is electrical. The 5BC that Transport Canada requires covers B and C.
           </p>
           <FireClassSorter />
+          <h3>If fire breaks out</h3>
           <p>
             <strong>If fire breaks out:</strong>
           </p>
@@ -301,20 +317,23 @@ export const hazards: Section = {
       title: 'Safe refuelling and batteries',
       body: (
         <>
-          <RefuelSequence />
           <p>Raw fuel badly harms the water, and its vapour is a fire hazard. Your Section III slides give a 13-step refuelling procedure and say following it isn’t just good sense, it’s the law.</p>
-          <p>
-            <strong>Before you fuel</strong>
-          </p>
-          <Steps items={REFUEL_STEPS.slice(0, 8).map(([, step]) => step)} />
-          <p>
-            <strong>While you fill</strong>
-          </p>
-          <Steps start={9} items={REFUEL_STEPS.slice(8, 10).map(([, step]) => step)} />
-          <p>
-            <strong>After filling, before you start</strong>
-          </p>
-          <Steps start={11} items={REFUEL_STEPS.slice(10).map(([, step]) => step)} />
+          <RefuelSequence />
+          <details className="lesson-more">
+            <summary>All 13 steps as a list</summary>
+            <p>
+              <strong>Before you fuel</strong>
+            </p>
+            <Steps items={REFUEL_STEPS.slice(0, 8).map(([, step]) => step)} />
+            <p>
+              <strong>While you fill</strong>
+            </p>
+            <Steps start={9} items={REFUEL_STEPS.slice(8, 10).map(([, step]) => step)} />
+            <p>
+              <strong>After filling, before you start</strong>
+            </p>
+            <Steps start={11} items={REFUEL_STEPS.slice(10).map(([, step]) => step)} />
+          </details>
           <Callout tone="note" title="Open up and sniff">
             <p>Transport Canada’s Safe Boating Guide also has you open all the hatches and ports after fuelling and sniff the bilge and engine compartment. The slides’ list doesn’t include it, but do it anyway: if you smell gasoline, don’t start the engine. Notice too that the slides stop the engines before the passengers go ashore.</p>
           </Callout>
@@ -338,12 +357,36 @@ export const hazards: Section = {
           <Callout tone="local" title="Around Ottawa">
             <p>Low-head dams and weirs on the Rideau and Ottawa rivers are the real local case. From upstream they can look like a harmless step in the water, but the current recirculating below one can hold a boat or a swimmer. Keep well clear and follow the posted signs and booms.</p>
           </Callout>
+          <h3>Overhead power lines</h3>
+          <p>
+            <strong>Overhead power lines:</strong> the chief danger is electrocution. Current can arc across a gap without the mast touching. Know your mast height (including antennas), check the charted clearance, and take extra care with the mast up at ramps and in yards.
+          </p>
+          <h3>Divers</h3>
+          <div className="flag-row">
+            <Figure caption="Red with a white diagonal stripe: divers below (North American flag).">
+              <Flag flag="diver" />
+            </Figure>
+            <Figure caption="International code flag A (Alpha): I have a diver down; keep clear at slow speed.">
+              <Flag flag="alpha" />
+            </Figure>
+          </div>
+          <p>
+            <strong>Divers:</strong> boating near divers needs extra care: slow down and give the area a wide berth. Two flags mark diving. (Your Section III slides say the red-and-white flag is required on a buoy marking a dive area.)
+          </p>
+          <Legend items={DIVE_FLAGS} />
+          <Callout tone="warn" title="The flag may be far from the divers">
+            <p>Often only one flag is flown, on the dive boat, and the divers may be hundreds of feet away from it. Slow down and give a wide berth whichever flag you see, and keep a sharp lookout for bubbles and heads.</p>
+          </Callout>
+          <Callout tone="exam" title="Seeing a diver flag">
+            <p>Slow down and keep well clear.</p>
+          </Callout>
+          <DiverFlags />
         </>
       ),
     },
     {
       id: 'compass',
-      title: 'Compass, radar reflector, power lines and divers',
+      title: 'Compass and radar reflector',
       body: (
         <>
           <p>
@@ -371,28 +414,6 @@ export const hazards: Section = {
           <Callout tone="warn" title="Radar doesn’t mean they see you">
             <p>A ship’s radar beam is very narrow vertically, so close to a large ship you can be under the beam: it “looks over” you. And a ship having radar doesn’t mean it sees you: no one may be watching it, or the set may be off or badly tuned. Like GPS and other electronics, a reflector is a good aid, but it never replaces a proper lookout and early, substantial action to keep clear.</p>
           </Callout>
-          <p>
-            <strong>Overhead power lines:</strong> the chief danger is electrocution. Current can arc across a gap without the mast touching. Know your mast height (including antennas), check the charted clearance, and take extra care with the mast up at ramps and in yards.
-          </p>
-          <div className="flag-row">
-            <Figure caption="Red with a white diagonal stripe: divers below (North American flag).">
-              <Flag flag="diver" />
-            </Figure>
-            <Figure caption="International code flag A (Alpha): I have a diver down; keep clear at slow speed.">
-              <Flag flag="alpha" />
-            </Figure>
-          </div>
-          <p>
-            <strong>Divers:</strong> boating near divers needs extra care: slow down and give the area a wide berth. Two flags mark diving. (Your Section III slides say the red-and-white flag is required on a buoy marking a dive area.)
-          </p>
-          <Legend items={DIVE_FLAGS} />
-          <Callout tone="warn" title="The flag may be far from the divers">
-            <p>Often only one flag is flown, on the dive boat, and the divers may be hundreds of feet away from it. Slow down and give a wide berth whichever flag you see, and keep a sharp lookout for bubbles and heads.</p>
-          </Callout>
-          <Callout tone="exam" title="Seeing a diver flag">
-            <p>Slow down and keep well clear.</p>
-          </Callout>
-          <DiverFlags />
         </>
       ),
     },
@@ -476,7 +497,6 @@ export const hazards: Section = {
         fill('Name one local hazard to plan around before you head out.', ['overhead obstacles', 'overhead hazards', 'bridges', 'low bridges', 'power lines', 'overhead power lines', 'underwater cables', 'submarine cables', 'cables', 'shoals', 'shoaling', 'shoaling waves', 'large waves', 'tides', 'currents', 'tides and currents', 'sudden winds', 'outflow winds', 'local winds', 'swimming areas', 'swimmers', 'too close to shore', 'boating too close to shore', 'low head dams', 'low head dam', 'dams', 'weirs', 'rapids', 'white water', 'whitewater', 'rapids and white water'], 'Your Section III slides list: overhead obstacles and bridges, power lines, underwater cables, shoals and shoaling waves, tides and currents, sudden and outflow winds, swimming areas, being too close to shore, low-head dams, and rapids and white water.', 'One hazard'),
       ]),
       ...inLesson('compass', [
-        // Section III Part B slides 21–25
         multiFrom('Which are precautions or limitations to remember with a radar reflector? (Select all that apply.)', ['A wet sail in front of it can block it', 'Mount it high, at least 4 m up', 'Mount it in the catch-rain position', 'Rough seas or a badly tuned radar can give a poor image or none'], ['It works best mounted low near the waterline', 'It makes a lookout unnecessary in fog', 'Mount it balanced on one point'], 'Section III Part B slide 22: wet sails block it; at least 4 m up (the Section III Part B slides say off the water, the Section II slides above the deck: #166); catch-rain position; rough seas, heavy weather or a badly tuned radar may show a poor echo or none.'),
         mc('Which radar reflector does the course deck say is more effective?', 'Octahedral', ['Tubular', 'They are the same', 'Neither: radar can’t see small boats'], 'Section III Part B slide 23: an octahedral reflector, mounted in the catch-rain position, beats a tubular one. (The Section II slides recommend a sectional panel type for small boats.)'),
         mc('Why might a big ship very close by not see you on its radar?', 'Its radar beam is narrow vertically and passes over you', ['Radar can’t see anything within a mile', 'Ships switch radar off near small boats', 'Your radar reflector only works far away'], 'Section III Part B slide 24: a ship’s radar beam is very narrow vertically, so close in it can “look over” a small boat. Keep well clear of big ships.'),
@@ -484,11 +504,6 @@ export const hazards: Section = {
         multiFrom('Which should be kept away from the compass? (Select all that apply.)', ['Mobile phones', 'Steel tools and knives', 'Speakers', 'An electric motor'], ['An aluminium drink can', 'A brass winch-handle fitting', 'A bronze seacock', 'A plastic water bottle'], 'Iron, steel (and some stainless steels), magnets, motors and electrical devices deflect the compass; speakers hold magnets. Your Section VII Part D slide 8 lists aluminium, brass, bronze, plastics and fibreglass as having no effect.'),
         tf('An aluminium drink can next to the compass will make it read wrong.', false, 'False. Section VII Part D slide 8: aluminium, brass, bronze, plastics and fibreglass don’t affect a compass. Iron, steel, some stainless steels, magnets, motors and electrical devices do.'),
         tf('Some stainless steels can deflect a compass.', true, 'True (Section VII Part D slide 8). Some stainless steels are magnetic: test a fitting with a magnet, or watch the compass as you bring it close.'),
-        fill('What is the chief danger to the crew when a mast comes into contact with a power line?', ['electrocution', 'electrocuted', 'being electrocuted', 'electric shock', 'electrical shock', 'shock'], 'Handout answer: electrocution. The current can travel down the mast and rigging to anyone touching the boat or standing in the water.', 'The danger'),
-        tf('Electricity from a power line can arc to a mast that isn’t touching it.', true, 'High-voltage lines can arc across a gap, so keep well clear. Know your mast height (including antennas) and the charted clearance.'),
-        fill('What action should you take when you see a flag denoting divers?', ['slow down and keep well clear', 'slow down and keep clear', 'slow down and stay well clear', 'slow down and stay clear', 'keep well clear and slow down', 'keep clear and slow down', 'slow down keep clear', 'slow down and give them a wide berth', 'slow down and steer clear'], 'Handout answer: slow down and keep well clear. Divers may surface anywhere near the flag.', 'Your action'),
-        mc('Which flag means “divers below” in North America?', 'Red with a white diagonal stripe', ['Yellow with a black diagonal stripe', 'Blue with a white diagonal cross', 'White with a red diagonal stripe'], 'The red flag with a white diagonal stripe is the recreational diver-down flag. The other diving flag is international code flag A (white and blue swallowtail).', { type: 'flag', flag: 'diver' }),
-        mc('What does this flag mean?', 'Diver down; keep well clear at slow speed', ['I am taking on water and need assistance', 'I require a pilot to enter the harbour', 'Man overboard; keep a lookout for a person'], 'This is international code flag A (Alpha), the second of the two diving flags.', { type: 'flag', flag: 'alpha' }),
         multiFrom('What are limitations of a yacht radar reflector? (Select all that apply.)', ['It doesn’t guarantee a ship sees you', 'Heeling reduces its effectiveness', 'Small reflectors give a weak echo'], ['It only works in daylight', 'It must hang below the boom to work', 'It interferes with your VHF radio'], 'It helps a ship’s radar see a fibreglass boat, but a small one gives a weak return, heeling and sea clutter reduce it, and nothing guarantees the ship is watching its radar. Keep a lookout.'),
         mc('Where should a radar reflector be mounted?', 'As high as possible', ['On the transom near the water', 'Inside the cabin', 'Under the boom'], 'Higher means it shows up at a greater range and above the wave clutter. Mount it the right way up, as the maker shows.'),
         num('Your Section II slides say a radar reflector should be mounted at least how many metres above the deck?', 4, 'm', 'At least 4 m off the deck, in the catch-rain position. Higher shows up at a greater range and above the wave clutter.', 0),
@@ -497,6 +512,13 @@ export const hazards: Section = {
         fill('The compass should have a current deviation card. When should you check the card again?', ['after adding equipment', 'when new equipment is installed', 'when new equipment is added', 'after installing new equipment', 'whenever new equipment is added', 'whenever new equipment is installed', 'after new equipment', 'new equipment', 'when adding equipment', 'after adding new equipment', 'when you add equipment', 'when you install new equipment'], 'Whenever new equipment is installed: new electronics, wiring or metal near the compass can change its deviation.', 'When'),
         mc('What does a deviation card record?', 'The compass error caused by the boat itself, heading by heading', ['The difference between true and magnetic north for the area', 'The dates the compass was serviced', 'The courses to steer between local marks'], 'Deviation is the error from the boat’s own engine, wiring and metal, and it changes with heading. (The true-to-magnetic difference is variation, printed on the chart.)'),
         mc('When is a radar reflector most useful?', 'In fog, rain or darkness', ['On a clear, sunny afternoon', 'When anchored in a busy marina', 'Only when out of VHF radio range'], 'Fibreglass boats barely show on radar. A reflector makes you a bigger target when ships can’t see you by eye.'),
+      ]),
+      ...inLesson('local', [
+        fill('What is the chief danger to the crew when a mast comes into contact with a power line?', ['electrocution', 'electrocuted', 'being electrocuted', 'electric shock', 'electrical shock', 'shock'], 'Handout answer: electrocution. The current can travel down the mast and rigging to anyone touching the boat or standing in the water.', 'The danger'),
+        tf('Electricity from a power line can arc to a mast that isn’t touching it.', true, 'High-voltage lines can arc across a gap, so keep well clear. Know your mast height (including antennas) and the charted clearance.'),
+        fill('What action should you take when you see a flag denoting divers?', ['slow down and keep well clear', 'slow down and keep clear', 'slow down and stay well clear', 'slow down and stay clear', 'keep well clear and slow down', 'keep clear and slow down', 'slow down keep clear', 'slow down and give them a wide berth', 'slow down and steer clear'], 'Handout answer: slow down and keep well clear. Divers may surface anywhere near the flag.', 'Your action'),
+        mc('Which flag means “divers below” in North America?', 'Red with a white diagonal stripe', ['Yellow with a black diagonal stripe', 'Blue with a white diagonal cross', 'White with a red diagonal stripe'], 'The red flag with a white diagonal stripe is the recreational diver-down flag. The other diving flag is international code flag A (white and blue swallowtail).', { type: 'flag', flag: 'diver' }),
+        mc('What does this flag mean?', 'Diver down; keep well clear at slow speed', ['I am taking on water and need assistance', 'I require a pilot to enter the harbour', 'Man overboard; keep a lookout for a person'], 'This is international code flag A (Alpha), the second of the two diving flags.', { type: 'flag', flag: 'alpha' }),
         list('Name and describe the two diving flags.', [
           ['red flag with a white diagonal stripe', 'red with a white diagonal stripe', 'red with white diagonal stripe', 'red flag with white stripe', 'red flag with a white stripe', 'red and white flag', 'red flag', 'diver down flag', 'diver flag', 'red with white stripe', 'red and white diver flag'],
           ['code flag a', 'flag a', 'alpha', 'alfa', 'alpha flag', 'flag alpha', 'code flag alpha', 'international code flag a', 'blue and white flag', 'blue and white', 'white and blue flag', 'white and blue swallowtail', 'blue and white code flag a'],

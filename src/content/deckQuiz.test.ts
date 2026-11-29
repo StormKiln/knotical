@@ -425,10 +425,10 @@ describe('Section V deck quiz Q1: local hazards, signs and warning times (#213)'
     if (!q) throw new Error(`no ${k}`)
     return q
   }
-  it('keys every Q1 item once, in the local lesson', () => {
+  it('keys every Q1 item once, in the local hazards or thunderstorms lesson (#272 split them)', () => {
     for (const k of ['deck5:q1-warning', 'deck5:q1-signs', 'deck5:q1-three', 'deck5:q1-ts-time', 'deck5:q1-det-time', 'deck5:gust', 'deck5:squall', 'deck5:veering', 'deck5:ts-west', 'deck5:ts-sails', 'deck5:ts-afternoon']) {
       expect(fixed('weather').filter(i => i.key === k), k).toHaveLength(1)
-      expect(byKey(k).lesson, k).toBe('local')
+      expect(byKey(k).lesson, k).toMatch(/^(local|thunderstorms)$/)
     }
   })
   it('gives the deck’s warning times', () => {
@@ -729,7 +729,7 @@ describe('Section VII Part D deck quiz Q3–Q4 and the emergency follow-ups (#23
 
   it('Q3: run aground and can’t free the boat, as a typed list of four', () => {
     const q = seaList('deck7D:q3-cant-free')
-    expect(q.lesson).toBe('emergencies')
+    expect(q.lesson).toBe('aground')
     expect(q.pick).toBe(4)
     expect(grade('deck7D:q3-cant-free', ['Lower and stow the sails', 'Close port lights, hatches and seacocks', 'Heel the boat with its mast towards shore', 'Set an anchor to seaward']).credit).toBe(1)
     expect(grade('deck7D:q3-cant-free', ['pad the hull', 'check for leaks and damage', 'report it if chartered', 'call a commercial tow']).credit).toBe(1)
@@ -739,7 +739,7 @@ describe('Section VII Part D deck quiz Q3–Q4 and the emergency follow-ups (#23
 
   it('Q4: two ways to steer when the steering fails', () => {
     const q = seaList('deck7D:q4-steering')
-    expect(q.lesson).toBe('emergencies')
+    expect(q.lesson).toBe('aground')
     expect(q.pick).toBe(2)
     expect(grade('deck7D:q4-steering', ['emergency tiller', 'outboard']).credit).toBe(1)
     expect(grade('deck7D:q4-steering', ['use the sails', 'trail a weighted line']).credit).toBe(1)
@@ -890,7 +890,7 @@ describe('Section VIII deck quiz and techniques (#258)', () => {
       const q = byKey(key)
       expect(q.kind, key).toBe('tf')
       if (q.kind === 'tf') expect(q.answer, key).toBe(answer)
-      expect(q.lesson, key).toBe('cob')
+      expect(q.lesson, key).toMatch(/^cob/) // cob or cob-return since #272
       expect(q.explain, key).toMatch(/Section VIII quiz/)
     }
   })

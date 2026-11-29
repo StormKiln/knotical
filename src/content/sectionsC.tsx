@@ -67,8 +67,10 @@ export const lights: Section = {
           <Callout tone="exam" title="When must you show lights?">
             <p>Three circumstances (course answer): <strong>from sunset to sunrise</strong>, in <strong>reduced visibility</strong> (fog, heavy rain, snow) and <strong>at anchor</strong>. The Collision Regulations name only the first two; at anchor is about <em>which</em> lights: an anchored boat shows the white all-round anchor light instead of its running lights. (A boat under 7 m anchored well away from channels, fairways and anchorages doesn’t have to show one.) The handout’s answer is the first two.</p>
           </Callout>
+          <h3>The lights and their arcs</h3>
           <Legend items={LIGHT_TERMS} />
           <p>The sidelight and sternlight arcs add up to the full circle: 112.5 + 112.5 + 135 = 360. Move the observer around the boat and watch which lights appear.</p>
+          <h3>Sailing, motoring and small boats</h3>
           <Callout tone="exam" title="Engine in gear: you’re a powerboat">
             <p>However much sail is up, once the engine is running and in gear the boat is a <strong>power-driven vessel</strong>. Add the white masthead light, and turn off the tricolour and the all-round red over green. (The Collision Regulations say “propelled by machinery”, so motor-sailing counts; your course materials say “engine started and in gear”.)</p>
           </Callout>
@@ -84,6 +86,7 @@ export const lights: Section = {
             exam="The course slides limit the canoe, kayak and rowboat rule to boats under 6 m, and word the light as a white light that shines all round (360°)."
             today="The Collision Regulations give no length limit for a vessel under oars, and say a flashlight or lantern showing white; either answer describes the same white light."
           />
+          <h3>Try it</h3>
           <LightsExplorer />
           <p>
             Further reading: Transport Canada’s{' '}
@@ -306,8 +309,10 @@ export const rules: Section = {
               A sailboat with its engine running is power-driven. And near big ships in a channel or traffic lane, a sailboat must not impede them: see <Link to={{ pathname: '/s/rules', search: '?lesson=conduct' }}>Rules 9 and 10</Link>.
             </p>
           </Callout>
+          <h3>Practise</h3>
           <p>Practise on the course slides’ figures (slides 11 to 13), then on random situations. Wind is from the top of the picture. After you answer, watch the avoiding action: the give-way boat alters course early and by a lot, and passes astern of the stand-on boat, which holds its course and speed.</p>
           <RowTrainer />
+          <h3>Several boats at once</h3>
           <p>
             <strong>Several boats at once.</strong> The handout’s exam has a puzzle (Section B, question 1): a scientific balloon lands in the water and eight boats race for it. For each boat, list every boat it must give way to. Work it pair by pair: power-driven gives way to sail (Rule 18); between sailboats, port tack gives way to starboard tack, and on the same tack the windward (upwind) boat gives way (Rule 12); two power-driven boats crossing: the one with the other on its starboard side gives way (Rule 15).
           </p>
@@ -1002,7 +1007,9 @@ export const weather: Section = {
       body: (
         <>
           <p>For each hazard the standard asks how you’d identify it, how much warning you normally get, and what to do. The warning times are your course slides’: a front gives you hours, a thunderstorm minutes.</p>
+          <h3>Each hazard at a glance</h3>
           <HazardTable rows={WEATHER_HAZARDS} caption="Local weather hazards: how to identify each, the normal warning time, and what to do" />
+          <h3>Reading the signs</h3>
           <Legend
             items={[
               ['Gust or squall?', 'Both are short-lived increases in wind speed. A gust lasts a few seconds; a squall lasts a few minutes.'],
@@ -1010,6 +1017,16 @@ export const weather: Section = {
               ['When?', 'On the lakes of central Canada thunderstorms are usually an afternoon event (they are less common on the Atlantic and Pacific coasts). They pass quickly but are violent while they last.'],
             ]}
           />
+          <Recall title="Signs of deteriorating weather" items={['High cirrus clouds thickening and lowering', 'A halo around the sun or moon', 'Backing wind (shifting anticlockwise)', 'A falling barometer', 'Cumulus clouds building upwards']} />
+        </>
+      ),
+    },
+    {
+      id: 'thunderstorms',
+      title: 'Thunderstorms and squalls',
+      body: (
+        <>
+          <p>A thunderstorm is the local hazard that gives you least time: on the table in <Link to={{ pathname: '/s/weather', search: '?lesson=local' }}>Local weather hazards</Link>, 15 to 30 minutes from the first towers, and only minutes once the squall line is in sight.</p>
           <p>As a thunderstorm approaches:</p>
           <Steps
             items={['Get all sail down quickly and start the motor. (Reef early for wind that builds steadily; a thunderstorm’s gust front comes too fast for that.)', 'Get everyone into PFDs, secure loose gear, close hatches.', 'Head for shelter, or open water well away from a lee shore.', 'Lightning: nowhere on an open boat is safe, so aim to be in before it arrives. If you are caught, keep low and away from the mast and shrouds.']}
@@ -1023,7 +1040,6 @@ export const weather: Section = {
           <h3>Watch one come in</h3>
           <p>Step through a thunderstorm approaching across open water, from the first towers in the west to the gust front and the rain. Decide at each stage what to do, and see what the gust front does to a boat that kept its sails up.</p>
           <SquallApproach />
-          <Recall title="Signs of deteriorating weather" items={['High cirrus clouds thickening and lowering', 'A halo around the sun or moon', 'Backing wind (shifting anticlockwise)', 'A falling barometer', 'Cumulus clouds building upwards']} />
         </>
       ),
     },
@@ -1036,12 +1052,14 @@ export const weather: Section = {
             All air holds some invisible water vapour, even over a desert, and <strong>warm air can hold more than cold air</strong>. Air that can hold no more is <strong>saturated</strong>. Cool air far enough and it reaches its <strong>dew point</strong>, the temperature at which it is saturated: the vapour condenses into droplets you can see. <strong>Fog</strong> is a mass of those droplets floating at the surface, a cloud sitting on the land or the water. Every fog comes from the same meeting: the air’s temperature falling to its dew point (or, in steam fog, the dew point rising to meet the temperature).
           </p>
           <FogFormation />
+          <h3>Kinds of fog</h3>
           <Legend items={FOG_TERMS} />
           <Callout tone="exam" title="Course quiz: what is advection fog and how is it caused?">
             <p>
               <strong>Warm, moist air moving over a colder surface</strong>, usually cold water, is cooled below its dew point. Unlike radiation fog it can form in any season and at any time of day or night, it comes <strong>with wind</strong>, and it can persist for a long time. Your course slides also describe it the other way round: moist air from over the water turning to fog as it flows over cooler land. Either way, it is moving air cooled by a colder surface.
             </p>
           </Callout>
+          <h3>When to expect it, and what to do</h3>
           <p>
             <strong>When to expect it:</strong> radiation fog after a clear, calm night in late summer or fall, thickest around dawn and burning off by mid-morning (later over cold water); advection fog when warm, humid air blows over cold water, often in spring and early summer when the water is still cold, and it won’t clear until the wind or the air changes. Check the forecast’s visibility line before you go.
           </p>
@@ -1129,15 +1147,20 @@ export const weather: Section = {
         fill('Which word at the start of a cloud’s name marks a middle-level cloud (as in altocumulus)?', ['alto'], 'Alto-: altocumulus and altostratus are the middle clouds, about 2000 to 7000 m. Cirro- marks the high ones.', 'Prefix'),
         ...glossary(CLOUD_TERMS, { noun: 'cloud', groups: CLOUD_GROUPS, aliases: CLOUD_ALIASES }),
       ]),
-      ...inLesson('local', [
+      ...inLesson('thunderstorms', [
         multiFrom('Which hazards are associated with thunderstorms? (Select all that apply.)', ['Violent gusty winds', 'Lightning', 'Heavy rain or hail', 'Decreased visibility', 'Waterspouts', 'Squalls'], ['Fog that lasts for days', 'A steady, gentle breeze', 'A rising barometer and clearing sky'], 'Handout answer: violent gusty winds, squalls, lightning, heavy rain or hail, decreased visibility and waterspouts.'),
         multiFrom('How can you spot an approaching thunderstorm? (Select all that apply.)', ['Towering cumulonimbus cloud with an anvil top', 'Distant thunder or lightning', 'Static crashes on AM radio'], ['A rising barometer and clearing sky', 'Fair-weather cumulus that stay small', 'A steady light breeze'], 'Watch for towering cumulonimbus with an anvil top (usually building to the west), a sudden wind shift then a calm, a line of dark water, thunder and lightning, and static on AM radio. Course slides: about 15 to 30 minutes of warning.'),
-        multiFrom('Which are signs of deteriorating weather? (Select all that apply.)', ['Cirrus clouds thickening', 'A halo around the sun or moon', 'A backing wind', 'A falling barometer'], ['A rising barometer', 'Clear, cloudless skies all day', 'Fair-weather cumulus that stay small'], 'Handout answer: cirrus cloud, a halo around the sun or moon, and a backing wind. A falling barometer also signals an approaching low.'),
         mc('How much warning do you usually get from a squall line?', 'Minutes', ['Several hours', 'About a day', 'Up to a week'], 'A dark roll cloud and a line of whitecaps racing towards you give only minutes of warning. Get the sails down as soon as you see it.'),
         multiFrom('A thunderstorm is approaching. Which actions should you take? (Select all that apply.)', ['Get all sail down quickly and motor', 'Get everyone into PFDs', 'Secure loose gear and close hatches', 'Keep low and away from the mast and rigging'], ['Hoist more sail to outrun it', 'Head for a lee shore for shelter', 'Stand at the mast to keep watch'], 'Course slides: at the approach of a thunderstorm, get all sail down quickly. Get PFDs on, secure the boat, head for shelter or open water away from a lee shore, and in lightning keep low and away from the mast and rigging.'),
-        fill('Name one sign of deteriorating weather (the handout lists three).', ['cirrus', 'cirrus cloud', 'cirrus clouds', 'thickening cirrus', 'halo', 'halo around the sun', 'halo around the moon', 'halo around sun or moon', 'halo around the sun or moon', 'backing wind', 'backing', 'wind backing', 'falling barometer', 'dropping barometer', 'barometer falling', 'falling pressure'], 'Handout answer: cirrus cloud, a halo around the sun or moon, and a backing wind. A falling barometer also signals an approaching low.', 'One sign'),
         fill('Name one hazard associated with thunderstorms (the handout lists six).', ['violent gusty winds', 'gusty winds', 'gusts', 'strong gusts', 'strong winds', 'squalls', 'squall', 'lightning', 'heavy rain', 'hail', 'heavy rain or hail', 'decreased visibility', 'reduced visibility', 'poor visibility', 'waterspouts', 'waterspout'], 'Handout answer: violent gusty winds, squalls, lightning, heavy rain or hail, decreased visibility and waterspouts.', 'One hazard'),
-        // Section V deck slides 12–15 and quiz slide 28 Q1: a hazard, how it's indicated, and its warning time
+        { ...mc('How much warning does an approaching thunderstorm usually give, according to your course slides?', '15 to 30 minutes', ['6 to 24 hours', 'A few seconds', 'Two to three hours'], 'Course slide 13: from the towering cloud in the west to the storm arriving is usually 15 to 30 minutes. Don’t wait for the gusts to start getting the sails down.'), key: 'deck5:q1-ts-time' },
+        { ...mc('On the lakes of central Canada, from which direction do thunderstorms usually build?', 'The west', ['The east', 'The north-east', 'Directly overhead, without warning'], 'Course slide 13: thunderstorms develop to the west, as single clouds or a wall of cloud. Keep an eye on the western sky through the afternoon.'), key: 'deck5:ts-west' },
+        { ...mc('A thunderstorm is approaching. What is the first thing to do with the sails?', 'Get all sail down quickly', ['Reef the main and keep sailing', 'Shake out any reef to reach shelter faster', 'Ease the sheets and wait for the first gust'], 'Course slide 15: at the approach of a thunderstorm, get all sails down quickly and motor. The gust front arrives too fast and too hard to sail through.'), key: 'deck5:ts-sails' },
+        { ...mc('In the lake areas of central Canada, thunderstorms are most often…', 'An afternoon event', ['An early-morning event', 'A midnight event', 'A winter event'], 'Course slide 15: they usually occur in the afternoon, after the day’s heating, and less often on the Atlantic and Pacific coasts.'), key: 'deck5:ts-afternoon' },
+      ]),
+      ...inLesson('local', [
+        multiFrom('Which are signs of deteriorating weather? (Select all that apply.)', ['Cirrus clouds thickening', 'A halo around the sun or moon', 'A backing wind', 'A falling barometer'], ['A rising barometer', 'Clear, cloudless skies all day', 'Fair-weather cumulus that stay small'], 'Handout answer: cirrus cloud, a halo around the sun or moon, and a backing wind. A falling barometer also signals an approaching low.'),
+        fill('Name one sign of deteriorating weather (the handout lists three).', ['cirrus', 'cirrus cloud', 'cirrus clouds', 'thickening cirrus', 'halo', 'halo around the sun', 'halo around the moon', 'halo around sun or moon', 'halo around the sun or moon', 'backing wind', 'backing', 'wind backing', 'falling barometer', 'dropping barometer', 'barometer falling', 'falling pressure'], 'Handout answer: cirrus cloud, a halo around the sun or moon, and a backing wind. A falling barometer also signals an approaching low.', 'One sign'),
         { kind: 'match', prompt: 'Match each hazard to the warning time your course slides give.', pairs: [['Deteriorating weather', '6 to 24 hours'], ['Thunderstorm', '15 to 30 minutes'], ['Squall line', 'Minutes'], ['Sea breeze', 'Builds through the day']], explain: 'Course slides 12–13: cirrus, a halo and a backing wind give 6 to 24 hours of warning; an approaching thunderstorm 15 to 30 minutes. The line of whitecaps under a squall line gives only minutes. A sea breeze builds predictably on sunny afternoons.', key: 'deck5:q1-warning' },
         { kind: 'match', prompt: 'Match each hazard to how you’d spot it.', pairs: [['Deteriorating weather', 'Cirrus, then a halo, then lower cloud; wind backing'], ['Thunderstorm', 'Anvil-topped cumulonimbus, a calm, static on the radio'], ['Squall line', 'A dark roll cloud and a line of whitecaps'], ['Waterspout', 'A spinning funnel from cloud base to water']], explain: 'Course slides 12–14. Deteriorating weather: high cirrus, a halo round the sun or moon, lower thicker cloud, a backing wind. Thunderstorm: towering cumulonimbus with an anvil top, a wind shift then a calm, a fast-approaching line of dark water, heavy radio static. A waterspout is like a tornado over water, usually less violent.', key: 'deck5:q1-signs' },
         list(
@@ -1155,14 +1178,10 @@ export const weather: Section = {
           'Course quiz Q1. Deteriorating weather (cirrus, a halo, a backing wind; 6 to 24 hours); thunderstorm (anvil-topped cumulonimbus, a calm, a line of dark water, radio static; 15 to 30 minutes); squall line (dark roll cloud, line of whitecaps; minutes); gusts (dark patches on the water; seconds); waterspouts; fog; sea breezes; funnelling. Any three count.',
           { noun: 'hazard', key: 'deck5:q1-three', pick: 3 },
         ),
-        { ...mc('How much warning does an approaching thunderstorm usually give, according to your course slides?', '15 to 30 minutes', ['6 to 24 hours', 'A few seconds', 'Two to three hours'], 'Course slide 13: from the towering cloud in the west to the storm arriving is usually 15 to 30 minutes. Don’t wait for the gusts to start getting the sails down.'), key: 'deck5:q1-ts-time' },
         { ...mc('High cirrus, a halo round the sun and a backing wind give about how much warning of deteriorating weather?', '6 to 24 hours', ['15 to 30 minutes', 'Only a few minutes', 'Two to three days'], 'Course slide 12: these signs after a spell of fair weather give 6 to 24 hours. Watch the rate of change and consider heading for harbour.'), key: 'deck5:q1-det-time' },
         { ...fill('Gusts and squalls are both short increases in wind speed. A gust lasts a few _____.', ['seconds', 'second', 'secs'], 'Course slide 14: a gust lasts a few seconds; a squall lasts a few minutes.', 'One word'), key: 'deck5:gust' },
         { ...fill('A squall is a temporary increase in wind speed that lasts a few _____.', ['minutes', 'minute', 'mins'], 'Course slide 14: a squall lasts a few minutes; a gust only a few seconds.', 'One word'), key: 'deck5:squall' },
         { ...tf('A veering wind (shifting clockwise) usually signals improving weather.', true, 'Course slide 12: a backing wind (anticlockwise) often heralds poor weather; a veering wind is considered a sign of improvement.'), key: 'deck5:veering' },
-        { ...mc('On the lakes of central Canada, from which direction do thunderstorms usually build?', 'The west', ['The east', 'The north-east', 'Directly overhead, without warning'], 'Course slide 13: thunderstorms develop to the west, as single clouds or a wall of cloud. Keep an eye on the western sky through the afternoon.'), key: 'deck5:ts-west' },
-        { ...mc('A thunderstorm is approaching. What is the first thing to do with the sails?', 'Get all sail down quickly', ['Reef the main and keep sailing', 'Shake out any reef to reach shelter faster', 'Ease the sheets and wait for the first gust'], 'Course slide 15: at the approach of a thunderstorm, get all sails down quickly and motor. The gust front arrives too fast and too hard to sail through.'), key: 'deck5:ts-sails' },
-        { ...mc('In the lake areas of central Canada, thunderstorms are most often…', 'An afternoon event', ['An early-morning event', 'A midnight event', 'A winter event'], 'Course slide 15: they usually occur in the afternoon, after the day’s heating, and less often on the Atlantic and Pacific coasts.'), key: 'deck5:ts-afternoon' },
       ]),
       ...inLesson('fog', [
         tf('Fog only forms in the early morning.', false, 'False. Radiation fog is thickest around dawn after a clear, calm night, but advection fog (warm, moist air moving over colder water) can form in any season and at any time of day or night, and it can roll in quickly.'),
@@ -1180,7 +1199,7 @@ export const weather: Section = {
         { ...mc('On a frosty fall morning, wisps of fog rise off a river much warmer than the air. This is…', 'Steam fog', ['Advection fog', 'Radiation fog', 'Frontal fog'], 'Steam fog: very cold air over much warmer water. The water evaporates into the cold air and saturates it, so fog rises like steam. Advection fog is the opposite: warm air over cold water.'), key: 'deck5:steam' },
       ]),
       // the thunderstorm approach explainer (#214): picture questions from its stages, and the order of the signs
-      ...inLesson('local', [
+      ...inLesson('thunderstorms', [
         { ...mc('You’re sailing and see this to the west, with a dark line of ruffled water under the cloud racing towards you, and the breeze has just died. What is about to happen?', 'A gust front: a sudden blast of strong wind', ['A long spell of calm, settled weather', 'Thick fog rolling in for the afternoon', 'A slow, steady build of the sea breeze'], 'The calm before the storm, then the dark line of water: the cold outflow from the thunderstorm (the gust front) is minutes away, with violent gusts and a big wind shift, then rain.', { type: 'squall', step: 2 }), key: 'squall:next' },
         { ...mc('An anvil is spreading towards you and your AM radio crackles with static. What should you do now?', 'Get the sails down, motor on, PFDs on, hatches shut', ['Keep sailing: it’s still sunny where you are', 'Reef the main and carry on to windward', 'Head under full sail for the nearest lee shore'], 'Course slide 15: at the approach of a thunderstorm, get all sail down quickly. Do it now, while it’s still calm enough to work on deck.', { type: 'squall', step: 1 }), key: 'squall:do' },
         { ...mc('These towers are building fast in the west. Roughly how long have you got before the thunderstorm arrives?', 'About 15 to 30 minutes', ['About 6 to 24 hours', 'A few seconds', 'Two or three hours'], 'Course slide 13: an approaching thunderstorm gives about 15 to 30 minutes of warning. Use it to get the sails down and head for shelter.', { type: 'squall', step: 0 }), key: 'squall:time-towers' },

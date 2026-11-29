@@ -97,7 +97,7 @@ const SOURCES: Record<string, () => Card[]> = {
     ...pairs('hazards', T.FIRE_SOURCES, { lesson: 'fire', termLabel: 'Fire or explosion source' }),
     ...pairs('hazards', T.REFUEL_STEPS, { lesson: 'refuel', termLabel: 'Step', meaningLabel: 'What you do' }),
     ...pairs('hazards', T.LOCAL_HAZARDS, { lesson: 'local', termLabel: 'Local hazard' }),
-    ...pairs('hazards', T.DIVE_FLAGS, { lesson: 'compass', termLabel: 'Diving flag', meaningLabel: 'What it means' }),
+    ...pairs('hazards', T.DIVE_FLAGS, { lesson: 'local', termLabel: 'Diving flag', meaningLabel: 'What it means' }),
   ],
   distress: () => [...pairs('distress', T.SAFE_RULES, { lesson: 'rules', termLabel: 'Rule for keeping safe' }), ...pairs('distress', T.FLARE_TYPES, { lesson: 'flares', termLabel: 'Flare' })],
   lights: () => [...pairs('lights', T.LIGHT_TERMS, { lesson: 'arcs', termLabel: 'Light' }), ...pairs('lights', T.READING_LIGHTS, { lesson: 'reading', termLabel: 'You see', meaningLabel: 'It means' })],

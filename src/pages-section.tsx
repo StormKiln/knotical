@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { useReducedMotion } from 'framer-motion'
 import { SECTIONS, sectionById, sectionIndex } from './content'
 import { Buoy } from './visuals/Buoy'
@@ -7,6 +7,8 @@ import { PASS, checkKey, markVisited, useProgress } from './lib/progress'
 import { LessonCheck } from './components/LessonCheck'
 import { NotFound } from './pages'
 import { deckSize } from './flash/decks'
+import { useCurrentLesson } from './lib/currentLesson'
+import './toc.css'
 
 export default function SectionPage() {
   const { id = '' } = useParams()
@@ -21,11 +23,20 @@ export default function SectionPage() {
     }
   }, [s])
   // "Review this lesson" links from a quiz arrive as /s/<id>?lesson=<lessonId>.
+  // TOC links replace the URL with the same ?lesson= on a repeat tap; every navigation gets a fresh location.key, so
+  // keying on it makes a second tap scroll again. A fresh visit (key "default") scrolls but leaves focus alone; an
+  // in-app jump also moves focus to the lesson heading so the next Tab lands inside the chosen lesson.
   const [params] = useSearchParams()
   const lesson = params.get('lesson')
+  const { key } = useLocation()
   useEffect(() => {
-    if (lesson) document.getElementById(`lesson-${lesson}`)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
-  }, [s, lesson, reduce])
+    if (!lesson) return
+    const el = document.getElementById(`lesson-${lesson}`)
+    if (!el) return
+    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+    if (key !== 'default') el.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true })
+  }, [s, lesson, key, reduce])
+  const current = useCurrentLesson(s ? s.lessons.map(l => `lesson-${l.id}`) : [])
   if (!s) return <NotFound />
   const prev = SECTIONS[idx - 1]
   const next = SECTIONS[idx + 1]
@@ -63,7 +74,7 @@ export default function SectionPage() {
               const c = p.checks[checkKey(s.id, l.id)]
               return (
                 <li key={l.id}>
-                  <Link to={{ pathname: `/s/${s.id}`, search: `?lesson=${l.id}` }} replace>
+                  <Link to={{ pathname: `/s/${s.id}`, search: `?lesson=${l.id}` }} replace aria-current={current === `lesson-${l.id}` ? 'location' : undefined}>
                     {l.title}
                     {c !== undefined && (
                       <span className="toc-done">
@@ -83,10 +94,11 @@ export default function SectionPage() {
             Flashcards
           </Link>
         </nav>
+        <LessonBar sectionId={s.id} lessons={s.lessons} current={current} checked={checked} />
         <div className="lessons">
           {s.lessons.map(l => (
             <section key={l.id} id={`lesson-${l.id}`} className="lesson">
-              <h2>{l.title}</h2>
+              <h2 tabIndex={-1}>{l.title}</h2>
               {l.body}
               <LessonCheck section={s} lesson={l} />
             </section>
@@ -116,5 +128,87 @@ export default function SectionPage() {
         </div>
       </div>
     </article>
+  )
+}
+
+/**
+ * Phones and narrow tablets: the TOC sits above the first lesson and scrolls away, so once it is off screen a slim
+ * bar sticks under the top bar with the lesson in view and a one-tap jump list. It takes no layout space (the
+ * wrapper is zero-height) and is hidden while the TOC itself is on screen or on wide layouts (CSS).
+ */
+function LessonBar({ sectionId, lessons, current, checked }: { sectionId: string; lessons: readonly { id: string; title: string }[]; current: string | null; checked: number }) {
+  const [shown, setShown] = useState(false)
+  const [openState, setOpen] = useState(false)
+  // the list closes with the bar when the TOC scrolls back into view
+  const open = openState && shown
+  const wrap = useRef<HTMLDivElement>(null)
+  const toggle = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    const toc = wrap.current?.parentElement?.querySelector('.toc')
+    if (!toc || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([e]) => setShown(!e.isIntersecting && e.boundingClientRect.top < 0))
+    io.observe(toc)
+    return () => io.disconnect()
+  }, [])
+  // stick exactly under the top bar, whose height changes when its nav wraps on the narrowest phones
+  const [top, setTop] = useState(58)
+  useEffect(() => {
+    const bar = document.querySelector('.topbar')
+    if (!bar || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => setTop(Math.round(bar.getBoundingClientRect().height)))
+    ro.observe(bar)
+    return () => ro.disconnect()
+  }, [])
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false)
+        toggle.current?.focus()
+      }
+    }
+    const onDown = (e: PointerEvent) => {
+      if (!wrap.current?.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onDown)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onDown)
+    }
+  }, [open])
+  const i = lessons.findIndex(l => `lesson-${l.id}` === current)
+  const here = i >= 0 ? lessons[i] : lessons[0]
+  const n = i >= 0 ? i + 1 : 1
+  return (
+    <div ref={wrap} className="lesson-bar" style={{ top }}>
+      <div className="lesson-bar-inner" hidden={!shown}>
+        <button ref={toggle} type="button" className="lesson-bar-toggle" aria-expanded={open} aria-controls="lesson-bar-list" onClick={() => setOpen(o => !o)}>
+          <span className="lesson-bar-count">
+            Lesson {n} of {lessons.length}
+          </span>
+          <span className="lesson-bar-title">{here.title}</span>
+          <span className="lesson-bar-caret" aria-hidden>
+            ▾
+          </span>
+        </button>
+        {open && (
+          <div id="lesson-bar-list" className="lesson-bar-list">
+            <p className="toc-progress">
+              {checked} of {lessons.length} checked
+            </p>
+            <ol aria-label="Jump to a lesson">
+              {lessons.map(l => (
+                <li key={l.id}>
+                  <Link to={{ pathname: `/s/${sectionId}`, search: `?lesson=${l.id}` }} replace aria-current={current === `lesson-${l.id}` ? 'location' : undefined} onClick={() => setOpen(false)}>
+                    {l.title}
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+      </div>
+    </div>
   )
 }

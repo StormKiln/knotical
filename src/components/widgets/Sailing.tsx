@@ -9,6 +9,7 @@ import { BANDS, NO_GO, bandOf, norm, tackOf, trim, twa } from '../../visuals/sai
 import { sailAngle } from '../../visuals/windGeometry'
 import { Segmented } from '../ui'
 import { StableSlot } from '../StableSlot'
+import { LiveReadout } from '../LiveReadout'
 
 const GROUPS: { value: Part['group'] | 'all'; label: string }[] = [
   { value: 'hull', label: 'Hull' },
@@ -179,7 +180,7 @@ export function PointsOfSailDial() {
             </button>
           ))}
         </div>
-        <div className="dial-readout" aria-live="polite">
+        <LiveReadout className="dial-readout">
           <p className="dial-pos">{name}</p>
           <p className="dial-range">{band.range}</p>
           <p>
@@ -191,7 +192,7 @@ export function PointsOfSailDial() {
               <input type="checkbox" checked={wing} onChange={e => setWing(e.target.checked)} /> Wing on wing (jib on the opposite side)
             </label>
           )}
-        </div>
+        </LiveReadout>
         <p className="hint">Drag the magenta handle around the circle, or use the arrow keys.</p>
       </div>
     </div>

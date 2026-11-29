@@ -4,6 +4,7 @@ import { KNOTS, type Knot } from '../../content/knots'
 import { KnotFigure } from '../../visuals/KnotSteps'
 import { KNOT_DRAWINGS, type KnotId } from '../../visuals/knotShapes'
 import { KnotTimer, type KnotTimerHandle } from './Seamanship'
+import { useFocusRescue } from '../../lib/useFocusRescue'
 
 export const DRAWN = KNOTS.filter((k): k is Knot & { id: KnotId; steps: string[] } => k.id in KNOT_DRAWINGS && !!k.steps)
 const isDrawn = (id: string) => DRAWN.some(k => k.id === id)
@@ -46,6 +47,8 @@ export function KnotTying({ id, onRace }: { id: KnotId; onRace: (id: KnotId) => 
   const [step, setStep] = useState(0)
   const [playing, setPlaying] = useState(false)
   const n = d.steps.length
+  const root = useRef<HTMLDivElement>(null)
+  useFocusRescue(root)
   useEffect(() => {
     if (!playing) return
     const t = window.setTimeout(() => {
@@ -70,7 +73,7 @@ export function KnotTying({ id, onRace }: { id: KnotId; onRace: (id: KnotId) => 
       : null
 
   return (
-    <div className="widget knot-tying">
+    <div ref={root} className="widget knot-tying">
       <div className="knot-stage">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={`${id}:${frame.shape}`} className="knot-frame" initial={reduce ? false : { opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={reduce ? undefined : { opacity: 0, scale: 0.97 }} transition={{ duration: 0.3 }}>
@@ -100,6 +103,7 @@ export function KnotTying({ id, onRace }: { id: KnotId; onRace: (id: KnotId) => 
           type="button"
           className="btn-ghost"
           aria-pressed={playing}
+          data-focus-fallback
           onClick={() => {
             if (playing) {
               setPlaying(false)

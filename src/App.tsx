@@ -1,4 +1,4 @@
-import { Suspense, lazy, useLayoutEffect } from 'react'
+import { Suspense, lazy, useEffect, useLayoutEffect } from 'react'
 import { HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { Home, NotFound } from './pages'
 import { SECTION_META as SECTIONS } from './content/meta'
@@ -20,6 +20,34 @@ function ScrollToTop() {
   const { pathname } = useLocation()
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [pathname])
+  return null
+}
+
+/**
+ * After an in-app route change, move keyboard focus to the new page's h1 so the next Tab starts at the top of the
+ * page and a screen reader reads where it landed. A fresh visit (location key "default") keeps the browser's own
+ * focus. A section link with ?lesson= is left to the section page, which focuses that lesson's heading.
+ */
+function RouteFocus() {
+  const { pathname, search, key } = useLocation()
+  useEffect(() => {
+    if (key === 'default' || new URLSearchParams(search).has('lesson')) return
+    let frame = 0
+    let tries = 0
+    // a lazily loaded page may still be on its Suspense fallback: wait a few frames for its heading
+    const go = () => {
+      const h1 = document.querySelector<HTMLElement>('#main h1')
+      if (h1) {
+        if (!h1.hasAttribute('tabindex')) h1.tabIndex = -1
+        h1.focus({ preventScroll: true })
+      } else if (tries++ < 120) frame = requestAnimationFrame(go)
+      else document.getElementById('main')?.focus({ preventScroll: true })
+    }
+    go()
+    return () => cancelAnimationFrame(frame)
+    // only a new page moves focus; same-page query changes (TOC jumps, crew link handling) are handled where they happen
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname])
   return null
 }
@@ -94,6 +122,7 @@ export default function App() {
         Skip to content
       </a>
       <ScrollToTop />
+      <RouteFocus />
       <Header />
       <main id="main" tabIndex={-1}>
         <RoutedPages />

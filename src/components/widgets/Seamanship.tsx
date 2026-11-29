@@ -5,6 +5,7 @@ import { ALL_PARTS, MOVE_TEXT, boatTransform, freedMoves, scrapedAt } from '../.
 import { Segmented } from '../ui'
 import { SCOPE_EXAMPLE, SCOPE_RULES, ratio, rodeNeeded, scopeRule, scopeSummary, type ScopeRule } from '../../content/terms'
 import { KNOTS } from '../../content/knots'
+import { LiveReadout } from '../LiveReadout'
 
 /* ---------- Anchoring scope ---------- */
 
@@ -129,7 +130,7 @@ export function ScopeCalculator() {
           <input type="checkbox" checked={compare} onChange={e => setCompare(e.target.checked)} /> Compare all three
         </label>
       </div>
-      <div className="scope-result" aria-live="polite">
+      <LiveReadout className="scope-result">
         <p>
           Height = {sum}
         </p>
@@ -139,7 +140,7 @@ export function ScopeCalculator() {
           </p>
         ))}
         {figures === 'common' && <p className="scope-aside">These are the more conservative figures many sailors use. The course (and exam) figures are {scopeSummary('course')}.</p>}
-      </div>
+      </LiveReadout>
     </div>
   )
 }

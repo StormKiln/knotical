@@ -1,13 +1,14 @@
+import { Link } from 'react-router-dom'
 import type { Section } from './types'
 import { meta } from './meta'
 import { ANCHOR_TYPES, ANCHORAGE_EXTRAS, ANCHORAGE_FOUR, BOTTOM_LABEL, anchorType, type AnchorType, CHAIN_ADVANTAGES, COB_ENGINE, COB_FACTORS, COB_RECOVERY, COB_ROLES, COB_TECHNIQUES, REBOARD_METHODS, AFTER_ANCHORING, ANCHOR_CALLS, BEFORE_ANCHORING, reboard, COIL_SECURING, COIL_STYLES, CURRENT_TERMS, POWER_HANDLING, TIDE_TERMS, VHF_BASICS, VHF_CALLS, VHF_WORDS, SCOPE_EXAMPLE, SCOPE_RULES, ratio, rodeNeeded, scopeRule, scopeSummary } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { COBManoeuvre, COBStepsList } from '../components/widgets/COBManoeuvre'
-import { COB_STEPS, WHO } from '../visuals/cobManoeuvre'
+import { WHO, cobSteps, type CobCall } from '../visuals/cobManoeuvre'
 import { ReboardExplainer } from '../components/widgets/Reboard'
 import { CurrentExplorer, TideExplorer } from '../components/widgets/Navigation'
 import { AnchoragePicker, AnchorSequence, KnotPractice, TelltaleTrim, UnderPower } from '../components/widgets/Explainers'
-import { BEST_CASES, BOAT, CONSIDERATIONS, CONSIDERATION_NAME, SINGLE_FAIL_CASES, TIDE_RANGE, type Conditions, type SpotResult } from '../visuals/anchorage'
+import { BOAT, CONSIDERATIONS, CONSIDERATION_NAME, TIDE_RANGE, bestCases, singleFailCases, type Conditions, type SpotResult } from '../visuals/anchorage'
 import { compass, COMPASS_WORD } from '../visuals/leeShore'
 import { DockLinesExplorer, EngineChecklist, MaydayBuilder, ScopeCalculator } from '../components/widgets/Seamanship'
 import { KNOTS, KNOT_NAMES, knot } from './knots'
@@ -267,7 +268,7 @@ const setting = (c: Conditions) => `The wind is from the ${COMPASS_WORD[compass(
 const whyNot = (s: SpotResult) => `Spot ${s.id}: ${s.check.verdicts.filter(v => v.status === 'fail').map(v => v.text).join(' ')}`
 
 export const anchorageBestQ = (): Question => {
-  const k = pick(BEST_CASES)
+  const k = pick(bestCases())
   const single = k.bad.filter(b => b.fails.length === 1)
   const others = sample(single.length >= 3 ? single : k.bad, 3)
   const anchorName = anchorType(k.c.anchor).name
@@ -279,7 +280,7 @@ export const anchorageBestQ = (): Question => {
 }
 
 export const anchorageFailQ = (): Question => {
-  const k = pick(SINGLE_FAIL_CASES)
+  const k = pick(singleFailCases())
   const fail = k.spot.fails[0]
   const wrong = sample(CONSIDERATIONS.filter(x => x !== fail), 3).map(x => CONSIDERATION_NAME[x])
   const anchorName = anchorType(k.c.anchor).name
@@ -418,6 +419,10 @@ export const anchoring: Section = {
       body: (
         <>
           <p>Step through it with the helm’s and crew’s calls, see what to do if the anchor drags, then weigh it (raise it) and get underway.</p>
+          <p>
+            Setting and weighing anchor uses the boat handling from <em>Engine and handling under power</em>: reversing, stopping and prop walk are in{' '}
+            <Link to={{ pathname: '/s/power', search: '?lesson=manoeuvres' }}>manoeuvring under power</Link>.
+          </p>
           <AnchorSequence />
           <Steps
             items={['Pick your spot and approach slowly into the wind (or current).', 'Stop the boat. Lower the anchor to the bottom; don’t throw it.', 'Drift or reverse slowly back, paying out rode, until you have the scope you want.', 'Snub it (cleat it off) and let the boat pull it in.', 'Set it under power: back down gently, then to half throttle astern. It shouldn’t drag.', 'Take bearings or note transits on shore to check you aren’t dragging.']}
@@ -964,14 +969,18 @@ const telltaleSteerQ = (): Question => {
 }
 
 /** “What's your next call?” (#259): from the same step table as the animation, so the bank and the drill agree. */
-const COB_CALLS = COB_STEPS.triangle.flatMap(s => s.calls.filter(c => c.accept))
+// the calls don't depend on the solved legs, but read them through cobSteps so the step table stays the one source
+let cobCalls: CobCall[] | undefined
+const cobCallList = () => (cobCalls ??= cobSteps('triangle').flatMap(s => s.calls.filter(c => c.accept)))
 const cobNextCallQ = (): Question => {
+  const COB_CALLS = cobCallList()
   const i = between(0, COB_CALLS.length - 2)
   const want = COB_CALLS[i + 1]
   const wrong = sample(COB_CALLS.filter((_, j) => j !== i && j !== i + 1), 3).map(c => c.text)
   return { ...mc(`Triangle method: just after “${COB_CALLS[i].text}”, what’s the next call?`, want.text, wrong, `The ${WHO[want.who].toLowerCase()} calls “${want.text}”. In order: ${COB_CALLS.map(c => `“${c.text}”`).join(', ')} (Section VIII slides 9–11).`), key: 'cob:next-call' }
 }
 const cobNextCallTypedQ = (): Question => {
+  const COB_CALLS = cobCallList()
   const i = between(0, COB_CALLS.length - 2)
   const want = COB_CALLS[i + 1]
   return { ...fill(`Triangle method: the ${WHO[COB_CALLS[i].who].toLowerCase()} has just called “${COB_CALLS[i].text}”. What’s the next call?`, [want.text, ...want.accept!], `Next is “${want.text}” (${WHO[want.who].toLowerCase()}). The calls in order: ${COB_CALLS.map(c => `“${c.text}”`).join(', ')}.`, 'Type the call'), key: 'cob:next-call-typed' }
@@ -980,28 +989,6 @@ const cobNextCallTypedQ = (): Question => {
 export const undersail: Section = {
   ...meta('undersail'),
   lessons: [
-    {
-      id: 'sails',
-      title: 'Hoisting, trimming and dousing',
-      body: (
-        <>
-          <Steps items={['Point head to wind (under power, at anchor or on a mooring).', 'Hoist the mainsail first, then the headsail.', 'Set luff tension with the halyard and cunningham: just enough to remove wrinkles along the luff.', 'Flake or coil the halyard tails so they run free.', 'Bear away and trim the sails for your point of sail.']} />
-          <p>
-            <strong>Trim:</strong> ease the sheet until the sail just starts to luff, then bring it back in a little. Heading up means harden; bearing away means ease. Telltales streaming aft evenly on both sides of the sail mean the air is flowing smoothly.
-          </p>
-          <p>
-            <strong>Reading the telltales.</strong> The short yarns near the jib’s luff show the airflow on each side. Windward (inside) one lifting: trim in, or bear away. Leeward (outside) one fluttering: ease, or head up. Steer and trim below, then try a wind shift.
-          </p>
-          <TelltaleTrim />
-          <p>
-            <strong>Heaving to:</strong> tack without releasing the jib sheet, so the jib is backed, then put the tiller to leeward and lash it. The boat sits almost stopped, drifting slowly. It’s a good way to pause, reef or deal with a problem.
-          </p>
-          <p>
-            <strong>Dousing:</strong> head to wind under power or at anchor, lower or furl the headsail, then the main, flake it on the boom and tie it with sail ties.
-          </p>
-        </>
-      ),
-    },
     {
       id: 'prelims',
       title: 'Preliminaries: PFD, heaving line and bending on sails',
@@ -1029,6 +1016,28 @@ export const undersail: Section = {
               ['Check and stow', 'Look for tears and missing hanks or slides; flake and tie the sail on the boom, or furl a roller-furling headsail with a few turns of the sheet round it.'],
             ]}
           />
+        </>
+      ),
+    },
+    {
+      id: 'sails',
+      title: 'Hoisting, trimming and dousing',
+      body: (
+        <>
+          <Steps items={['Point head to wind (under power, at anchor or on a mooring).', 'Hoist the mainsail first, then the headsail.', 'Set luff tension with the halyard and cunningham: just enough to remove wrinkles along the luff.', 'Flake or coil the halyard tails so they run free.', 'Bear away and trim the sails for your point of sail.']} />
+          <p>
+            <strong>Trim:</strong> ease the sheet until the sail just starts to luff, then bring it back in a little. Heading up means harden; bearing away means ease. Telltales streaming aft evenly on both sides of the sail mean the air is flowing smoothly.
+          </p>
+          <p>
+            <strong>Reading the telltales.</strong> The short yarns near the jib’s luff show the airflow on each side. Windward (inside) one lifting: trim in, or bear away. Leeward (outside) one fluttering: ease, or head up. Steer and trim below, then try a wind shift.
+          </p>
+          <TelltaleTrim />
+          <p>
+            <strong>Heaving to:</strong> tack without releasing the jib sheet, so the jib is backed, then put the tiller to leeward and lash it. The boat sits almost stopped, drifting slowly. It’s a good way to pause, reef or deal with a problem.
+          </p>
+          <p>
+            <strong>Dousing:</strong> head to wind under power or at anchor, lower or furl the headsail, then the main, flake it on the boom and tie it with sail ties.
+          </p>
         </>
       ),
     },

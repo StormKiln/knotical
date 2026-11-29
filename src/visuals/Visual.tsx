@@ -12,6 +12,7 @@ import { HeelScene } from './HeelScene'
 import { heelState, plan } from './heel'
 import { LeeShoreChart } from './LeeShoreChart'
 import { QUIZ_BOAT, compass, COMPASS_WORD } from './leeShore'
+import { KnotPicture } from './KnotSteps'
 import { EmergencyScene } from './EmergencyScene'
 import { BodyView, PostureScene } from './Body'
 import { BurningItem, FireTriangle, GasCutaway, RefuelScene } from './Fire'
@@ -64,6 +65,8 @@ export function Visual({ spec }: { spec: VisualSpec }) {
     }
     case 'leeshore':
       return <LeeShoreChart wind={spec.wind} boat={QUIZ_BOAT} showKinds={false} letters label={`Chart of a bay with shores A (north), B (east), C (south) and D (west), a boat in the middle, and the wind blowing from the ${COMPASS_WORD[compass(spec.wind)]}`} />
+    case 'knot':
+      return <KnotPicture id={spec.id} step={spec.step} />
     case 'emergency':
       return <EmergencyScene id={spec.id} size={280} />
     case 'body':

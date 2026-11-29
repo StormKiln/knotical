@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { AnimatePresence, animate, motion, useReducedMotion } from 'framer-motion'
 import { DockLines, FENDER_DEF, FENDERS, linesOf, type DockLayout, type DockMove } from '../../visuals/DockLines'
 import { ALL_PARTS, MOVE_TEXT, boatTransform, freedMoves, scrapedAt } from '../../visuals/dockMoves'
 import { Segmented } from '../ui'
 import { TopBoat, WindArrow } from '../../visuals/TopBoat'
+import { KNOTS } from '../../content/knots'
 
 /* ---------- Anchoring scope ---------- */
 
@@ -71,22 +72,22 @@ export function ScopeCalculator() {
 
 /* ---------- Knots ---------- */
 
-export const KNOTS = [
-  { id: 'figure-eight', name: 'Figure eight', use: 'A stopper knot in the end of a line, so it can’t pull out through a block or fairlead.' },
-  { id: 'reef', name: 'Reef knot', use: 'Joining two ends of the same line, or two lines of the same size, as when tying in a reef.' },
-  { id: 'sheet-bend', name: 'Double sheet bend', use: 'Joining two lines of different diameters. The extra turn makes it more secure than a single sheet bend.' },
-  { id: 'bowline', name: 'Bowline', use: 'A temporary loop in the end of a line that won’t slip yet is easy to untie, even after a load.' },
-  { id: 'clove', name: 'Clove hitch', use: 'Tying a line to a spar or post, or holding the tiller centred when docked or anchored.' },
-  { id: 'rt2hh', name: 'Round turn and two half hitches', use: 'Tying a dock line to a ring or rail, or hanging fenders from a lifeline.' },
-  { id: 'cleat', name: 'Belay to a cleat', use: 'Making a line fast on a cleat: a full turn round the base, figure eights over the horns, then a locking hitch.' },
-  { id: 'rolling', name: 'Rolling hitch', use: 'A friction hitch for attaching a line to a pole or another line under load, such as taking the strain off a jammed sheet.' },
-]
+export { KNOTS } from '../../content/knots'
 
-export function KnotTimer() {
+/**
+ * The 30-second knot timer (afloat item 23). `race` starts a knot's timer from outside (the step-through's
+ * "Race the clock"); `onShow` gives each card a "Show me" button that opens that knot in the step-through.
+ */
+export interface KnotTimerHandle {
+  race: (id: string) => void
+}
+
+export function KnotTimer({ ref, onShow, drawn }: { ref?: Ref<KnotTimerHandle>; onShow?: (id: string) => void; drawn?: (id: string) => boolean } = {}) {
   const [active, setActive] = useState<string | null>(null)
   const [left, setLeft] = useState(30)
   const [best, setBest] = useState<Record<string, number>>({})
   const startRef = useRef(0)
+  const cards = useRef<Record<string, HTMLDivElement | null>>({})
   useEffect(() => {
     if (!active) return
     const id = window.setInterval(() => {
@@ -96,11 +97,20 @@ export function KnotTimer() {
     }, 100)
     return () => window.clearInterval(id)
   }, [active])
-  const start = (k: string) => {
+  function start(k: string) {
     startRef.current = Date.now()
     setLeft(30)
     setActive(k)
   }
+  useImperativeHandle(ref, () => ({
+    race: (id: string) => {
+      start(id)
+      const card = cards.current[id]
+      card?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
+      // the "Tied it" button appears once the timer is running
+      window.setTimeout(() => card?.querySelector<HTMLButtonElement>('.btn')?.focus({ preventScroll: true }), 60)
+    },
+  }))
   const done = (k: string) => {
     const t = (Date.now() - startRef.current) / 1000
     setBest(b => ({ ...b, [k]: Math.min(b[k] ?? 99, t) }))
@@ -113,7 +123,7 @@ export function KnotTimer() {
         {KNOTS.map(k => {
           const running = active === k.id
           return (
-            <div key={k.id} className={`knot-card${running ? ' running' : ''}`}>
+            <div key={k.id} ref={el => void (cards.current[k.id] = el)} className={`knot-card${running ? ' running' : ''}`}>
               <p className="knot-name">{k.name}</p>
               <p>{k.use}</p>
               <div className="knot-actions">
@@ -131,6 +141,11 @@ export function KnotTimer() {
                     <button className="btn-ghost" onClick={() => start(k.id)}>
                       Start 30s timer
                     </button>
+                    {onShow && (drawn?.(k.id) ?? true) && (
+                      <button className="btn-ghost" onClick={() => onShow(k.id)} aria-label={`Show me how to tie the ${k.name.toLowerCase()}`}>
+                        Show me
+                      </button>
+                    )}
                   </>
                 )}
               </div>

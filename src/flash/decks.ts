@@ -6,7 +6,8 @@ import * as T from '../content/terms'
 import { EMERGENCIES, followUp } from '../content/seamanship'
 import { SYMBOL_INFO } from '../visuals/ChartSymbol'
 import { DOCK_LINES } from '../visuals/DockLines'
-import { KNOTS } from '../components/widgets/Seamanship'
+import { KNOTS } from '../content/knots'
+import { KNOT_DRAWINGS, type KnotId } from '../visuals/knotShapes'
 import type { BuoyKind, ChartSym, VisualSpec } from '../visuals/spec'
 import { cardId } from '../quiz/itemId'
 import { CLOUDS } from '../content/clouds'
@@ -142,7 +143,19 @@ const SOURCES: Record<string, () => Card[]> = {
   tides: () => [...pairs('tides', T.TIDE_TERMS, { lesson: 'tides' }), ...pairs('tides', T.CURRENT_TERMS, { lesson: 'currents' })],
   anchoring: () => pairs('anchoring', T.ANCHORS, { lesson: 'where', termLabel: 'Anchor' }),
   knots: () => [
-    ...KNOTS.map((k): Card => ({ id: cardId('knots', k.name), sec: 'knots', lesson: 'knots', term: k.name, meaning: k.use, termLabel: 'Knot', meaningLabel: 'Use' })),
+    ...KNOTS.map(
+      (k): Card => ({
+        id: cardId('knots', k.name),
+        sec: 'knots',
+        lesson: 'knots',
+        term: k.name,
+        meaning: k.use,
+        termLabel: 'Knot',
+        meaningLabel: 'Use',
+        // the finished knot on the face, for every knot that has a drawing (#237)
+        ...(k.id in KNOT_DRAWINGS ? { picture: { type: 'visual' as const, spec: { type: 'knot' as const, id: k.id as KnotId } }, ask: 'Which knot is this?' } : {}),
+      }),
+    ),
     ...DOCK_LINES.map(
       (l): Card => ({
         id: cardId('knots', l.name),

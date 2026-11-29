@@ -4,7 +4,9 @@ import { ANCHORS, COB_RECOVERY, COIL_SECURING, COIL_STYLES, CURRENT_TERMS, POWER
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { CurrentExplorer, TideExplorer } from '../components/widgets/Navigation'
 import { AnchorSequence, TelltaleTrim, UnderPower } from '../components/widgets/Explainers'
-import { COBTriangle, DockLinesExplorer, EngineChecklist, KnotTimer, KNOTS, MaydayBuilder, ScopeCalculator } from '../components/widgets/Seamanship'
+import { COBTriangle, DockLinesExplorer, EngineChecklist, MaydayBuilder, ScopeCalculator } from '../components/widgets/Seamanship'
+import { KNOTS, KNOT_NAMES, knot } from './knots'
+import { KnotPractice } from '../components/widgets/Explainers'
 import { DOCK_LINES, FENDER_DEF } from '../visuals/DockLines'
 import { labelDock } from '../quiz/labels'
 import { fill, inLesson, list, mc, multi, multiFrom, num, tf } from '../quiz/helpers'
@@ -369,22 +371,33 @@ export const anchoring: Section = {
 
 /* ============ 17. Knots, lines & docking ============ */
 
-/** Accepted spellings for typing each knot's name. */
-const KNOT_NAMES: Record<string, string[]> = {
-  'figure-eight': ['figure eight', 'figure 8', 'figure eight knot', 'figure 8 knot', 'figure of eight', 'figure of eight knot', 'figure-of-eight'],
-  reef: ['reef knot', 'reef', 'square knot'],
-  'sheet-bend': ['double sheet bend', 'sheet bend', 'double sheetbend', 'sheetbend'],
-  bowline: ['bowline', 'bowline knot'],
-  clove: ['clove hitch', 'clove'],
-  rt2hh: ['round turn and two half hitches', 'round turn and 2 half hitches', 'round turn & two half hitches', 'round turn & 2 half hitches', 'round turn two half hitches', 'round turn with two half hitches', 'round turn and two half-hitches'],
-  cleat: ['belay to a cleat', 'cleat hitch', 'belay', 'belaying', 'cleating', 'belay a line to a cleat', 'cleat'],
-  rolling: ['rolling hitch'],
-}
-
 const knotNameQ = (): Question => {
   const k = pick(KNOTS)
   return fill(`Name the knot, bend or hitch: ${k.use}`, KNOT_NAMES[k.id] ?? [k.name], `${k.name}: ${k.use.charAt(0).toLowerCase() + k.use.slice(1)}`, 'Type the knot')
 }
+
+/** The knots drawn in the step-through (all of afloat item 23). */
+const DRAWN_KNOTS = KNOTS.filter(k => k.steps && k.id !== 'rolling')
+
+/** "Name this knot" from the finished drawing (#237). */
+const knotPictureQ = (): Question => {
+  const k = pick(DRAWN_KNOTS)
+  return {
+    ...fill('Name this knot, bend or hitch.', KNOT_NAMES[k.id], `${k.name}: ${lower(k.use)} Step through how it’s tied in the lesson.`, 'Type the knot'),
+    visual: { type: 'knot', id: k.id as Exclude<typeof k.id, 'rolling'> },
+    key: 'knot:name-picture',
+  }
+}
+
+/** Which knot is being tied? A part-way step from the step-through, multiple choice. */
+const knotStepQ = (): Question => {
+  const k = pick(DRAWN_KNOTS)
+  const others = sample(DRAWN_KNOTS.filter(x => x.id !== k.id), 3).map(x => x.name)
+  const step = Math.min(k.steps!.length - 2, 1 + Math.floor(Math.random() * 2))
+  return { ...mc('This knot is part way tied. Which knot is it?', k.name, others, `${k.name}, step ${step + 1}: ${k.steps![step]}`, { type: 'knot', id: k.id as Exclude<typeof k.id, 'rolling'>, step }), key: 'knot:which-step' }
+}
+
+const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 
 export const knots: Section = {
   ...meta('knots'),
@@ -394,14 +407,17 @@ export const knots: Section = {
       title: 'The knots',
       body: (
         <>
+          <p>For the exam you describe one use for each; on the water you tie each within 30 seconds. Your Section VII slides’ first quiz question is simply to get a piece of rope and try every knot: step through each one below, then race the clock.</p>
+          <KnotPractice />
+          <h3>What each one is for</h3>
+          <Legend items={KNOTS.map(k => [k.name, k.uses.length > 1 ? <ul className="knot-uses">{k.uses.map(u => <li key={u}>{u}</li>)}</ul> : k.uses[0]])} />
           <p>
-            For the exam you describe one use for each; on the water you tie each within 30 seconds. For step-by-step animations of every knot, the handout recommends{' '}
-            <a href="https://www.animatedknots.com" target="_blank" rel="noreferrer">
+            For more animations, your course materials point to{' '}
+            <a href="https://www.animatedknots.com/boating-knots" target="_blank" rel="noreferrer">
               animatedknots.com
             </a>
-            .
+            ; the slide’s 2014 address no longer works.
           </p>
-          <KnotTimer />
         </>
       ),
     },
@@ -478,6 +494,18 @@ export const knots: Section = {
         fill('Which hitch does the handout say to use for tying fenders on, or a dock line to a ring?', KNOT_NAMES.rt2hh, 'The handout’s dock diagram says to tie fenders with a round turn and two half hitches, and its knots page uses the same hitch for a dock line to a ring or rail.'),
       ]),
       ...inLesson('knots', [
+        { ...fill('What is the best knot to tie together two lines of unequal diameter, or to extend a line that is too short?', KNOT_NAMES['sheet-bend'], `The double sheet bend (a single sheet bend works too, but the extra turn is more secure). Section VII Part D slide 6 and quiz Q2: ${knot('sheet-bend').uses.map(lower).join(' ')}`, 'Type the knot'), key: 'deck7D:q2-sheet-bend' },
+        knotPictureQ,
+        knotPictureQ,
+        knotStepQ,
+        mc('Which knot is most commonly used to tie the jib sheets to the clew of the sail?', 'Bowline', ['Clove hitch', 'Reef knot', 'Figure eight'], 'Section VII Part D slide 5: the bowline makes a loop that won’t slip, and it still unties easily after the sheets have been loaded.'),
+        mc('Which knot do you use for the sail ties that hold a lowered mainsail to the boom?', 'Reef knot', ['Bowline', 'Clove hitch', 'Double sheet bend'], 'Section VII Part D slide 6: the reef knot ties the ends of a sail tie, and the reef points or the clew cringle of a reefed sail down to the boom.'),
+        mc('Why tie a figure eight in the end of a halyard that runs through a rope clutch?', 'So the end can’t run out through the clutch', ['So the clutch grips the line better', 'To make a loop to clip a shackle to', 'To join it to the next halyard'], 'Section VII Part D slide 5: the figure eight is a stopper knot that stops the line running out through a fairlead or rope clutch.'),
+        mc('What is the clove hitch most commonly used for, according to your Section VII slides?', 'Tying the tiller off in the centre of the cockpit', ['Tying the sheets to the clew', 'Joining two lines of unequal diameter', 'A stopper in the end of a sheet'], 'Section VII Part D slide 6: a clove hitch holds the tiller centred, for example when docked or at anchor.'),
+        mc('Which hitch do your slides suggest for hanging fenders from the toe rail or the lifelines?', 'Round turn and two half hitches', ['Reef knot', 'Figure eight', 'Bowline'], 'Section VII Part D slide 5: a round turn and two half hitches ties to a spar or rail: fenders to the toe rail or lifelines, or a dock line to a ring or rail.'),
+        { kind: 'order', prompt: 'Put the steps for tying a bowline in order.', items: knot('bowline').steps!.map(x => x.split('. ')[0].replace(/\.$/, '')), explain: 'Make the small loop with the end side on top, the end up through it, round behind the standing part, and back down through the loop. “The rabbit comes up the hole, round the tree, and back down the hole.”', key: 'knot:order-bowline' },
+        { kind: 'order', prompt: 'Put the steps for tying a clove hitch round a post in order.', items: knot('clove').steps!.map(x => x.replace(/\.$/, '')), explain: 'Round the post, across over the standing part, round again, and tuck the end under the diagonal so both ends come out from under it.', key: 'knot:order-clove' },
+        { kind: 'order', prompt: 'Put the steps for belaying a line to a cleat in order.', items: ['Take a full turn round the base of the cleat', 'Cross over the top and under the other horn', 'Cross back over the top (a figure eight)', 'Finish with a locking hitch'], explain: 'Afloat item 23g: a full turn round the base takes the load, figure eights over the horns hold it, and a locking hitch finishes it. The turn first means you can still ease the line under load.', key: 'knot:order-cleat' },
         num('Each knot must be tied within how many seconds in the afloat test?', 30, 'seconds', 'Afloat item 23: tie each knot, bend and hitch within 30 seconds.', 0),
       ]),
       ...inLesson('lines', [

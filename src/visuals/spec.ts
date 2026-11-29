@@ -1,5 +1,6 @@
 import type { SailPlanId } from './heel'
 import type { EmergencyId } from '../content/seamanship'
+import type { KnotId } from './knotShapes'
 import type { CloudId } from '../content/clouds'
 
 export type BuoyKind =
@@ -89,6 +90,8 @@ export type VisualSpec =
   | { type: 'heel'; kn: number; sail: SailPlanId }
   | { type: 'leeshore'; wind: number }
   | { type: 'emergency'; id: EmergencyId }
+  /** a knot drawing: finished, or one step of tying it (#237) */
+  | { type: 'knot'; id: KnotId; step?: number }
   | SafetyVisual
   /** dividers laid on a chart's latitude scale, points at minutes `from` and `to` past 45° N */
   | { type: 'latscale'; from: number; to: number }

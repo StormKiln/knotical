@@ -84,7 +84,8 @@ describe('glossary true/false generators', () => {
   })
 })
 
-describe('against the real question banks', () => {
+// Draws every generator many times per section; CI runners are ~3x slower than local under load.
+describe('against the real question banks', { timeout: 120_000 }, () => {
   let rnd: ReturnType<typeof seedRandom>
   beforeEach(() => {
     rnd = seedRandom(7)

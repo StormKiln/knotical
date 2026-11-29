@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { SECTIONS } from '../content'
 import { FRAMES } from '../visuals/tackGybe'
+import { STEPS, WEIGH } from '../visuals/AnchorFrameView'
 import { KNOT_DRAWINGS } from '../visuals/knotShapes'
 import { QuestionView } from './QuestionView'
 import { SequenceReveal } from './SequenceReveal'
@@ -15,11 +16,13 @@ const framed = (): Order[] => SECTIONS.flatMap(s => s.bank.items).filter((q): q 
 describe('order questions with step frames (#387)', () => {
   it('has a frame for every row, each one a real frame', () => {
     const qs = framed()
-    expect(qs.length).toBeGreaterThanOrEqual(5)
+    expect(qs.length).toBeGreaterThanOrEqual(8)
+    expect(qs.filter(q => q.frames!.some(f => f.type === 'anchorseq'))).toHaveLength(3)
     for (const q of qs) {
       expect(q.frames, q.prompt).toHaveLength(q.items.length)
       for (const f of q.frames!) {
         if (f.type === 'tackgybe') expect(f.frame).toBeLessThan(FRAMES[f.mode].length)
+        if (f.type === 'anchorseq') expect(f.frame).toBeLessThan((f.phase === 'set' ? STEPS : WEIGH).length)
         if (f.type === 'knot') expect(f.step).toBeLessThan(KNOT_DRAWINGS[f.id].steps.length)
       }
     }

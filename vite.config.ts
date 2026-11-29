@@ -29,7 +29,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // app shell, every lazy chunk, and the latin font files (woff2 only; the woff fallbacks are skipped)
+        // app shell, every lazy chunk, and the latin font files (woff2 only; the woff fallbacks are skipped).
+        // main.tsx imports only the latin subsets, so no latin-ext or vietnamese files are emitted.
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,

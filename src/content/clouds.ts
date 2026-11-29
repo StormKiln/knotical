@@ -19,10 +19,10 @@ export interface CloudBandInfo {
   height: string
 }
 
-/** The deck figure's bands: lines at about 2000 m (6500 ft) and 7000 m (23,000 ft). */
+/** The deck figure's bands: lines at about 2000 m (6500 ft) and 7000 m (23 000 ft). */
 export const CLOUD_BANDS: Record<CloudBand, CloudBandInfo> = {
-  high: { name: 'High clouds', height: 'above about 7000 m (23,000 ft)' },
-  middle: { name: 'Middle clouds', height: 'about 2000 to 7000 m (6500 to 23,000 ft)' },
+  high: { name: 'High clouds', height: 'above about 7000 m (23 000 ft)' },
+  middle: { name: 'Middle clouds', height: 'about 2000 to 7000 m (6500 to 23 000 ft)' },
   low: { name: 'Low clouds', height: 'below about 2000 m (6500 ft)' },
   vertical: { name: 'Clouds with vertical development', height: 'a low base, with tops that can climb through all three bands' },
 }

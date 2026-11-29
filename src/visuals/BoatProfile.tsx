@@ -116,7 +116,7 @@ export function BoatProfile({ active, onPick, anonymous, reveal, show, children,
       {[380, 420, 470, 510].map(x => (
         <rect key={x} x={x} y="405" width="22" height="8" rx="3" fill="#0f3a5c" opacity=".8" />
       ))}
-      {/* toe rail: a low aluminium rail along the hull-deck join, both sides */}
+      {/* toe rail: a low aluminum rail along the hull-deck join, both sides */}
       <path d="M143 425 Q420 439 699 407" fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round" />
       <path d="M143 425 Q420 439 699 407" fill="none" stroke="#b8c3cc" strokeWidth="2.6" strokeLinecap="round" />
       {/* winch, cleats, fairlead */}

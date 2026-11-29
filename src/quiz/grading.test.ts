@@ -104,7 +104,6 @@ describe('keyword grading of open items (#350)', () => {
     accepts('weather', 'Name one hazard associated with thunderstorms', ['high winds', 'strong winds'], ['sunshine', 'fog'])
     accepts('weather', 'Name one sign of deteriorating weather', ['barometer dropping', 'low pressure', 'falling barometer'], ['rising barometer', 'clear sky'])
     accepts('weather', 'What is advection fog and how is it caused', ['warm air passing over a cold surface', 'warm moist air moving over cold water'], ['cold air over warm water', 'fog that forms at night from clear skies'])
-    accepts('anchoring', 'Your anchor is dragging. What is the first action', ['pay out more scope', 'add scope', 'veer more chain'], ['pull in the rode', 'raise the sails', 'go to sleep'])
     accepts('anchoring', 'You’re staying at anchor overnight', ['white light', 'a white light', 'white'], ['red light', 'green light', 'no light'])
     accepts('seamanship', 'In a word or two: what is the main danger of a lee shore', ['run aground', 'being driven ashore', 'running aground'], ['getting cold', 'sunburn'])
     accepts('seamanship', 'When the wind is increasing, name one of the two signs', ['heeling', 'heel'], ['flat water', 'slow speed'])

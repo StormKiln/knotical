@@ -32,7 +32,7 @@ export type PointName = 'In irons (no-go zone)' | 'Close-hauled' | 'Close reach'
  */
 export const BANDS: readonly { name: PointName; short: string; from: number; to: number; range: string }[] = [
   { name: 'In irons (no-go zone)', short: 'No-go zone', from: 0, to: NO_GO, range: 'within about 45° of the wind' },
-  { name: 'Close-hauled', short: 'Close-hauled', from: NO_GO, to: 50, range: 'as close as it will sail, about 40–45° on a typical cruiser' },
+  { name: 'Close-hauled', short: 'Close-hauled', from: NO_GO, to: 50, range: 'as close as it will sail, from the no-go zone edge to about 50° off the wind' },
   { name: 'Close reach', short: 'Close reach', from: 50, to: 80, range: 'roughly 50–80° off the wind' },
   { name: 'Beam reach', short: 'Beam reach', from: 80, to: 100, range: 'roughly 80–100° off the wind' },
   { name: 'Broad reach', short: 'Broad reach', from: 100, to: 160, range: 'roughly 100–160° off the wind' },

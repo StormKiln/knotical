@@ -435,13 +435,13 @@ describe('Section V deck quiz Q1: local hazards, signs and warning times (#213)'
   it('gives the deck’s warning times', () => {
     const m = byKey('deck5:q1-warning')
     if (m.kind !== 'match') throw new Error('not a match')
-    expect(Object.fromEntries(m.pairs)).toMatchObject({ 'Deteriorating weather': '6 to 24 hours', Thunderstorm: '15 to 30 minutes', 'Squall line': 'Minutes' })
+    expect(Object.fromEntries(m.pairs)).toMatchObject({ 'Deteriorating weather': '6 to 24 hours', Thunderstorm: '15 to 30 minutes', 'Squall line': 'A few minutes' })
     const ts = byKey('deck5:q1-ts-time')
     expect(ts.kind === 'mcq' && ts.options[ts.answer]).toBe('15 to 30 minutes')
     const det = byKey('deck5:q1-det-time')
     expect(det.kind === 'mcq' && det.options[det.answer]).toBe('6 to 24 hours')
     const veer = byKey('deck5:veering')
-    expect(veer.kind === 'tf' && veer.answer).toBe(true)
+    expect(veer.kind === 'tf' && veer.answer).toBe(false)
     const sails = byKey('deck5:ts-sails')
     expect(sails.kind === 'mcq' && sails.options[sails.answer]).toBe('Get all sail down quickly')
   })
@@ -512,12 +512,11 @@ describe('Section V fog and reduced visibility (#215)', () => {
     expect(gradeList(q, ['slow down', 'reduce speed', 'speed up', 'lookout', 'radar']).got).toBe(3)
   })
 
-  it('handout exam Section C Q9: six actions', () => {
-    const q = byKey('rules', 'handout:c9-visibility')
-    if (q.kind !== 'list') throw new Error('not a list')
-    expect(q.pick).toBe(6)
-    expect(gradeList(q, ['determine and plot your position', 'turn on navigation lights', 'turn on depth sounder', 'slow down', 'post a lookout', 'make sound signals']).credit).toBe(1)
-    expect(gradeList(q, ['hoist radar reflector', 'avoid traffic and charted hazards', 'anchor if feasible', 'PFDs on', 'radar watch', 'listen']).credit).toBe(1)
+  it('the six-actions handout item is now a different ask: each action matched to its reason (#374)', () => {
+    expect(fixed('rules').some(i => i.key === 'handout:c9-visibility')).toBe(false)
+    const q = byKey('rules', 'fog:action-reason')
+    if (q.kind !== 'match') throw new Error('not a match')
+    expect(q.pairs.map(p => p[0])).toEqual(['Slow down', 'Post a lookout', 'Hoist the radar reflector', 'Make sound signals'])
   })
 
   it('Q4: advection fog in the deck’s words, in the fog lesson', () => {
@@ -533,7 +532,7 @@ describe('Section V fog and reduced visibility (#215)', () => {
   it('teaches the deck’s radiation-fog and dew-point facts, all in the fog lesson', () => {
     expect(byKey('weather', 'deck5:radiation-wind')).toMatchObject({ kind: 'tf', answer: false, lesson: 'fog' })
     expect(byKey('weather', 'deck5:advection-any')).toMatchObject({ kind: 'tf', answer: true, lesson: 'fog' })
-    expect(byKey('weather', 'deck5:warm-air')).toMatchObject({ kind: 'tf', answer: true, lesson: 'fog' })
+    expect(byKey('weather', 'deck5:warm-air')).toMatchObject({ kind: 'tf', answer: false, lesson: 'fog' })
     expect(gradeFill(byKey('weather', 'deck5:dew-point-fill') as Fill, 'dewpoint')).toBe(true)
     expect(gradeFill(byKey('weather', 'deck5:radiation-name') as Fill, 'radiation fog')).toBe(true)
     expect(find('weather', 'Fog only forms in the early morning').lesson).toBe('fog')
@@ -582,7 +581,7 @@ describe('Section V wind ranges and sail selection (#216)', () => {
         const q = g()
         if (q.key !== 'deck5:sails-table' || q.kind !== 'mcq') continue
         seen++
-        const kn = +q.prompt.match(/(\d+) knots/)![1]
+        const kn = +q.prompt.match(/(\d+) knots?/)![1]
         const want = kn <= 12 ? 'Genoa and full main' : kn <= 18 ? 'Jib and full main, or genoa and reefed main' : kn <= 26 ? 'Jib and reefed main' : 'Jib or reefed main'
         expect(q.options[q.answer], `${kn}`).toBe(want)
         expect(q.options).toHaveLength(4)

@@ -757,6 +757,7 @@ describe('Section VII Part C: special buoys, junction daybeacons and the slide 2
     expect(action).toBeGreaterThan(0)
     expect(junction).toBeGreaterThan(0)
   })
+})
 
 describe('Section VII Part D deck quiz Q3–Q4 and the emergency follow-ups (#235)', () => {
   const seaList = (key: string) => {

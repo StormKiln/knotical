@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import type { Section, Lesson } from '../content/types'
-import { QuestionView, answerText, type Answer } from '../quiz/QuestionView'
+import type { Answer } from '../quiz/QuestionView'
 import { buildLessonCheck, lessonCheckSize } from '../quiz/helpers'
 import { recordCheck } from '../lib/progress'
 import { recordQuestion } from '../quiz/itemId'
 import type { Question } from '../quiz/types'
 
 const COUNT = 3
+
+const LessonCheckQuestion = lazy(() => import('./LessonCheckQuestion'))
 
 /**
  * A short, unscored "check yourself" at the end of a lesson: a few questions from this lesson's tagged bank items,
@@ -61,38 +63,20 @@ export function LessonCheck({ section, lesson }: { section: Section; lesson: Les
         </>
       )}
       {phase === 'running' && (
-        <div className="lesson-check-q">
-          <p className="q-count">
-            Question {i + 1} of {questions.length}
-          </p>
-          <QuestionView key={`${round}-${i}`} q={questions[i]} locked={!!a} reveal={!!a} onAnswer={ans => {
+        <Suspense fallback={<p className="q-count">Loading the question…</p>}>
+          <LessonCheckQuestion
+            q={questions[i]}
+            n={i + 1}
+            of={questions.length}
+            roundKey={`${round}-${i}`}
+            answer={a ?? null}
+            onAnswer={ans => {
               if (!a) recordQuestion(questions[i], ans.correct) // review signal only: the check itself stays unscored
               setAnswers(s => s.map((x, j) => (j === i ? (x ?? ans) : x)))
-            }} focusPrompt />
-          <div role="status" aria-live="polite">
-            {a && (
-              <div className={`feedback ${a.correct ? 'ok' : 'no'}`}>
-                <p className="verdict">{a.correct ? 'Correct.' : 'Not quite.'}</p>
-                {!a.correct && questions[i].kind !== 'mcq' && questions[i].kind !== 'tf' && (
-                  <p>
-                    <strong>Answer:</strong> {answerText(questions[i])}
-                  </p>
-                )}
-                {!a.correct && (questions[i].kind === 'mcq' || questions[i].kind === 'tf') && <p className="sr-only">Answer: {answerText(questions[i])}</p>}
-                {questions[i].explain && (
-                  <p className="why">
-                    <span className="why-label">Why</span> {questions[i].explain}
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
-          {a && (
-            <button className="btn next" onClick={next} autoFocus>
-              {i + 1 >= questions.length ? 'Finish' : 'Next question'}
-            </button>
-          )}
-        </div>
+            }}
+            onNext={next}
+          />
+        </Suspense>
       )}
       {phase === 'done' && (
         <>

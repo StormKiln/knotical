@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { SECTIONS, sectionById, sectionIndex } from './content'
+import { metaIndex } from './content/meta'
+import { useSection, useSections } from './content/load'
 import { PASS, recordExam, recordScore } from './lib/progress'
 import { QuizRunner } from './quiz/QuizRunner'
 import { EXAM_LABEL_MARKS, buildExam, buildQuiz } from './quiz/helpers'
@@ -15,7 +16,7 @@ export function QuizPage() {
 
 function SectionQuiz() {
   const { id = '' } = useParams()
-  const s = sectionById(id)
+  const s = useSection(id)
   const nav = useNavigate()
   const [round, setRound] = useState(0)
   // `round` is a deliberate dependency: bumping it draws a fresh set of questions.
@@ -26,7 +27,7 @@ function SectionQuiz() {
     window.scrollTo({ top: 0 })
   }, [s, round])
   if (!s) return <NotFound />
-  const idx = sectionIndex(id)
+  const idx = metaIndex(id)
   return (
     <div className="page-narrow quiz-page">
       <div className="quiz-head">
@@ -41,6 +42,8 @@ function SectionQuiz() {
 }
 
 export function ExamPage() {
+  // the exam draws from every bank, so it waits for every section's content
+  const sections = useSections()
   const nav = useNavigate()
   const [len, setLen] = useState<'20' | '40' | '60'>('40')
   const [defer, setDefer] = useState<'end' | 'each'>('end')
@@ -48,7 +51,7 @@ export function ExamPage() {
   const [started, setStarted] = useState(false)
   // `round` is a deliberate dependency: bumping it draws a fresh set of questions.
   // oxlint-disable-next-line react-hooks/exhaustive-deps
-  const questions = useMemo(() => buildExam(SECTIONS.map(s => s.bank), +len), [len, round])
+  const questions = useMemo(() => buildExam(sections.map(s => s.bank), +len), [sections, len, round])
   useEffect(() => {
     document.title = 'Mock exam: Knotical'
     window.scrollTo({ top: 0 })

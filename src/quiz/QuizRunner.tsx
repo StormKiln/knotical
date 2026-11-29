@@ -11,7 +11,8 @@ import { earnedMarks, isPerfect, listBlanks, marksOf } from './grade'
 import { retryQuestions } from './helpers'
 import { recordQuestion } from './itemId'
 import { PASS } from '../lib/progress'
-import { SECTIONS, findLesson } from '../content'
+import { findLesson } from '../content/lessons'
+import { loadedSections } from '../content/load'
 import type { Section } from '../content/types'
 
 interface Props {
@@ -34,7 +35,8 @@ const WRONG = ['Not quite.', 'Close, but no.', 'Not this time.', 'Missed that on
 /** Marks print whole when they are whole ("39 of 44") and to one decimal otherwise ("38.5 of 44"). */
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : (Math.round(n * 10) / 10).toFixed(1))
 
-const sectionOf = (q: Question): Section | undefined => (q.source ? SECTIONS.find(s => s.bank === q.source) : undefined)
+// a question's own section is always loaded: it was drawn from that section's bank
+const sectionOf = (q: Question): Section | undefined => (q.source ? loadedSections().find(s => s.bank === q.source) : undefined)
 
 function labelVerdict(pins: number, credit: number, marks: number) {
   const got = Math.round(credit * pins)
@@ -131,7 +133,7 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
     const missed = questions.map((qq, j) => ({ q: qq, a: answers[j] })).filter(x => !isPerfect(x.a))
     const pass = pct >= PASS
     // group misses by section (in course order) so students know what to reread
-    const groups = SECTIONS.map(sec => ({ sec, items: missed.filter(m => sectionOf(m.q) === sec) })).filter(g => g.items.length > 0)
+    const groups = loadedSections().map(sec => ({ sec, items: missed.filter(m => sectionOf(m.q) === sec) })).filter(g => g.items.length > 0)
     const loose = missed.filter(m => !sectionOf(m.q))
     return (
       <MotionConfig reducedMotion={reduce ? 'always' : 'user'}>

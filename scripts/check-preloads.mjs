@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 const html = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8')
 const loaded = [...html.matchAll(/<(?:script|link)[^>]+(?:src|href)="([^"]+\.js)"/g)].map(m => m[1])
 // chunk names from vite.config.ts codeSplitting groups, plus the shared quiz/content chunks
-const course = /\/(course-[\w-]+|itemId|terms)-[\w-]+\.js$/
+const course = /\/(course-[\w-]+|sections[A-Z]|itemId|terms)-[\w-]+\.js$/
 const bad = loaded.filter(f => course.test(f))
 if (loaded.length === 0) {
   console.error('check-preloads: no scripts found in dist/index.html')

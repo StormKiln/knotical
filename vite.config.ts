@@ -56,17 +56,9 @@ export default defineConfig({
               test: /node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom|framer-motion|motion-dom|motion-utils)[\\/]/,
               priority: 10,
             },
-            // label-the-diagram generators and the sail close-up data they read (shared by several sections)
-            { name: 'course-labels', test: /[\\/]src[\\/](quiz[\\/]labels|content[\\/]sails|visuals[\\/]sailGeometry)\.ts$/ },
-            { name: 'course-a', test: /[\\/]src[\\/]content[\\/]sectionsA\.tsx$/ },
-            { name: 'course-b', test: /[\\/]src[\\/]content[\\/]sectionsB\.tsx$/ },
-            { name: 'course-c', test: /[\\/]src[\\/]content[\\/]sectionsC\.tsx$/ },
-            { name: 'course-late', test: /[\\/]src[\\/]content[\\/]sections[DE]\.tsx$/ },
-            // the diagrams and interactive widgets the sections import (shared, so not owned by one section chunk).
-            // The home chart draws buoys, so Buoy and the modules it reads stay with the app code.
-            // `make check-preloads` fails the build if the home page starts loading a course chunk again.
-            { name: 'course-visuals', test: /[\\/]src[\\/]visuals[\\/](?!(Buoy|buoyBlink|lightRhythm|spec)\.)/ },
-            { name: 'course-widgets', test: /[\\/]src[\\/]components[\\/]widgets[\\/]/ },
+            // Course content is not grouped: each sectionsX file is loaded on demand (content/load.ts, #295), so
+            // Rolldown gives each its own chunk and puts what several share in shared chunks. Grouping the visuals or
+            // widgets into one chunk would make every section page download all of them again.
           ],
         },
       },

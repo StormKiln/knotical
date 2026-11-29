@@ -7,6 +7,7 @@ import { PASS, useProgress } from './lib/progress'
 import { useReviewSummary } from './lib/history'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { PwaPrompts } from './components/PwaPrompts'
+import { loadSection, loadSections, prefetchSectionsWhenIdle } from './content/load'
 import { MotionToggle } from './components/MotionToggle'
 import { useMotionPaused } from './lib/motion'
 
@@ -94,8 +95,29 @@ function Header() {
 }
 
 /** Catches render and lazy-chunk errors for the routed page; navigating elsewhere clears the error. */
+/**
+ * Start fetching the content a route needs at the same time as the route's own code, instead of after it has run
+ * (#295): a section or its quiz needs that section's file; the exam and the review deck need every section.
+ * Both loads are cached, so the page's own call reuses the request.
+ */
+function prefetchContent(pathname: string) {
+  const sec = /^\/s\/([^/]+)/.exec(pathname)
+  if (sec) void loadSection(sec[1]).catch(() => {})
+  else if (pathname === '/exam' || pathname === '/review') void loadSections().catch(() => {})
+}
+
+/**
+ * Rendered beside the routes, inside their Suspense boundary, so its effect runs only once the first page's content
+ * has committed: background loading of the other sections never competes with the page being opened.
+ */
+function AfterFirstPage() {
+  useEffect(() => prefetchSectionsWhenIdle(), [])
+  return null
+}
+
 function RoutedPages() {
   const { pathname } = useLocation()
+  prefetchContent(pathname)
   return (
     <ErrorBoundary resetKey={pathname}>
       <Suspense fallback={<div className="route-loading" role="status" aria-label="Loading"><span /></div>}>
@@ -110,6 +132,7 @@ function RoutedPages() {
           <Route path="/crew" element={<CrewPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
+        <AfterFirstPage />
       </Suspense>
     </ErrorBoundary>
   )

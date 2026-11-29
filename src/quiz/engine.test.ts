@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SECTIONS } from '../content'
-import { apportion, buildExam, buildQuiz, questionKey, resolve } from './helpers'
+import { EXAM_KIND_SHARE, apportion, buildExam, buildQuiz, questionKey, resolve } from './helpers'
+import { rankEntry } from './seen'
+import { examWeight } from './examWeights'
 import type { BankItem, Question } from './types'
 import { seedRandom } from '../test/seed'
 import { problems } from '../test/validate'
@@ -176,6 +178,84 @@ describe('buildQuiz', () => {
     }
   })
 
+  // #344: kinds are spread as lessons are, so a section dominated by one kind is not ten of it
+  it('does not let one kind take over a quiz (#344)', { timeout: 120_000 }, () => {
+    const QUIZZES = 60
+    for (const s of SECTIONS) {
+      const kinds = new Set(s.bank.items.map(i => resolve(i).kind))
+      if (kinds.size < 4) continue
+      let closed8 = 0
+      for (let r = 0; r < QUIZZES; r++) {
+        const qs = buildQuiz([s.bank], 10)
+        const n: Record<string, number> = {}
+        for (const q of qs) n[q.kind] = (n[q.kind] ?? 0) + 1
+        expect(Math.max(...Object.values(n)), `${s.id}: ${JSON.stringify(n)}`).toBeLessThanOrEqual(6)
+        if ((n.mcq ?? 0) + (n.tf ?? 0) >= 8) closed8++
+      }
+      // was 20-36% of quizzes in the worst sections
+      expect(closed8 / QUIZZES, s.id).toBeLessThan(0.12)
+    }
+  })
+
+  // #364: a generator copied N times is one template, not N questions
+  it('asks at most two questions of one generator template (#364)', () => {
+    const gen = (n: number): BankItem => () => ({ kind: 'tf', prompt: `You see these lights at night, ${n} of them. Right?`, answer: true })
+    const lights = Array.from({ length: 8 }, () => gen(Math.floor(Math.random() * 9)))
+    const others: BankItem[] = Array.from({ length: 6 }, (_, i) => ({ kind: 'mcq', prompt: `Other ${i}`, options: ['a', 'b', 'c', 'd'], answer: 0 }))
+    for (let r = 0; r < 100; r++) {
+      const qs = buildQuiz([{ items: [...lights, ...others] }], 8)
+      expect(qs.filter(q => q.gen).length).toBeLessThanOrEqual(2)
+      expect(qs).toHaveLength(8)
+    }
+  })
+
+  it('still fills a quiz from one template when nothing else is left (#364)', () => {
+    const items = Array.from({ length: 4 }, (_, i): BankItem => () => ({ kind: 'tf', prompt: `The depth is ${i + 1} m. Safe?`, answer: true }))
+    expect(buildQuiz([{ items }], 4)).toHaveLength(4)
+  })
+
+  it('no real section quiz holds three of one picture or sum template (#364)', () => {
+    for (const s of SECTIONS) {
+      for (let r = 0; r < 20; r++) {
+        const fam = new Map<string, number>()
+        for (const q of buildQuiz([s.bank], 10)) if (q.gen) fam.set(q.kind + q.prompt.replace(/\d+(?:\.\d+)?/g, '#').toLowerCase(), (fam.get(q.kind + q.prompt.replace(/\d+(?:\.\d+)?/g, '#').toLowerCase()) ?? 0) + 1)
+        for (const [k, c] of fam) expect(c, `${s.id}: ${k}`).toBeLessThanOrEqual(2)
+      }
+    }
+  })
+
+  // #376
+  it('prefers items the student has not seen, then last missed, then the longest ago (#376)', () => {
+    const items: BankItem[] = Array.from({ length: 12 }, (_, i) => ({ kind: 'tf', prompt: `Item ${i}`, answer: true }))
+    const bank = { items }
+    const seenIds = new Set(items.slice(0, 8).map((_, i) => `Item ${i}`))
+    const rank = (q: Question) => (seenIds.has(q.prompt) ? 2.5 : 0)
+    for (let r = 0; r < 30; r++) {
+      const qs = buildQuiz([bank], 4, { rank })
+      expect(qs.every(q => !seenIds.has(q.prompt))).toBe(true)
+    }
+    // with five unseen and a quiz of 8, the three extra come from the seen ones
+    const some = new Set(items.slice(0, 5).map((_, i) => `Item ${i}`))
+    const qs = buildQuiz([bank], 8, { rank: q => (some.has(q.prompt) ? 2.5 : 0) })
+    expect(qs).toHaveLength(8)
+    expect(qs.filter(q => !some.has(q.prompt))).toHaveLength(7)
+  })
+
+  it('ranks unseen before missed before right, and right answers by age (#376)', () => {
+    const now = 1_000_000_000_000
+    const day = 86_400_000
+    const entry = (ok: boolean, last: number) => ({ sec: 's', kind: 'tf', attempts: 1, correct: ok ? 1 : 0, box: 1, last, lastOk: ok })
+    expect(rankEntry(undefined, now)).toBe(0)
+    expect(rankEntry(entry(false, now), now)).toBe(1)
+    expect(rankEntry(entry(true, now - 30 * day), now)).toBeLessThan(rankEntry(entry(true, now - day), now))
+    expect(rankEntry(entry(true, now), now)).toBeGreaterThan(1)
+    expect(rankEntry(entry(true, now), now)).toBeLessThanOrEqual(3)
+  })
+
+  it('draws without any history (no rank) as before: distinct, lesson-spread (#376)', () => {
+    for (let r = 0; r < 10; r++) expect(new Set(buildQuiz([SECTIONS[0].bank], 10).map(questionKey)).size).toBe(10)
+  })
+
   it('tags each question with the bank it came from', () => {
     for (const s of SECTIONS) for (const q of buildQuiz([s.bank], 5)) expect(q.source).toBe(s.bank)
   })
@@ -215,6 +295,37 @@ describe('buildExam', () => {
         expect(c, SECTIONS[i].id).toBeGreaterThanOrEqual(1)
       })
     }
+  })
+
+  it('follows explicit section weights when given, and the lesson count when not (#338)', () => {
+    expect(examWeight('rules', 3)).toBe(3)
+    const weights = SECTIONS.map((_, i) => (i === 0 ? 10 : 1))
+    const total = weights.reduce((x, y) => x + y, 0)
+    for (let r = 0; r < 5; r++) {
+      const qs = buildExam(banks, 40, weights)
+      expect(qs).toHaveLength(40)
+      spread(qs).forEach((c, i) => expect(Math.abs(c - (40 * weights[i]) / total), SECTIONS[i].id).toBeLessThanOrEqual(1.5))
+    }
+  })
+
+  // #339: the paper asks to name, list, order and match more than the bank's mcq-heavy mix does
+  it('leans towards name/list/order/match and away from mcq/tf (#339)', () => {
+    const EXAMS = 30
+    for (const n of [20, 40, 60]) {
+      const tally: Record<string, number> = {}
+      for (let r = 0; r < EXAMS; r++) for (const q of buildExam(banks, n)) tally[q.kind] = (tally[q.kind] ?? 0) + 1
+      const share = (...k: string[]) => k.reduce((a, x) => a + (tally[x] ?? 0), 0) / (EXAMS * n)
+      expect(share('mcq', 'tf'), `${n}: ${JSON.stringify(tally)}`).toBeLessThan(0.4) // was 56%
+      expect(share('list', 'order', 'match'), `${n}`).toBeGreaterThan(0.25) // was 11%
+      expect(share('fill', 'list', 'order', 'match', 'multi', 'label'), `${n}`).toBeGreaterThan(0.6)
+    }
+    expect(Object.values(EXAM_KIND_SHARE).reduce((a, b) => a + b, 0)).toBeCloseTo(1, 5)
+  })
+
+  it('keeps the total marks equal to the question count, plus the label’s extra marks', () => {
+    const qs = buildExam(banks, 40)
+    const marks = qs.reduce((t, q) => t + (q.kind === 'label' ? (q.marks ?? 1) : 1), 0)
+    expect(marks).toBe(40 - 1 + 5)
   })
 
   it('within a section, spreads its questions over different lessons', () => {

@@ -103,13 +103,18 @@ function prefetchContent(pathname: string) {
   else if (pathname === '/exam' || pathname === '/review') void loadSections().catch(() => {})
 }
 
+/**
+ * Rendered beside the routes, inside their Suspense boundary, so its effect runs only once the first page's content
+ * has committed: background loading of the other sections never competes with the page being opened.
+ */
+function AfterFirstPage() {
+  useEffect(() => prefetchSectionsWhenIdle(), [])
+  return null
+}
+
 function RoutedPages() {
   const { pathname } = useLocation()
   prefetchContent(pathname)
-  useEffect(() => {
-    if (document.readyState === 'complete') prefetchSectionsWhenIdle()
-    else window.addEventListener('load', () => prefetchSectionsWhenIdle(), { once: true })
-  }, [])
   return (
     <ErrorBoundary resetKey={pathname}>
       <Suspense fallback={<div className="route-loading" role="status" aria-label="Loading"><span /></div>}>
@@ -124,6 +129,7 @@ function RoutedPages() {
           <Route path="/crew" element={<CrewPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
+        <AfterFirstPage />
       </Suspense>
     </ErrorBoundary>
   )

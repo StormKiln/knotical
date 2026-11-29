@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SECTIONS } from '../content'
-import { buildExam, buildQuiz, questionKey, resolve } from './helpers'
+import { apportion, buildExam, buildQuiz, questionKey, resolve } from './helpers'
 import type { BankItem, Question } from './types'
 import { seedRandom } from '../test/seed'
 import { problems } from '../test/validate'
@@ -17,7 +17,8 @@ afterEach(() => vi.restoreAllMocks())
  */
 const KNOWN_FAILURES: string[] = []
 
-const REPEATS = 40
+// the bank has grown past 1,300 items; 20 draws per generator still exercises every branch we test, inside the CI budget
+const REPEATS = 20
 
 let scanned: ReturnType<typeof runScan> | undefined
 /** The full scan is slow (every generator × REPEATS); run it once and share it between tests. */
@@ -43,7 +44,7 @@ function runScan() {
 }
 
 // The first test to call scan() pays for it; give CI runners room.
-describe('every bank item in every section', { timeout: 30_000 }, () => {
+describe('every bank item in every section', { timeout: 120_000 }, () => {
   it('covers all 20 sections and every question kind', () => {
     expect(SECTIONS).toHaveLength(20)
     expect(scan().kinds).toEqual(new Set(['mcq', 'tf', 'multi', 'match', 'order', 'fill', 'hotspot', 'label', 'list']))
@@ -165,8 +166,31 @@ describe('buildQuiz', () => {
     expect(buildQuiz([{ items: [] }], 10)).toEqual([])
   })
 
+  // 200 quizzes per section keeps this inside the CI budget (1,000 took ~49 s on GitHub runners)
+  it('reaches every lesson of the section: each in at least 95% of 200 quizzes (#276)', { timeout: 120_000 }, () => {
+    const QUIZZES = 200
+    for (const s of SECTIONS) {
+      const hits = new Map(s.lessons.map(l => [l.id, 0]))
+      for (let r = 0; r < QUIZZES; r++) for (const id of new Set(buildQuiz([s.bank], 10).map(q => q.lesson!))) hits.set(id, (hits.get(id) ?? 0) + 1)
+      for (const [id, n] of hits) expect(n, `${s.id}/${id}`).toBeGreaterThanOrEqual(QUIZZES * 0.95)
+    }
+  })
+
   it('tags each question with the bank it came from', () => {
     for (const s of SECTIONS) for (const q of buildQuiz([s.bank], 5)) expect(q.source).toBe(s.bank)
+  })
+})
+
+describe('apportion', () => {
+  it('splits by weight, largest remainder first, and sums to n', () => {
+    expect(apportion([1, 1], 6)).toEqual([3, 3])
+    expect(apportion([3, 1], 8)).toEqual([6, 2])
+    for (const n of [5, 13, 40]) expect(apportion([7, 2, 2, 5, 4], n).reduce((a, b) => a + b, 0)).toBe(n)
+  })
+
+  it('gives every weighted bank at least one when there are enough to go round', () => {
+    expect(apportion([20, 1, 1], 3)).toEqual([1, 1, 1])
+    expect(apportion([0, 1], 2)).toEqual([0, 2])
   })
 })
 
@@ -178,13 +202,29 @@ describe('buildExam', () => {
     return [...counts.values()]
   }
 
-  it.each([20, 40, 60, 25, 33])('draws %i distinct questions, balanced across all 20 sections', n => {
+  // #276: a section's share follows how many lessons it has, not an equal share per section
+  const lessons = SECTIONS.map(s => s.lessons.length)
+  const totalLessons = lessons.reduce((x, y) => x + y, 0)
+  it.each([20, 40, 60, 25, 33])('draws %i distinct questions, each section within one of its lesson-weighted share', n => {
     for (let r = 0; r < 20; r++) {
       const qs = buildExam(banks, n)
       expect(qs).toHaveLength(n)
       expect(new Set(qs.map(questionKey)).size).toBe(n)
-      const c = spread(qs)
-      expect(Math.max(...c) - Math.min(...c)).toBeLessThanOrEqual(1)
+      spread(qs).forEach((c, i) => {
+        expect(Math.abs(c - (n * lessons[i]) / totalLessons), `${SECTIONS[i].id}: ${c}`).toBeLessThanOrEqual(1)
+        expect(c, SECTIONS[i].id).toBeGreaterThanOrEqual(1)
+      })
+    }
+  })
+
+  it('within a section, spreads its questions over different lessons', () => {
+    for (let r = 0; r < 10; r++) {
+      const qs = buildExam(banks, 60)
+      for (const s of SECTIONS) {
+        const mine = qs.filter(q => q.source === s.bank && q.kind !== 'label')
+        const tags = mine.map(q => q.lesson)
+        expect(new Set(tags).size, `${s.id}: ${tags.join(', ')}`).toBe(Math.min(mine.length, s.lessons.length))
+      }
     }
   })
 

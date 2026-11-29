@@ -172,6 +172,18 @@ export function GasExplorer() {
         options={(Object.keys(GASES) as BoatGas[]).map(k => ({ value: k, label: GASES[k].name }))}
       />
       <GasCutaway gas={gas} cleared={cleared} locker={locker} />
+      {/* the actions sit with the cutaway they change, above the card whose length varies by gas (#279) */}
+      <div className="gasx-actions">
+        <button className="btn-ghost" onClick={() => setCleared(c => !c)} aria-pressed={cleared}>
+          {cleared ? 'Let it build up again' : g.clear}
+        </button>
+        {gas === 'propane' && (
+          <label className="toggle">
+            <input type="checkbox" checked={locker} onChange={e => setLocker(e.target.checked)} />
+            <span>Sealed propane locker</span>
+          </label>
+        )}
+      </div>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={gas + sealed} className="gas-card" style={{ borderLeftColor: GAS_COLOR[gas] }} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} aria-live="polite">
           <p className="fire-card-name">
@@ -184,17 +196,6 @@ export function GasExplorer() {
           {g.deckNote && <p className="gas-deck-note">{g.deckNote}</p>}
         </motion.div>
       </AnimatePresence>
-      <div className="gasx-actions">
-        <button className="btn-ghost" onClick={() => setCleared(c => !c)} aria-pressed={cleared}>
-          {cleared ? 'Let it build up again' : g.clear}
-        </button>
-        {gas === 'propane' && (
-          <label className="toggle">
-            <input type="checkbox" checked={locker} onChange={e => setLocker(e.target.checked)} />
-            <span>Sealed propane locker</span>
-          </label>
-        )}
-      </div>
     </div>
   )
 }

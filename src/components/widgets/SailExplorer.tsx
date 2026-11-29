@@ -4,6 +4,7 @@ import { SailDiagram } from '../../visuals/SailDiagrams'
 import { SAIL_DIAGRAMS, type Rig, type SailDiagramId } from '../../visuals/sailGeometry'
 import { HEADSAILS, RIGS, type HeadsailId } from '../../content/sails'
 import { Segmented } from '../ui'
+import { StableSlot } from '../StableSlot'
 
 type SailChoice = 'nested' | HeadsailId
 
@@ -38,24 +39,25 @@ export function SailExplorer({ id }: { id: SailDiagramId }) {
       )}
       <SailDiagram id={id} hotspots active={active} onPick={pick} rig={rig} sails={shown} animate={!reduce} label={`Diagram of ${info.title}. Tap a dot, or choose a name below.`} />
       {id === 'sailplan' && (
-        <p className="sx-caption" aria-live="polite">
-          {one ? (
-            <>
-              <strong>{one.name}</strong>: {one.pct ? `${one.pct} of the foretriangle` : 'much smaller than the foretriangle'}. {one.wind}
-            </>
-          ) : (
-            <>
-              <strong>{rig === 'fractional' ? 'Fractional rig' : 'Masthead rig'}</strong>: {RIGS[rig]}
-            </>
-          )}
-        </p>
+        <StableSlot sizes={[...HEADSAILS.map(h => <SailCaption key={h.id} one={h} rig={rig} />), ...RIG_OPTIONS.map(r => <SailCaption key={r.value} one={null} rig={r.value} />)]}>
+          <SailCaption one={one} rig={rig} live />
+        </StableSlot>
       )}
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={part.id} className="sx-card" aria-live="polite" initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={reduce ? undefined : { opacity: 0 }} transition={{ duration: 0.16 }}>
-          <p className="anatomy-name">{part.name}</p>
-          <p>{part.def}</p>
-        </motion.div>
-      </AnimatePresence>
+      <StableSlot
+        sizes={info.parts.map(p => (
+          <div key={p.id} className="sx-card">
+            <p className="anatomy-name">{p.name}</p>
+            <p>{p.def}</p>
+          </div>
+        ))}
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div key={part.id} className="sx-card" aria-live="polite" initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={reduce ? undefined : { opacity: 0 }} transition={{ duration: 0.16 }}>
+            <p className="anatomy-name">{part.name}</p>
+            <p>{part.def}</p>
+          </motion.div>
+        </AnimatePresence>
+      </StableSlot>
       <div className="chips" role="group" aria-label="Parts">
         {info.parts.map(p => (
           <button key={p.id} className={`chip${active === p.id ? ' on' : ''}`} aria-pressed={active === p.id} onClick={() => pick(p.id)}>
@@ -64,6 +66,22 @@ export function SailExplorer({ id }: { id: SailDiagramId }) {
         ))}
       </div>
     </div>
+  )
+}
+
+function SailCaption({ one, rig, live }: { one: (typeof HEADSAILS)[number] | null; rig: Rig; live?: boolean }) {
+  return (
+    <p className="sx-caption" aria-live={live ? 'polite' : undefined}>
+      {one ? (
+        <>
+          <strong>{one.name}</strong>: {one.pct ? `${one.pct} of the foretriangle` : 'much smaller than the foretriangle'}. {one.wind}
+        </>
+      ) : (
+        <>
+          <strong>{rig === 'fractional' ? 'Fractional rig' : 'Masthead rig'}</strong>: {RIGS[rig]}
+        </>
+      )}
+    </p>
   )
 }
 

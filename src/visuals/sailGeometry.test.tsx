@@ -79,7 +79,7 @@ describe('SailExplorer', () => {
   it('shows one headsail at a time with its size', () => {
     render(<SailExplorer id="sailplan" />)
     fireEvent.click(screen.getByRole('radio', { name: '#1' }))
-    expect(screen.getByText(/about 155% of the foretriangle/)).toBeTruthy()
+    expect(screen.getByText(/about 155% of the foretriangle/, { ignore: '.stable-sizer *' })).toBeTruthy()
   })
 })
 

@@ -16,25 +16,120 @@ export function normalize(s: string) {
     .replace(/^(the|a|an) /, '')
 }
 
-/** Ignore spaces and a trailing plural "s" ("sheets" = "sheet", "figure 8" ≠ "figure eight"). */
-const squash = (x: string) => x.replace(/ /g, '').replace(/([^s])s$/, '$1')
+/** The forms a typed answer is compared in: spaces ignored, and a trailing plural "s" or "es" dropped ("winches" = "winch", "figure 8" ≠ "figure eight"). */
+const squashes = (x: string) => {
+  const t = x.replace(/ /g, '')
+  const out = new Set([t])
+  if (/[^s]s$/.test(t)) out.add(t.slice(0, -1))
+  if (/(ch|sh|x|z|ss)es$/.test(t)) out.add(t.slice(0, -2))
+  return out
+}
+const sameAnswer = (a: string, b: string) => a === b || [...squashes(a)].some(x => squashes(b).has(x))
+
+/**
+ * Shared synonym table (#351, #368): `of` is a name a question may accept, `also` are other ways a student correctly
+ * writes it (the short headword, the everyday name, the course's own variant). One direction on purpose: "run" counts
+ * where "running" is asked, but "tacking" does not count where the corner of a sail ("tack") is asked.
+ */
+interface Alias {
+  of: string
+  also: string[]
+}
+const alias = (of: string, ...also: string[]): Alias => ({ of, also })
+/** Both names are the same thing: each is accepted wherever the other is. */
+const same = (a: string, b: string, ...more: string[]): Alias[] => [a, b, ...more].map((x, i, all) => alias(x, ...all.filter((_, j) => j !== i)))
+
+export const ALIASES: Alias[] = [
+  // headwords of the sailing terms (terms.ts), where the stem asks for the -ing form but the course says "run", "tack"...
+  alias('running', 'run'),
+  alias('reaching', 'reach'),
+  alias('tacking', 'tack', 'coming about', 'going about'),
+  alias('gybing', 'gybe'),
+  alias('luffing', 'luff'),
+  alias('beating', 'beat'),
+  alias('heading up', 'head up'),
+  alias('bearing away', 'bear away'),
+  alias('heading', 'course', 'course steered', 'intended course'),
+  ...same('close hauled', 'beating', 'beat', 'close hauled sailing'),
+  ...same('in irons', 'irons', 'stuck in irons'),
+  alias('in irons', 'head to wind'),
+  // parts of the boat and rig (parts.ts)
+  ...same('forestay', 'headstay', 'jibstay'),
+  ...same('genoa', 'genny'),
+  ...same('pushpit', 'stern pulpit', 'rear pulpit'),
+  ...same('spreader', 'spreaders', 'crosstree', 'crosstrees', 'cross trees'),
+  ...same('jiffy slab reefing', 'slab reefing', 'jiffy reefing', 'slab reef', 'jiffy reef'),
+  ...same('sole', 'cockpit sole', 'cockpit floor'),
+  ...same('roller furling', 'furler', 'roller furler', 'furling', 'headsail furler'),
+  // sibling sails (#368): a definition of a headsail that covers a family accepts its members
+  alias('jib', 'working jib', 'storm jib'),
+  alias('reefing', 'roller reefing', 'jiffy slab reefing', 'slab reefing', 'jiffy reefing'),
+  alias('roller reefing', 'roller furling', 'furling'),
+]
+
+const ALIAS_INDEX = (() => {
+  const m = new Map<string, Set<string>>()
+  for (const { of, also } of ALIASES) {
+    const k = normalize(of)
+    const set = m.get(k) ?? new Set<string>()
+    for (const a of also) set.add(normalize(a))
+    m.set(k, set)
+  }
+  return m
+})()
 
 export function gradeText(accept: readonly string[], typed: string): boolean {
   const g = normalize(typed)
   if (!g) return false
-  return accept.some(a => {
-    const n = normalize(a)
-    return n !== '' && (n === g || squash(n) === squash(g))
-  })
+  const ns = accept.map(normalize).filter(n => n !== '')
+  if (ns.some(n => sameAnswer(n, g))) return true
+  return ns.some(n => [...(ALIAS_INDEX.get(n) ?? [])].some(a => sameAnswer(a, g)))
 }
 
-/** Pull the first number out of free text: "5 knots", "1,000", "−2.5", "1/2". */
+/**
+ * Keyword grading for open "name one…" items (#350): `rules` is a list of alternatives, and a typed answer passes when
+ * it satisfies any one of them. A rule is a list of required stems, all of which must appear (each at the start of a
+ * word); within a stem, "a|b" means either ("arm$" is the whole word; a leading "!" means the stem must NOT appear), and "a>b" means a then, later, b. ['alarm|alert|warn'] needs one of those words; ['rais|sound', 'alarm'] needs both.
+ */
+export function gradeKeywords(rules: readonly (readonly string[])[], typed: string): boolean {
+  const g = normalize(typed)
+  if (!g) return false
+  const esc = (x: string) => x.trim().toLowerCase().replace(/[.*+?^${}()[\]\\]/g, '\\$&')
+  // a trailing $ on a stem means the whole word: 'arm$' fits "arm" but not "armpit"
+  const alts = (x: string) => `(?:${x.split('|').map(a => (a.trim().endsWith('$') ? `${esc(a.trim().slice(0, -1))}(?= |$)` : esc(a))).join('|')})`
+  // "a>b": a word starting with a, then later a word starting with b ("warm>cold" fits "warm air over cold water", not the reverse)
+  const hasStem = (stem: string) => new RegExp(`(^| )${stem.split('>').map(alts).join('.* ')}`).test(g)
+  return rules.some(rule => rule.length > 0 && rule.every(st => (st.startsWith('!') ? !hasStem(st.slice(1)) : hasStem(st))))
+}
+
+const UNITS: Record<string, number> = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, half: 0.5, quarter: 0.25 }
+const UNICODE_FRACTIONS: Record<string, number> = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3 }
+
+/** Number words: "three", "twenty-five", "one and a half", "a quarter". Sums the first run of them; null if there is none. */
+function parseWords(raw: string): number | null {
+  const toks = raw.toLowerCase().replace(/-/g, ' ').match(/[a-z]+/g) ?? []
+  let total = 0
+  let found = false
+  for (const t of toks) {
+    if (t in UNITS) {
+      total += UNITS[t]
+      found = true
+    } else if (found && ['and', 'a', 'an'].includes(t)) continue
+    else if (found) break
+  }
+  return found ? total : null
+}
+
+/** Pull the first number out of free text: "5 knots", "1,000", "−2.5", "1/2", "½", "-½", "three", "twenty-five", "a quarter". */
 export function parseNumber(raw: string): number | null {
   const s = raw.replace(/[−–]/g, '-').replace(/(\d),(?=\d{3}(\D|$))/g, '$1').replace(/(\d),(\d)/g, '$1.$2')
+  const uf = s.match(/(-)?\s*(\d+)?\s*([½¼¾⅓⅔])/)
+  if (uf) return (uf[1] ? -1 : 1) * ((uf[2] ? +uf[2] : 0) + UNICODE_FRACTIONS[uf[3]])
   const frac = s.match(/(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/)
   if (frac && +frac[2] !== 0) return +frac[1] / +frac[2]
   const m = s.match(/-?\d+(?:\.\d+)?|-?\.\d+/)
-  return m ? parseFloat(m[0]) : null
+  if (m) return parseFloat(m[0])
+  return parseWords(s)
 }
 
 export function gradeNumeric(numeric: NonNullable<Fill['numeric']>, typed: string): boolean {
@@ -44,7 +139,7 @@ export function gradeNumeric(numeric: NonNullable<Fill['numeric']>, typed: strin
 
 export function gradeFill(q: Fill, typed: string): boolean {
   if (q.numeric) return gradeNumeric(q.numeric, typed)
-  return gradeText(q.accept ?? [], typed)
+  return gradeText(q.accept ?? [], typed) || (!!q.keywords && gradeKeywords(q.keywords, typed))
 }
 
 export function gradeMulti(answers: readonly number[], selected: ReadonlySet<number> | readonly number[]): boolean {
@@ -52,13 +147,36 @@ export function gradeMulti(answers: readonly number[], selected: ReadonlySet<num
   return sel.size === answers.length && answers.every(a => sel.has(a))
 }
 
+/** Partial credit for a select-all question (#371), the label rule: (right picks − wrong picks) / right answers, never below 0. */
+export function multiCredit(answers: readonly number[], selected: ReadonlySet<number> | readonly number[]): number {
+  const sel = new Set(selected)
+  const right = answers.filter(a => sel.has(a)).length
+  const wrong = sel.size - right
+  return answers.length ? Math.max(0, right - wrong) / answers.length : 0
+}
+
 /** `pairs` maps left index to the index of the chosen entry in `rights` (the shuffled right column). */
 export function gradeMatch(q: { pairs: [string, string][] }, rights: readonly string[], pairs: Readonly<Record<number, number>>): boolean {
   return q.pairs.every((p, i) => pairs[i] !== undefined && rights[pairs[i]] === p[1])
 }
 
-export function gradeOrder(correct: readonly string[], given: readonly string[]): boolean {
-  return correct.length === given.length && correct.every((x, i) => x === given[i])
+/**
+ * An order question is right when `given` is the listed order, or, where the question lists `requires` (pairs of
+ * indexes into `correct`: the first must come before the second), any order that keeps every one of those constraints.
+ */
+export function gradeOrder(correct: readonly string[], given: readonly string[], requires?: readonly (readonly [number, number])[]): boolean {
+  if (correct.length !== given.length) return false
+  if (!requires?.length) return correct.every((x, i) => x === given[i])
+  if (new Set(given).size !== given.length || !correct.every(x => given.includes(x))) return false
+  return requires.every(([a, b]) => given.indexOf(correct[a]) < given.indexOf(correct[b]))
+}
+
+/** Is each row of an order answer in a place the constraints allow? Used to colour the rows once marked. */
+export function orderRowsOk(correct: readonly string[], given: readonly string[], requires?: readonly (readonly [number, number])[]): boolean[] {
+  if (!requires?.length) return given.map((x, i) => correct[i] === x)
+  const bad = new Set<string>()
+  for (const [a, b] of requires) if (given.indexOf(correct[a]) > given.indexOf(correct[b])) bad.add(correct[a]).add(correct[b])
+  return given.map(x => !bad.has(x))
 }
 
 export function gradeTf(answer: boolean, pickedIndex: number): boolean {

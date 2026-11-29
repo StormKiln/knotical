@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { TopBoat, WindArrow } from '../../visuals/TopBoat'
 import { DEAD_BAND, GYBE_AT, ZONE_TEXT, gybes, leeAngle, leeZone, turn, type LeeZone } from '../../visuals/byTheLee'
-import { useTween } from '../../lib/motion'
+import { useOnScreen, useTween } from '../../lib/motion'
 import '../../byTheLee.css'
 
 const START = 168
@@ -65,8 +65,10 @@ export function ByTheLee() {
     st.current.tiller = tiller
   }, [tiller])
 
+  // the run pauses while scrolled out of view and carries on when it comes back
+  const [onScreenRef, onScreen] = useOnScreen<HTMLDivElement>()
   useEffect(() => {
-    if (!running || gybed || reduce) return
+    if (!running || gybed || reduce || !onScreen) return
     let raf = 0
     let last = 0
     const loop = (now: number) => {
@@ -87,7 +89,7 @@ export function ByTheLee() {
     }
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
-  }, [running, gybed, reduce])
+  }, [running, gybed, reduce, onScreen])
 
   const boom = useTween(gybed ? -SIDE * BOOM : SIDE * BOOM, reduce, { stiffness: 260, damping: 16 })
   const lee = leeAngle(heading, SIDE)
@@ -114,7 +116,7 @@ export function ByTheLee() {
 
   const status = gybed ? 'Accidental gybe! The wind got behind the main and threw the boom across.' : ZONE_TEXT[zone as LeeZone]
   return (
-    <div className="widget btl" onKeyDown={key}>
+    <div className="widget btl" onKeyDown={key} ref={onScreenRef}>
       <p className="widget-sub">You’re running in waves with the boom out to starboard. Each wave yaws the boat. Keep the wind on the side opposite the boom.</p>
       <div className="btl-stage">
         <Scene heading={heading} boom={boom} tiller={tiller} zone={zone} label={`Boat running with the boom out to starboard. ${status} Tiller ${tillerWord}.`} />

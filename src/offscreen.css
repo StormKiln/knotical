@@ -1,0 +1,5 @@
+/* CSS loops inside a picture scrolled out of view are paused (src/lib/offscreenCss.ts, #297). */
+svg[data-offscreen],
+svg[data-offscreen] * {
+  animation-play-state: paused !important;
+}

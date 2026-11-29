@@ -1,4 +1,5 @@
 import type { KeyboardEvent, Ref } from 'react'
+import { OffScreen, useOffScreen, useOnScreen } from '../lib/motion'
 import { motion, useReducedMotion } from 'framer-motion'
 import type { BodyRegion, Posture } from './spec'
 import { REGION_CENTRES, REGIONS, region } from '../components/widgets/hypothermiaFacts'
@@ -130,7 +131,9 @@ export interface BodyFigureProps {
 }
 
 export function BodyFigure({ thermal, palette = DRESSED, face = 'ok', selected, marks, packs = [], wrongPack, shiver = 0, onPick, svgRef, label, className = '' }: BodyFigureProps) {
-  const reduce = useReducedMotion()
+  // shivering and the thermal glow loop only while the figure is on screen
+  const [onScreenRef, onScreen] = useOnScreen<SVGGElement>()
+  const reduce = useReducedMotion() || !onScreen
   const p = thermal ? THERMAL : palette
   const shake = !reduce && shiver > 0.05 ? 1.2 + shiver * 2.6 : 0
   const key = (r: BodyRegion) => (e: KeyboardEvent) => {
@@ -140,6 +143,7 @@ export function BodyFigure({ thermal, palette = DRESSED, face = 'ok', selected, 
     }
   }
   return (
+    <OffScreen.Provider value={!onScreen}>
     <svg ref={svgRef} viewBox="0 0 240 420" className={`body-fig ${className}`} role={onPick ? 'group' : 'img'} aria-label={label ?? 'Front view of a person'}>
       <defs>
         <radialGradient id="tg-hot">
@@ -167,6 +171,7 @@ export function BodyFigure({ thermal, palette = DRESSED, face = 'ok', selected, 
         </filter>
       </defs>
       <motion.g
+        ref={onScreenRef}
         initial={false}
         animate={shake ? { x: [0, -shake, shake, -shake * 0.6, 0] } : { x: 0 }}
         transition={shake ? { duration: 0.28, repeat: Infinity, ease: 'linear' } : { duration: 0 }}
@@ -225,12 +230,14 @@ export function BodyFigure({ thermal, palette = DRESSED, face = 'ok', selected, 
           </g>
         ))}
     </svg>
+    </OffScreen.Provider>
   )
 }
 
 /** Blue dots running from a warmed limb back towards the heart: why you never warm the arms and legs. */
 function ColdFlow({ region }: { region: BodyRegion }) {
-  const reduce = useReducedMotion()
+  const offScreen = useOffScreen()
+  const reduce = useReducedMotion() || offScreen
   const route = region === 'legs' ? 'M97 380 L99 326 L104 246 L114 200 L120 150' : 'M54 258 L64 186 L82 112 L100 124 L118 134'
   const pts = region === 'legs' ? [[97, 380], [99, 326], [104, 246], [114, 200], [120, 150]] : [[54, 258], [64, 186], [82, 112], [100, 124], [118, 134]]
   const [px, py] = region === 'legs' ? REGION_CENTRES.legs[1] : REGION_CENTRES.arms[1]
@@ -498,7 +505,9 @@ export interface PostureSceneProps {
 /** Cold water with a person (or a group); orange wisps show heat escaping. */
 export function PostureScene({ posture, clothes = true, hat = false, climb = false, wisps = 3, animate = true, label }: PostureSceneProps) {
   const reduce = useReducedMotion()
-  const move = animate && !reduce
+  // every loop in the scene runs only while it is on screen
+  const [onScreenRef, onScreen] = useOnScreen<SVGSVGElement>()
+  const move = animate && !reduce && onScreen
   const scene = climb ? 'climb' : posture
   const src = WISP_SOURCES[scene]
   const tops = HEAD_TOPS[scene]
@@ -509,7 +518,7 @@ export function PostureScene({ posture, clothes = true, hat = false, climb = fal
   const extras = [clothes ? '' : 'clothes off', hat ? 'hat on' : ''].filter(Boolean)
   const bob = { y: [0, 3, 0] }
   return (
-    <svg viewBox="0 0 360 180" className="posture-scene" role="img" aria-label={label ?? (extras.length ? `${name}; ${extras.join(', ')}` : name)}>
+    <svg ref={onScreenRef} viewBox="0 0 360 180" className="posture-scene" role="img" aria-label={label ?? (extras.length ? `${name}; ${extras.join(', ')}` : name)}>
       <defs>
         <linearGradient id="ps-sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#f7fafb" />
@@ -523,7 +532,7 @@ export function PostureScene({ posture, clothes = true, hat = false, climb = fal
       <rect width="360" height="180" rx="12" fill="url(#ps-sky)" />
       <rect y="80" width="360" height="100" fill="url(#ps-sea)" />
       <motion.g initial={false} animate={move ? bob : { y: 0 }} transition={{ duration: 3, repeat: move ? Infinity : 0, ease: 'easeInOut' }}>
-        <g transform="translate(180 84) scale(1.7)">
+        <g key={move ? 'moving' : 'still'} transform="translate(180 84) scale(1.7)">
           {climb ? (
             <OnHull clothes={clothes} hat={hat} pfd={pfd} group={posture === 'huddle'} />
           ) : posture === 'huddle' ? (

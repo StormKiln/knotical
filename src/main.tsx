@@ -15,16 +15,19 @@ import './lights.css'
 import './explainers.css'
 import './gear.css'
 import './kit.css'
+import './offscreen.css'
 import App from './App'
 import { installLabelFloor } from './lib/labelFloor'
 import { installPreloadReload } from './lib/preloadReload'
 import { applyPendingUpdate } from './lib/pwa'
 import { registerPwa } from './pwaRegister'
+import { pauseOffscreenCss } from './lib/offscreenCss'
 
 installPreloadReload(applyPendingUpdate)
 registerPwa()
 
 const root = document.getElementById('root')!
+pauseOffscreenCss(root)
 installLabelFloor(root)
 
 createRoot(root).render(

@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
+import { useOnScreen } from '../lib/motion'
 import '../radar.css'
 import { FigScroll } from '../components/FigScroll'
 
@@ -158,10 +159,12 @@ export function echo(boatX: number, wetSail: boolean, rough: boolean) {
 }
 
 function Screen({ strength, range, rough }: { strength: number; range: number; rough: boolean }) {
-  const reduce = useReducedMotion()
+  // the sweep turns only while the screen is on screen
+  const [onScreenRef, onScreen] = useOnScreen<SVGSVGElement>()
+  const reduce = useReducedMotion() || !onScreen
   const id = useId().replace(/:/g, '')
   return (
-    <svg viewBox="-60 -60 120 120" className="radar-screen" role="img" aria-label={strength === 0 ? 'The ship’s radar screen: no echo from your boat.' : strength < 0.5 ? 'The ship’s radar screen: a faint echo from your boat.' : 'The ship’s radar screen: a clear echo from your boat.'}>
+    <svg ref={onScreenRef} viewBox="-60 -60 120 120" className="radar-screen" role="img" aria-label={strength === 0 ? 'The ship’s radar screen: no echo from your boat.' : strength < 0.5 ? 'The ship’s radar screen: a faint echo from your boat.' : 'The ship’s radar screen: a clear echo from your boat.'}>
       <defs>
         <radialGradient id={`${id}-g`}>
           <stop offset="0" stopColor="#0f3a2a" />
@@ -205,6 +208,9 @@ export function RadarBeam() {
   const [wet, setWet] = useState(false)
   const [rough, setRough] = useState(false)
   const reduce = useReducedMotion()
+  // the pulsing beam, antenna and echo ring loop only while the picture is on screen
+  const [onScreenRef, onScreen] = useOnScreen<SVGSVGElement>()
+  const still = reduce || !onScreen
   const { antennaX: ax, antennaY: ay, water } = BEAM
   const lowerAt = (bx: number) => ay + (ax - bx) * BEAM.halfSlope
   const upperAt = (bx: number) => ay - (ax - bx) * BEAM.halfSlope
@@ -215,7 +221,7 @@ export function RadarBeam() {
   return (
     <div className="radar-beam">
       <div className="radar-beam-row">
-        <svg viewBox="0 0 640 250" className="radar-side" role="img" aria-label={`Side view. A ship's radar beam is narrow in the vertical plane and fans out from the antenna high on the ship. Your sailboat is ${hit ? 'inside the beam' : 'close to the ship, under the beam'}.`}>
+        <svg ref={onScreenRef} viewBox="0 0 640 250" className="radar-side" role="img" aria-label={`Side view. A ship's radar beam is narrow in the vertical plane and fans out from the antenna high on the ship. Your sailboat is ${hit ? 'inside the beam' : 'close to the ship, under the beam'}.`}>
           <defs>
             <linearGradient id="rb-sky" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stopColor="#eef5fa" />
@@ -232,8 +238,8 @@ export function RadarBeam() {
             points={`${ax},${ay} 0,${upperAt(0)} 0,${lowerAt(0)}`}
             fill="url(#rb-beam)"
             initial={false}
-            animate={reduce ? { opacity: 1 } : { opacity: [0.75, 1, 0.75] }}
-            transition={{ duration: 2.4, repeat: reduce ? 0 : Infinity }}
+            animate={still ? { opacity: 1 } : { opacity: [0.75, 1, 0.75] }}
+            transition={{ duration: 2.4, repeat: still ? 0 : Infinity }}
           />
           <line x1={ax} y1={ay} x2="0" y2={lowerAt(0)} stroke="#b0157a" strokeWidth="1.5" strokeDasharray="5 4" />
           <rect y={water} width="640" height={250 - water} fill="#5d9cc8" />
@@ -249,7 +255,7 @@ export function RadarBeam() {
             <rect key={wx} x={wx} y="112" width="10" height="8" fill="#0f3a5c" />
           ))}
           <line x1={ax} y1="104" x2={ax} y2={ay + 4} stroke={INK} strokeWidth="3" />
-          <motion.rect x={ax - 16} y={ay - 3} width="32" height="6" rx="2" fill={INK} animate={reduce ? undefined : { scaleX: [1, 0.2, 1] }} transition={{ duration: 1.6, repeat: Infinity }} style={{ originX: `${ax}px` }} />
+          <motion.rect key={still ? 'still' : 'turning'} x={ax - 16} y={ay - 3} width="32" height="6" rx="2" fill={INK} animate={still ? undefined : { scaleX: [1, 0.2, 1] }} transition={{ duration: 1.6, repeat: Infinity }} style={{ originX: `${ax}px` }} />
           {/* your boat with its reflector */}
           <motion.g initial={false} animate={{ x }} transition={{ duration: reduce ? 0 : 0.3 }}>
             <path d="M-26 214 L26 214 L20 224 L-20 224 Z" fill="#fff" stroke={INK} strokeWidth="1.5" />
@@ -258,7 +264,7 @@ export function RadarBeam() {
             <g transform={`translate(-6 ${water - BEAM.reflectorUp})`}>
               <polygon points="0,-6 6,0 0,6 -6,0" fill={hit ? '#ffd23f' : '#dfe8ee'} stroke={INK} strokeWidth="1.2" />
             </g>
-            {hit && !reduce && <motion.circle cx="-6" cy={water - BEAM.reflectorUp} fill="none" stroke="#b0157a" strokeWidth="1.5" initial={{ r: 4, opacity: 0.9 }} animate={{ r: 18, opacity: 0 }} transition={{ duration: 1.2, repeat: Infinity }} />}
+            {hit && !still && <motion.circle cx="-6" cy={water - BEAM.reflectorUp} fill="none" stroke="#b0157a" strokeWidth="1.5" initial={{ r: 4, opacity: 0.9 }} animate={{ r: 18, opacity: 0 }} transition={{ duration: 1.2, repeat: Infinity }} />}
           </motion.g>
           <text x="12" y="22" fontSize="12" fill="#4a5967" {...UI}>
             Vertical spread exaggerated to fit

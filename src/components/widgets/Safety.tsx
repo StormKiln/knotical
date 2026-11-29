@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Link } from 'react-router-dom'
+import { useOnScreen, usePhase } from '../../lib/motion'
 import { sailSelection } from '../../visuals/sailArea'
 import { planWords, rowRange, rowWords, type SailPlanChoice } from '../../content/sails'
 
@@ -65,17 +66,8 @@ function BoatSails({ plan }: { plan: SailPlanChoice | null }) {
 export function WindScale() {
   const [kn, setKn] = useState(10)
   const reduce = useReducedMotion()
-  const [phase, setPhase] = useState(0)
-  useEffect(() => {
-    if (reduce) return
-    let raf = 0
-    const loop = (t: number) => {
-      setPhase(t / 1000)
-      raf = requestAnimationFrame(loop)
-    }
-    raf = requestAnimationFrame(loop)
-    return () => cancelAnimationFrame(raf)
-  }, [reduce])
+  const [onScreenRef, onScreen] = useOnScreen<HTMLDivElement>()
+  const phase = usePhase(!reduce && onScreen)
   const cat = windCategory(kn)
   const amp = 2 + Math.min(kn, 60) * 0.55
   const speed = 0.8 + kn / 20
@@ -93,7 +85,7 @@ export function WindScale() {
   const sel = sailSelection(kn)
   const plan = sel ? sel.row.plans[0] : null
   return (
-    <div className="widget windscale">
+    <div className="widget windscale" ref={onScreenRef}>
       <svg viewBox="0 0 600 200" className="ws-svg" role="img" aria-label={`Sea state at ${kn} knots; the boat carries ${plan ? planWords(plan) : 'a storm jib alone'}`}>
         <rect width="600" height="200" fill={kn >= 34 ? '#5b6b78' : kn >= 20 ? '#8fa7b8' : '#cfe6f3'} />
         <g transform={`translate(300 ${96 + Math.sin(phase * speed) * amp * 0.5}) rotate(${heel + Math.sin(phase * speed * 1.3) * Math.min(kn, 40) * 0.12})`}>

@@ -1,4 +1,5 @@
-import type { KeyboardEvent, ReactNode } from 'react'
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
+import type { MotionValue } from 'framer-motion'
 
 export type DockLayout = 'bowin' | 'alongside'
 
@@ -141,8 +142,9 @@ interface Props {
   onPick?: (id: string) => void
   /** alongside only: lines that have been cast off, drawn as faint dashed ghosts, and fenders taken in */
   removed?: ReadonlySet<string>
-  /** alongside only: an SVG transform for the boat (and its fenders), to show it drifting */
-  boatTransform?: string
+  /** alongside only: an SVG transform for the boat (and its fenders), to show it drifting. A motion value is
+   * written straight to the element each frame, without re-rendering the diagram (#297). */
+  boatTransform?: string | MotionValue<string | undefined>
   /** alongside only: fenders whose place is now hull against dock, flashed red */
   scrapes?: readonly string[]
   /** alongside only: the arrow showing the push on the boat */
@@ -168,6 +170,26 @@ export const PUSH_ARROW: Record<DockMove, { d: string; x: number; y: number }> =
   back: { d: 'M186 119 L232 119 M220 109 L232 119 L220 129', x: 209, y: 150 },
 }
 
+/** A group whose transform is a fixed string, or a motion value applied directly to the DOM as it changes. */
+function MovingG({ transform, children }: { transform?: string | MotionValue<string | undefined>; children: ReactNode }) {
+  const ref = useRef<SVGGElement>(null)
+  const live = typeof transform === 'object' ? transform : undefined
+  useEffect(() => {
+    if (!live) return
+    const apply = (v: string | undefined) => {
+      if (v) ref.current?.setAttribute('transform', v)
+      else ref.current?.removeAttribute('transform')
+    }
+    apply(live.get())
+    return live.on('change', apply)
+  }, [live])
+  return (
+    <g ref={ref} transform={live ? undefined : (transform as string | undefined)}>
+      {children}
+    </g>
+  )
+}
+
 function Alongside({ highlight, onPick, removed, boatTransform, scrapes = [], push, children }: Props) {
   const gone = removed ?? new Set<string>()
   const lines = linesOf('alongside')
@@ -184,7 +206,7 @@ function Alongside({ highlight, onPick, removed, boatTransform, scrapes = [], pu
       {[80, 150, 252, 338].map(x => (
         <rect key={x} x={x - 6} y="32" width="12" height="8" rx="2" fill="#1c2733" />
       ))}
-      <g transform={boatTransform}>
+      <MovingG transform={boatTransform}>
         <path d="M22 119 C54 87 130 72 210 72 L344 72 C364 72 374 84 374 100 L374 138 C374 154 364 166 344 166 L210 166 C130 166 54 151 22 119 Z" fill="#fff" stroke="#1c2733" strokeWidth="2" />
         <path d="M120 100 L282 100 L292 119 L282 138 L120 138 L110 119 Z" fill="#f2f6f8" stroke="#1c2733" />
         <path d="M296 94 h56 v50 h-56 z" fill="#dfe8ee" stroke="#1c2733" />
@@ -196,7 +218,7 @@ function Alongside({ highlight, onPick, removed, boatTransform, scrapes = [], pu
         {[[80, 88], [338, 72], [262, 72], [140, 74]].map(([x, y]) => (
           <circle key={`${x}${y}`} cx={x} cy={y} r="3.4" fill="#1c2733" />
         ))}
-      </g>
+      </MovingG>
       {scrapes.map(id => {
         const f = FENDERS.find(x => x.id === id)!
         return (

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from 'framer-motion'
 import { Segmented } from '../ui'
+import { useOnScreen } from '../../lib/motion'
 import { TopBoat } from '../../visuals/TopBoat'
 import { hits, hullWorld, propWalk, rudderTurn, step, toKnots, WASH, type BoatState, type Controls, type Gear, type Prop, type Rect } from '../../visuals/underPower'
 
@@ -51,8 +52,10 @@ export function UnderPower() {
   // the simulation runs only while something is happening, then stops to save the battery
   const moving = gear !== 0 || Math.abs(boat.u) > 0.3 || Math.abs(boat.r) > 0.3
   const active = moving && outcome !== 'bump' && outcome !== 'away'
+  // the boat pauses while scrolled out of view and carries on when it comes back
+  const [onScreenRef, onScreen] = useOnScreen<HTMLDivElement>()
   useEffect(() => {
-    if (!active) return
+    if (!active || !onScreen) return
     let raf = 0
     let last = performance.now()
     let trail = 0
@@ -96,7 +99,7 @@ export function UnderPower() {
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [active])
+  }, [active, onScreen])
 
   const reset = () => {
     state.current = START
@@ -128,7 +131,7 @@ export function UnderPower() {
 
   const tillerDeg = tiller * 35
   return (
-    <div className="widget underpower">
+    <div className="widget underpower" ref={onScreenRef}>
       <p className="widget-sub">
         Challenge: back out of the slip without touching anything and end up pointing down the fairway to the east (→). Which way the stern walks depends on the propeller, so choose your boat’s.
       </p>

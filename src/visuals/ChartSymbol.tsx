@@ -20,6 +20,7 @@ export const SYMBOL_INFO: Record<ChartSym, { name: string; meaning: string }> = 
   ebb: { name: 'Ebb stream', meaning: 'Arrow without feathers: direction and rate of the ebb tidal current.' },
   wreck: { name: 'Wreck showing', meaning: 'A wreck with part of its hull or superstructure visible.' },
   dangerwreck: { name: 'Dangerous wreck', meaning: 'A wreck of unknown depth that is dangerous to navigation.' },
+  islet: { name: 'Rock which does not cover', meaning: 'An islet: a rock that stays above water at all tides, drawn as a small patch of land. The figure in brackets is its height above high water (here 1.7 m; Chart 1 prints it 1,7).' },
   light: { name: 'Light', meaning: 'A magenta flare marks a lit aid. Its abbreviation (e.g. Fl R 4s) gives colour and rhythm.' },
 }
 
@@ -133,6 +134,14 @@ export function ChartSymbol({ sym, size = 96 }: { sym: ChartSym; size?: number }
         <>
           <ellipse cx="40" cy="40" rx="27" ry="16" fill="#d5dde3" stroke={INK} strokeWidth="2.2" strokeDasharray="1 5" strokeLinecap="round" />
           <path d="M22 40 H58 M32 33 V47 M40 31 V49 M48 33 V47" stroke={INK} strokeWidth="2.2" />
+        </>
+      )
+      break
+    case 'islet':
+      g = (
+        <>
+          <path d="M20 44 C17 36 22 29 29 30 C33 24 42 25 45 31 C51 32 53 39 49 44 C47 51 38 53 32 50 C26 52 21 49 20 44 Z" fill="#ebd9a6" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+          {t('(1,7)', 63, 47, 13, { fontStyle: 'normal' })}
         </>
       )
       break

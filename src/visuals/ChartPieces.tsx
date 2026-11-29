@@ -125,3 +125,52 @@ export function LatScaleReading({ from, to, size = 340 }: { from: number; to: nu
     </svg>
   )
 }
+
+/**
+ * A chart's compass rose (the deck's Part A slide 9): the outer ring in degrees true, the inner ring in degrees
+ * magnetic, turned by the local variation (`variation` degrees, west negative), which is printed in the middle.
+ */
+/** `neutral` leaves the rings unnamed in the accessible label, for questions that ask which ring is which. */
+export function CompassRose({ variation = -13, size = 300, neutral = false }: { variation?: number; size?: number; neutral?: boolean }) {
+  const R1 = 120 // outer ring (true)
+  const R2 = 86 // inner ring (magnetic)
+  const pt = (deg: number, r: number) => [Math.sin((deg * Math.PI) / 180) * r, -Math.cos((deg * Math.PI) / 180) * r]
+  const ring = (r: number, rot: number, label: (d: number) => string, fs: number, tag: string) => {
+    const els = []
+    for (let d = 0; d < 360; d += 5) {
+      const len = d % 30 === 0 ? 10 : d % 10 === 0 ? 7 : 4
+      const [x1, y1] = pt(d + rot, r)
+      const [x2, y2] = pt(d + rot, r - len)
+      els.push(<line key={`${tag}${d}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke={MAG_ROSE} strokeWidth={d % 30 === 0 ? 1.4 : 0.8} />)
+      if (d % 30 === 0) {
+        const [tx, ty] = pt(d + rot, r - len - fs * 0.85)
+        els.push(
+          <text key={`${tag}t${d}`} x={tx} y={ty + fs * 0.35} textAnchor="middle" fontSize={fs} fill={MAG_ROSE} fontFamily="IBM Plex Sans Condensed" transform={`rotate(${d + rot} ${tx} ${ty})`}>
+            {label(d)}
+          </text>,
+        )
+      }
+    }
+    return els
+  }
+  const v = Math.abs(variation)
+  const dir = variation < 0 ? 'W' : 'E'
+  const [nx, ny] = pt(variation, R2 - 26)
+  return (
+    <svg viewBox="-140 -140 280 280" width={size} height={size} className="compass-rose" role="img" aria-label={neutral ? `A chart compass rose: two rings of degrees, the inner one turned ${v}° from the outer, with a note in the middle reading VAR ${v}°${dir}` : `A chart compass rose. The outer ring is marked in degrees true; the inner ring, in degrees magnetic, is turned ${v}° ${dir === 'W' ? 'west' : 'east'}, the local variation printed in the middle.`}>
+      <circle r={R1} fill="#fbf3f8" stroke={MAG_ROSE} strokeWidth="1.6" />
+      <circle r={R2} fill="#fff" stroke={MAG_ROSE} strokeWidth="1.2" />
+      {ring(R1, 0, d => String(d).padStart(3, '0'), 10, 'o')}
+      {ring(R2, variation, d => String(d), 8, 'i')}
+      {/* true north star on the outer ring, magnetic north arrow on the inner */}
+      <path d={`M0 ${-R1 - 4} l-5 -10 h10 Z`} fill={MAG_ROSE} />
+      <line x1="0" y1="0" x2={nx} y2={ny} stroke={MAG_ROSE} strokeWidth="1.6" />
+      <path d="M0 -9 l-4 9 h8 Z" fill={MAG_ROSE} transform={`translate(${nx} ${ny}) rotate(${variation})`} />
+      <line x1="0" y1="0" x2="0" y2={-R2 + 14} stroke={MAG_ROSE} strokeWidth="0.8" strokeDasharray="3 3" />
+      <text y="14" textAnchor="middle" fontSize="11" fill={MAG_ROSE} fontFamily="IBM Plex Sans Condensed" fontWeight="600">
+        VAR {v}°{dir}
+      </text>
+    </svg>
+  )
+}
+const MAG_ROSE = '#9a1069'

@@ -120,3 +120,27 @@
 .review-item .seq-figure svg {
   max-height: 180px;
 }
+
+.review-compare {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+.review-compare figure {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+}
+.review-compare figcaption {
+  font-weight: 700;
+}
+.review-compare .row-view {
+  max-height: 180px;
+  width: auto;
+}
+@media (min-width: 600px) {
+  .review-compare {
+    grid-template-columns: 1fr 1fr;
+  }
+}

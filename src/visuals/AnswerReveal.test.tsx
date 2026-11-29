@@ -11,6 +11,8 @@ import { Visual } from './Visual'
 import { Revealed } from './reveal'
 import { hasReveal } from './AnswerReveal'
 import { rowCase } from './rightOfWay'
+import { pickedRowAnswer } from './rowPick'
+import { Given } from './reveal'
 
 vi.mock('canvas-confetti', () => ({ default: vi.fn() }))
 // reduced motion: every reveal is drawn in its final state at once
@@ -100,5 +102,54 @@ describe('results review keeps the picture (#381)', () => {
     expect(figures[1].querySelector('svg')).not.toBeNull()
     // the text answer stays the primary content
     expect(screen.getAllByText('You said')).toHaveLength(2)
+  })
+})
+
+describe('your answer beside the right one (#381, #379)', () => {
+  it('reads the picked boat out of the "You said" text', () => {
+    expect(pickedRowAnswer('Boat B keeps clear')).toBe('B')
+    expect(pickedRowAnswer('Both alter course to starboard')).toBe('both')
+    expect(pickedRowAnswer('Boat A keeps clear; B stands on')).toBe('A')
+    expect(pickedRowAnswer('Give way: you are on port tack (Rule 12)', 'A')).toBe('A')
+    expect(pickedRowAnswer('Stand on: B is on port tack', 'A')).toBe('B')
+    expect(pickedRowAnswer('Both alter course to port')).toBeUndefined()
+    expect(pickedRowAnswer(undefined)).toBeUndefined()
+  })
+
+  it('the review draws a missed right-of-way question twice: what you chose and the correct one', async () => {
+    const c = rowCase('crossing')
+    const wrong = c.answer === 'A' ? 'B' : 'A'
+    const q: Question = { kind: 'mcq', prompt: c.stem, options: [`Boat ${c.answer} keeps clear`, `Boat ${wrong} keeps clear`], answer: 0, visual: { type: 'row', scenario: c.scenario, avoid: { kind: c.kind, answer: c.answer } }, source: SECTIONS[0].bank }
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <QuizRunner questions={[q]} onFinish={() => {}} onRestart={() => {}} backLabel="Back" onBack={() => {}} />
+      </MemoryRouter>,
+    )
+    await user.click(screen.getByRole('radio', { name: new RegExp(`Boat ${wrong} keeps clear`) }))
+    await user.click(screen.getByRole('button', { name: 'See results' }))
+    const cmp = document.querySelector('.review-compare')
+    expect(cmp).not.toBeNull()
+    expect(cmp!.querySelectorAll('svg')).toHaveLength(2)
+    expect(cmp!.textContent).toContain('Your answer')
+  })
+
+  it('the best-spot chart also draws the swing circle of the spot you picked', () => {
+    const anchorage = pictureQuestions().find(q => q.visual?.type === 'anchorage' && q.visual.keyed && q.visual.letters.length > 1)!
+    const v = anchorage.visual as Extract<typeof anchorage.visual, { type: 'anchorage' }>
+    const other = v.letters.find(l => l !== v!.keyed!.spot)!
+    const circles = (given?: string) => {
+      const r = render(
+        <Revealed.Provider value>
+          <Given.Provider value={given}>
+            <Visual spec={v} />
+          </Given.Provider>
+        </Revealed.Provider>,
+      )
+      const n = r.container.querySelectorAll('circle[stroke-dasharray="7 5"]').length
+      r.unmount()
+      return n
+    }
+    expect(circles(`Spot ${other}`)).toBe(circles(undefined) + 1)
   })
 })

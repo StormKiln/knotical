@@ -35,7 +35,7 @@ import { avoidingAction } from './avoid'
 import { useTween } from '../lib/useTween'
 import { useReducedMotion } from '../lib/motion'
 import { FleetArrows, PosOverlay, hasReveal, posRevealLabel, useSettled } from './AnswerReveal'
-import { useRevealed } from './reveal'
+import { useGiven, useRevealed } from './reveal'
 import { useMemo, useState, type ReactNode } from 'react'
 
 export function PosView({ heading, size = 240, label = 'A sailboat seen from above with the wind from the top', children }: { heading: number; size?: number; label?: string; children?: ReactNode }) {
@@ -102,12 +102,8 @@ function Answer({ spec }: { spec: VisualSpec }) {
       return <RangeView offset={settled ? 0 : spec.offset} night={spec.night} label={`Looking up a range from the helm${spec.night ? ' at night' : ''}: the boat steers back onto the line, and the rear mark ends directly above the front mark.`} />
     case 'channel':
       return <ChannelChart spec={spec.channel} revealed={settled} reduce={reduce} />
-    case 'anchorage': {
-      const k = spec.keyed!
-      const at = spotById(k.spot).at
-      const radius = swingRadius(depthAt(at), k)
-      return <AnchorageChart wind={spec.wind} letters={spec.letters} chosen={{ at, radius, letter: k.spot, ok: true }} label={`Chart of a cove with spots ${spec.letters.join(', ')}. The best spot, ${k.spot}, is shown with its swing circle, ${radius} feet, clear of every hazard.`} reduce={reduce} />
-    }
+    case 'anchorage':
+      return <AnchorageReveal spec={spec} reduce={reduce} />
     case 'telltales':
       return <LuffSection state={spec.state} attack={spec.state === 'windward' ? 2 : spec.state === 'leeward' ? 34 : 15} />
     case 'turn':
@@ -117,6 +113,40 @@ function Answer({ spec }: { spec: VisualSpec }) {
     default:
       return <Asked spec={spec} />
   }
+}
+
+/** The best spot with its swing circle, and the spot the student picked with its own, when it was another. */
+function AnchorageReveal({ spec, reduce }: { spec: Extract<VisualSpec, { type: 'anchorage' }>; reduce: boolean }) {
+  const given = useGiven()
+  const k = spec.keyed!
+  const at = spotById(k.spot).at
+  const radius = swingRadius(depthAt(at), k)
+  const letter = /Spot ([A-Z])\b/.exec(given ?? '')?.[1]
+  const other = letter && letter !== k.spot && spec.letters.includes(letter) ? spotById(letter) : null
+  const also = other ? { at: other.at, radius: swingRadius(depthAt(other.at), k) } : null
+  return <AnchorageChart wind={spec.wind} letters={spec.letters} chosen={{ at, radius, letter: k.spot, ok: true }} also={also} label={`Chart of a cove with spots ${spec.letters.join(', ')}. The best spot, ${k.spot}, is shown with its swing circle, ${radius} feet, clear of every hazard.${other ? ` Your spot, ${other.id}, is shown with its own swing circle in red.` : ''}`} reduce={reduce} />
+}
+
+/**
+ * The results review of a missed right-of-way question: the student's choice played beside the correct avoiding
+ * action (stacked on a phone, side by side from 600px).
+ */
+export function RowCompare({ spec, picked }: { spec: Extract<VisualSpec, { type: 'row' }>; picked: 'A' | 'B' | 'both' }) {
+  const avoid = spec.avoid!
+  const mine = useMemo(() => avoidingAction({ ...avoid, answer: picked, scenario: spec.scenario }), [spec, avoid, picked])
+  const right = useMemo(() => avoidingAction({ ...avoid, scenario: spec.scenario }), [spec, avoid])
+  return (
+    <div className="review-compare">
+      <figure>
+        <RowView scenario={spec.scenario} avoid={mine} label={`Your answer: ${picked === 'both' ? 'both boats alter to starboard' : `Boat ${picked} keeps clear`}`} />
+        <figcaption>Your answer</figcaption>
+      </figure>
+      <figure>
+        <RowView scenario={spec.scenario} avoid={right} />
+        <figcaption>Correct</figcaption>
+      </figure>
+    </div>
+  )
 }
 
 /** Two boats converging, playing the avoiding action. */

@@ -28,6 +28,9 @@ import { HeadUpBearAwayFigure, LeewayFigure, PointsStrip, SailingCircleFigure, W
 import type { RowBoat } from '../visuals/spec'
 import { ORDER_ROW_FRAMES } from '../visuals/tackGybe'
 
+/** one heading on starboard tack for each point of sail, close-hauled to a run (wind from 0°), for the order questions' pictures (#387) */
+const POINT_HEADINGS = [313, 295, 270, 228, 188]
+
 /**
  * Tag glossary items with the lesson that teaches each term. `glossary()` returns one item per entry, in order,
  * followed by its matching rounds, which go to `rest`. Generating from the whole list keeps the distractor pool wide.
@@ -761,6 +764,7 @@ export const sailing: Section = {
           prompt: 'A boat bears away from close-hauled to a run. Put the mainsail’s positions in order.',
           items: ['Pulled in near the centreline', 'Eased a little', 'Eased about halfway out', 'Well out', 'Let right out, nearly square to the boat'],
           explain: 'Bearing away you ease the sails point by point: in near the centreline close-hauled, eased a little on a close reach, about halfway on a beam reach, well out on a broad reach, and right out on a run. Heading up, you trim them back in (Section I Part E).',
+          frames: POINT_HEADINGS.map(heading => ({ type: 'pos', heading })),
         },
       ]),
       ...inLesson('circle', [
@@ -794,6 +798,7 @@ export const sailing: Section = {
           prompt: 'Put the points of sail in order, starting closest to the wind.',
           items: ['Close-hauled', 'Close reach', 'Beam reach', 'Broad reach', 'Run'],
           explain: 'Going round from the no-go zone: close-hauled (about 45° off the wind), close reach, beam reach (wind abeam), broad reach (wind over the quarter), then a run (wind from astern).',
+          frames: POINT_HEADINGS.map(heading => ({ type: 'pos', heading })),
         },
         fill('Name the term: away from the direction the wind is blowing from.', ['leeward', 'lee'], 'Leeward (pronounced “loo-ard”).'),
         fill('Name the term: under sail, head to wind, with no steerage.', ['in irons', 'irons'], 'In irons: stopped head to wind in the no-go zone, with no way on and so no steerage.'),

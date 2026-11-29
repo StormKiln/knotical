@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import { useOnScreen, useReducedMotion } from '../lib/motion'
-import { Visual } from '../visuals/Visual'
-import { Revealed } from '../visuals/reveal'
+import { RowCompare, Visual } from '../visuals/Visual'
+import { pickedRowAnswer } from '../visuals/rowPick'
+import { Given, Revealed } from '../visuals/reveal'
 import { BoatProfile } from '../visuals/BoatProfile'
 import { PARTS } from '../content/parts'
 import confetti from 'canvas-confetti'
@@ -340,11 +341,19 @@ function ReviewFigure({ q, given }: { q: Question; given?: string }) {
       </div>
     )
   if (!q.visual || q.kind === 'label' || q.kind === 'list') return null
+  const row = q.visual.type === 'row' && q.visual.avoid ? q.visual : null
+  const picked = row && seen ? pickedRowAnswer(given, row.scenario.you) : undefined
   return (
     <div className="review-figure" ref={ref}>
-      <Revealed.Provider value={seen}>
-        <Visual spec={q.visual} />
-      </Revealed.Provider>
+      {row && picked && picked !== row.avoid!.answer ? (
+        <RowCompare spec={row} picked={picked} />
+      ) : (
+        <Revealed.Provider value={seen}>
+          <Given.Provider value={given}>
+            <Visual spec={q.visual} />
+          </Given.Provider>
+        </Revealed.Provider>
+      )}
     </div>
   )
 }

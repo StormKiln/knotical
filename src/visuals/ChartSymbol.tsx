@@ -140,8 +140,8 @@ export function ChartSymbol({ sym, size = 96 }: { sym: ChartSym; size?: number }
     case 'islet':
       g = (
         <>
-          <path d="M20 44 C17 36 22 29 29 30 C33 24 42 25 45 31 C51 32 53 39 49 44 C47 51 38 53 32 50 C26 52 21 49 20 44 Z" fill="#ebd9a6" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
-          {t('(1,7)', 63, 47, 13, { fontStyle: 'normal' })}
+          <path d="M20 44 C17 36 22 29 29 30 C33 24 42 25 45 31 C51 32 53 39 49 44 C47 51 38 53 32 50 C26 52 21 49 20 44 Z" fill="#ebd9a6" stroke={INK} strokeWidth="2.4" strokeLinejoin="round" transform="translate(5 10) scale(0.72)" />
+          {t('(1,7)', 58, 45, 13, { fontStyle: 'normal' })}
         </>
       )
       break

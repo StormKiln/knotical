@@ -1,6 +1,6 @@
 import type { Section } from './types'
 import { meta } from './meta'
-import { ANCHOR_TYPES, ANCHORAGE_EXTRAS, ANCHORAGE_FOUR, BOTTOM_LABEL, anchorType, type AnchorType, CHAIN_ADVANTAGES, COB_ENGINE, COB_FACTORS, COB_RECOVERY, COB_ROLES, COB_TECHNIQUES, REBOARD_METHODS, reboard, COIL_SECURING, COIL_STYLES, CURRENT_TERMS, POWER_HANDLING, TIDE_TERMS, VHF_BASICS, VHF_CALLS, VHF_WORDS, SCOPE_EXAMPLE, SCOPE_RULES, ratio, rodeNeeded, scopeRule, scopeSummary } from './terms'
+import { ANCHOR_TYPES, ANCHORAGE_EXTRAS, ANCHORAGE_FOUR, BOTTOM_LABEL, anchorType, type AnchorType, CHAIN_ADVANTAGES, COB_ENGINE, COB_FACTORS, COB_RECOVERY, COB_ROLES, COB_TECHNIQUES, REBOARD_METHODS, AFTER_ANCHORING, ANCHOR_CALLS, BEFORE_ANCHORING, reboard, COIL_SECURING, COIL_STYLES, CURRENT_TERMS, POWER_HANDLING, TIDE_TERMS, VHF_BASICS, VHF_CALLS, VHF_WORDS, SCOPE_EXAMPLE, SCOPE_RULES, ratio, rodeNeeded, scopeRule, scopeSummary } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { COBManoeuvre, COBStepsList } from '../components/widgets/COBManoeuvre'
 import { COB_STEPS, WHO } from '../visuals/cobManoeuvre'
@@ -374,6 +374,11 @@ export const anchoring: Section = {
               One course slide ranks mud and clay above sand, while its table marks both “yes”: treat mud and clay as best and sand as good. And one slide says a plough can be hard to set in weed while another says ploughs do well in grass; the table marks it “yes”, so take that, but expect it to be slow to set in thick weed.
             </p>
           </Callout>
+          <Callout tone="note" title="Section IX sums them up a little differently">
+            <p>
+              Your Section IX slides (slide 5) agree on most of this: the fluke for soft bottoms, the kedge and grapnel for rock (both carried as secondary anchors; the grapnel is also handy for fishing up lost gear), the plough best in mud and clay, the claw good in silt. Two cells differ from the Section VII table: Section IX says the plough is <strong>not great in sand</strong> and the claw is <strong>not good in weed</strong>. The table above stays as Section VII has it until your instructor says which to learn; questions here don’t hinge on either cell.
+            </p>
+          </Callout>
         </>
       ),
     },
@@ -383,7 +388,7 @@ export const anchoring: Section = {
       body: (
         <>
           <p>
-            The <strong>rode</strong> is everything between the boat and the anchor. A good small-boat rode is a length of chain shackled to the anchor (roughly a boat length) and then nylon line. The chain keeps the pull low and resists chafe on the bottom; the nylon stretches to absorb shocks. Secure (mouse) the shackle pin with wire, tie the bitter end to the boat, and mark the rode every few metres so you know how much is out.
+            <strong>Ground tackle</strong> is all your anchoring gear: anchor, chain and line, sized to the boat (a heavier anchor and lines of greater breaking strength for a bigger, heavier boat). The <strong>rode</strong> is everything between the boat and the anchor: the chain, cable or rope (usually nylon) fastened to it. A good small-boat rode is a length of chain shackled to the anchor and then a long nylon line; on most small cruising boats that chain is short, about 3–15 m (10–50 ft), or roughly a boat length. The chain keeps the pull low and resists chafe on the bottom; the nylon stretches to absorb shocks. Secure (mouse) the shackle pin with wire, tie the bitter end to the boat, and mark the rode every few metres so you know how much is out.
           </p>
           <p>
             <strong>Chain next to the anchor</strong> earns its weight three ways: {CHAIN_ADVANTAGES.map(a => a.charAt(0).toLowerCase() + a.slice(1)).join('; ')}. The whole of the <strong>ground tackle</strong> (anchor, chain and line) has to suit the size and weight of your boat.
@@ -417,6 +422,27 @@ export const anchoring: Section = {
           <Steps
             items={['Pick your spot and approach slowly into the wind (or current).', 'Stop the boat. Lower the anchor to the bottom; don’t throw it.', 'Drift or reverse slowly back, paying out rode, until you have the scope you want.', 'Snub it (cleat it off) and let the boat pull it in.', 'Set it under power: back down gently, then to half throttle astern. It shouldn’t drag.', 'Take bearings or note transits on shore to check you aren’t dragging.']}
           />
+          <h3>Helm and crew, call by call</h3>
+          <p>Your Section IX slides split the job between the helm and the foredeck crew, with set calls so each knows what the other is doing. Anchoring takes a lot of practice; the method changes with the place and the conditions, but this is the pattern.</p>
+          <Recall title="Before you anchor" items={[...BEFORE_ANCHORING]} />
+          <Legend
+            items={ANCHOR_CALLS.map(c => [
+              c.who,
+              <>
+                {c.does}
+                {c.call && (
+                  <>
+                    {' '}
+                    <strong className="anchor-call">“{c.call}”</strong>
+                  </>
+                )}
+              </>,
+            ])}
+          />
+          <p>
+            <strong>The set test.</strong> If, after about 30 seconds at half throttle astern, the anchor still hasn’t set (the boat keeps creeping back, the rode bumps), raise it and anchor again.
+          </p>
+          <Recall title="Once she’s settled to her anchor" items={[...AFTER_ANCHORING]} />
           <p>
             <strong>If it drags:</strong> the first action is to <strong>increase scope</strong> (let out more rode). If it still drags, re-set it or re-anchor, using the engine, and consider a second anchor.
           </p>
@@ -521,6 +547,37 @@ export const anchoring: Section = {
       ]),
       ...inLesson('setting', [
         mc('Your anchor is dragging. What is the first action?', 'Increase scope (let out more rode)', ['Pull in some rode to tighten the pull', 'Raise the anchor and motor away at once', 'Drop a second anchor off the bow at once'], 'The handout’s first action is to increase scope. If it still drags, re-set or re-anchor, using the engine as needed.'),
+      ]),
+      /* Section IX (#264): the helm and crew calls, the set test, after anchoring, and deck quiz Q1–Q3 (slides 8–12, 15–16) */
+      ...inLesson('setting', [
+        { ...tf('When the helm calls “Lower the anchor”, the crew should throw the anchor as far as they can abeam of the boat.', false, 'Section IX quiz: false. Never throw an anchor: lower it to the bottom under control, keeping it off the bow and minding your back. A thrown anchor can land in a tangle of its own rode, or on someone.'), key: 'deck9:q1-throw' },
+        { ...tf('For a windy overnight stay, a scope of 5:1 is enough.', false, `Section IX quiz: false. In windy or rough weather you need ${ratio(scopeRule('rough').course)}; ${ratio(OVERNIGHT.course)} is for a calm night (slide 7). Many sailors use more (${scopeSummary('common')}).`), key: 'deck9:q2-windy-overnight' },
+        { ...tf('Nylon is usually the line of choice for the anchor rode.', true, 'Section IX quiz: true. Nylon stretches, so it cushions the snatch loads as the boat surges; most small cruising boats use a short length of chain and then a long nylon line (slide 6).'), key: 'deck9:q3-nylon' },
+        { ...fill('What scope do your Section IX slides give for rough or windy weather?', ['7:1', '7', '7 to 1', 'seven to one', '7 : 1', 'seven', '7-1'], `Slide 7: rough weather ${ratio(scopeRule('rough').course)}, overnight in calm ${ratio(OVERNIGHT.course)}, lunch stop ${ratio(scopeRule('lunch').course)}. Quiz Q2: 5:1 isn’t enough for a windy night.`, 'e.g. 4:1'), key: 'deck9:rough-scope' },
+        { ...num('Once the rode is taut, for about how many seconds do you run the engine at half throttle astern to set the anchor?', 30, 's', 'Section IX slide 11: about 30 seconds at half throttle astern, watching abeam to see the boat stop. If it hasn’t set by then, re-anchor.', 0), key: 'deck9:set-30s' },
+        { ...mc('With the engine at half throttle astern, how can the crew tell the anchor is setting?', 'The rode ahead lifts out of the water and goes taut', ['They can feel the anchor bumping along the bottom', 'The rode goes slack and hangs straight down from the bow', 'The bow swings steadily from side to side'], 'Section IX slide 11: a setting anchor pulls the rode up taut out of the water; if you can feel it bumping along the bottom, it isn’t setting. The helm often feels it bite as a jerk on the tiller or wheel.'), key: 'deck9:feel-set' },
+        { ...tf('If the anchor hasn’t set after about 30 seconds at half throttle astern, you have to re-anchor.', true, 'Section IX slide 11: raise it and try again, in the same spot or a better one.'), key: 'deck9:reanchor' },
+        { kind: 'order', prompt: 'Put these steps of anchoring under power in order (Section IX).', items: ['Helm: “Ready to lower the anchor”', 'Crew: “Ready”', 'Helm stops head to wind: “Lower the anchor”', 'Crew lowers it and says when it’s on the bottom', 'Helm motors slowly astern while the crew pays out the scope', 'Crew cleats the rode and says it’s all out', 'About 30 seconds at half throttle astern to set it'], explain: 'Section IX slides 9–11: the helm calls, the crew answers; the anchor goes down with the boat stopped head to wind, the scope goes out as the boat backs, then the set test.', key: 'deck9:calls-order' },
+        { ...fill('Along with “Lower the anchor”, what does the helm tell the crew, so they know how much scope to pay out?', ['depth', 'the depth', 'water depth', 'the water depth', 'depth of water', 'depth of the water', 'the depth of the water', 'how deep it is', 'how deep', 'the depth reading', 'depth sounder reading'], 'Section IX slide 9: the helm gives the depth from the depth sounder. The crew doesn’t pay out the scope yet; that happens as the boat moves astern.', 'Type what the helm says'), key: 'deck9:tell-depth' },
+        { ...tf('When the helm calls “Lower the anchor”, the crew lays out all the scope at once, before the boat starts moving astern.', false, 'Section IX slides 9–10: the anchor goes straight down to the bottom first. The crew pays out the scope as the helm motors slowly astern.'), key: 'deck9:scope-later' },
+        { ...mc('Before the crew calls “Ready” to lower the anchor, what must they check?', 'The bitter end is made fast to the boat and the rode is free to run', ['The engine is in neutral and the depth sounder is off', 'The anchor is untied and lying loose on the foredeck', 'The rode is flaked in the cockpit, ready to throw'], 'Section IX slide 9: make sure the bitter end is secured (so you can’t lose the lot over the side) and the rode will run out without snagging.'), key: 'deck9:ready-check' },
+        { ...mc('Where does the crew make the rode fast once the scope is out?', 'To a large cleat on the bow', ['To a jib-sheet winch in the cockpit', 'To a cleat at the stern', 'To the bow pulpit rail'], 'Section IX slide 10: a large bow cleat. It takes the whole load of the boat lying to her anchor.'), key: 'deck9:bow-cleat' },
+        { ...mc('Before you anchor, what do you do with the headsail?', 'Lower and bag it, and push the bag up to the pulpit to clear the foredeck', ['Leave it hoisted and sheeted in hard to hold the bow into the wind', 'Lower it and leave it loose on the foredeck, ready to rehoist', 'Furl it halfway so it can be used to back the boat'], 'Section IX slide 8: get it down and bagged and push the bag forward, so the crew has a clear foredeck to work the anchor.'), key: 'deck9:headsail' },
+        { ...fill('You’re staying at anchor overnight. What light do you show?', ['all-round white', 'all round white', 'all-round white light', 'all round white light', 'white all-round light', 'white all round light', 'white all-round', 'anchor light', 'an anchor light', 'the anchor light', 'white anchor light', 'a white all-round light', 'an all-round white light', '360 white light', 'white 360 light', 'all-round white anchor light', 'one white all-round light'], 'Section IX slide 12: the all-round white light (the anchor light), shown where it can best be seen. See the lights lesson in Section IV.', 'Type the light'), key: 'deck9:anchor-light' },
+        (): Question => ({ ...multiFrom('Once the boat has settled to her anchor (Select all that apply.)', ['Shut off the engine', 'Lower and furl the main if it’s still up', 'Take bearings to check for dragging', 'At night, show the all-round white light', 'Let out more scope if the weather calls for it'], ['Hoist the headsail ready to leave', 'Leave the engine in gear astern', 'Show red and green sidelights all night'], 'Section IX slide 12: engine off, main down and furled, bearings taken, the anchor light at night, and more scope if the weather turns.')(), key: 'deck9:after' }),
+      ]),
+      /* Section IX (#266): ground tackle, the rode and slide 5's anchor notes (where Section VII and IX agree) */
+      ...inLesson('scope', [
+        { ...fill('All of a boat’s anchoring equipment (anchor, chain and line) is called the _____.', ['ground tackle', 'groundtackle', 'ground-tackle', 'the ground tackle', 'anchor tackle', 'tackle'], 'Section IX slide 6: ground tackle is the anchoring gear. What you need depends on the boat: the anchor’s weight and the breaking strength of the lines.', 'Type the term'), key: 'deck9:ground-tackle' },
+        { ...fill('The chain, cable or rope fastened to the anchor is called the _____.', ['rode', 'the rode', 'anchor rode', 'the anchor rode', 'anchor line', 'cable'], 'Section IX slide 6: the rode, usually a short length of chain and then nylon line.', 'Type one word'), key: 'deck9:rode' },
+        { ...fill('Ground tackle is sized to the boat: the weight of the anchor and the breaking _____ of the lines.', ['strength', 'breaking strength', 'strengths', 'load', 'breaking load'], 'Section IX slide 6: a bigger, heavier boat needs a heavier anchor and stronger lines.', 'Type one word'), key: 'deck9:breaking-strength' },
+        { ...mc('About how much chain do most small cruising boats have in the rode, before the nylon line?', 'A short length: about 3–15 m (10–50 ft)', ['None: an all-rope rode is the norm', 'Just 1 m, enough to reach the shackle', 'All chain, 100 m or more'], 'Section IX slide 6: a short length of chain (3–15 m, 10–50 ft), then a long nylon line. The chain keeps the pull flat, absorbs shocks as it sags and protects the rope from chafe.'), key: 'deck9:chain-length' },
+      ]),
+      ...inLesson('types', [
+        { ...mc('Which anchor is also handy for grappling for lost gear?', 'Grapnel', ['Fluke (Danforth)', 'Plough (CQR, Delta)', 'Claw (Bruce)'], 'Section IX slide 5: the grapnel is good in rock, useful for fishing up lost items, and carried as a secondary anchor.'), key: 'deck9:grapnel-lost' },
+        { ...mc('Which two anchors do your Section IX slides describe as secondary anchors?', 'Kedge (Fisherman) and grapnel', ['Plough (CQR) and claw (Bruce)', 'Fluke (Danforth) and plough (CQR)', 'Claw (Bruce) and fluke (Danforth)'], 'Section IX slide 5: the Fisherman (kedge) and the grapnel, both good in rock. The plough and claw are the all-round working anchors.'), key: 'deck9:secondary' },
+        { ...mc('Section IX describes one anchor as all-round, best in mud and clay and fairly good in weed. Which?', 'Plough (CQR, Delta)', ['Fluke (Danforth)', 'Kedge (Fisherman)', 'Grapnel'], 'Section IX slide 5: the CQR or plough. (The fluke is for soft bottoms but no good in weed; the kedge and grapnel are for rock.)'), key: 'deck9:plough-mud' },
+        { ...tf('Your Section IX slides say the Bruce (claw) is good in silt bottoms and may hold in rock.', true, 'Section IX slide 5: true. It’s a good all-round anchor; Section IX adds that it isn’t good in weed, where the Section VII table differs (see the note in the lesson).'), key: 'deck9:claw-silt' },
       ]),
       ...inLesson('where', [
         anchorageBestQ,

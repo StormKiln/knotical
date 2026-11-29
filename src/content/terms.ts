@@ -440,6 +440,8 @@ export interface AnchorType {
   accept: string[]
   /** one of the deck's five types (the mushroom is the app's extra, for moorings) */
   deck: boolean
+  /** how the Section IX deck (slide 5) sums it up, paraphrased; two cells differ from slide 9's table (#267) */
+  sec9?: string
 }
 
 export const ANCHOR_TYPES: AnchorType[] = [
@@ -453,6 +455,7 @@ export const ANCHOR_TYPES: AnchorType[] = [
     bottoms: { mud: 'yes', sand: 'yes', weed: 'no', rock: 'no' },
     accept: ['fluke', 'flukes', 'danforth', 'fortress', 'pivoting fluke', 'twin fluke', 'pivoting twin fluke', 'lightweight', 'lightweight anchor', 'fluke anchor', 'danforth anchor', 'fluke danforth', 'danforth fluke', 'hooker'],
     deck: true,
+    sec9: 'A good lightweight anchor for soft bottoms (sand, mud and clay); not effective in weed or rock.',
   },
   {
     id: 'plough',
@@ -464,6 +467,7 @@ export const ANCHOR_TYPES: AnchorType[] = [
     bottoms: { mud: 'yes', sand: 'yes', weed: 'yes', rock: 'no' },
     accept: ['plough', 'plow', 'cqr', 'delta', 'spade', 'plough anchor', 'plow anchor', 'cqr anchor', 'delta anchor', 'plough cqr', 'plow cqr', 'cqr plough', 'cqr plow'],
     deck: true,
+    sec9: 'A good all-round anchor, best in mud and clay and fairly good in weed, but not great in sand or rock.',
   },
   {
     id: 'claw',
@@ -475,6 +479,7 @@ export const ANCHOR_TYPES: AnchorType[] = [
     bottoms: { mud: 'yes', sand: 'yes', weed: 'yes', rock: 'fair' },
     accept: ['claw', 'bruce', 'tri point', 'tripoint', 'tri-point', 'claw anchor', 'bruce anchor', 'claw bruce', 'bruce claw'],
     deck: true,
+    sec9: 'A good all-round anchor that does well in silt and may hold in rock, but not well in weed.',
   },
   {
     id: 'kedge',
@@ -482,10 +487,11 @@ export const ANCHOR_TYPES: AnchorType[] = [
     desc: 'The traditional anchor: small flukes at right angles to a stock. Heavy and awkward to stow, but it bites in weed and rock.',
     good: 'Grips weedy and rocky bottoms where burying anchors can’t dig in.',
     poor: 'Heavy and bulky for the holding it gives, and hard to stow; the upturned arm can foul the rode.',
-    use: 'Weed or rock; warping (kedging) a boat from one berth to another, or hauling off when aground.',
+    use: 'Weed or rock; a secondary anchor; warping (kedging) a boat from one berth to another, or hauling off when aground.',
     bottoms: { mud: 'no', sand: 'no', weed: 'yes', rock: 'yes' },
     accept: ['kedge', 'fisherman', 'fishermans', 'fisherman anchor', 'fishermans anchor', 'yachtsman', 'yachtsmans', 'yachtsman anchor', 'admiralty', 'admiralty anchor', 'kedge anchor', 'luke', 'kedge fisherman', 'fisherman kedge', 'traditional', 'traditional anchor', 'stock anchor'],
     deck: true,
+    sec9: 'Good in rock and weed; carried as a secondary anchor.',
   },
   {
     id: 'grapnel',
@@ -493,10 +499,11 @@ export const ANCHOR_TYPES: AnchorType[] = [
     desc: 'Small folding anchor for dinghies and rocky bottoms.',
     good: 'Folds small; its tines hook into rock.',
     poor: 'Little holding in sand or mud; mainly for small boats.',
-    use: 'Dinghies and small boats; a rocky bottom.',
+    use: 'Dinghies and small boats; a rocky bottom; a secondary anchor, and grappling for lost gear.',
     bottoms: { mud: 'no', sand: 'no', weed: 'no', rock: 'yes' },
     accept: ['grapnel', 'grapnell', 'grappling', 'grappling hook', 'grapple', 'folding grapnel', 'grapnel anchor', 'folding anchor', 'dinghy anchor'],
     deck: true,
+    sec9: 'Good in rock, and handy for grappling for lost gear; carried as a secondary anchor.',
   },
   {
     id: 'mushroom',
@@ -558,6 +565,22 @@ export const SCOPE_EXAMPLE = { charted: 20, tide: 5, bow: 5 } as const
 export const rodeNeeded = (charted: number, tide: number, bow: number, r: number) => (charted + tide + bow) * r
 /** The advantages of a chain rode (slide 10). */
 export const CHAIN_ADVANTAGES = ['It makes the pull on the anchor more horizontal', 'It acts as a snubber, damping the boat’s surges', 'It resists abrasion on the bottom'] as const
+
+/** Section IX slide 8 (#264): before you anchor. */
+export const BEFORE_ANCHORING = ['Get a weather forecast', 'Check the chart and the tide table', 'Lower and bag the headsail, and push the bag up to the pulpit to clear the foredeck', 'Furl the main now, or leave it fully eased while you anchor and furl it once you’re settled'] as const
+/** Section IX slides 9–11 (#264): who does what, and the calls, as you anchor. */
+export const ANCHOR_CALLS: { who: 'Helm' | 'Crew'; call?: string; does: string }[] = [
+  { who: 'Helm', does: 'Starts the engine and the depth sounder, then calls:', call: 'Ready to lower the anchor' },
+  { who: 'Crew', does: 'Goes forward and gets the anchor ready: the bitter end made fast to the boat, the rode free to run. Answers:', call: 'Ready' },
+  { who: 'Helm', does: 'Turns head to wind and stops on the spot, tells the crew the depth (so they know how much scope they’ll need; it isn’t paid out yet) and calls:', call: 'Lower the anchor' },
+  { who: 'Crew', does: 'Lowers it to the bottom under control, never thrown, keeping it off the bow and lifting with care for their back. Tells the helm when it’s on the bottom.' },
+  { who: 'Helm', does: 'Puts the engine in reverse and motors slowly astern.' },
+  { who: 'Crew', does: 'Pays out the scope as the boat moves astern, cleats it to a large bow cleat, and tells the helm it’s all out.' },
+  { who: 'Helm', does: 'Once the rode is taut: half throttle astern for about 30 seconds, watching abeam to see the boat stop. You often feel it bite as a sudden jerk on the tiller or wheel.' },
+  { who: 'Crew', does: 'Keeps a hand on the rode. Setting: the rode ahead lifts out of the water and goes taut. Not setting: you can feel it bumping along the bottom.' },
+]
+/** Section IX slide 12 (#264): once she has settled to her anchor. */
+export const AFTER_ANCHORING = ['Shut off the engine, and lower and furl the main if it’s still up', 'Take bearings so you’ll know if the anchor drags', 'Staying the night? Show the all-round white (anchor) light', 'Let out more scope if the weather calls for it'] as const
 
 /** sectionsE lesson “tides” */
 export const TIDE_TERMS: [string, string][] = [

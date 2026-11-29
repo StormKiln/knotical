@@ -25,7 +25,7 @@ import { fill, glossary, list, mc, multiFrom, num, tf, inLesson } from '../quiz/
 import { coin, pick, sample } from '../lib/random'
 import type { Question } from '../quiz/types'
 import { LIGHT_CASES, lightWrongs } from '../visuals/lightCases'
-import { DECK4B_CASES, DECK4B_SLIDE13A, HELM_CASES, type HelmCase, type RowCase } from '../visuals/rightOfWay'
+import { DECK4B_CASES, DECK4B_SLIDE13A, HELM_CASES, type HelmCase, type RowCase, type RowKind } from '../visuals/rightOfWay'
 import { BALLOON, explainBoat, FOUR_POWER, giveWayList, randomFleet, standOnOverAll } from '../visuals/fleet'
 import type { FleetScenario } from '../visuals/spec'
 import { hornListenQ, hornReverseQ } from './soundQuestions'
@@ -198,7 +198,7 @@ const rowOptions = (c: RowCase) =>
 /** One of the course slides' right-of-way figures (Section IV Part B, slides 11–13) as a fixed question. */
 const deckRowQ = (id: string): Question => {
   const c = DECK4B_CASES.find(x => x.id === id)!
-  return { kind: 'mcq', key: id, prompt: `${c.source}: ${c.stem}`, options: rowOptions(c), answer: 0, explain: c.explain, visual: { type: 'row', scenario: c.scenario } }
+  return { kind: 'mcq', key: id, prompt: `${c.source}: ${c.stem}`, options: rowOptions(c), answer: 0, explain: c.explain, visual: { type: 'row', scenario: c.scenario, avoid: { kind: c.kind, answer: c.answer } } }
 }
 
 /** "You are at the helm" (course slides 14–16): stand on or give way, and which rule, in one choice. */
@@ -221,10 +221,13 @@ const HELM_Q: Record<string, { correct: string; wrong: string[]; explain: string
   },
 }
 
+/** the situation each helm figure is, for the avoiding action played on the answer; you are Boat A */
+const HELM_KIND: Record<string, RowKind> = { 'deck4B:helm-windward': 'same' }
+
 const helmQ = (c: HelmCase): Question => {
   const q = HELM_Q[c.id]
   return {
-    ...mc(`${c.source}: you are at the helm of Boat A (outlined). Boat B is approaching on a steady bearing; wind from the top.${q.extra ?? ''} Are you the stand-on or the give-way vessel, and why?`, q.correct, q.wrong, q.explain, { type: 'row', scenario: c.scenario }),
+    ...mc(`${c.source}: you are at the helm of Boat A (outlined). Boat B is approaching on a steady bearing; wind from the top.${q.extra ?? ''} Are you the stand-on or the give-way vessel, and why?`, q.correct, q.wrong, q.explain, { type: 'row', scenario: c.scenario, avoid: { kind: HELM_KIND[c.id] ?? 'opposite', answer: c.answer === 'give way' ? 'A' : 'B' } }),
     key: c.id,
   }
 }
@@ -482,7 +485,7 @@ export const rules: Section = {
         num('In fog, how often (at most every how many minutes) does a power-driven vessel making way sound its prolonged blast?', 2, 'minutes', 'Rule 35: one prolonged blast at intervals of not more than 2 minutes.', 0),
         fill('Name one action to take in reduced visibility (the handout lists nine).', VISIBILITY_ACTIONS.flat(), 'Handout answer: determine and plot your position, turn on navigation lights, turn on the depth sounder, slow down, post a lookout, make sound signals, hoist the radar reflector, avoid traffic and charted hazards, and anchor if feasible. On the exam you are asked for six. Your Section V slides add PFDs on, radar on with a radar watch, and listening for other vessels’ signals and engines.', 'One action'),
         tf('A boat under 12 m doesn’t have to make the full fog signals, but must make some other efficient sound signal at intervals of not more than 2 minutes.', true, 'Rule 35 lets vessels under 12 m skip the prescribed signals, provided they make some other efficient sound signal at intervals of not more than 2 minutes.'),
-        { kind: 'match', prompt: 'Match the manoeuvring signal to its meaning.', pairs: [['One short blast', 'Altering course to starboard'], ['Two short blasts', 'Altering course to port'], ['Three short blasts', 'Operating astern propulsion'], ['Five or more short', 'Doubt or danger']], explain: 'Rule 34, power-driven vessels in sight of one another: one short, altering to starboard; two short, altering to port; three short, operating astern propulsion. Five or more short and rapid blasts: I doubt your intentions.' },
+        { kind: 'match', prompt: 'Match the manoeuvring signal to its meaning.', pairs: [['One short blast', 'Altering course to starboard'], ['Two short blasts', 'Altering course to port'], ['Three short blasts', 'Operating astern propulsion'], ['Five or more short', 'Doubt or danger']], explain: 'Rule 34, power-driven vessels in sight of one another: one short, altering to starboard; two short, altering to port; three short, operating astern propulsion. Five or more short and rapid blasts: I doubt your intentions.' , visual: { type: 'hornset', patterns: [['s'], ['s', 's'], ['s', 's', 's'], ['s', 's', 's', 's', 's']] } },
         mc('You must cross a shipping lane. How?', 'At right angles, as quickly as possible', ['Diagonally to spend less time turning', 'Along the lane until you find a gap', 'Slowly, so ships can see you'], 'Rule 10: avoid crossing lanes, but if you must, cross on a heading as nearly as practicable at right angles to the traffic flow, and get across without delay.'),
         multiFrom('What are your responsibilities near a commercial traffic lane? (Select all that apply.)', ['Don’t impede power-driven vessels following the lane', 'Cross at right angles if you must cross', 'Monitor channel 16 and the local traffic channel', 'Remember ships have a large blind zone ahead'], ['Ships must keep clear of sailboats in the lane', 'Sail along the middle of the lane for the best wind', 'Cross diagonally to save time'], 'Vessels under 20 m and sailing vessels must not impede vessels following the lane (Rule 10). Keep out where you can, cross at right angles, listen on the radio and stay visible.'),
         multiFrom('Actions in reduced visibility include… (Select all that apply.)', ['Plot your position', 'Turn on navigation lights', 'Slow down', 'Post a lookout', 'Make sound signals', 'Hoist the radar reflector', 'Turn on the depth sounder', 'Anchor if feasible'], ['Turn off the depth sounder to save power', 'Speed up to clear the fog bank quickly', 'Steer for the shipping lane, where it is deepest'], 'Handout answer: determine and plot your position, turn on navigation lights and the depth sounder, slow down, post a lookout, make sound signals, hoist the radar reflector, avoid traffic and charted hazards, and anchor if feasible.'),

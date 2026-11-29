@@ -29,7 +29,7 @@ export const rowWhoQ = (kind?: VariantKind, style: 'named' | 'plain' | 'either' 
     options: [right, ...wrong],
     answer: 0,
     explain: c.explain,
-    visual: { type: 'row', scenario: c.scenario },
+    visual: { type: 'row', scenario: c.scenario, avoid: { kind: c.avoidKind, answer: c.answer } },
   }
 }
 
@@ -46,7 +46,7 @@ export const rowRuleQ = (): Question => {
     options: [right, ...shuffle(wrong).slice(0, 3)],
     answer: 0,
     explain: c.explain,
-    visual: { type: 'row', scenario: c.scenario },
+    visual: { type: 'row', scenario: c.scenario, avoid: { kind: c.avoidKind, answer: c.answer } },
   }
 }
 

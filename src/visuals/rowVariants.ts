@@ -2,6 +2,7 @@ import type { RowBoat, RowScenario, LightVessel } from './spec'
 import { between, coin, pick } from '../lib/random'
 import { norm, tackOf } from './sailing'
 import { rowCase, type RowCase, type RowKind } from './rightOfWay'
+import { CENTRE, turn } from './rotateScene'
 
 /**
  * Right-of-way scenes for the quiz (#372): the same cases as rightOfWay.ts, drawn with the wind from any side of the
@@ -34,13 +35,15 @@ export interface VariantCase {
   /** a stem that names nothing: the student works out which rule applies */
   plain: string
   explain: string
+  /** the kind the avoiding-action animation plans with (#379): only overtaking is planned differently */
+  avoidKind: RowKind
   /** true when the picture carries a wind arrow */
   hasWind: boolean
   /** may the "which rule?" question be asked? (not where Rule 15 or 18 could both be argued) */
   ruleQuestion: boolean
 }
 
-const M = { x: 200, y: 155 }
+const M = CENTRE
 const place = (heading: number, d: number) => {
   const r = (heading * Math.PI) / 180
   return { x: M.x - Math.sin(r) * d, y: M.y + Math.cos(r) * d }
@@ -51,14 +54,7 @@ const pt = (a: number) => norm(a)
 
 /** Turn the whole scene clockwise by `theta` about its centre, so the wind (drawn from the top) now blows from another side. */
 export function rotateScenario(s: RowScenario, theta: WindSide): RowScenario {
-  if (theta === 0) return { ...s, wind: 0 }
-  const r = (theta * Math.PI) / 180
-  const boats = s.boats.map(b => {
-    const vx = b.x - M.x
-    const vy = b.y - M.y
-    return { ...b, heading: norm(b.heading + theta), x: M.x + vx * Math.cos(r) - vy * Math.sin(r), y: M.y + vx * Math.sin(r) + vy * Math.cos(r) }
-  })
-  return { ...s, boats, wind: theta }
+  return { ...s, boats: s.boats.map(b => turn(b, theta)), wind: theta }
 }
 
 const ruleFor: Record<RowKind, Rule> = { opposite: 12, same: 12, overtaking: 13, headon: 14, crossing: 15, powersail: 18 }
@@ -78,7 +74,7 @@ export function variantCase(kind: VariantKind = pick(VARIANT_KINDS)): VariantCas
       const v = pick(['pp', 'ps', 'ss'] as const)
       if (v === 'pp') {
         const c = rowCase('headon')
-        return { kind, scenario: c.scenario, answer: 'both', rule: 14, named: 'Two power-driven vessels are meeting head-on. What should happen?', plain: 'Two boats are approaching each other bow to bow, as shown. What should happen?', explain: c.explain, hasWind: false, ruleQuestion: true }
+        return { kind, scenario: c.scenario, answer: 'both', rule: 14, named: 'Two power-driven vessels are meeting head-on. What should happen?', plain: 'Two boats are approaching each other bow to bow, as shown. What should happen?', explain: c.explain, hasWind: false, avoidKind: 'headon', ruleQuestion: true }
       }
       if (v === 'ps') {
         const h = coin() ? sb(between(60, 120)) : pt(between(60, 120))
@@ -93,6 +89,7 @@ export function variantCase(kind: VariantKind = pick(VARIANT_KINDS)): VariantCas
           plain: 'A sailboat under sail and a motorboat are approaching each other bow to bow, as shown. Who must keep clear?',
           explain: `Boat ${L[1]} is power-driven and Boat ${L[0]} is under sail (${tackOf(s.heading)} tack). Rule 14 (head-on) applies only when both vessels are power-driven, so it does not apply here. Rule 18: a power-driven vessel keeps out of the way of a sailing vessel, so Boat ${L[1]} gives way and Boat ${L[0]} stands on (Rule 17).`,
           hasWind: true,
+          avoidKind: 'powersail',
           ruleQuestion: true,
         }
       }
@@ -109,6 +106,7 @@ export function variantCase(kind: VariantKind = pick(VARIANT_KINDS)): VariantCas
         plain: 'Two sailboats are approaching each other bow to bow, as shown. Who must keep clear?',
         explain: `Boat ${L[0]} has the wind over its port side (port tack) and Boat ${L[1]} over its starboard side (starboard tack). Rule 14 (head-on) is only for two power-driven vessels. Two sailing vessels on opposite tacks come under Rule 12: the port-tack boat keeps clear, so Boat ${L[0]} gives way.`,
         hasWind: true,
+        avoidKind: 'powersail',
         ruleQuestion: true,
       }
     }
@@ -132,6 +130,7 @@ export function variantCase(kind: VariantKind = pick(VARIANT_KINDS)): VariantCas
         plain: plainStem,
         explain: `Boat ${L[1]} is ${who} (see the caption). Rule 18 ${para}: ${sub} underway keeps out of the way of ${who}, so Boat ${L[0]} gives way and Boat ${L[1]} stands on (Rule 17). (Only an overtaking vessel is the exception: Rule 13 comes first.)`,
         hasWind: other === 'sail',
+        avoidKind: 'crossing',
         ruleQuestion: false,
       }
     }
@@ -150,6 +149,7 @@ export function variantCase(kind: VariantKind = pick(VARIANT_KINDS)): VariantCas
           plain: plainStem,
           explain: `Boat ${L[1]} has its engine in gear with its sails down, so it is a power-driven vessel, whatever kind of boat it is. Rule 18: a power-driven vessel keeps out of the way of a sailing vessel, so Boat ${L[1]} gives way and Boat ${L[0]} (under sail, ${tackOf(s.heading)} tack) stands on.`,
           hasWind: true,
+          avoidKind: 'powersail',
           ruleQuestion: true,
         }
       }
@@ -165,12 +165,13 @@ export function variantCase(kind: VariantKind = pick(VARIANT_KINDS)): VariantCas
         plain: plainStem,
         explain: `Boat ${L[0]} is a sailboat with its engine in gear: it counts as power-driven, so this is two power-driven vessels crossing (Rule 15). Boat ${L[1]} is on Boat ${L[0]}’s starboard side, so Boat ${L[0]} gives way and should avoid crossing ahead of it.`,
         hasWind: false,
+        avoidKind: 'crossing',
         ruleQuestion: true,
       }
     }
     default: {
       const c: RowCase = rowCase(kind)
-      return { kind, scenario: c.scenario, answer: c.answer, rule: ruleFor[kind], named: c.stem, plain: plainStem, explain: c.explain, hasWind: c.scenario.boats.some(b => b.type === 'sail'), ruleQuestion: true }
+      return { kind, scenario: c.scenario, answer: c.answer, rule: ruleFor[kind], named: c.stem, plain: plainStem, explain: c.explain, avoidKind: kind as RowKind, hasWind: c.scenario.boats.some(b => b.type === 'sail'), ruleQuestion: true }
     }
   }
 }

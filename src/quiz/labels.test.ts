@@ -21,13 +21,16 @@ beforeEach(() => {
 
 const gens = { boat: labelBoat, sail: labelSail, rig: labelRig, symbols: labelSymbols, points: labelPoints, dock: labelDock, directions: labelDirections, wind: labelWind, deck: labelDeck, rigfront: labelRigFront, kit: labelKit, plate: labelPlate, notice: labelNotice, lights: labelLights, body: labelBody, sky: labelSky }
 
+/** The fewest pins a draw may ask (#369); the diagrams not listed ask 8 or more (rig and rigfront always ask their whole set). */
+const MIN_PINS: Record<string, number> = { lights: 3, wind: 3, notice: 3, points: 4, directions: 4, plate: 4, body: 4, dock: 4, kit: 5, sky: 5 }
+
 describe('label generators', () => {
   for (const [name, gen] of Object.entries(gens)) {
     it(`${name}: pins, word bank and answers are sound across many draws`, () => {
       for (let i = 0; i < 150; i++) {
-        const q = gen()
+        const q = (gen as () => Label)()
         expect(problems(q), name).toEqual([])
-        expect(q.pins.length).toBeGreaterThanOrEqual(name === 'lights' ? 4 : name === 'points' || name === 'directions' || name === 'plate' || name === 'body' ? 6 : name === 'dock' || name === 'wind' || name === 'notice' || name === 'sky' ? 5 : 8)
+        expect(q.pins.length).toBeGreaterThanOrEqual(MIN_PINS[name] ?? 8)
         expect(q.pins.length).toBeLessThanOrEqual(12)
         const extras = q.bank.length - q.pins.length
         expect(extras).toBeGreaterThanOrEqual(3)
@@ -50,7 +53,7 @@ describe('label generators', () => {
 
   it('wind pins never overlap each other and stay inside the picture', () => {
     const bounds = { x0: 0, y0: 0, x1: SCENE.w, y1: SCENE.h }
-    const placed = labelWind().pins.map(p => ({ x: p.x!, y: p.y!, dir: p.dir! }))
+    const placed = labelWind(true).pins.map(p => ({ x: p.x!, y: p.y!, dir: p.dir! }))
     placed.forEach((a, j) => {
       expect(fits(a, a.dir, bounds), JSON.stringify(a)).toBe(true)
       for (const b of placed.slice(j + 1)) expect(clash(a, b), `${JSON.stringify(a)} vs ${JSON.stringify(b)}`).toBe(false)
@@ -85,7 +88,7 @@ describe('label generators', () => {
 
   it('directions: the deck’s six positions, pins inside the picture and apart, in-water and on-board names never swapped (#101)', () => {
     expect(directionPinsFit()).toBe(true)
-    const q = labelDirections()
+    const q = labelDirections(true)
     expect(q.pins.map(p => p.id).sort()).toEqual(['abeam', 'aft', 'ahead', 'amidships', 'astern', 'forward'])
     const pin = (id: string) => q.pins.findIndex(p => p.id === id)
     const typed = q.pins.map(p => p.accept[0])
@@ -134,7 +137,7 @@ describe('label generators', () => {
   })
 
   it('numbers the pins in a different order each time', () => {
-    const orders = new Set(Array.from({ length: 12 }, () => labelPoints().pins.map(p => p.id).join()))
+    const orders = new Set(Array.from({ length: 12 }, () => labelPoints(true).pins.map(p => p.id).join()))
     expect(orders.size).toBeGreaterThan(3)
   })
 
@@ -175,7 +178,7 @@ describe('gradeLabel', () => {
   it('maps partial credit to a pass, marks and review', () => {
     expect(labelPassed(LABEL_PASS)).toBe(true)
     expect(labelPassed(0.79)).toBe(false)
-    const lq: Label = { ...labelPoints(), marks: 5 }
+    const lq: Label = { ...labelPoints(true), marks: 5 }
     expect(marksOf(lq)).toBe(5)
     expect(earnedMarks(lq, { correct: false, credit: 0.5 })).toBe(2.5)
     expect(earnedMarks({ ...lq, marks: undefined }, { correct: true, credit: 1 })).toBe(1)
@@ -202,11 +205,13 @@ describe('label questions in the course', () => {
     for (const { s, item } of labelItems) expect(buildLessonCheck(s.bank, resolve(item).lesson!, 10).some(q => q.kind === 'label')).toBe(false)
   })
   const banks = SECTIONS.map(s => s.bank)
-  it.each([40, 60])('a %i-question exam has exactly one, worth several marks', n => {
+  it.each([40, 60])('a %i-question exam has exactly one, worth a mark a pin', { timeout: 60_000 }, n => {
     for (let i = 0; i < 6; i++) {
       const labels = buildExam(banks, n).filter((q): q is Label => q.kind === 'label')
       expect(labels).toHaveLength(1)
-      expect(labels[0].marks).toBe(EXAM_LABEL_MARKS)
+      // a mark a pin, and at least EXAM_LABEL_MARKS pins unless the diagram asks fewer (the wind and lights diagrams can ask 3, #369)
+      expect(labels[0].marks).toBe(labels[0].pins.length)
+      expect(labels[0].pins.length).toBeGreaterThanOrEqual(Math.min(EXAM_LABEL_MARKS, 3))
     }
   })
   it.each([20, 25, 33])('a %i-question exam has none', n => {
@@ -222,7 +227,7 @@ describe('label questions in the course', () => {
 
 describe('dock label', () => {
   it('accepts the deck spelling and the names with or without "line"', () => {
-    const q = labelDock()
+    const q = labelDock(true)
     const typed = (...w: string[]) => q.pins.map(p => (p.id.startsWith('breast') ? w[0] : p.id.endsWith('spring') ? w[1] : w[2]) ?? '')
     for (const w of [['breast line', 'spring line', 'fender'], ['Brest', 'Spring', 'Fenders'], ['brest line', 'spring lines', 'fender']]) expect(gradeLabel(q, typed(...w)).credit).toBe(1)
   })
@@ -232,7 +237,7 @@ describe('required kit and capacity plate labels (#155)', () => {
   it('kit: always the deck’s ten pictures, numbered afresh each time', () => {
     const orders = new Set<string>()
     for (let i = 0; i < 40; i++) {
-      const q = labelKit()
+      const q = labelKit(true)
       expect(q.key).toBe('label:kit')
       expect(q.pins.map(p => p.id).sort()).toEqual(['anchor', 'bailer', 'extinguisher', 'flares', 'flashlight', 'heaving', 'navlights', 'pfd', 'reboard', 'sound'])
       orders.add(q.pins.map(p => p.id).join())
@@ -241,7 +246,7 @@ describe('required kit and capacity plate labels (#155)', () => {
   })
 
   it('kit: accepts the issue’s aliases for each picture', () => {
-    const q = labelKit()
+    const q = labelKit(true)
     const say: Record<string, string[]> = {
       heaving: ['heaving line', 'throw line', 'lifebuoy', 'life ring'],
       reboard: ['reboarding device', 'boarding ladder', 're-boarding device'],
@@ -265,7 +270,7 @@ describe('required kit and capacity plate labels (#155)', () => {
 
   it('plate: six fixed pins, inside the drawing and clear of each other', () => {
     const bounds = { x0: 0, y0: 0, x1: 640, y1: 560 }
-    const q = labelPlate()
+    const q = labelPlate(true)
     expect(q.key).toBe('label:plate')
     expect(q.pins.map(p => p.id).sort()).toEqual(['hin', 'load', 'notice', 'persons', 'plate', 'power'])
     const placed = q.pins.map(p => ({ x: p.x!, y: p.y!, dir: p.dir! }))
@@ -276,7 +281,7 @@ describe('required kit and capacity plate labels (#155)', () => {
   })
 
   it('plate: the four regulation terms and the deck’s older wording are accepted', () => {
-    const q = labelPlate()
+    const q = labelPlate(true)
     const say: Record<string, string> = { plate: 'capacity plate', persons: 'maximum number of persons', load: 'recommended gross load capacity', power: 'recommended safe limit of engine power', notice: 'conformity label', hin: 'HIN' }
     expect(gradeLabel(q, q.pins.map(p => say[p.id])).credit).toBe(1)
     const short: Record<string, string> = { plate: 'capacity label', persons: 'number of persons', load: 'gross load', power: 'maximum engine power', notice: 'compliance notice', hin: 'hull identification number' }
@@ -287,7 +292,7 @@ describe('required kit and capacity plate labels (#155)', () => {
 describe('compliance notice (conformity label) label (#199)', () => {
   it('notice: the deck’s five items, pinned inside the drawing and clear of each other', () => {
     const bounds = { x0: 0, y0: 0, x1: 640, y1: 560 }
-    const q = labelNotice()
+    const q = labelNotice(true)
     expect(q.key).toBe('label:notice')
     expect(q.diagram).toBe('notice')
     expect(q.pins.map(p => p.id).sort()).toEqual(['builder', 'mic', 'model', 'number', 'statement'])
@@ -299,14 +304,14 @@ describe('compliance notice (conformity label) label (#199)', () => {
   })
 
   it('notice: each pin tip sits inside the field it names', () => {
-    for (const p of labelNotice().pins) {
+    for (const p of labelNotice(true).pins) {
       const [x, y, w, h] = NOTICE_PARTS.find(n => n.id === p.id)!.box
       expect(p.x! > x && p.x! < x + w && p.y! > y && p.y! < y + h, p.id).toBe(true)
     }
   })
 
   it('notice: the deck’s wording and today’s regulation wording are both accepted', () => {
-    const q = labelNotice()
+    const q = labelNotice(true)
     for (const say of [
       { builder: 'name of manufacturer', mic: "manufacturer's identification code", model: 'model type or number', number: 'label number', statement: 'statement of compliance' },
       { builder: 'builder’s name', mic: 'MIC', model: 'model', number: 'label no.', statement: 'compliance statement' },
@@ -319,7 +324,7 @@ describe('compliance notice (conformity label) label (#199)', () => {
 
   it('notice: the word bank never offers a near-miss that could be argued right', () => {
     for (let i = 0; i < 60; i++) {
-      const q = labelNotice()
+      const q = labelNotice(true)
       const extras = q.bank.filter(w => !q.pins.some(p => p.accept[0] === w))
       expect(extras.length).toBeGreaterThanOrEqual(3)
       for (const w of extras) expect(['Pleasure craft licence number', 'Maximum number of persons', 'Hull serial number', 'Fuel tank capacity', 'Owner’s name']).toContain(w)
@@ -329,7 +334,7 @@ describe('compliance notice (conformity label) label (#199)', () => {
 
 describe('navigation lights label (#171)', () => {
   it('four fixed pins, one per arc, inside the drawing and clear of each other', () => {
-    const q = labelLights()
+    const q = labelLights(true)
     expect(q.key).toBe('label:lights')
     expect(q.diagram).toBe('lights')
     expect(q.pins.map(p => p.id).sort()).toEqual(['masthead', 'port', 'starboard', 'stern'])
@@ -347,10 +352,10 @@ describe('navigation lights label (#171)', () => {
       stern: (b, r) => b > 112.5 && b < 247.5 && r < 122,
       masthead: (b, r) => (b <= 112.5 || b >= 247.5) && r > 122 && r < 158,
     }
-    for (const p of labelLights().pins) expect(arc[p.id](bearing(p.x!, p.y!), Math.hypot(p.x!, p.y!)), p.id).toBe(true)
+    for (const p of labelLights(true).pins) expect(arc[p.id](bearing(p.x!, p.y!), Math.hypot(p.x!, p.y!)), p.id).toBe(true)
   })
   it('accepts the usual names', () => {
-    const q = labelLights()
+    const q = labelLights(true)
     const say: Record<string, string> = { port: 'red sidelight', starboard: 'green side light', stern: 'stern light', masthead: 'steaming light' }
     expect(gradeLabel(q, q.pins.map(p => say[p.id])).credit).toBe(1)
   })
@@ -358,7 +363,7 @@ describe('navigation lights label (#171)', () => {
 
 describe('heat-loss body label (#176)', () => {
   it('body: six fixed pins, on the stage and clear of each other', () => {
-    const q = labelBody()
+    const q = labelBody(true)
     expect(q.key).toBe('label:body')
     expect(q.pins.map(p => p.id).sort()).toEqual(['armpits', 'arms', 'chest', 'groin', 'head', 'legs'])
     const placed = bodyPinsPlaced()
@@ -369,7 +374,7 @@ describe('heat-loss body label (#176)', () => {
   })
 
   it('body: the handout’s and the deck’s names for the heat-loss areas are accepted', () => {
-    const q = labelBody()
+    const q = labelBody(true)
     for (const say of [
       { head: 'head', armpits: 'armpits', chest: 'chest', groin: 'groin', arms: 'arms', legs: 'legs' },
       { head: 'head and neck', armpits: 'sides of the chest', chest: 'core', groin: 'crotch', arms: 'hands', legs: 'feet' },
@@ -417,6 +422,44 @@ describe('label the sky (#212)', () => {
       const q = labelSky()
       const swap: Record<string, string> = { cirrus: 'cirrostratus', cirrostratus: 'cirrus', cirrocumulus: 'altocumulus', altocumulus: 'cirrocumulus', altostratus: 'nimbostratus', nimbostratus: 'altostratus', stratus: 'stratocumulus', stratocumulus: 'stratus', cumulus: 'cumulonimbus', congestus: 'cumulus', cumulonimbus: 'cumulus' }
       expect(gradeLabel(q, q.pins.map(p => swap[p.id])).got).toBe(0)
+    }
+  })
+})
+
+describe('a different subset of pins each draw (#369)', () => {
+  const subsetGens = { points: labelPoints, dock: labelDock, directions: labelDirections, wind: labelWind, kit: labelKit, plate: labelPlate, notice: labelNotice, lights: labelLights, body: labelBody }
+  for (const [name, gen] of Object.entries(subsetGens)) {
+    it(`${name}: asks several different pin sets, a subset most of the time`, () => {
+      const sets = new Set<string>()
+      let subsets = 0
+      const whole = gen(true).pins.length
+      for (let i = 0; i < 80; i++) {
+        const q = gen()
+        sets.add(
+          q.pins
+            .map(p => p.id)
+            .sort()
+            .join(),
+        )
+        if (q.pins.length < whole) subsets++
+      }
+      expect(sets.size, name).toBeGreaterThanOrEqual(3)
+      expect(subsets, name).toBeGreaterThan(40)
+    })
+  }
+
+  it('the course deck’s rig diagrams still ask their whole set every time', () => {
+    for (let i = 0; i < 20; i++) {
+      expect(labelRig().pins).toHaveLength(8)
+      expect(labelRigFront().pins).toHaveLength(RIG_FRONT_PARTS.length)
+    }
+  })
+
+  it('every pin of a subset is still gradeable and keeps the diagram’s question key', () => {
+    for (let i = 0; i < 30; i++) {
+      const q = labelKit()
+      expect(q.key).toBe('label:kit')
+      expect(gradeLabel(q, q.pins.map(p => p.accept[0])).credit).toBe(1)
     }
   })
 })

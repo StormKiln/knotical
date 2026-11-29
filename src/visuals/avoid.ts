@@ -1,6 +1,7 @@
 import type { RowBoat } from './spec'
 import type { RowCase } from './rightOfWay'
 import { NO_GO, norm, tackOf } from './sailing'
+import { turn } from './rotateScene'
 
 /**
  * The avoiding action that answers a right-of-way case, as a short simulation the trainer can play back: the
@@ -77,7 +78,15 @@ function run(sims: Sim[], steps = STEPS): Record<string, TrackPoint[]> {
 
 const start = (b: RowBoat): TrackPoint => ({ x: b.x, y: b.y, heading: b.heading })
 
-export function avoidingAction(c: RowCase): Avoidance {
+export function avoidingAction(c: Pick<RowCase, 'kind' | 'scenario' | 'answer'>): Avoidance {
+  const wind = c.scenario.wind ?? 0
+  if (!wind) return plain(c)
+  // a scene drawn with the wind from another side is planned with the wind from the top, then turned back (#372)
+  const upright = plain({ ...c, scenario: { ...c.scenario, wind: 0, boats: c.scenario.boats.map(b => turn(b, -wind)) } })
+  return { movers: upright.movers, tracks: Object.fromEntries(Object.entries(upright.tracks).map(([k, t]) => [k, t.map(p => turn(p, wind))])) }
+}
+
+function plain(c: Pick<RowCase, 'kind' | 'scenario' | 'answer'>): Avoidance {
   const [b0, b1] = c.scenario.boats
   const V = 1.8
 

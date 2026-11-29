@@ -6,7 +6,7 @@ import { useRevealed } from './reveal'
 export function BlastBars({ pattern }: { pattern: HornPattern }) {
   return (
     <span className="blasts" aria-hidden>
-      {pattern === 'bell' ? <span className="bell">🔔</span> : pattern.map((b, i) => <span key={i} className={`blast ${b}`} />)}
+      {pattern === 'bell' ? <span className="bell">🔔</span> : pattern === 'continuous' ? <span className="blast p continuous" /> : pattern.map((b, i) => <span key={i} className={`blast ${b}`} />)}
     </span>
   )
 }
@@ -59,8 +59,9 @@ export function PlayHorn({ pattern, label, className }: { pattern: HornPattern; 
  * meaning and asked for the pattern) shows nothing until answered, then lets them hear the right signal. With no mode
  * the glyphs and Play button are always shown.
  */
-export function HornFigure({ pattern, mode }: { pattern: HornPattern; mode?: 'listen' | 'after' }) {
+export function HornFigure({ pattern, mode }: { pattern: HornPattern; mode?: 'listen' | 'after' | 'options' }) {
   const revealed = useRevealed()
+  if (mode === 'options') return null // each answer option has its own Play button (OptionPlays)
   const open = !mode || revealed
   if (mode === 'after' && !revealed) return null
   return (
@@ -75,6 +76,39 @@ export function HornFigure({ pattern, mode }: { pattern: HornPattern; mode?: 'li
           <span className="horn-text">{patternText(pattern)}</span>
         </div>
       )}
+      <p className="horn-hint">No sound? Check the silent switch and the volume.</p>
+    </div>
+  )
+}
+
+/** The pattern an answer option shows as glyphs, "(● ▬)", or undefined if it shows none. */
+export function patternFromGlyphs(text: string): HornPattern | undefined {
+  if (text.includes('🔔')) return 'bell'
+  const g = [...text].filter(c => c === '●' || c === '▬')
+  return g.length ? g.map(c => (c === '●' ? 's' : 'p')) : undefined
+}
+
+/** One Play button per answer option, lettered as the options are, for a question whose options are sound signals. */
+export function OptionPlays({ options }: { options: string[] }) {
+  return (
+    <div className="horn-options" role="group" aria-label="Hear each option">
+      <span className="horn-hint">Hear each option:</span>
+      {options.map((o, i) => {
+        const p = patternFromGlyphs(o)
+        return p ? <PlayHorn key={i} pattern={p} label={`Play ${String.fromCharCode(65 + i)}`} /> : null
+      })}
+    </div>
+  )
+}
+
+/** Several signals to hear, one Play button each, named by their blasts (for a matching or "which of these" question). */
+export function HornSet({ patterns }: { patterns: HornPattern[] }) {
+  return (
+    <div className="horn-set">
+      {patterns.map((p, i) => {
+        const t = patternText(p)
+        return <PlayHorn key={i} pattern={p} label={`Play ${t}`} />
+      })}
       <p className="horn-hint">No sound? Check the silent switch and the volume.</p>
     </div>
   )

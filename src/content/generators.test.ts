@@ -3,6 +3,7 @@ import { SECTIONS } from '.'
 import { answerText, gradeFill } from '../quiz/grade'
 import { resolve } from '../quiz/helpers'
 import type { Question } from '../quiz/types'
+import { avoidingAction } from '../visuals/avoid'
 import { DOCK_LINES } from '../visuals/DockLines'
 import { visible } from '../visuals/NavLights'
 import { norm, tackOf, twa } from '../visuals/sailing'
@@ -138,6 +139,19 @@ describe('right-of-way scenes follow the Collision Regulations (#372)', () => {
     let plain = 0
     for (let i = 0; i < 200; i++) if (!/head-on|crossing|overtak|same tack|opposite tack|fishing|not under command|restricted|motoring/i.test(rowWhoQ(undefined, 'either')().prompt.replace(/ The wind.*$/, ''))) plain++
     expect(plain).toBeGreaterThan(40)
+  })
+
+  it('the avoiding action plays for every drawn scene, with the wind from any side (#379)', () => {
+    for (let i = 0; i < 200; i++) {
+      const q = rowWhoQ(VARIANT_KINDS[i % VARIANT_KINDS.length])()
+      expect(q.visual?.type).toBe('row')
+      const v = q.visual as Extract<NonNullable<Question['visual']>, { type: 'row' }>
+      expect(v.avoid).toBeTruthy()
+      const a = avoidingAction({ kind: v.avoid!.kind, answer: v.avoid!.answer, scenario: v.scenario })
+      expect(a.movers.length).toBeGreaterThan(0)
+      // every boat's track starts where the boat is drawn
+      for (const b of v.scenario.boats) expect(Math.hypot(a.tracks[b.label][0].x - b.x, a.tracks[b.label][0].y - b.y), `${v.avoid!.kind} ${b.label}`).toBeLessThan(1)
+    }
   })
 
   it('the night cases show lights that match the answer', () => {

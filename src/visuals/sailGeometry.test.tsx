@@ -54,7 +54,7 @@ describe('sail close-ups', () => {
       for (let i = 0; i < 120; i++) {
         const q = labelSailDiagram(id)
         expect(problems(q)).toEqual([])
-        expect(q.pins.length).toBeGreaterThanOrEqual(6)
+        expect(q.pins.length).toBeGreaterThanOrEqual(id === 'sheetlead' ? 4 : 6) // the sheet lead asks 4 to 6 of its parts (#369)
         expect(q.bank.length - q.pins.length).toBeGreaterThanOrEqual(3)
         const placed = q.pins.map(p => ({ x: p.x!, y: p.y!, dir: p.dir! }))
         placed.forEach((a, j) => {

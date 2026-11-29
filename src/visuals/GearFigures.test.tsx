@@ -90,7 +90,7 @@ describe('stand-alone compliance notice (#199)', () => {
   })
 
   it('the label question hides the printed field names and draws five pins', () => {
-    const q = labelNotice()
+    const q = labelNotice(true)
     const { container } = render(<LabelDiagram q={q} states={q.pins.map(() => 'idle')} />)
     expect(container.querySelectorAll('.lp')).toHaveLength(5)
     const text = container.textContent ?? ''
@@ -111,12 +111,12 @@ describe('PFD or lifejacket figure (#155)', () => {
 
 describe('label diagrams for the kit and the plate', () => {
   it('draws one numbered tile per kit pin and pins on the plate', () => {
-    const kit = labelKit()
+    const kit = labelKit(true)
     const { container, unmount } = render(<LabelDiagram q={kit} states={kit.pins.map(() => 'idle')} />)
     expect(container.querySelectorAll('.lsym .kit-icon')).toHaveLength(10)
     expect(screen.getByRole('img').getAttribute('aria-label')).toContain('10 numbered pins')
     unmount()
-    const plate = labelPlate()
+    const plate = labelPlate(true)
     const r = render(<LabelDiagram q={plate} states={plate.pins.map(() => 'idle')} />)
     expect(r.container.querySelectorAll('.lp')).toHaveLength(6)
     expect(r.container.querySelectorAll('.cp-call')).toHaveLength(0)

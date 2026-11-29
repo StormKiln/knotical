@@ -344,3 +344,14 @@
 .q-visual:empty {
   display: none;
 }
+.horn-options,
+.horn-set {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+}
+.blast.p.continuous {
+  width: 150px;
+}

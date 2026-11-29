@@ -213,3 +213,80 @@
   max-width: 400px;
   margin: 0 auto;
 }
+
+/* ---- light characters: Chart 1 period bars and explorer (#234) ---- */
+.light-rhythm {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  margin: 0 auto;
+}
+.light-rhythm-period {
+  font-family: var(--ui);
+  font-size: 13px;
+  fill: var(--ink-2, #4a5967);
+}
+.light-rhythm-quiz {
+  max-width: 440px;
+  padding: 10px 8px 4px;
+  background: #eef5f9;
+  border-radius: var(--r-md, 12px);
+}
+.light-explorer-stage {
+  padding: 14px 10px 6px;
+  margin: 4px 0 12px;
+  background: #eef5f9;
+  border-radius: var(--r-md, 12px);
+}
+.light-explorer-abbr {
+  font-family: var(--ui);
+  margin: 0 0 4px;
+}
+.light-explorer-abbr strong {
+  font-size: 1.3rem;
+  color: var(--navy);
+  margin-right: 4px;
+}
+.light-explorer-abbr span {
+  color: var(--ink-2);
+  font-size: 15px;
+}
+.light-explorer-detail > p {
+  margin: 0 0 8px;
+}
+.light-split {
+  display: flex;
+  gap: 2px;
+  margin: 6px 0 10px;
+  font-family: var(--ui);
+  font-size: 13.5px;
+  font-weight: 600;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.light-split span {
+  flex-basis: 0;
+  min-width: max-content;
+  padding: 4px 8px;
+  white-space: nowrap;
+  transition: flex-grow 0.35s ease;
+}
+.light-split-on {
+  background: #fff1b8;
+  color: #5a4600;
+}
+.light-split-off {
+  background: #1c2733;
+  color: #fff;
+}
+.light-family {
+  font-family: var(--ui);
+  font-weight: 600;
+  color: var(--navy);
+}
+@media (prefers-reduced-motion: reduce) {
+  .light-split span {
+    transition: none;
+  }
+}

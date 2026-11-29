@@ -402,10 +402,17 @@ export const CHART_MARKS: [string, string][] = [
 /** sectionsD lesson “symbols” */
 export const LIGHT_CHARACTERS: [string, string][] = [
         ['F', 'Fixed: a steady light that doesn’t flash.'],
-        ['Fl', 'Flashing: one flash, then a longer dark period.'],
-        ['Q (and VQ)', 'Quick flashing, about 60 flashes a minute (very quick: about 120).'],
+        ['Fl', 'Flashing: one flash, then a longer dark period. In every flashing light the total light is shorter than the total dark.'],
         ['Fl(3) or GpFl(3)', 'Group flashing: a group of 3 flashes, then a pause.'],
-        ['LFl, Mo(A)', 'A long flash; Morse code “A” (short-long), used on fairway buoys.'],
+        ['Fl(2+1)', 'Composite group flashing: a group of 2 flashes, a pause, 1 flash, then the long dark. Used on junction (bifurcation) buoys.'],
+        ['LFl, Mo(A)', 'Long flashing: one flash lasting 2 seconds or longer. Mo(A) is Morse code “A” (short-long), used on fairway buoys.'],
+        ['Q (and VQ)', 'Quick flashing, 50 to 79 flashes a minute, usually 50 or 60 (very quick: about 120). Canadian charts may print QkFl.'],
+        ['Q(3)', 'Group quick: a group of 3 quick flashes, then a pause. The east cardinal buoy’s light.'],
+        ['IQ or Int Qk Fl', 'Interrupted quick: quick flashes broken by a regular long dark spell.'],
+        ['Oc or Occ', 'Occulting: the light is on for longer than it is off. A steady light broken by short eclipses.'],
+        ['Oc(2) or GpOcc(2)', 'Group occulting: two short eclipses close together, then a long spell of light.'],
+        ['Oc(2+3)', 'Composite group occulting: a group of 2 eclipses, then a group of 3, then the long spell of light.'],
+        ['Iso or E Int', 'Isophase: light and dark last exactly as long as each other.'],
         ['R, G, W, Y', 'Colour: red, green, white, yellow. No letter usually means white.'],
         ['4s', 'Period: one complete cycle of the pattern takes 4 seconds. “Fl G 4s” is one green flash every 4 seconds.'],
 ]

@@ -617,12 +617,59 @@ export const POWER_HANDLING: [string, string][] = [
         ['Wind and current', 'Approach into whichever is stronger. It slows you down and gives you more control.'],
 ]
 
+/**
+ * Getting a crew overboard back aboard (#258, #260). The first four are the Section VIII deck's examples (slide 13);
+ * the rescue sling is the standard's usual extra (item 18e asks for at least two methods). `accept` = typed spellings.
+ */
+export interface ReboardMethod {
+  id: 'ladder' | 'loop' | 'dinghy' | 'jib' | 'sling'
+  name: string
+  deck: boolean
+  accept: string[]
+  short: string
+}
+export const REBOARD_METHODS: ReboardMethod[] = [
+  { id: 'ladder', name: 'Boarding ladder', deck: true, short: 'A swim or boarding ladder, often on the transom, that the person climbs.', accept: ['boarding ladder', 'ladder', 'swim ladder', 'swimming ladder', 'reboarding ladder', 're-boarding ladder', 'transom ladder', 'stern ladder', 'swim platform', 'rope ladder'] },
+  { id: 'loop', name: 'A line draped over the hull to stand on', deck: true, short: 'A bight of line hung over the side as a step; the person stands in it and the crew shorten it.', accept: ['line draped over the hull', 'line over the hull', 'line over the side', 'rope over the side', 'rope over the hull', 'line to stand on', 'rope to stand on', 'loop of line', 'loop of rope', 'rope loop', 'line loop', 'a loop over the side', 'rope step', 'line step', 'draped line', 'bight of line', 'stirrup'] },
+  { id: 'dinghy', name: 'Partially inflated dinghy', deck: true, short: 'A dinghy alongside, only partly blown up, so they can roll over its soft side and climb up from it.', accept: ['partially inflated dinghy', 'partly inflated dinghy', 'half inflated dinghy', 'semi inflated dinghy', 'deflated dinghy', 'dinghy', 'inflatable dinghy', 'inflatable', 'tender', 'inflatable tender', 'life raft', 'liferaft'] },
+  { id: 'jib', name: 'The jib used as a sling', deck: true, short: 'Lower the jib over the side, float them into its belly and haul on the halyard: the sail rolls them up the side (parbuckling).', accept: ['jib as a sling', 'jib sling', 'using the jib as a sling', 'jib', 'sail as a sling', 'sail sling', 'headsail sling', 'headsail as a sling', 'parbuckle', 'parbuckling', 'parbuckling with a sail', 'parbuckling with the jib', 'lowered sail', 'roll them up in the jib', 'roll them up in a sail'] },
+  { id: 'sling', name: 'Rescue sling on a halyard', deck: false, short: 'A horseshoe sling (such as a Lifesling) round their chest, lifted with a halyard on a winch.', accept: ['rescue sling', 'lifesling', 'life sling', 'sling', 'halyard and winch', 'halyard', 'winch them up', 'hoist with a halyard', 'lift with a halyard', 'sling and halyard', 'harness and halyard', 'bosuns chair', 'bosun chair'] },
+]
+export const reboard = (id: ReboardMethod['id']) => REBOARD_METHODS.find(m => m.id === id)!
+
 /** sectionsE lesson “cob” */
 export const COB_RECOVERY: [string, string][] = [
-        ['Getting them aboard', 'A swim or boarding ladder; a rescue sling (such as a Lifesling) hauled up with a halyard on a winch; or parbuckling, rolling them up the side in a lowered sail.'],
-        ['Recovery under power', 'Bring the boat into irons, start the engine, lower or furl the sails, and make sure every line is aboard so nothing fouls the prop. Approach slowly and put the engine in neutral before you reach them.'],
+        ['Getting them aboard', `Carry some kind of re-boarding device. Your course slides give four ways: ${REBOARD_METHODS.filter(m => m.deck).map(m => m.name.toLowerCase()).join('; ')}. A rescue sling (such as a Lifesling) hauled up with a halyard on a winch works the same way as the jib sling.`],
+        ['Recovery under power', 'Bring the boat into irons, make sure no lines are trailing in the water, then start the engine and lower or furl the sails, so nothing can foul the prop. Approach from downwind, slowly; shift to neutral and coast the last part, and switch the engine off when you reach them.'],
         ['Two-person crew', 'The person left aboard must keep sight of the victim, throw buoyancy, stop the boat (heave to or tack immediately), send a Mayday or DSC alert, and return under power or sail.'],
 ]
+
+/** Who does what in a crew overboard (Section VIII deck, slides 5–6 and 9–10). */
+export const COB_ROLES: [string, string][] = [
+  ['Spotter', 'Whoever sees the person go shouts “Crew overboard!” and becomes the spotter (the standard calls this the lookout). Two jobs: keep their eyes on the person, with an arm pointing at them, until they’re back at the boat; and keep the helm told where they are, without blocking the helm’s view. Keep the same spotter all the way through; spare crew can be extra spotters.'],
+  ['Helm', 'Turns straight onto a beam reach without waiting for the sails to be trimmed, keeps the person in sight, calls each step of the manoeuvre, and brings the boat back almost stopped beside them.'],
+  ['Crew', 'Throw buoyant things at once and shout “Are you OK?”; trim the sails to each call; get the heaving line ready on the windward side and throw it; then bring the person alongside and get them aboard.'],
+]
+
+/** The deck's five effective techniques, each with its reason (slides 5–8). */
+export const COB_TECHNIQUES: { title: string; why: string }[] = [
+  { title: 'Raise the alarm at once, and keep talking', why: '“Crew overboard!” tells the whole crew, and the spotter keeps the helm told where the person is.' },
+  { title: 'Throw buoyant things straight away', why: 'A PFD, lifebuoy, cushion, anything that floats: it helps them stay up and marks the spot.' },
+  { title: 'Stay close while you manoeuvre', why: 'You mustn’t lose sight of them, and cold water quickly brings shock and hypothermia, which leave them less able to help with their own rescue.' },
+  { title: 'Stay in control: tack rather than gybe', why: 'In the confusion crew may be standing or off balance; a tack is the controlled turn, especially in rough weather.' },
+  { title: 'Keep them to windward; come up from downwind, almost stopped', why: 'A close reach lets you control your speed best. Over about 1 knot they may not be able to hold a heaving line. With them to windward the boat isn’t pushed down onto them, you can come closer, and the helm judges the approach better.' },
+]
+
+/** Using the engine (slide 12), in order. */
+export const COB_ENGINE: string[] = ['Make sure no lines are trailing in the water', 'Start the engine', 'Motor round to approach from downwind', 'Shift to neutral and coast up to them', 'Switch the engine off when you reach them']
+
+/** What decides which method to use (slide 4); `accept` = typed spellings. */
+export const COB_FACTORS: { name: string; accept: string[] }[] = [
+  { name: 'The competence of the crew left aboard', accept: ['competency of the crew', 'competence of the crew', 'crew competency', 'crew competence', 'crew experience', 'experience of the crew', 'crew skill', 'crew skills', 'skill of the crew', 'the crew', 'crew', 'crew left on the boat', 'competency of the crew left on the boat', 'how many crew', 'number of crew', 'crew ability'] },
+  { name: 'The circumstances', accept: ['circumstances', 'the situation', 'situation', 'conditions', 'weather', 'the conditions', 'wind and waves', 'sea state', 'weather conditions'] },
+  { name: 'How manoeuvrable the boat is', accept: ['manoeuvrability of the boat', 'maneuverability of the boat', 'manoeuvrability', 'maneuverability', 'boat manoeuvrability', 'boat maneuverability', 'the boat', 'boat', 'how the boat handles', 'boat handling', 'type of boat', 'the boat’s handling'] },
+]
+
 /**
  * Commands (from the skipper or helm), the crew response and the helm's alert, as the commands lesson's table shows them.
  * The Section I Part F slides add “Prepare to tack” / “Prepare to gybe” as equivalents and the “Trim for …” call.

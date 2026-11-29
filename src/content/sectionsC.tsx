@@ -176,7 +176,8 @@ export const lights: Section = {
         mc('A power-driven vessel under 12 m may replace its masthead light and sternlight with what?', 'One all-round white light (with its sidelights)', ['A flashing yellow light at the stern', 'A red all-round light above the sidelights', 'A white strobe light on the bow pulpit'], 'Rule 23: a power-driven vessel under 12 m may show sidelights plus a single all-round white light instead of the masthead light and sternlight.'),
       ]),
       ...inLesson('reading', [
-        ...Array.from({ length: 8 }, () => lightQ),
+        // the two night-watch generators take two of the eight snapshot slots (the snapshot is one template either way, #364)
+        ...Array.from({ length: 6 }, () => lightQ),
         ...nightWatchItems,
         mc('You’re motoring at night. Off your starboard bow you see a red sidelight with a white light above it, and the bearing isn’t changing. What should you do?', 'Keep clear: you’re the give-way vessel', ['Hold course and speed: you’re stand-on', 'Turn to port across its bow', 'Speed up to pass ahead'], 'Red with a white masthead light is a power-driven vessel showing you its port side, and it’s on your starboard side on a steady bearing: risk of collision. Two power-driven vessels crossing: the one with the other on its starboard side gives way. Turn to starboard and pass astern of it.'),
         mc('At night you see red and green lights together at the very top of a mast, with no lights below them. What is it?', 'A sailboat under sail with a tricolour, heading towards you', ['A power-driven vessel heading towards you', 'A sailboat motoring, seen from astern', 'A vessel at anchor'], 'Coloured light at the masthead with nothing on the hull is a tricolour: a sailing vessel under 20 m, under sail. Seeing both red and green means it’s pointing at you.', { type: 'lights', vessel: 'tricolour', aspect: 0 }),

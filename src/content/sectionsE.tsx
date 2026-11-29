@@ -3,11 +3,11 @@ import { meta } from './meta'
 import { ANCHOR_TYPES, ANCHORAGE_EXTRAS, ANCHORAGE_FOUR, BOTTOM_LABEL, anchorType, type AnchorType, CHAIN_ADVANTAGES, COB_ENGINE, COB_FACTORS, COB_RECOVERY, COB_ROLES, COB_TECHNIQUES, REBOARD_METHODS, AFTER_ANCHORING, ANCHOR_CALLS, BEFORE_ANCHORING, reboard, COIL_SECURING, COIL_STYLES, CURRENT_TERMS, POWER_HANDLING, TIDE_TERMS, VHF_BASICS, VHF_CALLS, VHF_WORDS, SCOPE_EXAMPLE, SCOPE_RULES, ratio, rodeNeeded, scopeRule, scopeSummary } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { COBManoeuvre, COBStepsList } from '../components/widgets/COBManoeuvre'
-import { COB_STEPS, WHO } from '../visuals/cobManoeuvre'
+import { WHO, cobSteps, type CobCall } from '../visuals/cobManoeuvre'
 import { ReboardExplainer } from '../components/widgets/Reboard'
 import { CurrentExplorer, TideExplorer } from '../components/widgets/Navigation'
 import { AnchoragePicker, AnchorSequence, KnotPractice, TelltaleTrim, UnderPower } from '../components/widgets/Explainers'
-import { BEST_CASES, BOAT, CONSIDERATIONS, CONSIDERATION_NAME, SINGLE_FAIL_CASES, TIDE_RANGE, type Conditions, type SpotResult } from '../visuals/anchorage'
+import { BOAT, CONSIDERATIONS, CONSIDERATION_NAME, TIDE_RANGE, bestCases, singleFailCases, type Conditions, type SpotResult } from '../visuals/anchorage'
 import { compass, COMPASS_WORD } from '../visuals/leeShore'
 import { DockLinesExplorer, EngineChecklist, MaydayBuilder, ScopeCalculator } from '../components/widgets/Seamanship'
 import { KNOTS, KNOT_NAMES, knot } from './knots'
@@ -267,7 +267,7 @@ const setting = (c: Conditions) => `The wind is from the ${COMPASS_WORD[compass(
 const whyNot = (s: SpotResult) => `Spot ${s.id}: ${s.check.verdicts.filter(v => v.status === 'fail').map(v => v.text).join(' ')}`
 
 export const anchorageBestQ = (): Question => {
-  const k = pick(BEST_CASES)
+  const k = pick(bestCases())
   const single = k.bad.filter(b => b.fails.length === 1)
   const others = sample(single.length >= 3 ? single : k.bad, 3)
   const anchorName = anchorType(k.c.anchor).name
@@ -279,7 +279,7 @@ export const anchorageBestQ = (): Question => {
 }
 
 export const anchorageFailQ = (): Question => {
-  const k = pick(SINGLE_FAIL_CASES)
+  const k = pick(singleFailCases())
   const fail = k.spot.fails[0]
   const wrong = sample(CONSIDERATIONS.filter(x => x !== fail), 3).map(x => CONSIDERATION_NAME[x])
   const anchorName = anchorType(k.c.anchor).name
@@ -964,14 +964,18 @@ const telltaleSteerQ = (): Question => {
 }
 
 /** “What's your next call?” (#259): from the same step table as the animation, so the bank and the drill agree. */
-const COB_CALLS = COB_STEPS.triangle.flatMap(s => s.calls.filter(c => c.accept))
+// the calls don't depend on the solved legs, but read them through cobSteps so the step table stays the one source
+let cobCalls: CobCall[] | undefined
+const cobCallList = () => (cobCalls ??= cobSteps('triangle').flatMap(s => s.calls.filter(c => c.accept)))
 const cobNextCallQ = (): Question => {
+  const COB_CALLS = cobCallList()
   const i = between(0, COB_CALLS.length - 2)
   const want = COB_CALLS[i + 1]
   const wrong = sample(COB_CALLS.filter((_, j) => j !== i && j !== i + 1), 3).map(c => c.text)
   return { ...mc(`Triangle method: just after “${COB_CALLS[i].text}”, what’s the next call?`, want.text, wrong, `The ${WHO[want.who].toLowerCase()} calls “${want.text}”. In order: ${COB_CALLS.map(c => `“${c.text}”`).join(', ')} (Section VIII slides 9–11).`), key: 'cob:next-call' }
 }
 const cobNextCallTypedQ = (): Question => {
+  const COB_CALLS = cobCallList()
   const i = between(0, COB_CALLS.length - 2)
   const want = COB_CALLS[i + 1]
   return { ...fill(`Triangle method: the ${WHO[COB_CALLS[i].who].toLowerCase()} has just called “${COB_CALLS[i].text}”. What’s the next call?`, [want.text, ...want.accept!], `Next is “${want.text}” (${WHO[want.who].toLowerCase()}). The calls in order: ${COB_CALLS.map(c => `“${c.text}”`).join(', ')}.`, 'Type the call'), key: 'cob:next-call-typed' }

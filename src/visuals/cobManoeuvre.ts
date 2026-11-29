@@ -373,9 +373,15 @@ function plan(method: Method): CobStep[] {
   const lead: Seg = { dur: Math.max(4, Math.abs(ap.leg.h - p0.h) / 15), h0: p0.h, h1: ap.leg.h, v0: p0.v, v1: ap.leg.v }
   const u = dir(ap.turn.h1)
   const coastT = ap.coast.dist / (((ap.coast.v0 + ap.coast.v1) / 2) * KN)
+  // Every try shares the lead-in, the leg is a straight line at constant speed, and the turn moves the boat by the
+  // same offset wherever it starts, so each try is a sum rather than a fresh dead-reckoning run (#293).
+  const p1 = run([lead], p0)
+  const legDir = dir(ap.leg.h)
+  const turnBy = run([turn], { ...START, t: 0, x: 0, y: 0 })
   let best = { miss: Infinity, a: 0, b: 0 }
   for (let a = 1; a < 600; a += 0.25) {
-    const e = run([lead, { dur: a, h0: ap.leg.h, h1: ap.leg.h, v0: ap.leg.v, v1: ap.leg.v }, turn], p0)
+    const legM = ap.leg.v * KN * a
+    const e = { t: p1.t + a + turnBy.t, x: p1.x + legDir.x * legM + turnBy.x, y: p1.y + legDir.y * legM + turnBy.y }
     // along-track distance to the stopping point, iterated because the person keeps drifting while we approach
     let b = 0
     let miss = Infinity
@@ -400,7 +406,9 @@ function plan(method: Method): CobStep[] {
   return base.map(s => (solved[s.id] ? { ...s, segs: solved[s.id] } : s))
 }
 
-export const COB_STEPS: Record<Method, CobStep[]> = { triangle: plan('triangle'), power: plan('power') }
+const planned: Partial<Record<Method, CobStep[]>> = {}
+/** A method's steps with the approach legs solved. Solved on first use and kept, so importing this module does no work. */
+export const cobSteps = (method: Method): CobStep[] => (planned[method] ??= plan(method))
 
 export interface Sim {
   steps: CobStep[]
@@ -411,7 +419,7 @@ export interface Sim {
 
 /** Dead-reckon a whole method: every sample, and where each step ends. */
 export function simulate(method: Method): Sim {
-  const steps = COB_STEPS[method]
+  const steps = cobSteps(method)
   const samples: Sample[] = [START]
   const ends: number[] = []
   let p = START

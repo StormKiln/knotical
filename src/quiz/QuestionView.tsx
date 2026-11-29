@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Reorder, useDragControls } from 'framer-motion'
 import type { Fill, Match, Multi, Order, Question } from './types'
-import { gradeFill, gradeMatch, gradeMulti, gradeOrder, gradeTf } from './grade'
+import { gradeFill, gradeMatch, gradeMulti, gradeOrder, gradeTf, multiCredit, orderRowsOk } from './grade'
 import { shuffle, shuffleMoved } from '../lib/random'
 import { useRovingRadios } from '../lib/roving'
 import { Visual } from '../visuals/Visual'
@@ -105,10 +105,11 @@ function Choices({ options, correct, locked, reveal, onPick }: { options: string
 function MultiView({ q, locked, reveal, onAnswer }: { q: Multi } & Omit<Props, 'q'>) {
   const [sel, setSel] = useState<Set<number>>(new Set())
   const submit = () => {
-    onAnswer({ correct: gradeMulti(q.answers, sel), given: [...sel].map(i => q.options[i]).join('\n') || '(nothing)' })
+    onAnswer({ correct: gradeMulti(q.answers, sel), credit: multiCredit(q.answers, sel), given: [...sel].map(i => q.options[i]).join('\n') || '(nothing)' })
   }
   return (
     <>
+      <p className="hint">Select the {q.answers.length === 1 ? 'one' : q.answers.length} that apply.</p>
       <div className="choices">
         {q.options.map((o, i) => {
           const on = sel.has(i)
@@ -260,6 +261,7 @@ function OrderView({ q, locked, reveal, onAnswer }: { q: Order } & Omit<Props, '
     for (let i = 0; i < 5 && s.every((x, j) => x === q.items[j]); i++) s = shuffle(q.items)
     return s
   })
+  const rowsOk = orderRowsOk(q.items, items, q.requires)
   const list = useRef<HTMLDivElement>(null)
   const [note, setNote] = useState('')
   /** which arrow button to refocus after a move, so repeated key presses keep working */
@@ -284,11 +286,11 @@ function OrderView({ q, locked, reveal, onAnswer }: { q: Order } & Omit<Props, '
   }
   return (
     <>
-      <p className="hint">Drag an item by its handle to reorder, or use the arrow buttons. First at the top.</p>
+      <p className="hint">Drag an item by its handle to reorder, or use the arrow buttons. First at the top.{q.requires && ' Steps that do not depend on each other can go in either order.'}</p>
       <div ref={list}>
         <Reorder.Group axis="y" values={items} onReorder={locked ? () => {} : setItems} className="order-list">
           {items.map((it, i) => {
-            const ok = locked && reveal ? q.items[i] === it : null
+            const ok = locked && reveal ? rowsOk[i] : null
             return (
               <OrderRow key={it} it={it} i={i} n={items.length} want={q.items.indexOf(it) + 1} ok={ok} locked={locked} move={move} />
             )
@@ -299,7 +301,7 @@ function OrderView({ q, locked, reveal, onAnswer }: { q: Order } & Omit<Props, '
         {note}
       </p>
       {!locked && (
-        <button className="btn submit" onClick={() => onAnswer({ correct: gradeOrder(q.items, items), given: items.join(' → ') })}>
+        <button className="btn submit" onClick={() => onAnswer({ correct: gradeOrder(q.items, items, q.requires), given: items.join(' → ') })}>
           Check order
         </button>
       )}

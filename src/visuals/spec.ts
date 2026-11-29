@@ -6,6 +6,7 @@ import type { AnchorId } from '../content/terms'
 import type { Level, Situation } from './anchorage'
 import type { RowKind } from './rightOfWay'
 import type { HornPattern } from '../lib/horn'
+import type { KitId } from './SafetyKit'
 
 export type BuoyKind =
   | 'port'
@@ -107,6 +108,8 @@ export type VisualSpec =
   /** several signals to hear, one Play button each (#382) */
   | { type: 'hornset'; patterns: HornPattern[] }
   | { type: 'flag'; flag: 'diver' | 'alpha' }
+  /** the icon of one required safety item (PFD, heaving line, flares ...), from the safety-kit figure */
+  | { type: 'kit'; id: KitId }
   | { type: 'docklines'; highlight: string; layout?: 'bowin' | 'alongside' }
   | { type: 'tidegraph'; mark?: string }
   | { type: 'currentgraph' }

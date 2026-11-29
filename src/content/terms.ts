@@ -44,6 +44,27 @@ export const SAIL_TERMS: [string, string][] = [
   ['On a tack', 'Sailing with the wind on one side or the other; every sailing boat is on either port or starboard tack.'],
 ]
 
+/** Where each SAIL_TERMS entry is taught in the sailing section; everything else is in 'circle'. Wind terms follow Section I Part D. */
+export const SAIL_LESSON: Record<string, string> = {
+  Port: 'directions',
+  Starboard: 'directions',
+  Tacking: 'tacking',
+  Gybing: 'gybing',
+  Windward: 'wind',
+  Leeward: 'wind',
+  Leeway: 'wind',
+  Heading: 'wind',
+  'Course over ground': 'wind',
+  'Lee of shore': 'wind',
+  'Heading up': 'wind',
+  'Bearing away': 'wind',
+  Wash: 'tacking',
+  Wake: 'tacking',
+  Underway: 'tacking',
+  'No way': 'tacking',
+  Luffing: 'tacking',
+}
+
 /** Other names the typed glossary question accepts for a SAIL_TERMS entry (the deck and everyday sailors use all of these). */
 export const SAIL_ALIASES: Record<string, string[]> = {
   Windward: ['upwind', 'to weather', 'weather side'],
@@ -282,7 +303,7 @@ export const LIGHT_TERMS: [string, string][] = [
         ['All-round red over green', 'Two all-round (360°) lights at or near the masthead, red above green. Optional for a sailing vessel, in addition to its sidelights and sternlight; never with the tricolour. Sailing vessels only, so they go off under power.'],
         ['Anchor light', 'White, all-round (360°), where it can best be seen.'],
         // Rule 25(d). Course deck slides 28–29 word this as “a white light visible all round” (#166).
-        ['Unpowered boat under 6 m', 'Canoes, kayaks, rowboats and rowing shells (the Section III Part B slides say under 6 m), and sailboats under 7 m. They show the sailing lights if practicable; if not, they must have a flashlight or lantern showing white light, ready to show in time to prevent a collision. The Section III Part B slides’ wording: a white light that shines all round (360°).'],
+        ['Unpowered boat under 6 m', 'Canoes, kayaks, rowboats and rowing shells (the Section III Part B slides say under 6 m), and sailboats under 7 m. They show the sailing lights if practicable; if not, a flashlight or lantern showing white light, ready in time to prevent a collision (the Section III Part B slides: a white light that shines all round).'],
 ]
 
 /** sectionsC lesson “reading” */
@@ -302,8 +323,8 @@ export const GIVE_WAY: [string, string][] = [
         ['Head-on, power (Rule 14)', 'Both alter course to starboard and pass port to port. There is no stand-on vessel.'],
         ['Crossing, power (Rule 15)', 'The vessel that has the other on its own starboard side keeps clear.'],
         ['Give-way vessel (Rule 16)', 'Take early and substantial action to keep well clear.'],
-        ['Stand-on vessel (Rule 17)', 'Keep your course and speed. You may act once it’s clear the give-way vessel isn’t taking proper action, and you must act if collision can’t be avoided by its action alone. If a power-driven stand-on vessel takes action of its own under Rule 17(a)(ii) in a crossing situation with another power-driven vessel, it should, if it can, avoid turning to port for a vessel on its own port side (Collision Regulations, Rule 17(c)).'],
-        ['Pecking order (Rule 18)', 'Power gives way to sail; both give way to vessels engaged in fishing (with gear that restricts their manoeuvrability, not trolling lines), vessels restricted in their ability to manoeuvre, and vessels not under command, and should avoid impeding a vessel constrained by its draft. Rules 9, 10 and 13 (channels, traffic lanes and overtaking) come first.'],
+        ['Stand-on vessel (Rule 17)', 'Keep your course and speed. You may act once it’s clear the give-way vessel isn’t taking proper action, and you must act if collision can’t be avoided by its action alone. A power-driven stand-on vessel acting under Rule 17(a)(ii) in a crossing situation with another power-driven vessel should, if it can, avoid turning to port for one on its port side (Collision Regulations, Rule 17(c)).'],
+        ['Pecking order (Rule 18)', 'Power gives way to sail. Both give way to vessels engaged in fishing (with gear that restricts their manoeuvrability, not trolling lines), vessels restricted in their ability to manoeuvre, and vessels not under command. Both should also avoid impeding a vessel constrained by its draft. Rules 9, 10 and 13 (channels, traffic lanes and overtaking) come first.'],
 ]
 
 /** sectionsC lesson “wind” */
@@ -631,7 +652,7 @@ export const COIL_SECURING: [string, string][] = [
 /** sectionsE lesson “basics” */
 export const VHF_BASICS: [string, string][] = [
         ['Channel 16', 'The international distress, safety and calling channel. Monitor it whenever you’re underway.'],
-        ['Weather broadcast', 'The Canadian Coast Guard’s Continuous Marine Broadcast: forecasts, warnings and conditions, repeating around the clock on the VHF channel listed for your area in Radio Aids to Marine Navigation (on the Great Lakes, for example, 21B or 83B). Environment Canada’s separate Weatheradio service (162 MHz) was shut down in 2026, so around Ottawa a radio’s WX key may now be silent.'],
+        ['Weather broadcast', 'The Canadian Coast Guard’s Continuous Marine Broadcast: forecasts, warnings and conditions, repeating around the clock on the VHF channel listed for your area in Radio Aids to Marine Navigation. On the Great Lakes, for example, it is 21B or 83B. Environment Canada’s separate Weatheradio service (162 MHz) was shut down in 2026, so around Ottawa a radio’s WX key may now be silent.'],
         ['Licence', 'In Canada you need a Restricted Operator Certificate (Maritime), the ROC(M), to operate a marine VHF.'],
         ['DSC', 'Digital Selective Calling. A radio programmed with your MMSI number can send a distress alert at the press of its red button, including your position if it’s connected to GPS.'],
 ]
@@ -687,7 +708,7 @@ export const COB_RECOVERY: [string, string][] = [
 
 /** Who does what in a crew overboard (Section VIII deck, slides 5–6 and 9–10). */
 export const COB_ROLES: [string, string][] = [
-  ['Spotter', 'Whoever sees the person go shouts “Crew overboard!” and becomes the spotter (the standard calls this the lookout). Two jobs: keep their eyes on the person, with an arm pointing at them, until they’re back at the boat; and keep the helm told where they are, without blocking the helm’s view. Keep the same spotter all the way through; spare crew can be extra spotters.'],
+  ['Spotter', 'Whoever sees the person go shouts “Crew overboard!” and becomes the spotter (the standard calls this the lookout). Keep your eyes on the person, with an arm pointing at them, until they’re back at the boat. Also keep the helm told where they are, without blocking the helm’s view. Keep the same spotter all the way through; spare crew can be extra spotters.'],
   ['Helm', 'Turns straight onto a beam reach without waiting for the sails to be trimmed, keeps the person in sight, calls each step of the manoeuvre, and brings the boat back almost stopped beside them.'],
   ['Crew', 'Throw buoyant things at once and shout “Are you OK?”; trim the sails to each call; get the heaving line ready on the windward side and throw it; then bring the person alongside and get them aboard.'],
 ]

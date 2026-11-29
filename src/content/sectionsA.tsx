@@ -2,7 +2,7 @@ import type { Section } from './types'
 import { extend } from './extras'
 import { runTackQ } from './generatorsQ'
 import { meta } from './meta'
-import { BY_THE_LEE, DIRS, PFD_CARE, PFD_IN_WATER, RECOMMENDED_GEAR, SAIL_ALIASES, SAIL_TERMS } from './terms'
+import { BY_THE_LEE, DIRS, PFD_CARE, PFD_IN_WATER, RECOMMENDED_GEAR, SAIL_ALIASES, SAIL_LESSON, SAIL_TERMS } from './terms'
 import { Callout, Figure, Legend, Recall, Steps, ExamVsToday } from '../components/ui'
 import { AnatomyExplorer, PointsOfSailDial } from '../components/widgets/Sailing'
 import { RigExplorer } from '../components/widgets/RigExplorer'
@@ -18,7 +18,7 @@ import { FurlerExplorer, FurlExplainer, HeadsailWind, ReefExplorer, SailPartsExp
 import { WindExplorer } from '../components/widgets/WindExplorer'
 import { ByTheLee } from '../components/widgets/ByTheLee'
 import { PARTS, MORE_TERMS, PART_TERM_ALIASES } from './parts'
-import { HANKED_VS_FURLING, HEADSAILS, MAINSAIL_FITTINGS, REEF_DEFINITION, REEF_TIGHTNESS, RIGS, SAIL_CATEGORIES, SAIL_CATEGORY_ANSWERS, SAIL_PART_ALIASES, SAIL_PART_GROUPS, SAIL_PART_LESSON, SAIL_PART_TERMS, SHEET_LEAD } from './sails'
+import { HANKED_VS_FURLING, HEADSAILS, MAINSAIL_FITTINGS, REEF_DEFINITION, REEF_TIGHTNESS, RIGS, SAIL_CATEGORIES, SAIL_CATEGORY_ANSWERS, SAIL_PART_ALIASES, SAIL_PART_GROUPS, SAIL_PART_TERMS, SHEET_LEAD, partLesson } from './sails'
 import { fill, glossary, list, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
 import { labelBoat, labelDeck, labelDirections, labelFurler, labelPoints, labelRig, labelRigFront, labelSail, labelSailParts, labelSailPlan, labelSheetLead, labelWind } from '../quiz/labels'
 import { pick, sample, coin } from '../lib/random'
@@ -47,25 +47,6 @@ const hotspot = (): Question => {
   const p = pick(PARTS)
   const what = p.ask ?? `the ${p.name.toLowerCase().replace(' (corner)', '')}`
   return { kind: 'hotspot', prompt: `Tap ${what} on the diagram.`, target: p.id, explain: `${p.name}: ${p.def}` }
-}
-
-/** Terms taught in the sails and rigging lessons rather than on the explorer. */
-const PART_LESSON: Record<string, string> = {
-  Jib: 'sailtypes',
-  'Storm jib': 'sailtypes',
-  Spinnaker: 'sailtypes',
-  Slides: 'sails',
-  'Running rigging': 'rigging',
-  'Standing rigging': 'rigging',
-  'Roller reefing': 'rigging',
-  'Roller furling': 'rigging',
-  'Spring line': 'rigging',
-  'Breast line': 'rigging',
-  Cunningham: 'rigging',
-  'Upper shrouds': 'rigging',
-  'Lower shrouds': 'rigging',
-  'Stemhead fitting': 'rigging',
-  'Shroud telltales': 'rigging',
 }
 
 const PART_TERMS: [string, string][] = [...PARTS.map(p => [p.name.replace(' (corner)', ''), p.def] as [string, string]), ...MORE_TERMS, ...SAIL_PART_TERMS]
@@ -280,7 +261,7 @@ export const parts: Section = {
             ['Deck', 'Foredeck', 'Toe rail'],
           ],
         })
-        return tagGlossary(PART_TERMS, items, t => PART_LESSON[t] ?? SAIL_PART_LESSON[t], 'explore')
+        return tagGlossary(PART_TERMS, items, partLesson, 'explore')
       })(),
       ...inLesson('explore', [
         fill('Name the part: the pin, usually on the rudder, that drops into a socket to hang the rudder.', ['pintle', 'pintles'], 'Pintle: the pin. It drops into a gudgeon, the socket (eye), usually on the transom. Handout exam figure: pintle 1, gudgeon 16.', 'Type the part'),
@@ -353,7 +334,7 @@ export const parts: Section = {
       ]),
       // Section I Part A deck: recall items (#103)
       ...inLesson('explore', [
-        { ...tf('The bow is the rear part of the hull.', false, 'False: the bow is the forward (front) part of the hull, shaped to cut through the water. The rear part is the stern. (Part A deck quiz.)'), key: 'deckA:bow-rear' },
+        { ...tf('The bow is the rear part of the hull.', false, 'False: the bow is the forward (front) part of the hull, shaped to cut through the water. The rear part is the stern. (Course quiz, Part A.)'), key: 'deckA:bow-rear' },
         fill('Name the part: the forward part of the hull, shaped to cut through the water, where the forestay is attached.', ['bow'], 'Bow: the forward part of the hull. The forestay is attached there, and it often has an anchor locker and a bow roller.', 'Type the part'),
         fill('Name the part: the back part of the hull, where the backstay is attached and a stern-hung rudder’s gudgeons are mounted.', ['stern'], 'Stern: the back (aft) part of the hull. Its back face is the transom.', 'Type the part'),
         fill('Name the part: the low rail along both sides of the boat where the hull meets the deck.', ['toe rail', 'toerail', 'toe-rail', 'toe rails'], 'Toe rail: usually aluminum, sometimes wood or moulded fibreglass. It runs the full length of the boat on both sides.', 'Type the part'),
@@ -405,27 +386,6 @@ export const parts: Section = {
 
 const ORDER = ['Close-hauled', 'Close reach', 'Beam reach', 'Broad reach', 'Running'] as const
 
-/** Where each SAIL_TERMS entry is taught; everything else is in 'circle'. Wind terms follow Section I Part D. */
-const SAIL_LESSON: Record<string, string> = {
-  Port: 'directions',
-  Starboard: 'directions',
-  Tacking: 'tacking',
-  Gybing: 'gybing',
-  Windward: 'wind',
-  Leeward: 'wind',
-  Leeway: 'wind',
-  Heading: 'wind',
-  'Course over ground': 'wind',
-  'Lee of shore': 'wind',
-  'Heading up': 'wind',
-  'Bearing away': 'wind',
-  Wash: 'tacking',
-  Wake: 'tacking',
-  Underway: 'tacking',
-  'No way': 'tacking',
-  Luffing: 'tacking',
-}
-
 /** Two boats on the same tack, one clearly further downwind (handout sample exam, Section A, question 6). */
 const leewardQ = (): Question => {
   const starboard = coin()
@@ -444,7 +404,7 @@ const leewardQ = (): Question => {
     `Both boats are on ${tackOf(heading)} tack, with the wind from the top of the picture. Which boat is ${askLee ? 'leeward' : 'windward'}?`,
     `Boat ${ans}`,
     [`Boat ${ans === 'A' ? 'B' : 'A'}`],
-    `Boat ${leeLabel} is further downwind (lower in the picture, away from where the wind comes from), so it is the leeward boat; Boat ${windLabel} is the windward boat. On the same tack the windward boat keeps clear (Rule 12). Handout sample exam, Section A, question 6.`,
+    `Boat ${leeLabel} is further downwind (lower in the picture, away from where the wind comes from), so it is the leeward boat; Boat ${windLabel} is the windward boat. On the same tack the windward boat keeps clear (Collision Regulations, Rule 12). Handout, Section A Q6.`,
     { type: 'row', scenario: { boats } },
   )
 }
@@ -697,10 +657,10 @@ export const sailing: Section = {
       ...inLesson('directions', [
         ...glossary(DIRS, { noun: 'direction' }),
         // Section I Part A quiz (#103): ahead/forward is the trap
-        { ...tf('At night, the port side of a boat shows a green sidelight and the starboard side a red one.', false, 'False: port is red and starboard is green (port wine is red). Part A deck quiz.'), key: 'deckA:sidelights' },
-        { ...tf('Port is the left side of the boat as you face the bow.', true, 'True. Starboard is the right side as you face the bow. Part A deck quiz.'), key: 'deckA:port-left' },
-        { ...tf('“Forward” means the area in front of the boat, in the water.', false, 'False: that is ahead. Ahead is off the boat in the water; forward is on board, towards the bow. Part A deck quiz.'), key: 'deckA:forward-water' },
-        { ...tf('“Ahead” means the area towards the bow, on board.', false, 'False: that is forward. Forward is on board towards the bow; ahead is in front of the boat, in the water. Part A deck quiz.'), key: 'deckA:ahead-onboard' },
+        { ...tf('At night, the port side of a boat shows a green sidelight and the starboard side a red one.', false, 'False: port is red and starboard is green (port wine is red). Course quiz, Part A.'), key: 'deckA:sidelights' },
+        { ...tf('Port is the left side of the boat as you face the bow.', true, 'True. Starboard is the right side as you face the bow. Course quiz, Part A.'), key: 'deckA:port-left' },
+        { ...tf('“Forward” means the area in front of the boat, in the water.', false, 'False: that is ahead. Ahead is off the boat in the water; forward is on board, towards the bow. Course quiz, Part A.'), key: 'deckA:forward-water' },
+        { ...tf('“Ahead” means the area towards the bow, on board.', false, 'False: that is forward. Forward is on board towards the bow; ahead is in front of the boat, in the water. Course quiz, Part A.'), key: 'deckA:ahead-onboard' },
         mc('The area in front of the boat, in the water, is…', 'Ahead', ['Forward', 'Abeam', 'The bow'], 'Ahead: in the water, beyond the bow. Forward is on board, towards the bow; the bow is the front of the hull itself.'),
         mc('A crew member walks from the cockpit towards the bow. Which way are they going?', 'Forward', ['Ahead', 'Abeam', 'Astern'], 'Forward: on board, towards the bow. Ahead describes something off the boat, in the water in front of it.'),
         fill('What colour is the starboard sidelight?', ['green'], 'Green. Port is red.', 'Type the colour'),
@@ -713,16 +673,16 @@ export const sailing: Section = {
       ]),
       ...inLesson('wind', [
         labelWind,
-        fill('Name the term: the leeward motion of a boat caused by the wind.', ['leeway'], 'Leeway: the sideways drift to leeward caused by the wind. (Handout sample exam, Section A, question 2b.)'),
+        fill('Name the term: the leeward motion of a boat caused by the wind.', ['leeway'], 'Leeway: the sideways drift to leeward caused by the wind. (Handout, Section A Q2b.)'),
         nameTheWindQ,
         nameTheWindQ,
         turnQ,
         turnQ,
-        fill('Fill in the blank: wind direction is always stated as the direction the wind blows _____.', ['from', 'from where it comes', 'from where it comes from'], 'From: a wind is named for where it comes from, never where it is going (Section I Part D quiz).', 'Type the missing word'),
-        fill('Fill in the blank: a wind blowing from the north is called a _____ wind.', ['north', 'northerly'], 'A north (northerly) wind: it blows from the north, towards the south (Section I Part D quiz).', 'Type the missing word'),
-        fill('Name the condition: the wind pushes sideways on the sails and hull, and over time the boat moves sideways.', ['leeway', 'making leeway'], 'Leeway: the boat slides to leeward, so its course over ground is downwind of its heading (Section I Part D quiz).', 'Type the term'),
+        fill('Fill in the blank: wind direction is always stated as the direction the wind blows _____.', ['from', 'from where it comes', 'from where it comes from'], 'From: a wind is named for where it comes from, never where it is going (Course quiz, Section I Part D).', 'Type the missing word'),
+        fill('Fill in the blank: a wind blowing from the north is called a _____ wind.', ['north', 'northerly'], 'A north (northerly) wind: it blows from the north, towards the south (Course quiz, Section I Part D).', 'Type the missing word'),
+        fill('Name the condition: the wind pushes sideways on the sails and hull, and over time the boat moves sideways.', ['leeway', 'making leeway'], 'Leeway: the boat slides to leeward, so its course over ground is downwind of its heading (Course quiz, Section I Part D).', 'Type the term'),
         tf('Going more slowly through the water reduces leeway.', false, 'False: the slower a boat moves through the water, the more leeway it makes (Section I Part D).'),
-        fill('Define “heading up” by naming it: turning the boat towards the direction the wind is blowing from.', ['heading up', 'head up', 'luffing up', 'luff up'], 'Heading up: turning towards where the wind comes from (Section I Part D quiz). The opposite is bearing away (bearing off).', 'Type the term'),
+        fill('Define “heading up” by naming it: turning the boat towards the direction the wind is blowing from.', ['heading up', 'head up', 'luffing up', 'luff up'], 'Heading up: turning towards where the wind comes from (Course quiz, Section I Part D). The opposite is bearing away (bearing off).', 'Type the term'),
         fill('The side of the boat nearest the wind is the _____ side.', ['windward', 'weather', 'upwind'], 'Windward (also called upwind or to weather). The side away from the wind is the leeward side (Section I Part D).', 'Type the side'),
         fill('The side of the boat away from the wind is the _____ side.', ['leeward', 'lee', 'downwind'], 'Leeward, said “lew-ard” (also the lee or downwind side). The side nearest the wind is windward (Section I Part D).', 'Type the side'),
         fill('Headed up as far as you can while the boat still makes way, you are _____.', ['close-hauled', 'close hauled', 'closehauled'], 'Close-hauled: as close to the wind as the boat will sail and still make way. Any closer and you are in irons (Section I Part D).', 'Type the point of sail'),
@@ -732,12 +692,12 @@ export const sailing: Section = {
       ]),
       ...inLesson('circle', [labelPoints]),
       ...inLesson('circle', [
-        num('About how many degrees off the wind does a typical cruising boat sail when close-hauled?', 45, '°', 'About 40–45°: as close to the wind as it can sail, sails sheeted in near the centreline (Section I Part E quiz).', 5),
-        fill('Name the point of sail: as close to the wind as the boat can sail, with the sails sheeted in near the centreline.', ['close-hauled', 'close hauled', 'closehauled', 'beating'], 'Close-hauled: about 40–45° off the wind on a typical cruiser (Section I Part E quiz); the band runs from the no-go zone edge to about 50°.', 'Type the point of sail'),
+        num('About how many degrees off the wind does a typical cruising boat sail when close-hauled?', 45, '°', 'About 40–45°: as close to the wind as it can sail, sails sheeted in near the centreline (Course quiz, Section I Part E).', 5),
+        fill('Name the point of sail: as close to the wind as the boat can sail, with the sails sheeted in near the centreline.', ['close-hauled', 'close hauled', 'closehauled', 'beating'], 'Close-hauled: about 40–45° off the wind on a typical cruiser (Course quiz, Section I Part E); the band runs from the no-go zone edge to about 50°.', 'Type the point of sail'),
         num('How wide is the no-sail zone (in irons), in degrees?', 90, '°', 'Roughly 90°, about a quarter of the circle: about 45° either side of the wind (Section I Part E).', 10),
-        mc('A boat keeps heading up until the sails can no longer drive it. Where is it?', 'In irons, in the no-sail zone', ['Close-hauled', 'On a close reach', 'Sailing by the lee'], 'In irons: head to wind in the no-sail zone, where the sails just flap (Section I Part E quiz). Close-hauled is the last point where the sails still drive the boat.'),
-        fill('Describe it in two words: the boat is head to wind in the no-sail zone and the sails can’t drive it. It is _____.', ['in irons', 'irons'], 'In irons (Section I Part E quiz): about a quarter of the circle, roughly 45° either side of the wind.', 'Type the term'),
-        list('Name the five points of sail.', [['Close-hauled', 'close hauled', 'closehauled', 'beating'], ['Close reach'], ['Beam reach'], ['Broad reach'], ['Run', 'running']], 'From closest to the wind: close-hauled, close reach, beam reach, broad reach and run, the same five on each tack (Section I Part E quiz).', { noun: 'point of sail', key: 'five-points-of-sail' }),
+        mc('A boat keeps heading up until the sails can no longer drive it. Where is it?', 'In irons, in the no-sail zone', ['Close-hauled', 'On a close reach', 'Sailing by the lee'], 'In irons: head to wind in the no-sail zone, where the sails just flap (Course quiz, Section I Part E). Close-hauled is the last point where the sails still drive the boat.'),
+        fill('Describe it in two words: the boat is head to wind in the no-sail zone and the sails can’t drive it. It is _____.', ['in irons', 'irons'], 'In irons (Course quiz, Section I Part E): about a quarter of the circle, roughly 45° either side of the wind.', 'Type the term'),
+        list('Name the five points of sail.', [['Close-hauled', 'close hauled', 'closehauled', 'beating'], ['Close reach'], ['Beam reach'], ['Broad reach'], ['Run', 'running']], 'From closest to the wind: close-hauled, close reach, beam reach, broad reach and run, the same five on each tack (Course quiz, Section I Part E).', { noun: 'point of sail', key: 'five-points-of-sail' }),
         tf('There are five points of sail on each tack.', true, 'True: close-hauled, close reach, beam reach, broad reach and run, mirrored on port and starboard tack (Section I Part E).'),
         runTackQ,
         fill('Name the term: on a run, the foresail is set out on the opposite side from the mainsail.', ['wing on wing', 'wing and wing', 'goosewinged', 'goose winged', 'goosewinging', 'wing-on-wing'], 'Wing on wing (also wing and wing, or goosewinged). With the boom out to starboard that boat is on port tack (Section I Part E).', 'Type the term'),
@@ -799,7 +759,7 @@ export const sailing: Section = {
           'Section I Part F: by the lee, the wind can get behind the mainsail at any moment and throw it across, an accidental or uncontrolled gybe that can damage the boat or injure crew. Irons happens head to wind, not downwind.',
         ),
         fill('Sailing by the lee risks an ___ gybe.', ['accidental', 'uncontrolled', 'unplanned', 'accidental gybe', 'uncontrolled gybe'], 'An accidental (uncontrolled) gybe: the wind gets behind the main and whips the boom across, which can damage the boat or injure crew.', 'Type the word'),
-        tf('To get control before an uncontrolled gybe happens, the helm must quickly move the tiller in the direction of the boom.', true, 'True (Section I Part F quiz). Tiller towards the boom turns the bow away from the boom side, bringing the wind back to the side opposite the boom.'),
+        tf('To get control before an uncontrolled gybe happens, the helm must quickly move the tiller in the direction of the boom.', true, 'True (Course quiz, Section I Part F). Tiller towards the boom turns the bow away from the boom side, bringing the wind back to the side opposite the boom.'),
         mc('You’re running and notice you’re sailing by the lee. Which way do you move the tiller?', 'Quickly towards the boom', ['Quickly away from the boom', 'Centre it and hold the course', 'Let go of it and duck'], 'Move the tiller towards the boom, quickly. That swings the stern back under the wind so the wind is on the side opposite the boom again.'),
         fill('Name the term: running with the wind on the same side as the boom.', ['sailing by the lee', 'by the lee', 'running by the lee'], 'Sailing by the lee: the wind has crossed the stern onto the boom side, and an accidental gybe can follow at any moment.'),
         mc('Sailing downwind, which side should the wind stay on?', 'The side opposite the boom', ['The same side as the boom', 'Dead astern, exactly on the centreline', 'It doesn’t matter on a run'], 'Keep the wind on the side opposite the boom. As it creeps round towards the stern, watch your course: once it crosses to the boom side you’re by the lee.'),
@@ -825,7 +785,7 @@ export const sailing: Section = {
       ),
       ...inLesson('tacking', [
         fill('Name the term: the bow passes through head to wind while underway.', ['tacking', 'tack', 'coming about', 'come about'], 'Tacking (coming about): the bow passes through the wind. When the stern passes through the wind it’s a gybe.'),
-        fill('Fill in the blank: tacking is a manoeuvre that turns the ___ of the boat through the wind, so the wind ends up on the other side.', ['bow'], 'The bow (Section I Part F quiz). Tacking turns the bow through the wind; gybing turns the stern through it.', 'Type the part'),
+        fill('Fill in the blank: tacking is a manoeuvre that turns the ___ of the boat through the wind, so the wind ends up on the other side.', ['bow'], 'The bow (Course quiz, Section I Part F). Tacking turns the bow through the wind; gybing turns the stern through it.', 'Type the part'),
         mc('A tack is normally sailed from…', 'Close-hauled on one tack to close-hauled on the other', ['A run on one tack to a run on the other', 'A beam reach to a broad reach on the same tack', 'Close-hauled to a run on the same tack'], 'Tacking is generally done close-hauled to close-hauled, e.g. port tack close-hauled to starboard tack close-hauled (Section I Part F).'),
         num('For a tack, about how many degrees off does the helm pick a target (on the windward beam)?', 95, '°', 'About 90–100°, on the windward beam: picked at the “Prepare to tack” call so the helm knows where to stop the turn.', 5),
         mc('At “Helm’s a-lee”, which way does the helm push the tiller?', 'To leeward', ['To windward', 'Towards the target', 'It stays centred'], 'Tiller to leeward turns the bow up into and through the wind. As the bow nears the target the tiller is centred, pushed briefly the other way to stop the turn, then centred.'),
@@ -836,7 +796,7 @@ export const sailing: Section = {
           prompt: 'Put the steps of a tack in order.',
           items: ['Helm picks a target about 90–100° off on the windward beam', 'Crew wraps the new sheet on the windward winch and says “Ready”', 'Helm calls “Helm’s a-lee” and pushes the tiller to leeward', 'Jib crosses; the old sheet comes straight up off its winch', 'New sheet hardened, with one or two more wraps', 'Tiller centred, briefly pushed the other way, centred again', '“Trim for close-hauled”: trim until the telltales fly'],
           requires: [[0, 2], [1, 2], [2, 3], [3, 4], [2, 5], [3, 5], [4, 6], [5, 6]],
-          explain: 'Prepare (target, wrap, “Ready”), “Helm’s a-lee” with the tiller to leeward, release the old sheet once the jib comes across, harden the new one, stop the turn on the target, then “Trim for close-hauled” (Section I Part F, slides 7–9).',
+          explain: 'Prepare (target, wrap, “Ready”), “Helm’s a-lee” with the tiller to leeward, release the old sheet once the jib comes across, harden the new one, stop the turn on the target, then “Trim for close-hauled” (Course slides, Section I Part F, slides 7–9).',
           frames: ORDER_ROW_FRAMES.map(frame => ({ type: 'tackgybe', mode: 'tack', frame })),
         },
       ]),
@@ -847,7 +807,7 @@ export const sailing: Section = {
         num('In a gybe, about how many degrees does the bow turn?', 75, '°', 'About 60–90°: the helm picks a target that far off on the leeward beam at the “Prepare to gybe” call.', 15),
         mc('At “Gybe-ho”, which way does the helm push the tiller?', 'To windward, away from the boom', ['To leeward, towards the boom', 'Hard over to leeward', 'It stays centred'], 'In a gybe the helm gently pushes the tiller to windward (away from the boom) to bear away, pauses as the stern crosses the wind, then centres and counter-steers onto the target.'),
         mc('When the helm calls “Prepare to gybe”, what does the main trimmer do?', 'Centres the boom, then answers “Ready”', ['Lets the boom out as far as it goes', 'Casts off the mainsheet', 'Answers “Ready” and waits for the boom to come across on its own'], 'Your course slides: on a broad reach the boom is far out, so the main trimmer centres it before the boat changes course at all, then says “Ready”.'),
-        tf('Your course slides say the boom must be centred before the boat makes any course change in a gybe.', true, 'True (Section I Part F, slide 12). Some books centre it during the turn, just before the stern crosses; for the exam, centre it first, at the “prepare” call.'),
+        tf('Your course slides say the boom must be centred before the boat makes any course change in a gybe.', true, 'True (Course slides, Section I Part F, slide 12). Some books centre it during the turn, just before the stern crosses; for the exam, centre it first, at the “prepare” call.'),
         tf('In a gybe both the boom and the foresail change sides.', true, 'True: the stern crosses the wind, so the main and the jib both come across to the new leeward side.'),
         mc('After a gybe onto a broad reach, about how far out is the mainsail trimmed?', 'About 90° to the wind', ['Pulled in tight on the centreline', 'About 45° to the wind', 'All the way out, against the shrouds'], 'At “Trim for broad reach” the main trimmer sets the main at roughly 90° to the wind; the jib is eased to about 90° too, or until it luffs in the main’s wind shadow.'),
         {
@@ -855,7 +815,7 @@ export const sailing: Section = {
           prompt: 'Put the steps of a gybe in order.',
           items: ['Helm picks a target about 60–90° off on the leeward beam', 'Main trimmer centres the boom; crew say “Ready”', 'Helm calls “Gybe-ho” and pushes the tiller to windward', 'Brief pause as the stern crosses the wind', 'Jib crosses and the new sheet is hardened', 'Main trimmer lets the boom out', '“Trim for broad reach”: main about 90° to the wind'],
           requires: [[0, 2], [1, 2], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6]],
-          explain: 'Prepare (target, boom centred, “Ready”), “Gybe-ho” with the tiller to windward, pause as the stern crosses, jib and main across and eased on the new side, then “Trim for broad reach” (Section I Part F, slides 12–16).',
+          explain: 'Prepare (target, boom centred, “Ready”), “Gybe-ho” with the tiller to windward, pause as the stern crosses, jib and main across and eased on the new side, then “Trim for broad reach” (Course slides, Section I Part F, slides 12–16).',
           frames: ORDER_ROW_FRAMES.map(frame => ({ type: 'tackgybe', mode: 'gybe', frame })),
         },
       ]),
@@ -878,7 +838,7 @@ const KIT_COMPASS = ['Magnetic compass', 'compass']
 const KIT_RADAR = ['Radar reflector']
 const KIT_EXT = ['5BC fire extinguisher (if there is a motor)', '5bc fire extinguisher', '5bc extinguisher', '5bc', 'fire extinguisher', 'extinguisher']
 const KIT_EXT2 = ['Second 5BC for a fuel-burning stove, heater or fridge', 'second 5bc', 'second 5bc extinguisher', 'second fire extinguisher', 'second extinguisher', 'another extinguisher', 'another 5bc', 'another fire extinguisher', 'stove extinguisher', 'extinguisher for the stove']
-const KIT_ALL_WHY = 'The 6–9 m list in its five groups: personal (PFDs, heaving line or lifebuoy, reboarding device), boat (paddle or anchor with 15 m of rode, bailer or manual pump), visual signals (watertight flashlight, 6 flares), navigation (sound signal, navigation lights, compass, radar reflector) and fire (a 5BC with a motor, a second for a fuel-burning appliance). Section II quiz, slides 22–23.'
+const KIT_ALL_WHY = 'The 6–9 m list in its five groups: personal (PFDs, heaving line or lifebuoy, reboarding device), boat (paddle or anchor with 15 m of rode, bailer or manual pump), visual signals (watertight flashlight, 6 flares), navigation (sound signal, navigation lights, compass, radar reflector) and fire (a 5BC with a motor, a second for a fuel-burning appliance). Course quiz, Section II, slides 22–23.'
 
 /* ============ 3. Gear & equipment ============ */
 
@@ -1020,6 +980,13 @@ export const gear: Section = {
   ],
   bank: {
     items: [
+      // picture items (#341): name the required item from its icon
+      ...inLesson('tc', [
+        mc('Which required item is this?', 'Reboarding device', ['Manual propelling device', 'Heaving line', 'Bailer or manual bilge pump'], 'A reboarding device, such as a ladder, is required when the freeboard is over 0.5 m, so a person in the water can climb back aboard.', { type: 'kit', id: 'reboard' }),
+        mc('Which required item is this?', 'Bailer or manual bilge pump', ['Fire extinguisher', 'Reboarding device', 'Sound-signalling device'], 'A bailer or manual bilge pump gets water out without power. It is not needed on a boat that can’t hold enough water to capsize, or whose watertight compartments are sealed.', { type: 'kit', id: 'bailer' }),
+        mc('Which required item is this?', 'Fire extinguisher', ['Watertight flashlight', 'Flares', 'Radar reflector'], 'A 5BC extinguisher on a 6–9 m boat with a motor, and a second one if it has a fuel-burning stove, heater or fridge (10BC on a 9–12 m boat).', { type: 'kit', id: 'extinguisher' }),
+        mc('Which required item is this?', 'Radar reflector', ['Magnetic compass', 'Navigation lights', 'Sound-signalling device'], 'A radar reflector makes the boat show up on a ship’s radar. It is required, with exceptions, on boats under 20 m or built mostly of non-metallic materials.', { type: 'kit', id: 'radar' }),
+      ]),
       ...inLesson('tc', [
         labelKit,
         list('Name the 3 personal life-saving items a 6–9 m sailboat must carry.', [KIT_PFD, KIT_LINE, KIT_REBOARD], 'A properly sized PFD or lifejacket for each person; a 15 m buoyant heaving line or a lifebuoy on a 15 m line; and a reboarding device if the freeboard is over 0.5 m.', { noun: 'item', key: 'deck2:kit-personal' }),
@@ -1034,14 +1001,14 @@ export const gear: Section = {
           ['12 flares', 'twelve flares', '12'],
           ['10BC extinguishers', '10bc', '10bc extinguisher', '10bc fire extinguisher', '10 bc'],
         ], 'Over 9 m: both a heaving line and a lifebuoy (not either), an anchor with 30 m of rode (no paddle option), 12 flares instead of 6, and 10BC extinguishers instead of 5BC. Navigation lights and the compass also lose their small-boat exceptions.', { noun: 'difference', key: 'deck2:kit-large' }),
-        num('Distress flares are valid for how many years from the date of manufacture?', 4, 'years', 'Four years from the date of manufacture (handout sample exam, Section A, question 8). Check the date stamped on each flare.', 0),
+        num('Distress flares are valid for how many years from the date of manufacture?', 4, 'years', 'Four years from the date of manufacture (Handout, Section A Q8). Check the date stamped on each flare.', 0),
         num('How long must the buoyant heaving line be?', 15, 'm', 'At least 15 m. On a 6–9 m boat a lifebuoy attached to a 15 m buoyant line can replace it; a 9–12 m boat needs both.', 0),
         num('How many flares must a 6–9 m sailboat carry (where flares are required)?', 6, 'flares', 'Six flares of Type A, B, C or D, no more than two of them Type D (smoke).', 0),
         num('How many flares must a 9–12 m sailboat carry (where flares are required)?', 12, 'flares', 'Twelve flares of Type A, B, C or D, no more than six of them Type D (smoke).', 0),
         num('A 9–12 m boat needs an anchor with at least how many metres of rode?', 30, 'm', 'At least 30 m of cable, rope or chain in any combination. A 6–9 m boat needs 15 m (or a manual propelling device instead).', 0),
         num('A 6–9 m sailboat without a manual propelling device needs an anchor with at least how many metres of rode?', 15, 'm', 'At least 15 m of cable, rope or chain in any combination. (A 9–12 m boat needs 30 m and can’t substitute a paddle.)', 0),
         mc('What size of fire extinguisher is required on a 6–9 m sailboat with an inboard engine?', '5BC', ['10BC', '2A', '20ABC'], 'A 6–9 m boat with a motor needs a 5BC extinguisher (plus a second 5BC if it has a fuel-burning stove, heater or fridge). 10BC is the size for 9–12 m boats.'),
-        mc('A 9–12 m sailboat has an inboard engine and a propane stove. What fire extinguishers does it need?', 'Two 10BC extinguishers', ['One 5BC extinguisher', 'One 10BC extinguisher', 'None; sailboats are exempt'], 'One 10BC because it has a motor, and another 10BC because it has a fuel-burning cooking appliance (handout p. 13; Small Vessel Regulations s. 208).'),
+        mc('A 9–12 m sailboat has an inboard engine and a propane stove. What fire extinguishers does it need?', 'Two 10BC extinguishers', ['One 5BC extinguisher', 'One 10BC extinguisher', 'None; sailboats are exempt'], 'One 10BC because it has a motor, and another 10BC because it has a fuel-burning cooking appliance (Handout, p. 13; Small Vessel Regulations, s. 208).'),
         mc('What do the letters B and C on a fire extinguisher mean?', 'B: flammable liquids and gas; C: electrical', ['B: ordinary combustibles; C: cooking oils', 'B: burning metals; C: chemical spills', 'B: wood and paper; C: combustible metals'], 'Class B fires are flammable liquids and gases (fuel, propane); Class C fires are electrical. The number in front (5 or 10) is the size of fire it can handle.'),
         mc('When is a reboarding device required?', 'When the freeboard is over 0.5 m', ['When the freeboard is over 1 m', 'On every boat over 6 m long', 'Only when sailing beyond 1 nautical mile'], 'A reboarding device (such as a ladder) is required only when the freeboard, the height from the water to the deck you climb onto, is more than 0.5 m.'),
         tf('A 9–12 m sailboat may carry a manual propelling device (such as a paddle) instead of an anchor and 30 m of rode.', false, 'False. The either-or is on the 6–9 m list (a manual propelling device or an anchor with 15 m of rode). A 9–12 m boat must carry the anchor with 30 m of rode.'),
@@ -1055,9 +1022,9 @@ export const gear: Section = {
         mc('When are flares NOT required?', 'On a lake, river or canal, never more than 1 nautical mile from shore', ['In daylight, on a boat that never goes out after dark', 'On a boat under 9 m that carries a VHF radio', 'Within sight of a Coast Guard station or marina'], 'Flares aren’t required where you can never be more than 1 nautical mile from shore on a river, canal or lake, or on a boat with no sleeping quarters in an official competition. A two-way radio only lets a boat over 6 m reduce the number by up to half.'),
         mc('When does a 6–9 m sailboat have to carry navigation lights?', 'Only if it operates between sunset and sunrise or in reduced visibility', ['At all times, by day and night, whenever it is underway', 'Only if it has an engine and operates after sunset', 'Only if it ever operates more than 1 nautical mile from shore'], 'Handout checklist (6–9 m): navigation lights are only required if the boat operates before sunrise, after sunset or in periods of reduced visibility. A 9–12 m boat must carry them.'),
         tf('A radar reflector may be left off a small boat that only sails in limited traffic, by day and in good conditions, where it isn’t essential to safety.', true, 'Handout checklist (both lengths): not required if the boat is too small to fit or use one, operates away from radar navigation, or is used in limited traffic, daylight and favourable conditions where a reflector isn’t essential to its safety.'),
-        mc('When is a bailer or manual bilge pump NOT required?', 'When the boat can’t hold enough water to capsize, or its watertight compartments are sealed', ['When the boat has an electric bilge pump fitted', 'When the boat stays within 1 nautical mile of shore', 'When the boat only sails by day in good weather'], 'Two exceptions (Section II slide 7): a boat that can’t hold enough water to make it capsize, or one whose watertight compartments are sealed and not readily accessible. An electric pump doesn’t replace the manual one.'),
-        tf('The radar reflector requirement applies to boats under 20 m, or built mostly of non-metallic materials.', true, 'Section II slide 7: under 20 m or mostly non-metallic, which covers almost every Basic Cruising boat. Then the exceptions apply: too small or far from radar navigation for one to be practical, or light traffic, daylight and good conditions.'),
-        mc('Why carry a watertight flashlight even on a boat with electric lights?', 'If the electrics fail, it may be your only way to signal for help', ['Transport Canada inspects it in place of navigation lights', 'It is needed to read the compass in daylight', 'It replaces the flares on boats under 9 m'], 'After an electrical failure the watertight flashlight may be your only signal (Section II slide 15). It doesn’t replace flares or navigation lights.'),
+        mc('When is a bailer or manual bilge pump NOT required?', 'When the boat can’t hold enough water to capsize, or its watertight compartments are sealed', ['When the boat has an electric bilge pump fitted', 'When the boat stays within 1 nautical mile of shore', 'When the boat only sails by day in good weather'], 'Two exceptions (Course slides, Section II, slide 7): a boat that can’t hold enough water to make it capsize, or one whose watertight compartments are sealed and not readily accessible. An electric pump doesn’t replace the manual one.'),
+        tf('The radar reflector requirement applies to boats under 20 m, or built mostly of non-metallic materials.', true, 'Course slides, Section II, slide 7: under 20 m or mostly non-metallic, which covers almost every Basic Cruising boat. Then the exceptions apply: too small or far from radar navigation for one to be practical, or light traffic, daylight and good conditions.'),
+        mc('Why carry a watertight flashlight even on a boat with electric lights?', 'If the electrics fail, it may be your only way to signal for help', ['Transport Canada inspects it in place of navigation lights', 'It is needed to read the compass in daylight', 'It replaces the flares on boats under 9 m'], 'After an electrical failure the watertight flashlight may be your only signal (Course slides, Section II, slide 15). It doesn’t replace flares or navigation lights.'),
         tf('A boat sailing on the ocean is exempt from carrying flares.', false, 'False. The exemption only covers a river, canal or lake where you can never be more than 1 nautical mile from shore; any ocean, and navigable rivers that open onto bigger water, need flares.'),
       ]),
       ...inLesson('recommended', [
@@ -1077,7 +1044,7 @@ export const gear: Section = {
             ['Depth sounder or lead line', 'depth sounder', 'sounder', 'lead line', 'leadline', 'depth finder', 'echo sounder', 'fish finder'],
             ['A qualified crew member', 'qualified crew member', 'qualified crew', 'crew member', 'crew', 'second qualified person'],
           ],
-          'Sail Canada’s list (Section II slides 8–13): headlamp or personal light with spares, first-aid kit, tools and spare parts, softwood plugs, safety harness, a well-mounted radar reflector, emergency steering, charts and publications, VHF radio, compass with deviation card, depth sounder or lead line, and a qualified crew member.',
+          'Sail Canada’s list (Course slides, Section II, slides 8–13): headlamp or personal light with spares, first-aid kit, tools and spare parts, softwood plugs, safety harness, a well-mounted radar reflector, emergency steering, charts and publications, VHF radio, compass with deviation card, depth sounder or lead line, and a qualified crew member.',
           { noun: 'item', key: 'deck2:recommended-five', pick: 5 },
         ),
         mc('Which of these is on Sail Canada’s recommended list, but not on the Transport Canada required list?', 'A first-aid kit', ['A watertight flashlight', 'A sound-signalling device', 'A bailer or manual bilge pump'], 'A first-aid kit is recommended (check it regularly and stock it for your conditions). The flashlight, sound signal and bailer are all Transport Canada requirements.'),
@@ -1100,9 +1067,9 @@ export const gear: Section = {
         tf('Putting a PFD on in cold water is quick and easy, so it’s fine to keep it handy rather than wear it.', false, 'In cold water you gasp, your fingers go numb within minutes, and waves and heavy clothes get in the way. Wear it.'),
         mc('Where should you aim when throwing a heaving line to someone in the water?', 'Past them, and upwind or up-current of them', ['Short of them, so the line doesn’t hit them', 'Directly at their head, so they can’t miss it', 'Downwind of them, so they swim to the line'], 'Throw beyond the person and upwind or up-current, so the line drifts down onto them. Then pull them in steadily.'),
         tf('Before throwing a heaving line, keep hold of the bitter end (or stand on it).', true, 'Otherwise the whole line goes overboard with the throw.'),
-        mc('How should you clean a PFD?', 'Mild soap and running water, then air-dry', ['Have it dry-cleaned once a season', 'Scrub it with bleach to kill mould', 'Wash it hot and dry it on a heater'], 'Mild soap and running water, then air-dry away from direct heat (Section II slide 19). Dry-cleaning, harsh chemicals and heat damage the foam and fabric.'),
+        mc('How should you clean a PFD?', 'Mild soap and running water, then air-dry', ['Have it dry-cleaned once a season', 'Scrub it with bleach to kill mould', 'Wash it hot and dry it on a heater'], 'Mild soap and running water, then air-dry away from direct heat (Course slides, Section II, slide 19). Dry-cleaning, harsh chemicals and heat damage the foam and fabric.'),
         fill('Besides running water, what should you use to clean a PFD?', ['mild soap', 'soap', 'mild detergent', 'gentle soap', 'soap and water', 'mild soap and water', 'mild soap and running water'], 'Mild soap and running water. Never dry-clean it.', 'What to use'),
-        tf('To check a PFD’s straps, tug on each one to make sure it’s firmly attached and shows no wear.', true, 'Tug the straps, and keep straps, buckles and zips clean and working (Section II slide 19).'),
+        tf('To check a PFD’s straps, tug on each one to make sure it’s firmly attached and shows no wear.', true, 'Tug the straps, and keep straps, buckles and zips clean and working (Course slides, Section II, slide 19).'),
         {
           kind: 'order',
           prompt: 'Put the steps of a PFD buoyancy check in order.',
@@ -1113,10 +1080,10 @@ export const gear: Section = {
       ]),
       ...inLesson('stowage', [
         { kind: 'match', prompt: 'Match each maintenance check to how often you do it.', pairs: [['Bilge, fuel and engine kill cord', 'Before every sail'], ['Through-hulls, hoses and chafe on lines', 'Periodically'], ['Zincs, engine service and a full inventory with expiry dates', 'Each season']], explain: 'Before every sail: bilge, engine (fuel, kill cord), rigging pins and turnbuckles, safety gear. Periodically: through-hulls and hoses, chafe on sails and lines, electrical connections. Each season: haul-out jobs (hull, zincs, engine service) and a full inventory of required equipment and expiry dates.' },
-        fill('Name the soft tapered bungs kept tied to each through-hull fitting.', ['soft wooden plugs', 'wooden plugs', 'soft wood plugs', 'plugs', 'bungs', 'wooden bungs', 'through hull plugs', 'damage control plugs'], 'Soft wooden plugs: hammered into a failed through-hull to stop the water. Handout sample exam, Section A, question 3.', 'Name them'),
-        mc('What is the purpose of soft wooden plugs, and where are they kept?', 'To plug a failed through-hull; tied to each through-hull fitting', ['To stop the anchor locker draining; in the anchor locker', 'To seal the fuel tank vent; in the engine box', 'To plug the cockpit drains; in a cockpit locker'], 'Handout answer: to plug holes in the hull and stop water coming in; secured to the through-hulls so one is right there if a fitting or hose fails.'),
+        fill('Name the soft tapered bungs kept tied to each through-hull fitting.', ['soft wooden plugs', 'wooden plugs', 'soft wood plugs', 'plugs', 'bungs', 'wooden bungs', 'through hull plugs', 'damage control plugs'], 'Soft wooden plugs: hammered into a failed through-hull to stop the water. Handout, Section A Q3.', 'Name them'),
+        mc('What is the purpose of soft wooden plugs, and where are they kept?', 'To plug a failed through-hull; tied to each through-hull fitting', ['To stop the anchor locker draining; in the anchor locker', 'To seal the fuel tank vent; in the engine box', 'To plug the cockpit drains; in a cockpit locker'], 'Handout, answer key: to plug holes in the hull and stop water coming in; secured to the through-hulls so one is right there if a fitting or hose fails.'),
         multiFrom('Why is gear kept stowed in assigned places? (Select all that apply.)', ['So anyone can find it fast in an emergency, even in the dark', 'So it doesn’t fly around when the boat heels or pitches', 'To keep walkways clear of trip hazards'], ['Because Transport Canada inspects locker labels', 'So the boat floats level on its waterline', 'So the crew never has to go below underway'], 'In an emergency there’s no time to search, and loose gear on a heeling boat becomes a projectile or trip hazard. It’s about safety, not looks.'),
-        tf('Transport Canada requires you to label where each piece of gear is stored.', false, 'False. Section II slide 18: give all gear a set place, and label the storage spots so anyone aboard can find things. It’s recommended, not something Transport Canada requires or inspects.'),
+        tf('Transport Canada requires you to label where each piece of gear is stored.', false, 'False. Course slides, Section II, slide 18: give all gear a set place, and label the storage spots so anyone aboard can find things. It’s recommended, not something Transport Canada requires or inspects.'),
         multiFrom('Which belong in a waterproof emergency kit? (Select all that apply.)', ['Handheld VHF', 'Flashlight', 'First-aid kit', 'Whistle', 'Thermal blanket', 'Drinking water'], ['Spare winch handle', 'Spare impeller for the engine', 'Ship’s logbook', 'Bosun’s chair'], 'The grab bag holds what you need to call for help and survive a few hours off the boat: VHF, flares and whistle, flashlight, first aid, water, a thermal blanket. Boat maintenance gear stays aboard.'),
       ]),
     ],

@@ -122,8 +122,8 @@ export function explainBoat(boat: FleetBoat, boats: FleetBoat[]): string {
   const parts: string[] = [`${describe(boat)}.`]
   const passing = boats.filter(o => o !== boat && overtaking(boat, o)).map(o => o.label).sort()
   const passedBy = boats.filter(o => o !== boat && overtaking(o, boat)).map(o => o.label).sort()
-  if (passing.length) parts.push(`It is coming up on ${list(passing)} from more than 22.5° abaft the beam, so it is overtaking and keeps clear (Rule 13), whatever the type of vessel.`)
-  if (passedBy.length) parts.push(`${list(passedBy)} ${passedBy.length > 1 ? 'are' : 'is'} coming up from astern, overtaking ${boat.label}, so ${passedBy.length > 1 ? 'they keep' : 'it keeps'} clear (Rule 13).`)
+  if (passing.length) parts.push(`It is coming up on ${list(passing)} from more than 22.5° abaft the beam, so it is overtaking and keeps clear (Collision Regulations, Rule 13), whatever the type of vessel.`)
+  if (passedBy.length) parts.push(`${list(passedBy)} ${passedBy.length > 1 ? 'are' : 'is'} coming up from astern, overtaking ${boat.label}, so ${passedBy.length > 1 ? 'they keep' : 'it keeps'} clear (Collision Regulations, Rule 13).`)
   const others = boats.filter(o => o !== boat && !passing.includes(o.label) && !passedBy.includes(o.label))
   const sails = others.filter(underSail)
   const powers = others.filter(o => !underSail(o))
@@ -133,14 +133,14 @@ export function explainBoat(boat: FleetBoat, boats: FleetBoat[]): string {
     const same = sails.filter(o => tackOf(o.heading) === t)
     const lee = same.filter(o => givesWay(boat, o)).map(o => o.label).sort()
     const wind = same.filter(o => !givesWay(boat, o)).map(o => o.label).sort()
-    if (opp.length) parts.push(t === 'port' ? `On port tack it keeps clear of the starboard-tack boats ${list(opp)} (Rule 12).` : `On starboard tack it stands on against the port-tack boats ${list(opp)} (Rule 12).`)
-    if (lee.length) parts.push(`${list(lee)} ${lee.length > 1 ? 'are' : 'is'} on the same tack and further downwind (leeward), so ${boat.label} as the windward boat keeps clear (Rule 12).`)
+    if (opp.length) parts.push(t === 'port' ? `On port tack it keeps clear of the starboard-tack boats ${list(opp)} (Collision Regulations, Rule 12).` : `On starboard tack it stands on against the port-tack boats ${list(opp)} (Collision Regulations, Rule 12).`)
+    if (lee.length) parts.push(`${list(lee)} ${lee.length > 1 ? 'are' : 'is'} on the same tack and further downwind (leeward), so ${boat.label} as the windward boat keeps clear (Collision Regulations, Rule 12).`)
     if (wind.length) parts.push(`${list(wind)} ${wind.length > 1 ? 'are' : 'is'} on the same tack but to windward, so ${wind.length > 1 ? 'they keep' : 'it keeps'} clear of ${boat.label}.`)
-    if (powers.length) parts.push(`Power-driven ${list(powers.map(o => o.label).sort())} ${powers.length > 1 ? 'keep' : 'keeps'} clear of a sailing vessel (Rule 18).`)
+    if (powers.length) parts.push(`Power-driven ${list(powers.map(o => o.label).sort())} ${powers.length > 1 ? 'keep' : 'keeps'} clear of a sailing vessel (Collision Regulations, Rule 18).`)
   } else {
-    if (sails.length) parts.push(`A power-driven vessel keeps clear of every boat under sail (Rule 18): ${list(sails.map(o => o.label).sort())}.`)
+    if (sails.length) parts.push(`A power-driven vessel keeps clear of every boat under sail (Collision Regulations, Rule 18): ${list(sails.map(o => o.label).sort())}.`)
     for (const p of powers) {
-      parts.push(givesWay(boat, p) ? `${p.label} is also power-driven and on ${boat.label}’s starboard side, so ${boat.label} keeps clear (Rule 15).` : `${p.label} is also power-driven, with ${boat.label} on its starboard side, so ${p.label} keeps clear (Rule 15).`)
+      parts.push(givesWay(boat, p) ? `${p.label} is also power-driven and on ${boat.label}’s starboard side, so ${boat.label} keeps clear (Collision Regulations, Rule 15).` : `${p.label} is also power-driven, with ${boat.label} on its starboard side, so ${p.label} keeps clear (Collision Regulations, Rule 15).`)
     }
   }
   const gw = giveWayList(boat, boats)

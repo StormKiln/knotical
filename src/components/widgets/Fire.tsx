@@ -7,6 +7,7 @@ import { BURNING, CLASSES, DECK_REFUEL_ORDER, GASES, REFUEL_GROUPS, REFUEL_STEPS
 import { QuestionView } from '../../quiz/QuestionView'
 import type { Order } from '../../quiz/types'
 import '../../fuelDivers.css'
+import { FigScroll } from '../FigScroll'
 
 /* ---------- fire triangle ---------- */
 
@@ -171,7 +172,9 @@ export function GasExplorer() {
         }}
         options={(Object.keys(GASES) as BoatGas[]).map(k => ({ value: k, label: GASES[k].name }))}
       />
-      <GasCutaway gas={gas} cleared={cleared} locker={locker} />
+      <FigScroll min={460} label="Boat cutaway">
+        <GasCutaway gas={gas} cleared={cleared} locker={locker} />
+      </FigScroll>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={gas + sealed} className="gas-card" style={{ borderLeftColor: GAS_COLOR[gas] }} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} aria-live="polite">
           <p className="fire-card-name">

@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Segmented } from '../components/ui'
 import { LoadCheck } from './LoadCheck'
+import { FigScroll } from '../components/FigScroll'
 
 /**
  * Two builder's labels, each with the hull serial number stamped on the transom below:
@@ -360,7 +361,9 @@ export function CapacityPlateExplorer() {
       </div>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={kind} {...fade}>
-          <CapacityPlate kind={kind} label={`${PICTURE[kind]} Showing: ${part.name}.`} focus={focus} callouts onPick={setFocus} />
+          <FigScroll min={460} label="Capacity label">
+            <CapacityPlate kind={kind} label={`${PICTURE[kind]} Showing: ${part.name}.`} focus={focus} callouts onPick={setFocus} />
+          </FigScroll>
           <ol className="cap-list" aria-label={kind === 'capacity' ? 'What each part of the label is' : 'What each item on the compliance notice is'}>
             {parts.map((p, i) => (
               <li key={p.id}>

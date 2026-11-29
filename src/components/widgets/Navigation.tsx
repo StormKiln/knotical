@@ -12,6 +12,7 @@ import { rangeCaption, rangeView } from '../../visuals/range'
 import { LightCharBar } from '../../visuals/LightCharBar'
 import { describe, family, format, LIGHT_EXAMPLES, lightDark, nationalForm, parseCharacter } from '../../visuals/lightRhythm'
 import { LiveReadout } from '../LiveReadout'
+import { FigScroll } from '../FigScroll'
 
 export function BuoyGallery({ kinds }: { kinds: BuoyKind[] }) {
   const [sel, setSel] = useState<BuoyKind>(kinds[0])
@@ -251,7 +252,9 @@ export function CurrentExplorer() {
         <input type="checkbox" checked={dst} onChange={e => setDst(e.target.checked)} />
         <span>Show daylight saving time</span>
       </label>
-      <CurrentGraph time={time} dst={dst} onTime={setTime} />
+      <FigScroll min={460} label="Current graph">
+        <CurrentGraph time={time} dst={dst} onTime={setTime} />
+      </FigScroll>
       <input className="tide-range" type="range" min={0} max={1439} value={time} onChange={e => setTime(+e.target.value)} aria-label="Time of day for the current explorer" aria-valuetext={`${fmt(time + (dst ? 60 : 0))} ${dst ? 'DST' : 'PST'}, ${Math.abs(r) < 0.3 ? 'slack water' : `${r > 0 ? 'flood' : 'ebb'} ${Math.abs(r).toFixed(1)} knots`}`} />
       <div className="current-read">
         <svg viewBox="0 0 320 90" className="current-flow" role="img" aria-label="Water flow in the pass">

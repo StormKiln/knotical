@@ -1422,6 +1422,18 @@ export const INSTRUCTOR_QUESTIONS: readonly InstructorQuestion[] = [
     question: 'How many marks does the real exam give each part of the paper, or roughly what share of its questions comes from each part of the course?',
     category: 'unclear',
   },
+  {
+    id: 'iv-b-manoeuvring-signals-great-lakes',
+    section: 'IV',
+    source: 'Section IV Part B slides',
+    course: 'One short blast means “I am altering course to starboard”, two short mean “to port” (Rule 34(a)).',
+    rule: 'In the Great Lakes Basin, which includes the Ottawa and St. Lawrence Rivers and their tributaries, Rule 34(g) applies to power-driven vessels in sight of one another that meet or cross within half a mile: one short blast means “I intend to leave you on my port side”, two short blasts “I intend to leave you on my starboard side”, and the other vessel answers with the same signal.',
+    cite: 'Collision Regulations, C.R.C., c. 1416, s. 1(1) (Great Lakes Basin) and Rule 34(g)',
+    app: 'Keeps the slides’ Rule 34(a) meanings as the keyed answers, with a note on Rule 34(g) in the explanation and the sound-signals lesson.',
+    question: 'For sailing on the Ottawa River, does the exam expect the Rule 34(a) meanings or the Great Lakes Basin Rule 34(g) meanings?',
+    category: 'regulations',
+    lessons: ['rules:sound'],
+  },
 ]
 
 /** "Section IV Part B slides" etc.: the line under an entry's heading. */

@@ -6,6 +6,7 @@ import { MORE } from './extraMore'
 import { SCENARIOS_SAFETY } from './scenarios-safety'
 import { SCENARIOS_HANDLING } from './scenarios-handling'
 import { CONDITIONS } from './scenarios-conditions'
+import { SCENARIOS_NAV } from './scenarios-nav'
 
 /**
  * Extra bank items (#340, #343, #345), kept in their own files so the section files stay small: generators and
@@ -15,6 +16,7 @@ const BY_SECTION: Record<string, BankItem[]> = {}
 for (const src of [THIN, DEPTH, MORE, SCENARIOS_SAFETY]) for (const [id, items] of Object.entries(src)) (BY_SECTION[id] ??= []).push(...items)
 for (const [id, items] of Object.entries(SCENARIOS_HANDLING)) (BY_SECTION[id] ??= []).push(...items)
 for (const [id, items] of Object.entries(CONDITIONS)) (BY_SECTION[id] ??= []).push(...items)
+for (const [id, items] of Object.entries(SCENARIOS_NAV)) (BY_SECTION[id] ??= []).push(...items)
 
 export function extend(sections: Record<string, Section>) {
   for (const [id, s] of Object.entries(sections)) {

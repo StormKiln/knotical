@@ -19,8 +19,9 @@
   text-transform: uppercase;
   fill: var(--white);
   paint-order: stroke;
-  stroke: rgba(15, 58, 92, 0.55);
-  stroke-width: 3px;
+  stroke: var(--navy);
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
 .sq-tag {
   font-family: var(--ui);

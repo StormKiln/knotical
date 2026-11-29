@@ -503,7 +503,7 @@ strong.starboard {
   font-family: var(--serif);
   font-style: italic;
   font-size: var(--fs-xs);
-  fill: var(--muted);
+  fill: var(--ink-2);
 }
 .chartmap .rose-n {
   font-family: var(--ui);
@@ -1061,7 +1061,7 @@ strong.starboard {
   stroke-linejoin: round;
 }
 .dial-label.nogo {
-  fill: var(--stbd);
+  fill: var(--warn-ink);
 }
 .dial-label.strong {
   font-size: var(--fs-xl);
@@ -3323,8 +3323,8 @@ strong.starboard {
   font-size: var(--fs-2xs);
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  fill: var(--ink-2);
-  stroke: none;
+  /* sits on the water: navy on a pale halo, not grey on blue (#301) */
+  fill: var(--navy);
 }
 .hh-stage {
   position: relative;
@@ -6401,7 +6401,7 @@ strong.starboard {
 .scope-note {
   font-family: var(--ui);
   font-size: var(--fs-2xs);
-  fill: var(--ink-2);
+  fill: var(--navy);
 }
 .scope-tag {
   font-family: var(--ui);

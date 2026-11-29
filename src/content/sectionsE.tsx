@@ -2,11 +2,13 @@ import type { Section } from './types'
 import { meta } from './meta'
 import { ANCHOR_TYPES, ANCHORAGE_EXTRAS, ANCHORAGE_FOUR, BOTTOM_LABEL, anchorType, type AnchorType, CHAIN_ADVANTAGES, COB_RECOVERY, COIL_SECURING, COIL_STYLES, CURRENT_TERMS, POWER_HANDLING, TIDE_TERMS, VHF_BASICS, VHF_CALLS, VHF_WORDS, SCOPE_EXAMPLE, SCOPE_RULES, ratio, rodeNeeded, scopeRule, scopeSummary } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
+import { COBManoeuvre, COBStepsList } from '../components/widgets/COBManoeuvre'
+import { COB_STEPS, WHO } from '../visuals/cobManoeuvre'
 import { CurrentExplorer, TideExplorer } from '../components/widgets/Navigation'
 import { AnchoragePicker, AnchorSequence, KnotPractice, TelltaleTrim, UnderPower } from '../components/widgets/Explainers'
 import { BEST_CASES, BOAT, CONSIDERATIONS, CONSIDERATION_NAME, SINGLE_FAIL_CASES, TIDE_RANGE, type Conditions, type SpotResult } from '../visuals/anchorage'
 import { compass, COMPASS_WORD } from '../visuals/leeShore'
-import { COBTriangle, DockLinesExplorer, EngineChecklist, MaydayBuilder, ScopeCalculator } from '../components/widgets/Seamanship'
+import { DockLinesExplorer, EngineChecklist, MaydayBuilder, ScopeCalculator } from '../components/widgets/Seamanship'
 import { KNOTS, KNOT_NAMES, knot } from './knots'
 import { DOCK_LINES, FENDER_DEF } from '../visuals/DockLines'
 import { AnchorTypeCards, HoldingTable } from '../visuals/AnchorTypes'
@@ -874,6 +876,20 @@ const telltaleSteerQ = (): Question => {
   }
 }
 
+/** “What's your next call?” (#259): from the same step table as the animation, so the bank and the drill agree. */
+const COB_CALLS = COB_STEPS.triangle.flatMap(s => s.calls.filter(c => c.accept))
+const cobNextCallQ = (): Question => {
+  const i = between(0, COB_CALLS.length - 2)
+  const want = COB_CALLS[i + 1]
+  const wrong = sample(COB_CALLS.filter((_, j) => j !== i && j !== i + 1), 3).map(c => c.text)
+  return { ...mc(`Triangle method: just after “${COB_CALLS[i].text}”, what’s the next call?`, want.text, wrong, `The ${WHO[want.who].toLowerCase()} calls “${want.text}”. In order: ${COB_CALLS.map(c => `“${c.text}”`).join(', ')} (Section VIII slides 9–11).`), key: 'cob:next-call' }
+}
+const cobNextCallTypedQ = (): Question => {
+  const i = between(0, COB_CALLS.length - 2)
+  const want = COB_CALLS[i + 1]
+  return { ...fill(`Triangle method: the ${WHO[COB_CALLS[i].who].toLowerCase()} has just called “${COB_CALLS[i].text}”. What’s the next call?`, [want.text, ...want.accept!], `Next is “${want.text}” (${WHO[want.who].toLowerCase()}). The calls in order: ${COB_CALLS.map(c => `“${c.text}”`).join(', ')}.`, 'Type the call'), key: 'cob:next-call-typed' }
+}
+
 export const undersail: Section = {
   ...meta('undersail'),
   lessons: [
@@ -934,8 +950,16 @@ export const undersail: Section = {
       title: 'Crew overboard',
       body: (
         <>
-          <p>The aim is to get back to the person fast without ever losing sight of them. Step through the triangle method:</p>
-          <COBTriangle />
+          <p>The aim is to get back to the person fast without ever losing sight of them. Your course slides teach two ways back: the triangle method under sail, and using the engine. Step through each, or turn on the drill and call each command before you see it:</p>
+          <COBManoeuvre />
+          <details className="cobm-more">
+            <summary>The triangle method in words</summary>
+            <COBStepsList method="triangle" />
+          </details>
+          <details className="cobm-more">
+            <summary>Using the engine in words</summary>
+            <COBStepsList method="power" />
+          </details>
           <Recall title="Minimum actions" items={['Sound the alarm: “Crew overboard!”', 'Deploy a marker and buoyant objects', 'Appoint a lookout who points at the person and never looks away', 'Return using the triangle method (under sail)', 'Get the person back aboard']} />
           <Legend items={COB_RECOVERY} />
         </>
@@ -990,6 +1014,13 @@ export const undersail: Section = {
       ]),
       ...inLesson('sails', [
         multiFrom('Which sail-plan skills does the standard ask you to demonstrate on the water? (Select all that apply.)', ['Reefing and shaking out the reef in the mainsail', 'Reefing or changing the headsail', 'Easing or hardening sheets for the point of sail'], ['Hoisting a spinnaker single-handed', 'Changing a halyard at the masthead', 'Heaving to under a storm jib alone'], 'Afloat item 17: reef and shake out the main, reef or change the headsail, and ease or harden sheets for the point of sail and conditions.'),
+      ]),
+      ...inLesson('cob', [
+        cobNextCallQ,
+        cobNextCallTypedQ,
+        { ...fill('Using the engine, you’re coasting the last few boat lengths up to the person. What gear is the engine in?', ['neutral', 'in neutral', 'neutral gear'], 'Section VIII slide 12: in neutral as you coast up, and switched off once you reach them.', 'Type the gear'), key: 'cob:power-neutral' },
+        { ...mc('In the triangle method, how does the boat turn back towards the person after the beam reach?', 'It tacks, bow through the wind, then bears away onto a broad reach', ['It gybes, stern through the wind, then heads up onto a close reach', 'It heaves to and drifts back down to them', 'It bears away onto a run and sails straight back'], 'Section VIII slides 8–10: tack rather than gybe, so everyone stays in control; the broad reach then takes you below the person to come up on a close reach.'), key: 'cob:tack-back' },
+        { ...mc('In the triangle method, when does the helm head up onto the close reach towards the person?', 'When the person is about at right angles, far enough downwind of them', ['As soon as the boat has tacked', 'When the boat is directly upwind of the person', 'When the person is dead astern'], 'Section VIII slide 10: sail the broad reach until you can head up and approach on a close reach, with the person roughly at right angles.'), key: 'cob:when-head-up' },
       ]),
     ],
   },

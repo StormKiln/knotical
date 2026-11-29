@@ -4,7 +4,6 @@ import { DockLines, FENDER_DEF, FENDERS, linesOf, type DockLayout, type DockMove
 import { ALL_PARTS, MOVE_TEXT, boatTransform, freedMoves, scrapedAt } from '../../visuals/dockMoves'
 import { Segmented } from '../ui'
 import { SCOPE_EXAMPLE, SCOPE_RULES, ratio, rodeNeeded, scopeRule, scopeSummary, type ScopeRule } from '../../content/terms'
-import { TopBoat, WindArrow } from '../../visuals/TopBoat'
 import { KNOTS } from '../../content/knots'
 
 /* ---------- Anchoring scope ---------- */
@@ -438,60 +437,3 @@ export function EngineChecklist() {
   )
 }
 
-/* ---------- Crew overboard: triangle method ---------- */
-
-const COB_STEPS = [
-  { cmd: '“Crew overboard!”', note: 'Shout the alarm, throw buoyant objects and a marker, and point. One person does nothing but watch the victim.', pts: [[178, 192]], h: 90 },
-  { cmd: '“Are you OK?”', note: 'Check on the person in the water while keeping them in sight.', pts: [[184, 192]], h: 90 },
-  { cmd: '“Adjust sheets for a beam reach”', note: 'Sail away on a beam reach for a few boat lengths, enough room to manoeuvre.', pts: [[184, 192], [290, 190]], h: 90 },
-  { cmd: '“Ready about… Helm’s a-lee”', note: 'Tack around onto the other tack.', pts: [[290, 190], [312, 170], [300, 150]], h: 270 },
-  { cmd: '“Bearing away, ease sheets for a broad reach”', note: 'Run back on a broad reach until you are downwind of the victim.', pts: [[300, 150], [211, 240]], h: 225 },
-  { cmd: '“Adjusting course to a close reach”', note: 'Turn up onto a close reach towards the person. Ease the sheets to luff the sails, slow down and stop with them alongside.', pts: [[211, 240], [160, 211]], h: 300 },
-]
-
-export function COBTriangle() {
-  const [step, setStep] = useState(0)
-  const reduce = useReducedMotion()
-  const s = COB_STEPS[step]
-  const path = COB_STEPS.slice(0, step + 1).flatMap(c => c.pts)
-  const d = path.map((p, i) => `${i ? 'L' : 'M'}${p[0]} ${p[1]}`).join(' ')
-  const last = path[path.length - 1]
-  return (
-    <div className="widget cob">
-      <svg viewBox="0 0 420 300" className="cob-svg" role="img" aria-label="Triangle method of crew overboard recovery">
-        <rect width="420" height="300" rx="12" fill="#cfe6f3" />
-        <WindArrow x={30} y={20} len={50} />
-        <motion.path d={d} fill="none" stroke="#b0157a" strokeWidth="2.5" strokeDasharray="6 6" initial={false} animate={{ d }} transition={{ duration: reduce ? 0 : 0.6 }} />
-        <g transform="translate(150 205)">
-          <circle r="12" fill="#e8731a" opacity=".3" className="pulse" />
-          <circle r="5" fill="#e8731a" stroke="#fff" strokeWidth="2" />
-          <text x="10" y="22" className="axis-label">
-            COB
-          </text>
-        </g>
-        <motion.g initial={false} animate={{ x: last[0], y: last[1] }} transition={{ duration: reduce ? 0 : 0.6 }}>
-          <TopBoat heading={s.h} scale={1.1} />
-        </motion.g>
-      </svg>
-      <div className="cob-steps">
-        <AnimatePresence mode="wait">
-          <motion.div key={step} className="cob-bubble" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-            <p className="cob-n">
-              Step {step + 1} of {COB_STEPS.length}
-            </p>
-            <p className="cob-cmd">{s.cmd}</p>
-            <p>{s.note}</p>
-          </motion.div>
-        </AnimatePresence>
-        <div className="cob-nav">
-          <button className="btn-ghost" disabled={step === 0} onClick={() => setStep(x => x - 1)}>
-            Back
-          </button>
-          <button className="btn" onClick={() => setStep(x => (x + 1) % COB_STEPS.length)}>
-            {step === COB_STEPS.length - 1 ? 'Start over' : 'Next step'}
-          </button>
-        </div>
-      </div>
-    </div>
-  )
-}

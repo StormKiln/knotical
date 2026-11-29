@@ -1709,43 +1709,6 @@ strong.starboard {
   color: #fff;
 }
 
-/* crew overboard */
-.cob {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 20px;
-  align-items: center;
-}
-.cob-svg {
-  width: 100%;
-  height: auto;
-}
-.cob-bubble {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 14px 16px;
-  min-height: 150px;
-}
-.cob-n {
-  font-family: var(--ui);
-  font-size: 14px;
-  color: var(--ink-2);
-  margin-bottom: 4px;
-}
-.cob-cmd {
-  font-style: italic;
-  font-weight: 600;
-  font-size: 1.3rem;
-  color: var(--magenta);
-  line-height: 1.25;
-  margin-bottom: 6px;
-}
-.cob-nav {
-  display: flex;
-  gap: 10px;
-  margin-top: 12px;
-}
 .pulse {
   animation: ring 1.6s ease-out infinite;
   transform-box: fill-box;
@@ -2420,7 +2383,6 @@ strong.starboard {
   .cardinal,
   .tide-section,
   .current-read,
-  .cob,
   .mayday,
   .docking {
     grid-template-columns: minmax(0, 1fr);

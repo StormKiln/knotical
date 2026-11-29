@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Reorder } from 'framer-motion'
+import { Reorder, useDragControls } from 'framer-motion'
 import type { Fill, Match, Multi, Order, Question } from './types'
 import { gradeFill, gradeMatch, gradeMulti, gradeOrder, gradeTf } from './grade'
 import { shuffle, shuffleMoved } from '../lib/random'
@@ -68,8 +68,10 @@ function Choices({ options, correct, locked, reveal, onPick }: { options: string
     <div className="choices" role="radiogroup" aria-label="Answer options" {...roving.group}>
       {options.map((o, i) => {
         let cls = 'opt'
+        // once revealed, right and wrong are a glyph and words as well as a colour (#302)
+        const mark = locked && reveal ? (correct.includes(i) ? 'right' : picked === i ? 'wrong' : null) : null
         if (locked) {
-          if (reveal && correct.includes(i)) cls += ' correct'
+          if (mark === 'right') cls += ' correct'
           else if (picked === i) cls += reveal ? ' wrong' : ' chosen'
           else cls += ' dim'
         }
@@ -87,9 +89,12 @@ function Choices({ options, correct, locked, reveal, onPick }: { options: string
             }}
           >
             <span className="opt-key" aria-hidden>
-              {numeric ? i + 1 : String.fromCharCode(65 + i)}
+              {mark === 'right' ? '✓' : mark === 'wrong' ? '✗' : numeric ? i + 1 : String.fromCharCode(65 + i)}
             </span>
-            <span>{o}</span>
+            <span>
+              {o}
+              {mark && <span className="sr-only">{mark === 'right' ? (picked === i ? ', your answer, correct' : ', correct answer') : ', your answer, wrong'}</span>}
+            </span>
           </button>
         )
       })}
@@ -110,6 +115,7 @@ function MultiView({ q, locked, reveal, onAnswer }: { q: Multi } & Omit<Props, '
           const isRight = q.answers.includes(i)
           let cls = `opt check-opt${on ? ' on' : ''}`
           if (locked && reveal) cls += isRight ? ' correct' : on ? ' wrong' : ' dim'
+          const mark = locked && reveal ? (isRight ? 'right' : on ? 'wrong' : null) : null
           return (
             <button
               key={i}
@@ -129,7 +135,15 @@ function MultiView({ q, locked, reveal, onAnswer }: { q: Multi } & Omit<Props, '
               <span className="opt-box" aria-hidden>
                 {on ? '✓' : ''}
               </span>
-              <span>{o}</span>
+              <span>
+                {o}
+                {mark && <span className="sr-only">{mark === 'right' ? (on ? ', correct' : ', correct answer, not chosen') : ', wrong'}</span>}
+              </span>
+              {mark && (
+                <span className={`opt-verdict ${mark}`} aria-hidden>
+                  {mark === 'right' ? (on ? 'Right' : 'Also right') : 'Wrong'}
+                </span>
+              )}
             </button>
           )
         })}
@@ -195,7 +209,18 @@ function MatchView({ q, locked, reveal, onAnswer }: { q: Match } & Omit<Props, '
                 )}
                 {l}
                 {paired && <span className="sr-only">, matched with {rights[pairs[i]]}</span>}
-                {ok === false && <span className="match-fix">→ {q.pairs[i][1]}</span>}
+                {ok === true && (
+                  <span className="match-mark" aria-hidden>
+                    ✓
+                  </span>
+                )}
+                {ok === true && <span className="sr-only">, right</span>}
+                {ok === false && (
+                  <span className="match-fix">
+                    <span aria-hidden>✗ </span>
+                    <span className="sr-only">, wrong. Answer: </span>→ {q.pairs[i][1]}
+                  </span>
+                )}
               </button>
             )
           })}
@@ -259,26 +284,13 @@ function OrderView({ q, locked, reveal, onAnswer }: { q: Order } & Omit<Props, '
   }
   return (
     <>
-      <p className="hint">Drag to reorder, or use the arrow buttons. First at the top.</p>
+      <p className="hint">Drag an item by its handle to reorder, or use the arrow buttons. First at the top.</p>
       <div ref={list}>
         <Reorder.Group axis="y" values={items} onReorder={locked ? () => {} : setItems} className="order-list">
           {items.map((it, i) => {
             const ok = locked && reveal ? q.items[i] === it : null
             return (
-              <Reorder.Item key={it} value={it} className={`order-item${ok === true ? ' correct' : ok === false ? ' wrong' : ''}`} dragListener={!locked}>
-                <span className="order-n">{i + 1}</span>
-                <span className="order-text">{it}</span>
-                {!locked && (
-                  <span className="order-btns">
-                    <button data-item={it} data-dir="up" aria-label={`Move “${it}” up`} onClick={() => move(i, -1)} disabled={i === 0}>
-                      ↑
-                    </button>
-                    <button data-item={it} data-dir="down" aria-label={`Move “${it}” down`} onClick={() => move(i, 1)} disabled={i === items.length - 1}>
-                      ↓
-                    </button>
-                  </span>
-                )}
-              </Reorder.Item>
+              <OrderRow key={it} it={it} i={i} n={items.length} want={q.items.indexOf(it) + 1} ok={ok} locked={locked} move={move} />
             )
           })}
         </Reorder.Group>
@@ -292,6 +304,53 @@ function OrderView({ q, locked, reveal, onAnswer }: { q: Order } & Omit<Props, '
         </button>
       )}
     </>
+  )
+}
+
+/**
+ * One row of an order question. Only the grip (the dots and the number) starts a drag, so a finger swiping
+ * over the text scrolls the page instead of reordering the answer (#282). The arrows stay as the precise way.
+ * Once marked, each row says (not just colours) whether it is in the correct position (#302).
+ */
+function OrderRow({ it, i, n, want, ok, locked, move }: { it: string; i: number; n: number; want: number; ok: boolean | null; locked: boolean; move: (i: number, d: number) => void }) {
+  const controls = useDragControls()
+  return (
+    <Reorder.Item value={it} className={`order-item${ok === true ? ' correct' : ok === false ? ' wrong' : ''}`} dragListener={false} dragControls={controls}>
+      <span
+        className="order-grip"
+        onPointerDown={e => {
+          if (locked) return
+          e.preventDefault()
+          controls.start(e)
+        }}
+      >
+        {!locked && (
+          <span className="order-grip-dots" aria-hidden>
+            ⋮⋮
+          </span>
+        )}
+        <span className="order-n">{i + 1}</span>
+        {ok !== null && (
+          <span className="order-mark" aria-hidden>
+            {ok ? '✓' : '✗'}
+          </span>
+        )}
+      </span>
+      <span className="order-text">
+        {it}
+        {ok !== null && <span className="sr-only">{ok ? ', correct position' : `, wrong position, should be number ${want}`}</span>}
+      </span>
+      {!locked && (
+        <span className="order-btns">
+          <button data-item={it} data-dir="up" aria-label={`Move “${it}” up`} onClick={() => move(i, -1)} disabled={i === 0}>
+            ↑
+          </button>
+          <button data-item={it} data-dir="down" aria-label={`Move “${it}” down`} onClick={() => move(i, 1)} disabled={i === n - 1}>
+            ↓
+          </button>
+        </span>
+      )}
+    </Reorder.Item>
   )
 }
 

@@ -33,7 +33,7 @@ export const SIDES: Record<FireSide, { name: string; action: string; how: string
 export type FireClass = 'A' | 'B' | 'C'
 
 export const CLASSES: Record<FireClass, { name: string; examples: string; shape: 'triangle' | 'square' | 'circle'; color: string }> = {
-  A: { name: 'Ordinary combustibles', examples: 'wood, paper, cloth', shape: 'triangle', color: '#1f8a4c' },
+  A: { name: 'Ordinary combustibles', examples: 'wood, paper, cloth', shape: 'triangle', color: '#176c3b' },
   B: { name: 'Flammable liquids and gases', examples: 'gasoline, oil, propane', shape: 'square', color: '#d2232a' },
   C: { name: 'Electrical', examples: 'live wiring and equipment', shape: 'circle', color: '#2f63c8' },
 }

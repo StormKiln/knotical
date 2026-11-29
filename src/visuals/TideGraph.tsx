@@ -1,4 +1,5 @@
 import type { PointerEvent as RPE } from 'react'
+import { useTouchSafeDrag } from '../lib/touchDrag'
 import { CURRENT, CURRENT_SPAN, TIDES, currentAt, fmt, inCurrentTable, tideAt, toMin } from './tides'
 
 const W = 600
@@ -35,13 +36,14 @@ function scrub(e: RPE<SVGSVGElement>, onTime?: (m: number) => void) {
 }
 
 export function TideGraph({ time, dst, onTime }: Props) {
+  const touch = useTouchSafeDrag<SVGSVGElement>(e => scrub(e, onTime))
   const y = (h: number) => H - PAD.b - (h / 18) * (H - PAD.t - PAD.b)
   const pts = Array.from({ length: 145 }, (_, i) => [x(i * 10), y(tideAt(i * 10))])
   const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ')
   const area = `${line} L${x(1440)} ${y(0)} L${x(0)} ${y(0)} Z`
   const off = dst ? 60 : 0
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="graph" onPointerDown={e => scrub(e, onTime)} onPointerMove={e => scrub(e, onTime)} role="img" aria-label="Tide height through the day">
+    <svg viewBox={`0 0 ${W} ${H}`} className="graph" {...touch} role="img" aria-label="Tide height through the day">
       <Axis dst={dst} />
       {[0, 5, 10, 15].map(h => (
         <text key={h} x={PAD.l - 8} y={y(h) + 4} textAnchor="end" className="axis-label">
@@ -73,6 +75,7 @@ export function TideGraph({ time, dst, onTime }: Props) {
 }
 
 export function CurrentGraph({ time, dst, onTime }: Props) {
+  const touch = useTouchSafeDrag<SVGSVGElement>(e => scrub(e, onTime))
   const y = (r: number) => PAD.t + ((9 - r) / 18) * (H - PAD.t - PAD.b)
   const [from, to] = CURRENT_SPAN
   const pts = Array.from({ length: Math.floor((to - from) / 5) + 1 }, (_, i) => [x(from + i * 5), y(currentAt(from + i * 5))])
@@ -80,7 +83,7 @@ export function CurrentGraph({ time, dst, onTime }: Props) {
   const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ')
   const off = dst ? 60 : 0
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="graph" onPointerDown={e => scrub(e, onTime)} onPointerMove={e => scrub(e, onTime)} role="img" aria-label="Tidal current rate through the day">
+    <svg viewBox={`0 0 ${W} ${H}`} className="graph" {...touch} role="img" aria-label="Tidal current rate through the day">
       <Axis dst={dst} />
       <rect x={x(0)} y={PAD.t} width={x(1440) - x(0)} height={y(0) - PAD.t} fill="#1f8a4c" opacity=".07" />
       <rect x={x(0)} y={y(0)} width={x(1440) - x(0)} height={H - PAD.b - y(0)} fill="#d2232a" opacity=".06" />

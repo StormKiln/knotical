@@ -59,7 +59,7 @@ describe('numeric answers', () => {
     for (const t of ['14.4', '15.6', '150', '1.5', '0']) expect(gradeNumeric(n, t), t).toBe(false)
   })
   it('rejects text with no number', () => {
-    for (const t of ['', 'fifteen', '-', '.', 'm']) expect(gradeNumeric(n, t), t).toBe(false)
+    for (const t of ['', 'lots', '-', '.', 'm']) expect(gradeNumeric(n, t), t).toBe(false)
   })
   it('parses thousands separators, decimal commas, unicode minus and fractions', () => {
     expect(parseNumber('1,000')).toBe(1000)

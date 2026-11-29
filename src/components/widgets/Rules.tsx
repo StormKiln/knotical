@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArcDiagram, ArcView, NightView } from '../../visuals/NavLights'
 import { LIGHT_CASES, type LightCase } from '../../visuals/lightCases'
@@ -9,6 +9,7 @@ import { RowView } from '../../visuals/RowView'
 import { DECK4B_CASES, rowCase, type RowCase } from '../../visuals/rightOfWay'
 import { avoidingAction } from '../../visuals/avoid'
 import { Segmented } from '../ui'
+import { patternOf, playHorn, SIGNALS, stopHorn, type Signal } from '../../lib/horn'
 
 const VESSELS: { value: LightVessel; label: string }[] = [
   { value: 'sail', label: 'Under sail' },
@@ -346,95 +347,13 @@ export function RowTrainer() {
 
 /* ---------- Sound signals ---------- */
 
-type Blast = 's' | 'p'
-const SIGNALS: { name: string; when: string; pattern: Blast[]; bell?: boolean }[] = [
-  { name: 'One short', when: 'I am altering my course to starboard (power-driven, in sight of another vessel).', pattern: ['s'] },
-  { name: 'Two short', when: 'I am altering my course to port (power-driven, in sight of another vessel).', pattern: ['s', 's'] },
-  { name: 'Three short', when: 'I am operating astern propulsion (power-driven, in sight of another vessel).', pattern: ['s', 's', 's'] },
-  { name: 'Five or more short', when: 'Danger or doubt: I don’t understand your intentions.', pattern: ['s', 's', 's', 's', 's'] },
-  { name: 'One prolonged', when: 'In fog: power-driven vessel making way. Repeat at least every 2 minutes. Also used approaching a blind bend.', pattern: ['p'] },
-  { name: 'Two prolonged', when: 'In fog: power-driven vessel underway but stopped.', pattern: ['p', 'p'] },
-  { name: 'One prolonged, two short', when: 'In fog: sailing vessel (also vessels restricted, constrained, fishing or towing). Every 2 minutes.', pattern: ['p', 's', 's'] },
-  { name: 'Rapid bell for 5 seconds', when: 'In fog: vessel at anchor, every minute.', pattern: [], bell: true },
-]
-
-/** One AudioContext for the whole page: browsers cap how many may exist, and each holds an audio thread. */
-let sharedCtx: AudioContext | null = null
-const audioContext = () => (sharedCtx ??= new AudioContext())
-
 export function SoundSignals() {
   const [playing, setPlaying] = useState<string | null>(null)
-  /** the signal currently sounding: its output gain, oscillators and the timer that clears the highlight */
-  const active = useRef<{ out: GainNode; oscs: OscillatorNode[]; timer?: number } | null>(null)
-  const stop = () => {
-    const a = active.current
-    active.current = null
-    if (!a) return
-    window.clearTimeout(a.timer)
-    for (const o of a.oscs) {
-      try {
-        o.stop()
-      } catch {
-        /* already stopped */
-      }
-    }
-    a.out.disconnect()
-  }
   // leaving the page silences the signal; the shared context stays for the next visit
-  useEffect(() => stop, [])
-  const play = (sig: (typeof SIGNALS)[number]) => {
-    try {
-      stop()
-      const ac = audioContext()
-      void ac.resume?.()
-      let t = ac.currentTime + 0.05
-      const out = ac.createGain()
-      out.gain.value = 0.18
-      out.connect(ac.destination)
-      const oscs: OscillatorNode[] = []
-      if (sig.bell) {
-        for (let i = 0; i < 20; i++) {
-          const o = ac.createOscillator()
-          const g = ac.createGain()
-          o.type = 'triangle'
-          o.frequency.value = 1320
-          g.gain.setValueAtTime(0.9, t)
-          g.gain.exponentialRampToValueAtTime(0.01, t + 0.22)
-          o.connect(g).connect(out)
-          o.start(t)
-          o.stop(t + 0.25)
-          oscs.push(o)
-          t += 0.25
-        }
-      } else {
-        for (const b of sig.pattern) {
-          const len = b === 's' ? 0.9 : 4.5
-          for (const f of [196, 247]) {
-            const o = ac.createOscillator()
-            const g = ac.createGain()
-            o.type = 'sawtooth'
-            o.frequency.value = f
-            g.gain.setValueAtTime(0, t)
-            g.gain.linearRampToValueAtTime(0.5, t + 0.04)
-            g.gain.setValueAtTime(0.5, t + len - 0.06)
-            g.gain.linearRampToValueAtTime(0, t + len)
-            o.connect(g).connect(out)
-            o.start(t)
-            o.stop(t + len)
-            oscs.push(o)
-          }
-          t += len + 0.7
-        }
-      }
-      const timer = window.setTimeout(() => {
-        if (active.current?.out === out) active.current = null
-        setPlaying(p => (p === sig.name ? null : p))
-      }, (t - ac.currentTime) * 1000)
-      active.current = { out, oscs, timer }
-      setPlaying(sig.name)
-    } catch {
-      /* audio unavailable */
-    }
+  useEffect(() => stopHorn, [])
+  const play = (sig: Signal) => {
+    setPlaying(sig.name)
+    playHorn(patternOf(sig), () => setPlaying(p => (p === sig.name ? null : p)))
   }
   return (
     <div className="widget signals">

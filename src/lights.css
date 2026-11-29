@@ -257,3 +257,90 @@
     transition: none;
   }
 }
+
+/* ---- watch the light: lamp only, stopwatch, bar slides in when answered (#383) ---- */
+.lamp-sea {
+  background: #0b1a2a;
+  border-radius: var(--r-md);
+  padding: 12px 8px 8px;
+}
+.light-rhythm-lamponly {
+  max-width: 120px;
+}
+.lamp-sea .light-rhythm-quiz {
+  background: transparent;
+  padding: 0;
+}
+.lamp-sea .light-rhythm-period {
+  fill: #cbd6e0;
+}
+.light-rhythm-bar-in {
+  animation: lamp-bar-in 0.5s ease-out;
+}
+@keyframes lamp-bar-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.lamp-tools,
+.lamp-stopwatch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+.lamp-seconds {
+  font-family: var(--ui);
+  font-size: var(--fs-ui);
+}
+
+/* ---- sound signals in questions and on cards (#382) ---- */
+.horn-figure {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.horn-pattern {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+.horn-glyphs {
+  font-size: 1.2rem;
+  letter-spacing: 0.1em;
+}
+.horn-text {
+  font-family: var(--ui);
+  font-size: var(--fs-ui);
+}
+.horn-hint {
+  margin: 0;
+  font-size: var(--fs-ui);
+  color: var(--ink-2);
+}
+.horn-play.playing {
+  border-color: var(--magenta);
+  background: var(--sel-bg);
+}
+.fc-horn {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  justify-content: center;
+  margin: 8px 0;
+}
+.fc-picture-horn {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+.fc-picture-lightchar .lamp-svg {
+  max-width: 110px;
+}
+.q-visual:empty {
+  display: none;
+}

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { COBManoeuvre, COBStepsList } from './COBManoeuvre'
+import { COBManoeuvre, COBStepsList, spreadMarks } from './COBManoeuvre'
 
 afterEach(cleanup)
 
@@ -42,5 +42,14 @@ describe('COBManoeuvre (#259)', () => {
   it('writes the steps out from the same table', () => {
     render(<COBStepsList method="triangle" />)
     expect(screen.getByText(/Bearing away, ease sheets for a broad reach/)).toBeTruthy()
+  })
+})
+
+describe('spreadMarks', () => {
+  it('moves a step dot off an earlier one and leaves separate dots alone', () => {
+    const out = spreadMarks([{ x: 0, y: 0 }, { x: 50, y: 0 }, { x: 1, y: 0 }])
+    expect(out[0]).toEqual({ x: 0, y: 0 })
+    expect(out[1]).toEqual({ x: 50, y: 0 })
+    for (const [a, b] of [[0, 2], [1, 2]]) expect(Math.hypot(out[a].x - out[b].x, out[a].y - out[b].y)).toBeGreaterThanOrEqual(16)
   })
 })

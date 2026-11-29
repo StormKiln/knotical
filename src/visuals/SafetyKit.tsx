@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Segmented } from '../components/ui'
+import { FigScroll } from '../components/FigScroll'
 
 /**
  * The required safety kit, drawn as the course draws it (Section II deck, slide 6): ten numbered pictures of the
@@ -567,7 +568,9 @@ export function FlareTypesFigure() {
   return (
     <figure className="figure flare-figure">
       <FlareTypes />
-      <FlareHeights />
+      <FigScroll min={460} label="Flare heights">
+        <FlareHeights />
+      </FigScroll>
       <FlareBurnTimes />
       <figcaption>
         Types A, B and C are red and work day or night; Type D is orange smoke, for daytime only. Heights and burn times from the Section III Part B slides. Aerial flares climb high to be seen from far off; the hand-held and smoke flares stay at the surface to pinpoint you. A single-star type B must be fired in pairs, within 15 seconds.

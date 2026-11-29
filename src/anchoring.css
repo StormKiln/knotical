@@ -143,3 +143,139 @@
     transition: none;
   }
 }
+
+/* ---- Pick the anchorage (#241) ---- */
+.anc-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+.anc-svg.pickable {
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+.q-visual .anc-svg {
+  max-width: 600px;
+}
+.anc-sounding {
+  font-family: var(--ui);
+  font-size: 13px;
+  fill: var(--ink-2);
+  text-anchor: middle;
+}
+.anc-bottom {
+  font-family: Newsreader, serif;
+  font-style: italic;
+  font-size: 17px;
+  fill: var(--ink);
+  text-anchor: middle;
+}
+.anc-feature,
+.anc-note,
+.anc-cable {
+  font-family: var(--ui);
+  font-size: 12px;
+  fill: var(--ink);
+  text-anchor: middle;
+}
+.anc-cable {
+  fill: var(--magenta);
+  text-anchor: start;
+}
+.anc-note {
+  fill: var(--ink-2);
+  text-anchor: end;
+}
+.anc-spot circle {
+  fill: #fff;
+  stroke: var(--navy);
+  stroke-width: 2;
+}
+.anc-spot text {
+  font-family: var(--ui);
+  font-weight: 700;
+  font-size: 14px;
+  fill: var(--navy);
+  text-anchor: middle;
+}
+.anc-spot.on circle {
+  fill: var(--navy);
+}
+.anc-spot.on text {
+  fill: #fff;
+}
+.anc-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+.anc-stage {
+  display: grid;
+  gap: 12px;
+}
+.anc-spots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.anc-summary {
+  font-family: var(--ui);
+  font-size: 16px;
+  font-weight: 600;
+  margin: 12px 0 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.anc-summary.ok {
+  border-color: var(--port);
+  background: #eef7f1;
+}
+.anc-summary.bad {
+  border-color: #d2232a;
+  background: #fdf0f0;
+}
+.anc-summary.warn {
+  border-color: #c2410c;
+  background: #fdf3ec;
+}
+.anc-verdicts {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.anc-v {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.anc-mark {
+  font-family: var(--ui);
+  font-weight: 700;
+  font-size: 13px;
+  text-align: center;
+  border-radius: 6px;
+  padding: 2px 0;
+  align-self: start;
+}
+.anc-v.pass .anc-mark {
+  background: #e3f3e9;
+  color: #176c3b;
+}
+.anc-v.warn .anc-mark {
+  background: #fdecd9;
+  color: #8a3a06;
+}
+.anc-v.fail .anc-mark {
+  background: #fbe2e2;
+  color: #a8161c;
+}
+/* ---- end Pick the anchorage ---- */

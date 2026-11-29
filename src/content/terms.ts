@@ -302,7 +302,7 @@ export const GIVE_WAY: [string, string][] = [
         ['Head-on, power (Rule 14)', 'Both alter course to starboard and pass port to port. There is no stand-on vessel.'],
         ['Crossing, power (Rule 15)', 'The vessel that has the other on its own starboard side keeps clear.'],
         ['Give-way vessel (Rule 16)', 'Take early and substantial action to keep well clear.'],
-        ['Stand-on vessel (Rule 17)', 'Keep your course and speed. You may act once it’s clear the give-way vessel isn’t taking proper action, and you must act if collision can’t be avoided by its action alone. If two power-driven vessels are crossing and the stand-on one has to act, it should, if it can, avoid turning to port for a vessel on its own port side (Collision Regulations, Rule 17(c)).'],
+        ['Stand-on vessel (Rule 17)', 'Keep your course and speed. You may act once it’s clear the give-way vessel isn’t taking proper action, and you must act if collision can’t be avoided by its action alone. If a power-driven stand-on vessel takes action of its own under Rule 17(a)(ii) in a crossing situation with another power-driven vessel, it should, if it can, avoid turning to port for a vessel on its own port side (Collision Regulations, Rule 17(c)).'],
         ['Pecking order (Rule 18)', 'Power gives way to sail; both give way to vessels engaged in fishing (with gear that restricts their manoeuvrability, not trolling lines), vessels restricted in their ability to manoeuvre, and vessels not under command, and should avoid impeding a vessel constrained by its draft. Rules 9, 10 and 13 (channels, traffic lanes and overtaking) come first.'],
 ]
 

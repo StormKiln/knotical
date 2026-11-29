@@ -1123,7 +1123,7 @@ export const weather: Section = {
         mc('What wind speed does Environment Canada call “light”?', 'Under 12 knots', ['12 to 19 knots', '20 to 33 knots', 'Under 5 knots only'], 'Light winds are under 12 knots; moderate is 12 to 19.'),
         tf('Warning wind speeds include gusts.', false, 'Warning ranges are for sustained winds and exclude gusts, which can be much stronger.'),
         tf('On the Great Lakes, strong wind warnings are issued only during the boating season (1 May to 30 November).', true, 'Strong wind warnings are only issued in some areas and seasons; for the Great Lakes, from 1 May to 30 November.'),
-        mc('What is the strongest wind the Basic Cruising standard covers?', '15 knots', ['25 knots', '35 knots', 'No limit'], 'The handout’s pathway chart: Basic Cruising is skipper or crew on a 6–10 m boat, by day in familiar waters, in winds up to 15 knots. Intermediate Cruising goes to 25.'),
+        mc('What is the wind limit for the Basic Cruising standard?', 'Under 15 knots', ['Under 25 knots', 'Under 35 knots', 'No limit'], 'The handout’s pathway chart: Basic Cruising is skipper or crew on a 6–10 m boat, by day in familiar waters, in winds under 15 knots. Intermediate Cruising goes to 25.'),
       ]),
       ...inLesson('clouds', [
         labelSky,

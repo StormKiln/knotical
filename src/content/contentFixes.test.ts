@@ -90,7 +90,7 @@ describe('content correctness (#348, #349, #355, #358, #362, #367, #374)', () =>
   it('the Rule 17 card cites 17(c) and limits it to two power-driven vessels crossing (#347)', () => {
     const card = GIVE_WAY.find(e => e[0].startsWith('Stand-on vessel'))![1]
     expect(card).toMatch(/Rule 17\(c\)/)
-    expect(card).toMatch(/two power-driven vessels are crossing/)
+    expect(card).toMatch(/Rule 17\(a\)\(ii\) in a crossing situation with another power-driven vessel/)
   })
 
   it('point-of-sail bands are contiguous and 47° is close-hauled (#362)', () => {
@@ -105,8 +105,8 @@ describe('content correctness (#348, #349, #355, #358, #362, #367, #374)', () =>
     expect(squall.kind === 'mcq' && squall.options[squall.answer]).toBe('A few minutes at most')
     const m = fixed('weather').find(i => i.kind === 'match' && i.prompt.startsWith('Match each hazard to the warning time'))!
     expect(m.kind === 'match' && Object.fromEntries(m.pairs)['Squall line']).toBe('A few minutes')
-    const std = fixed('weather').find(i => i.prompt.startsWith('What is the strongest wind the Basic Cruising'))!
-    expect(std.kind === 'mcq' && std.options[std.answer]).toBe('15 knots')
+    const std = fixed('weather').find(i => i.prompt.startsWith('What is the wind limit for the Basic Cruising'))!
+    expect(std.kind === 'mcq' && std.options[std.answer]).toBe('Under 15 knots')
   })
 
   it('the near-verbatim duplicates are gone (#374)', () => {

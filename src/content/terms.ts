@@ -246,7 +246,7 @@ export const VESSEL_TERMS: [string, string][] = [
   ['Compliance notice', 'A builder’s label stating that the boat met Canadian construction standards when built.'],
   ['Recommended safe limit of engine power', 'The largest engine the boat is designed to carry safely.'],
   // Section IV Part A slides 14–17 (#198): the deck's name for the label on boats that don't carry a capacity plate
-  ['Conformity label', 'The course deck’s name for the label certifying that a new or imported boat able to take an engine was built to Canadian construction standards (TP 1332), where no capacity label is required.'],
+  ['Conformity label', 'The Section IV Part A slides’ name for the label certifying that a new or imported boat able to take an engine was built to Canadian construction standards (TP 1332), where no capacity label is required.'],
   ['Manufacturer’s identification code (MIC)', 'The code Transport Canada assigns to a boat builder or importer, shown on the boat’s label and built into its hull serial number.'],
 ]
 
@@ -256,8 +256,8 @@ export const VESSEL_TERMS: [string, string][] = [
  */
 export const REG_TERMS: [string, string][] = [
   ['Pleasure craft licence', 'The document Transport Canada issues for a pleasure craft with engines of 10 hp (7.5 kW) or more. Its number goes on both sides of the bow.'],
-  ['Registration', 'Entry in the Canadian Register of Vessels: a title document that proves ownership, a different process from licensing. The course deck requires it at 15 gross tons or more.'],
-  ['Gross tonnage', 'A measure of a vessel’s total enclosed volume, not its weight. The course deck puts the line between a licence and registration at 15.'],
+  ['Registration', 'Entry in the Canadian Register of Vessels: a title document that proves ownership, a different process from licensing. The Section IV Part A slides require it at 15 gross tons or more.'],
+  ['Gross tonnage', 'A measure of a vessel’s total enclosed volume, not its weight. The Section IV Part A slides put the line between a licence and registration at 15.'],
   ['Official number', 'The number the Canadian Register of Vessels gives a vessel, marked on it with the vessel’s name.'],
   ['Tender', 'A dinghy that goes with a larger boat. With its own engine of 10 hp or more, it needs a licence of its own.'],
 ]
@@ -282,7 +282,7 @@ export const LIGHT_TERMS: [string, string][] = [
         ['All-round red over green', 'Two all-round (360°) lights at or near the masthead, red above green. Optional for a sailing vessel, in addition to its sidelights and sternlight; never with the tricolour. Sailing vessels only, so they go off under power.'],
         ['Anchor light', 'White, all-round (360°), where it can best be seen.'],
         // Rule 25(d). Course deck slides 28–29 word this as “a white light visible all round” (#166).
-        ['Unpowered boat under 6 m', 'Canoes, kayaks, rowboats and rowing shells (the course deck says under 6 m), and sailboats under 7 m. They show the sailing lights if practicable; if not, they must have a flashlight or lantern showing white light, ready to show in time to prevent a collision. The course deck’s wording: a white light that shines all round (360°).'],
+        ['Unpowered boat under 6 m', 'Canoes, kayaks, rowboats and rowing shells (the Section III Part B slides say under 6 m), and sailboats under 7 m. They show the sailing lights if practicable; if not, they must have a flashlight or lantern showing white light, ready to show in time to prevent a collision. The Section III Part B slides’ wording: a white light that shines all round (360°).'],
 ]
 
 /** sectionsC lesson “reading” */
@@ -887,7 +887,7 @@ export const BEFORE_DOCK: [task: string, detail: string, accept: string[]][] = [
   ['Get the marine forecast, and keep monitoring it', 'Before you leave, and all the time you’re out.', ['get a marine forecast', 'get the marine forecast', 'marine forecast', 'check the forecast', 'check the weather', 'get the forecast', 'get a forecast', 'weather', 'forecast', 'weather forecast', 'check the marine forecast', 'get a marine forecast and monitor it', 'monitor the weather', 'monitor the forecast', 'get the weather']],
   ['Do a pre-trip checkout', 'Review the charts, the tide table (water levels, on the Ottawa River) and the itinerary, and check the boat’s systems, including the thru-hulls.', ['pre trip checkout', 'pre trip check', 'do a pre trip checkout', 'pre departure check', 'pre departure checklist', 'checklist', 'review charts', 'review the charts', 'check charts', 'charts', 'tide table', 'tide tables', 'check the tide table', 'water levels', 'check water levels', 'itinerary', 'review itinerary', 'check boat systems', 'boat systems', 'check thru hulls', 'check through hulls', 'thru hulls', 'through hulls', 'check the engine', 'check the boat']],
   ['Assign the jobs', 'Who’s on the helm, the sheets, the lines and fenders, and lookout (standard 26 c).', SKIPPER_DUTIES[2].accept],
-  ['Leave a float plan', 'With someone responsible ashore (Section III).', ['float plan', 'file a float plan', 'leave a float plan', 'file float plan']],
+  ['Leave a float plan', 'With someone responsible ashore (Section III slides).', ['float plan', 'file a float plan', 'leave a float plan', 'file float plan']],
   ['Confirm the boat and crew are fit for the trip', 'Afloat item 3: the plan suits this boat and these people in today’s weather.', ['confirm the boat and crew are fit', 'confirm vessel and crew are fit', 'make sure boat and crew are fit', 'confirm fitness', 'check crew is fit', 'confirm the vessel and crew are fit for the planned activities']],
 ]
 

@@ -35,6 +35,6 @@ export function licenceQ(): Question {
   const answer = VERDICT_TEXT[r.verdict]
   const fourth = b.type === 'tender' ? 'Covered by the big boat’s licence' : 'Only at 15 gross tons or more'
   const wrong = [...Object.values(VERDICT_TEXT).filter(v => v !== answer), fourth]
-  const course = r.course ? ' Your 2014 course deck predates this rule: it licenses only boats with 10 hp (7.5 kW) or more.' : ''
+  const course = r.course ? ' Your 2014 Section IV Part A slides predate this rule: it licenses only boats with 10 hp (7.5 kW) or more.' : ''
   return { ...mc(prompt, answer, wrong, `${r.rule}${course}`), key: 'licence:check' }
 }

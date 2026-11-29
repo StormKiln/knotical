@@ -299,7 +299,7 @@ export function ColdWaterPositions() {
             ))}
           </ul>
           {!pfd && <p className="survival-fact">Treading water: cooling about {Math.round(TREAD_FASTER * 100)}% faster than keeping still in a PFD (course deck).</p>}
-          <p className="widget-note">Bars show which way each choice pushes your survival time, not measured minutes. The handout answer: stay as still as possible, keep your clothing on, adopt HELP (or huddle with others). The course deck adds: hat and shoes on, get out as far as you can, stay with the boat, and tread water if you have no PFD.</p>
+          <p className="widget-note">Bars show which way each choice pushes your survival time, not measured minutes. The handout answer: stay as still as possible, keep your clothing on, adopt HELP (or huddle with others). Your Section III slides add: hat and shoes on, get out as far as you can, stay with the boat, and tread water if you have no PFD.</p>
         </div>
       </div>
     </div>

@@ -158,7 +158,7 @@ export const STAGES: Record<Stage, StageInfo> = {
   },
   mild: {
     name: 'Mild hypothermia',
-    signs: ['Shivering', 'Numb hands and feet', 'Clumsiness', 'Pale, cold skin', 'Course deck: intense cold, impaired judgement, fatigue and weakness'],
+    signs: ['Shivering', 'Numb hands and feet', 'Clumsiness', 'Pale, cold skin', 'Section III Part A slides: intense cold, impaired judgement, fatigue and weakness'],
     says: 'I’m f-fine, my h-hands are just numb…',
     care: {
       title: 'Treat mild hypothermia',
@@ -168,7 +168,7 @@ export const STAGES: Record<Stage, StageInfo> = {
   },
   severe: {
     name: 'Moderate to severe hypothermia',
-    signs: ['Shivering slows or stops', 'Confusion and slurred speech', 'Drowsiness, apathy, exhaustion', 'Weak, slow pulse and breathing', 'Then unconsciousness', 'Course deck: may appear dead (dilated pupils, cold waxy skin)'],
+    signs: ['Shivering slows or stops', 'Confusion and slurred speech', 'Drowsiness, apathy, exhaustion', 'Weak, slow pulse and breathing', 'Then unconsciousness', 'Section III Part A slides: may appear dead (dilated pupils, cold waxy skin)'],
     says: 'wh…whr’re we…',
     care: {
       title: 'Treat severe hypothermia',

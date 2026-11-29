@@ -1,7 +1,7 @@
 import type { Section } from './types'
 import { meta } from './meta'
 import { BY_THE_LEE, DIRS, PFD_CARE, PFD_IN_WATER, RECOMMENDED_GEAR, SAIL_ALIASES, SAIL_TERMS } from './terms'
-import { Callout, Figure, Legend, Recall, Steps } from '../components/ui'
+import { Callout, Figure, Legend, Recall, Steps, ExamVsToday } from '../components/ui'
 import { AnatomyExplorer, PointsOfSailDial } from '../components/widgets/Sailing'
 import { RigExplorer } from '../components/widgets/RigExplorer'
 import { ManoeuvreSteps, TackGybe } from '../components/widgets/TackGybe'
@@ -84,9 +84,11 @@ export const parts: Section = {
           <Legend items={termsOf(['Beam', 'Ballast', 'Toe rail', 'Anchor locker', 'Bow roller', 'Sole', 'Cockpit drains'])} />
           <p>Steering with a tiller: push or pull it and the rudder swings the other way, because tiller and blade are one lever pivoting at the transom. Try it, then switch to a wheel.</p>
           <TillerDemo />
-          <Callout tone="note" title="Which kind of rudder?">
-            <p>The rudder on the diagram hangs on the transom on pintles and gudgeons: a <strong>transom-hung</strong> rudder, steered with a tiller. Your course materials call this a <em>spade rudder</em>. In most sailing texts a spade rudder is a different design: a blade on a stock under the hull, with no skeg or gudgeons. Ask your instructor which name the exam wants.</p>
-          </Callout>
+          <ExamVsToday
+            topic="Spade rudder"
+            exam={<>The rudder on the diagram hangs on the transom on pintles and gudgeons: a <strong>transom-hung</strong> rudder, steered with a tiller. Your course materials call this a <em>spade rudder</em>; ask your instructor which name the exam wants.</>}
+            today="In most sailing texts a spade rudder is a different design: a blade on a stock under the hull, with no skeg or gudgeons."
+          />
         </>
       ),
     },
@@ -118,9 +120,11 @@ export const parts: Section = {
           <Callout tone="exam" title="Two ways to say “genoa”">
             <p>Your course materials say a genoa <strong>overlaps the mainsail</strong>; the handout says its clew <strong>reaches back past the mast</strong>. They describe the same sail, so recognise either wording.</p>
           </Callout>
-          <Callout tone="note" title="How small is a working jib?">
-            <p>Your course materials put a working jib at <strong>about 85% of the foretriangle or less</strong>, and that is the answer to give on the exam. Many sailmakers call anything up to about 100–105% a working jib, so you may hear bigger figures on the dock.</p>
-          </Callout>
+          <ExamVsToday
+            topic="Working jib"
+            exam={<>Your course materials put a working jib at <strong>about 85% of the foretriangle or less</strong>, and that is the answer to give on the exam.</>}
+            today="Many sailmakers call anything up to about 100–105% a working jib, so you may hear bigger figures on the dock."
+          />
           <h3>Masthead and fractional rigs</h3>
           <Legend
             items={[
@@ -212,9 +216,13 @@ export const parts: Section = {
               <><strong>Chainplate</strong>: the stainless strap set into the hull. At the bow, the forestay’s chainplate is the <strong>stemhead fitting</strong>.</>,
             ]}
           />
-          <Callout tone="note" title="Course wording">
-            <p>Your course materials describe the mast as a spar that is part of the standing rig. Most texts call the mast a spar and keep “standing rigging” for the wires, so if you’re asked for the three kinds of standing rigging, the answer is forestay, backstay and shrouds. The course also defines <strong>telltales</strong> first as a pair of yarns tied to the shrouds (port and starboard) that show the wind; telltales on a sail are a trimming guide.</p>
-          </Callout>
+          <ExamVsToday
+            topic="Standing rigging"
+            exam={<>Your course materials describe the mast as a spar that is part of the standing rig. If you’re asked for the three kinds of standing rigging, the answer is forestay, backstay and shrouds.</>}
+            today="Most texts call the mast a spar and keep “standing rigging” for the wires."
+          >
+            <p>The course also defines <strong>telltales</strong> first as a pair of yarns tied to the shrouds (port and starboard) that show the wind; telltales on a sail are a trimming guide.</p>
+          </ExamVsToday>
           <p>The spars and their fittings: the <strong>boom</strong> hangs off the mast on the <strong>gooseneck</strong>, which lets it swing side to side and tilt up and down; the <strong>boom vang</strong> pulls it down; the <strong>topping lift</strong> holds its end up when the main is lowered; the <strong>outhaul</strong> pulls the clew out along it to flatten the foot.</p>
           <p>Try the three moving parts of the rig: turn a turnbuckle and watch the mast straighten, swing the boom on its gooseneck, and compare what the vang and the topping lift each do.</p>
           <RigExplorer />
@@ -632,12 +640,16 @@ export const sailing: Section = {
               <li>Have someone show you on the boat before you try it: a loaded sheet can snatch.</li>
             </ul>
           </Callout>
-          <Callout tone="exam" title="Your course materials">
+          <ExamVsToday
+            topic="When to centre the boom"
+            exam={<>Your Section I slides have the boom centred at the <strong>prepare</strong> call, before any course change. For the exam, give the slides’ answer: centre the boom first.</>}
+            today="Some books and instructors centre it during the turn, just before the stern crosses the wind."
+          >
             <p>
               The Section I slides give these commands to the <strong>helm</strong>; on a boat where the skipper isn’t steering, the skipper may give them instead (see{' '}
-              <Link to={{ pathname: '/s/crew', search: '?lesson=commands' }}>Commands and responses</Link>). They also have the boom centred at the <strong>prepare</strong> call, before any course change. Some books and instructors centre it during the turn, just before the stern crosses the wind. For the exam, give the slides’ answer: centre the boom first.
+              <Link to={{ pathname: '/s/crew', search: '?lesson=commands' }}>Commands and responses</Link>).
             </p>
-          </Callout>
+          </ExamVsToday>
           <p>More vocabulary for the exam:</p>
           <Legend items={SAIL_TERMS.filter(t => ['Wash', 'Wake', 'Underway', 'No way', 'Luffing'].includes(t[0])).map(([a, b]) => [a, b])} />
         </>
@@ -671,7 +683,7 @@ export const sailing: Section = {
       ...inLesson('directions', [labelDirections]),
       ...inLesson('directions', [
         ...glossary(DIRS, { noun: 'direction' }),
-        // Section I Part A deck quiz (#103): ahead/forward is the trap
+        // Section I Part A quiz (#103): ahead/forward is the trap
         { ...tf('At night, the port side of a boat shows a green sidelight and the starboard side a red one.', false, 'False: port is red and starboard is green (port wine is red). Part A deck quiz.'), key: 'deckA:sidelights' },
         { ...tf('Port is the left side of the boat as you face the bow.', true, 'True. Starboard is the right side as you face the bow. Part A deck quiz.'), key: 'deckA:port-left' },
         { ...tf('“Forward” means the area in front of the boat, in the water.', false, 'False: that is ahead. Ahead is off the boat in the water; forward is on board, towards the bow. Part A deck quiz.'), key: 'deckA:forward-water' },
@@ -832,7 +844,7 @@ export const sailing: Section = {
   },
 }
 
-/* Section II deck quiz (slides 22–23): list the required equipment from memory. One blank per item; either/or
+/* Section II quiz (slides 22–23): list the required equipment from memory. One blank per item; either/or
  * items accept either half. Kept as constants so the 13-item list is built from the five groups. */
 const KIT_PFD = ['PFD or lifejacket for each person', 'pfd', 'lifejacket', 'life jacket', 'personal flotation device', 'pfd or lifejacket', 'lifejacket or pfd', 'pfd for each person', 'lifejacket for each person']
 const KIT_LINE = ['Buoyant heaving line or lifebuoy', 'heaving line', 'buoyant heaving line', 'throw line', 'throwing line', 'lifebuoy', 'life buoy', 'life ring', 'ring buoy', 'heaving line or lifebuoy']
@@ -847,7 +859,7 @@ const KIT_COMPASS = ['Magnetic compass', 'compass']
 const KIT_RADAR = ['Radar reflector']
 const KIT_EXT = ['5BC fire extinguisher (if there is a motor)', '5bc fire extinguisher', '5bc extinguisher', '5bc', 'fire extinguisher', 'extinguisher']
 const KIT_EXT2 = ['Second 5BC for a fuel-burning stove, heater or fridge', 'second 5bc', 'second 5bc extinguisher', 'second fire extinguisher', 'second extinguisher', 'another extinguisher', 'another 5bc', 'another fire extinguisher', 'stove extinguisher', 'extinguisher for the stove']
-const KIT_ALL_WHY = 'The 6–9 m list in its five groups: personal (PFDs, heaving line or lifebuoy, reboarding device), boat (paddle or anchor with 15 m of rode, bailer or manual pump), visual signals (watertight flashlight, 6 flares), navigation (sound signal, navigation lights, compass, radar reflector) and fire (a 5BC with a motor, a second for a fuel-burning appliance). Section II deck quiz, slides 22–23.'
+const KIT_ALL_WHY = 'The 6–9 m list in its five groups: personal (PFDs, heaving line or lifebuoy, reboarding device), boat (paddle or anchor with 15 m of rode, bailer or manual pump), visual signals (watertight flashlight, 6 flares), navigation (sound signal, navigation lights, compass, radar reflector) and fire (a 5BC with a motor, a second for a fuel-burning appliance). Section II quiz, slides 22–23.'
 
 /* ============ 3. Gear & equipment ============ */
 
@@ -875,10 +887,31 @@ export const gear: Section = {
             <p>Flares are valid for <strong>4 years</strong> from the date of manufacture. Heaving lines are <strong>15 m</strong>. Anchor rode is <strong>15 m</strong> (6–9 m) or <strong>30 m</strong> (9–12 m). A reboarding device is needed when freeboard is over <strong>0.5 m</strong>.</p>
           </Callout>
           <p>Fire extinguisher ratings: <strong>B</strong> is for flammable liquids and gases, <strong>C</strong> is for electrical fires. The number is its rating: a 10BC can put out a larger fire than a 5BC. Boats 6–9 m need 5BC; 9–12 m need 10BC. You need one if the boat has a motor (it is then a power-driven vessel), and a second one if it has a fuel-burning stove, heater or fridge, so an auxiliary sailboat with a propane stove carries two.</p>
-          <Callout tone="note" title="Where the handout and the regulations differ">
-            <p>Your Section II slides describe the lifebuoy as a ring of 610 or 762 mm outside diameter. Treat that size as the slides’ figure, pending your instructor: the current regulations’ schedule is worded differently. The slides (from 2014) also call PFDs and flares “Coast Guard approved”; approval is now by Transport Canada, so older gear and books may still say Coast Guard.</p>
-            <p>The handout’s 6–9 m checklist says the compass can be skipped on a boat of 8 m or less operating “in sight of navigation lights”, so that is the answer for the course exam. The Small Vessel Regulations (s. 215) actually say “within sight of seamarks”, meaning navigation marks such as buoys and beacons, by day as well as night. The handout also leaves out one flare rule: on a boat over 6 m, the number of flares can be cut by up to half if the boat carries a two-way radio, a 406 MHz EPIRB, or a 406 MHz PLB worn by the operator (s. 213(3)).</p>
-          </Callout>
+          <ExamVsToday
+            topic="Where the course and the regulations differ"
+            rows={[
+              {
+                fact: 'Compass exemption',
+                exam: <>The handout’s 6–9 m checklist says the compass can be skipped on a boat of 8 m or less operating “in sight of navigation lights”, so that is the answer for the course exam.</>,
+                today: <>The Small Vessel Regulations (s. 215) actually say “within sight of seamarks”, meaning navigation marks such as buoys and beacons, by day as well as night.</>,
+              },
+              {
+                fact: 'Fewer flares',
+                exam: 'The handout leaves this rule out.',
+                today: <>On a boat over 6 m, the number of flares can be cut by up to half if the boat carries a two-way radio, a 406 MHz EPIRB, or a 406 MHz PLB worn by the operator (s. 213(3)).</>,
+              },
+              {
+                fact: 'Lifebuoy size',
+                exam: 'Your Section II slides describe the lifebuoy as a ring of 610 or 762 mm outside diameter. Treat that size as the slides’ figure, pending your instructor.',
+                today: 'The current regulations’ schedule is worded differently.',
+              },
+              {
+                fact: 'Who approves PFDs and flares',
+                exam: 'The slides (from 2014) call them “Coast Guard approved”.',
+                today: 'Approval is now by Transport Canada, so older gear and books may still say Coast Guard.',
+              },
+            ]}
+          />
         </>
       ),
     },
@@ -912,8 +945,8 @@ export const gear: Section = {
           <PfdCheck />
           <Callout tone="note" title="Testing buoyancy">
             <p>Check it regularly in a pool, or by wading out from shore. With all straps fastened, wade into chest-deep water, bend your knees and float on your back. The PFD should keep your chin above the water so you can breathe easily. For an inflatable, also follow the manufacturer’s checks.</p>
-            <p>Your Section II slides say waist-deep water rather than chest-deep; the idea is the same: bend your knees and see how well it floats you.</p>
           </Callout>
+          <ExamVsToday topic="How deep to test it" exam="Your Section II slides say waist-deep water." today="Chest-deep water is the usual advice; the idea is the same: bend your knees and see how well it floats you." />
           <p>The same habit applies to all required gear: check expiry dates on flares, the gauge on extinguishers, the batteries in the flashlight, and that the heaving line isn’t tangled.</p>
           <p>
             <strong>Putting on a PFD in the water</strong> is much harder than on the dock, especially in cold water, in waves or in heavy clothes, which is the best argument for wearing it before you need it. If you do have to:

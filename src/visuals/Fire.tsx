@@ -333,7 +333,7 @@ export function GasCutaway({ gas, cleared = false, locker = false, label }: { ga
         ) : (
           <text x="524" y="72">Propane locker</text>
         )}
-        <text x={g.heavier ? 216 : 214} y={g.heavier ? 238 : 70} fontWeight="700" fill={col} style={{ filter: 'brightness(.7)' }}>
+        <text x={g.heavier ? 216 : 214} y={g.heavier ? 238 : 70} fontWeight="700" fill="#1c2733" stroke="#fff" strokeWidth="3" strokeLinejoin="round" paintOrder="stroke">
           {g.heavier ? 'bilge' : 'deckhead'}
         </text>
       </g>

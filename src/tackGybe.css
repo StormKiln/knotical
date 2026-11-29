@@ -26,11 +26,11 @@
   width: 100%;
   height: auto;
   display: block;
-  border-radius: 16px;
+  border-radius: var(--r-lg);
   border: 1px solid var(--line);
 }
 .tg-water {
-  fill: #cfe6f3;
+  fill: var(--shallow);
 }
 @media (prefers-reduced-motion: no-preference) {
   .tg-ripples {
@@ -48,43 +48,43 @@
 
 /* boat */
 .tgb-hull {
-  fill: #ffffff;
-  stroke: #1c2733;
+  fill: var(--white);
+  stroke: var(--ink);
   stroke-width: 1.8;
 }
 .tgb-deck {
-  fill: #dde6ec;
-  stroke: #c9d6df;
+  fill: var(--sky-bg-2);
+  stroke: var(--line);
   stroke-width: 1;
 }
 .tgb-cabin {
-  fill: #f3f6f8;
-  stroke: #8ea3b3;
+  fill: var(--paper);
+  stroke: var(--line-strong);
   stroke-width: 1.2;
 }
 .tgb-cockpit {
-  fill: #c5d3dd;
-  stroke: #8ea3b3;
+  fill: var(--line);
+  stroke: var(--line-strong);
   stroke-width: 1.2;
 }
 .tgb-stay {
-  stroke: #4a5967;
+  stroke: var(--ink-2);
   stroke-width: 0.9;
 }
 .tgb-traveller {
-  stroke: #4a5967;
+  stroke: var(--ink-2);
   stroke-width: 2.4;
   stroke-linecap: round;
 }
 .tgb-rudder {
-  stroke: #0f3a5c;
+  stroke: var(--navy);
   stroke-opacity: 0.35;
   stroke-width: 6;
   stroke-linecap: round;
 }
 .tgb-sail {
-  fill: #ffffff;
-  stroke: #0f3a5c;
+  fill: var(--white);
+  stroke: var(--navy);
   stroke-width: 1.7;
   stroke-linejoin: round;
   filter: drop-shadow(2px 3px 2px rgba(15, 58, 92, 0.35));
@@ -93,15 +93,15 @@
   stroke-dasharray: 3 2;
 }
 .tgb-boom {
-  stroke: #1c2733;
+  stroke: var(--ink);
   stroke-width: 4;
   stroke-linecap: round;
 }
 .tgb-mast {
-  fill: #1c2733;
+  fill: var(--ink);
 }
 .tgb-mainsheet {
-  stroke: #4a5967;
+  stroke: var(--ink-2);
   stroke-width: 1.3;
   stroke-dasharray: 2 2;
 }
@@ -116,17 +116,17 @@
   stroke-linejoin: round;
 }
 .tgb-sheet.loaded {
-  stroke: #b0157a;
+  stroke: var(--magenta);
   stroke-width: 2.2;
 }
 .tgb-sheet.lazy {
-  stroke: #b0157a;
+  stroke: var(--magenta);
   stroke-opacity: 0.45;
   stroke-width: 1.4;
   stroke-dasharray: 4 3;
 }
 .tgb-sheet.free {
-  stroke: #b0157a;
+  stroke: var(--magenta);
   stroke-opacity: 0.6;
   stroke-width: 1.4;
   stroke-dasharray: 1 3;
@@ -136,30 +136,30 @@
 }
 .tgb-alert .tgb-boom,
 .tgb-alert .tgb-tiller {
-  stroke: #d2232a;
+  stroke: var(--stbd);
 }
 .tgb-person circle {
-  stroke: #ffffff;
+  stroke: var(--white);
   stroke-width: 2;
 }
 .tgb-person text {
   font-family: var(--ui);
-  font-size: 12px;
+  font-size: var(--fs-2xs);
   font-weight: 700;
-  fill: #ffffff;
+  fill: var(--white);
 }
 .tgb-helm > circle:not(.tgb-ring) {
-  fill: #0f3a5c;
+  fill: var(--navy);
 }
 .tgb-jib > circle:not(.tgb-ring) {
-  fill: #1f6f8b;
+  fill: var(--teal);
 }
 .tgb-main > circle:not(.tgb-ring) {
-  fill: #6a3d9a;
+  fill: var(--purple);
 }
 .tgb-ring {
   fill: none;
-  stroke: #f2c230 !important;
+  stroke: var(--yellow) !important;
   stroke-width: 3 !important;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -182,25 +182,25 @@
 
 /* target bearing */
 .tg-target line {
-  stroke: #b0157a;
+  stroke: var(--magenta);
   stroke-width: 1.6;
   stroke-dasharray: 5 5;
 }
 .tg-target circle {
-  fill: #b0157a;
+  fill: var(--magenta);
 }
 .tg-target path {
-  fill: #b0157a;
-  stroke: #b0157a;
+  fill: var(--magenta);
+  stroke: var(--magenta);
   stroke-width: 1.5;
 }
 .tg-target text {
   font-family: var(--ui);
-  font-size: 13px;
+  font-size: var(--fs-xs);
   font-weight: 600;
-  fill: #8a0f5f;
+  fill: var(--magenta-deep);
   paint-order: stroke;
-  stroke: #cfe6f3;
+  stroke: var(--shallow);
   stroke-width: 4px;
 }
 
@@ -215,34 +215,34 @@
 .tg-call {
   margin: 0;
   font-family: var(--ui);
-  font-size: 16px;
+  font-size: var(--fs-md);
   font-weight: 600;
   padding: 6px 12px;
-  border-radius: 14px 14px 14px 4px;
-  background: #fff8dc;
-  border: 1.5px solid #f2c230;
+  border-radius: var(--r-md) var(--r-md) var(--r-md) var(--r-2xs);
+  background: var(--note-bg);
+  border: 1.5px solid var(--yellow);
   color: var(--ink);
 }
 .tg-who {
   display: inline-block;
-  font-size: 12px;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #fff;
-  border-radius: 6px;
+  color: var(--white);
+  border-radius: var(--r-xs);
   padding: 1px 6px;
   margin-right: 6px;
   vertical-align: 1px;
 }
 .tg-helm .tg-who {
-  background: #0f3a5c;
+  background: var(--navy);
 }
 .tg-jib .tg-who {
-  background: #1f6f8b;
+  background: var(--teal);
 }
 .tg-main .tg-who {
-  background: #6a3d9a;
+  background: var(--purple);
 }
 .tg-alt {
   font-weight: 500;
@@ -252,88 +252,59 @@
 /* track */
 .tg-path {
   fill: none;
-  stroke: #0f3a5c;
+  stroke: var(--navy);
   stroke-opacity: 0.35;
   stroke-width: 2.2;
   stroke-dasharray: 6 5;
 }
 .tg-path.done {
-  stroke: #b0157a;
+  stroke: var(--magenta);
   stroke-opacity: 0.9;
   stroke-dasharray: none;
   stroke-width: 2.6;
 }
 .tg-mark circle {
-  fill: #ffffff;
-  stroke: #0f3a5c;
+  fill: var(--white);
+  stroke: var(--navy);
   stroke-width: 1.4;
 }
 .tg-mark text {
   font-family: var(--ui);
-  font-size: 10.5px;
+  font-size: var(--fs-3xs);
   font-weight: 700;
-  fill: #0f3a5c;
+  fill: var(--navy);
 }
 .tg-mark.past circle {
-  fill: #f6dcec;
-  stroke: #b0157a;
+  fill: var(--sel-bg-2);
+  stroke: var(--magenta);
 }
 .tg-mark.on circle {
-  fill: #b0157a;
-  stroke: #b0157a;
+  fill: var(--magenta);
+  stroke: var(--magenta);
 }
 .tg-mark.on text {
-  fill: #ffffff;
+  fill: var(--white);
 }
 .tg-track-title {
   font-family: var(--ui);
-  font-size: 13px;
+  font-size: var(--fs-xs);
   font-weight: 600;
-  fill: #0f3a5c;
+  fill: var(--navy);
 }
 
 /* steps, caption, controls */
-.tg-dots {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 0;
-  margin: 10px 0;
-}
-.tg-dots button {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 2px solid var(--line);
-  background: var(--white);
-  font-family: var(--ui);
-  font-weight: 700;
-  font-size: 15px;
-  color: var(--navy);
-  cursor: pointer;
-}
-.tg-dots button.past {
-  border-color: #b0157a;
-  color: #8a0f5f;
-}
-.tg-dots button.on {
-  background: #b0157a;
-  border-color: #b0157a;
-  color: #fff;
-}
 .tg-caption {
   font-family: var(--ui);
-  font-size: 16px;
-  border-radius: 12px;
+  font-size: var(--fs-md);
+  border-radius: var(--r-md);
   padding: 10px 14px;
   background: var(--paper);
   border: 1px solid var(--line);
   min-height: 9.5em;
 }
 .tg-caption.safety {
-  border-color: #d2232a;
-  background: #fdf0f0;
+  border-color: var(--stbd);
+  background: var(--warn-bg);
 }
 .tg-caption p {
   margin: 0 0 4px;
@@ -360,7 +331,7 @@
 }
 .tg-safety {
   font-weight: 600;
-  color: #a8161c;
+  color: var(--warn-ink);
 }
 .tg-shown {
   color: var(--ink-2);
@@ -382,11 +353,11 @@
 .tg-input {
   flex: 1 1 180px;
   min-width: 0;
-  font-size: 18px;
+  font-size: var(--fs-xl);
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   border: 2px solid var(--line);
-  background: #fff;
+  background: var(--white);
 }
 .tg-input:focus {
   border-color: var(--navy);
@@ -410,7 +381,7 @@
   padding: 0;
   margin: 14px 0 0;
   font-family: var(--ui);
-  font-size: 14px;
+  font-size: var(--fs-sm);
   color: var(--ink-2);
 }
 .tg-key li {
@@ -424,24 +395,24 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  color: #fff;
+  color: var(--white);
   font-style: normal;
   font-weight: 700;
-  font-size: 11px;
+  font-size: var(--fs-3xs);
 }
 .tg-k-person.helm {
-  background: #0f3a5c;
+  background: var(--navy);
 }
 .tg-k-person.jib {
-  background: #1f6f8b;
+  background: var(--teal);
 }
 .tg-k-person.main {
-  background: #6a3d9a;
+  background: var(--purple);
 }
 .tg-k-line {
   display: inline-block;
   width: 24px;
-  border-top: 2.5px solid #b0157a;
+  border-top: 2.5px solid var(--magenta);
 }
 .tg-k-line.lazy {
   border-top: 2px dashed rgba(176, 21, 122, 0.5);
@@ -451,16 +422,23 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #9aabb8;
-  box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #0f3a5c;
+  background: var(--line-strong);
+  box-shadow: 0 0 0 2px var(--white), 0 0 0 3.5px var(--navy);
 }
 
 /* written procedure in the lesson */
+.tg-proc {
+  max-width: var(--measure);
+}
 .tg-proc p {
   margin: 0 0 4px;
 }
+/* step titles: clearly stronger than the body text around them (#281) */
 .tg-proc-title {
+  font-family: var(--ui);
+  font-size: var(--fs-lg);
   font-weight: 700;
+  color: var(--navy);
 }
 .tg-proc-calls {
   font-family: var(--ui);
@@ -480,12 +458,4 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
-}
-
-.lesson h3.lesson-sub {
-  font-family: var(--ui);
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--navy);
-  margin: 26px 0 8px;
 }

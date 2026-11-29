@@ -7,6 +7,7 @@ import { BURNING, CLASSES, DECK_REFUEL_ORDER, GASES, REFUEL_GROUPS, REFUEL_STEPS
 import { QuestionView } from '../../quiz/QuestionView'
 import type { Order } from '../../quiz/types'
 import '../../fuelDivers.css'
+import { StepDots } from '../StepDots'
 
 /* ---------- fire triangle ---------- */
 
@@ -150,7 +151,7 @@ export function GasExplorer() {
   return (
     <div className="widget gasx">
       <div className="gasx-hazards">
-        <p className="gasx-hazards-title" id="gasx-hazards">
+        <p className="gasx-hazards-title box-title" id="gasx-hazards">
           Four explosion hazards (course deck)
         </p>
         <ol aria-labelledby="gasx-hazards">
@@ -172,6 +173,18 @@ export function GasExplorer() {
         options={(Object.keys(GASES) as BoatGas[]).map(k => ({ value: k, label: GASES[k].name }))}
       />
       <GasCutaway gas={gas} cleared={cleared} locker={locker} />
+      {/* the actions sit with the cutaway they change, above the card whose length varies by gas (#279) */}
+      <div className="gasx-actions">
+        <button className="btn-ghost" onClick={() => setCleared(c => !c)} aria-pressed={cleared}>
+          {cleared ? 'Let it build up again' : g.clear}
+        </button>
+        {gas === 'propane' && (
+          <label className="toggle">
+            <input type="checkbox" checked={locker} onChange={e => setLocker(e.target.checked)} />
+            <span>Sealed propane locker</span>
+          </label>
+        )}
+      </div>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={gas + sealed} className="gas-card" style={{ borderLeftColor: GAS_COLOR[gas] }} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} aria-live="polite">
           <p className="fire-card-name">
@@ -184,17 +197,6 @@ export function GasExplorer() {
           {g.deckNote && <p className="gas-deck-note">{g.deckNote}</p>}
         </motion.div>
       </AnimatePresence>
-      <div className="gasx-actions">
-        <button className="btn-ghost" onClick={() => setCleared(c => !c)} aria-pressed={cleared}>
-          {cleared ? 'Let it build up again' : g.clear}
-        </button>
-        {gas === 'propane' && (
-          <label className="toggle">
-            <input type="checkbox" checked={locker} onChange={e => setLocker(e.target.checked)} />
-            <span>Sealed propane locker</span>
-          </label>
-        )}
-      </div>
     </div>
   )
 }
@@ -234,17 +236,12 @@ function RefuelSteps() {
             <p className="refuel-group-name" id={`refuel-${gr}`}>
               {REFUEL_GROUPS[gr]}
             </p>
-            <ol className="refuel-dots" aria-labelledby={`refuel-${gr}`}>
-              {REFUEL_STEPS.map((r, i) =>
-                r.group !== gr ? null : (
-                  <li key={r.title}>
-                    <button className={`${i === step ? 'on' : i < step ? 'done' : ''}${r.n ? '' : ' extra'}`} aria-current={i === step ? 'step' : undefined} aria-label={label(r)} onClick={() => setStep(i)}>
-                      {r.n ?? '+'}
-                    </button>
-                  </li>
-                ),
-              )}
-            </ol>
+            <StepDots
+              labelledBy={`refuel-${gr}`}
+              current={step}
+              onPick={setStep}
+              items={REFUEL_STEPS.flatMap((r, i) => (r.group !== gr ? [] : [{ key: r.title, n: r.n ?? '+', label: label(r), at: i, extra: !r.n }]))}
+            />
           </div>
         ))}
       </div>

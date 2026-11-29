@@ -250,8 +250,8 @@ export interface Case {
   spots: SpotResult[]
 }
 
-/** Every combination of conditions, with each lettered spot checked. */
-export const CASES: Case[] = SITUATIONS.flatMap(situation =>
+/** Every combination of conditions, with each lettered spot checked. Built on first use, not at import (#293). */
+const buildCases = (): Case[] => SITUATIONS.flatMap(situation =>
   LEVELS.flatMap(level =>
     PICKER_ANCHORS.flatMap(anchor =>
       WIND_DIRS.map(wind => {
@@ -268,12 +268,23 @@ export const CASES: Case[] = SITUATIONS.flatMap(situation =>
   ),
 )
 
+const once = <T>(make: () => T) => {
+  let v: T | undefined
+  return () => (v ??= make())
+}
+
+export const cases = once(buildCases)
+
 /** Cases for "which spot is best?": one spot passes every check and at least three others fail something. */
-export const BEST_CASES = CASES.flatMap(k => {
-  const ok = k.spots.filter(s => s.check.ok)
-  const bad = k.spots.filter(s => s.fails.length > 0)
-  return bad.length >= 3 ? ok.map(best => ({ c: k.c, best, bad })) : []
-})
+export const bestCases = once(() =>
+  cases().flatMap(k => {
+    const ok = k.spots.filter(s => s.check.ok)
+    const bad = k.spots.filter(s => s.fails.length > 0)
+    return bad.length >= 3 ? ok.map(best => ({ c: k.c, best, bad })) : []
+  }),
+)
 
 /** Cases for "which consideration does it fail?": a spot that fails exactly one and passes the rest. */
-export const SINGLE_FAIL_CASES = CASES.flatMap(k => k.spots.filter(s => s.fails.length === 1 && s.check.verdicts.every(v => v.status !== 'warn')).map(s => ({ c: k.c, spot: s })))
+export const singleFailCases = once(() =>
+  cases().flatMap(k => k.spots.filter(s => s.fails.length === 1 && s.check.verdicts.every(v => v.status !== 'warn')).map(s => ({ c: k.c, spot: s }))),
+)

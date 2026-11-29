@@ -40,14 +40,33 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       output: {
-        // the course text is the bulk of the app; two chunks keep each under the 500 kB warning as it grows
+        // Groups below no longer pull in their dependencies, so a module can land in a different
+        // chunk from the code that imports it. Strict order keeps module evaluation in import order
+        // across chunks (without it, shared modules are read before they are initialised).
+        strictExecutionOrder: true,
+        // the course text is the bulk of the app; separate chunks keep each under the 500 kB warning as it grows
         codeSplitting: {
-          // course content is large; keep each chunk under the 500 kB warning
+          // By default a group also swallows everything its modules import, which put React, the router
+          // and framer-motion inside the course chunks and made the home page load all course content.
+          includeDependenciesRecursively: false,
           groups: [
+            // the libraries every page needs; uqr (crew QR) and canvas-confetti (quiz) stay in their own lazy chunks
+            {
+              name: 'vendor',
+              test: /node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom|framer-motion|motion-dom|motion-utils)[\\/]/,
+              priority: 10,
+            },
             // label-the-diagram generators and the sail close-up data they read (shared by several sections)
             { name: 'course-labels', test: /[\\/]src[\\/](quiz[\\/]labels|content[\\/]sails|visuals[\\/]sailGeometry)\.ts$/ },
             { name: 'course-a', test: /[\\/]src[\\/]content[\\/]sectionsA\.tsx$/ },
+            { name: 'course-b', test: /[\\/]src[\\/]content[\\/]sectionsB\.tsx$/ },
+            { name: 'course-c', test: /[\\/]src[\\/]content[\\/]sectionsC\.tsx$/ },
             { name: 'course-late', test: /[\\/]src[\\/]content[\\/]sections[DE]\.tsx$/ },
+            // the diagrams and interactive widgets the sections import (shared, so not owned by one section chunk).
+            // The home chart draws buoys, so Buoy and the modules it reads stay with the app code.
+            // `make check-preloads` fails the build if the home page starts loading a course chunk again.
+            { name: 'course-visuals', test: /[\\/]src[\\/]visuals[\\/](?!(Buoy|buoyBlink|lightRhythm|spec)\.)/ },
+            { name: 'course-widgets', test: /[\\/]src[\\/]components[\\/]widgets[\\/]/ },
           ],
         },
       },

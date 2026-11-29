@@ -3,6 +3,8 @@ import { blinkFor } from './buoyBlink'
 
 export const C = {
   green: '#1f8a4c',
+  /** --port-text: the plate behind a white numeral, so it reaches 4.5:1 (#300) */
+  greenText: '#176c3b',
   red: '#d2232a',
   yellow: '#f2c230',
   black: '#1c2733',
@@ -121,6 +123,7 @@ function body(kind: BuoyKind, num?: number) {
           <rect x="28" y="58" width="44" height="82" rx="2" fill={C.green} stroke={C.ink} strokeWidth="1.5" />
           {kind === 'port-bif' && <rect x="28" y="84" width="44" height="18" fill={C.red} />}
           <rect x="28" y="58" width="44" height="6" fill="#00000022" />
+          {num !== undefined && kind === 'port' && <rect x="31" y="85" width="38" height="25" rx="3" fill={C.greenText} />}
           {num !== undefined && kind === 'port' && (
             <text x="50" y="104" textAnchor="middle" fontSize="22" fontWeight="700" fill="#fff" fontFamily="IBM Plex Sans Condensed">
               {num}

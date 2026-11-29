@@ -191,7 +191,7 @@ export function ArcView({ on, observer, label = 'Arcs of visibility for navigati
         {has('redgreen') && <motion.circle key="allgreen" r={R + 13} fill="none" stroke={GREEN} strokeWidth="5" {...fadeProps(0.9)} />}
         {has('tricolour') && <motion.circle key="tri-ring" r={R} fill="none" stroke="#cfe6f3" strokeWidth="1.5" strokeDasharray="2 5" {...fadeProps(0.8)} />}
       </AnimatePresence>
-      <g fill="#cfe6f3" fontSize="10" fontFamily="IBM Plex Sans Condensed" textAnchor="middle">
+      <g fill="#fff" fontSize="10" fontFamily="IBM Plex Sans Condensed" textAnchor="middle" stroke="#0b1c2c" strokeWidth="3" strokeLinejoin="round" paintOrder="stroke">
         {side && <text x="58" y="-30">112.5°</text>}
         {side && <text x="-58" y="-30">112.5°</text>}
         {stern && <text x="0" y="78">135°</text>}

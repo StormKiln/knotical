@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type Ref } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { SECTION_META as SECTIONS, metaIndex } from './content/meta'
@@ -47,7 +47,7 @@ export default function FlashHome() {
     document.title = 'Flashcards: Knotical'
   }, [])
   return (
-    <div className="quiz-page flash-page">
+    <div className="page-narrow quiz-page flash-page">
       <div className="quiz-head">
         <Link to="/" className="back">
           ← Chart
@@ -105,9 +105,13 @@ function FlashDeck({ id }: { id: string }) {
   const [size, setSize] = useState(() => defaultSize(deck?.length ?? 0))
   const [phase, setPhase] = useState<Phase>({ kind: 'setup' })
   const title = id === 'all' ? 'All sections' : meta?.short
+  const study = useRef<HTMLElement>(null)
   useEffect(() => {
     if (title) document.title = `${title} flashcards: Knotical`
     window.scrollTo({ top: 0 })
+    // on a short screen the deck title would push the answer buttons off the bottom: start with the card in view (#291)
+    const buttons = study.current?.querySelector('.fc-actions')
+    if (phase.kind === 'run' && buttons && buttons.getBoundingClientRect().bottom > window.innerHeight) study.current!.scrollIntoView({ block: 'start' })
   }, [title, phase.kind])
   if (!deck || deck.length === 0) return <NotFound />
 
@@ -115,7 +119,7 @@ function FlashDeck({ id }: { id: string }) {
   const deal = () => begin(drawCards(deck, size, cid => getItemHistory(cid)?.lastOk))
 
   return (
-    <div className="quiz-page flash-page">
+    <div className="page-narrow quiz-page flash-page">
       <div className="quiz-head">
         <Link to={phase.kind === 'setup' ? '/cards' : `/cards/${id}`} className="back" onClick={() => phase.kind !== 'setup' && setPhase({ kind: 'setup' })}>
           ← {phase.kind === 'setup' ? 'Flashcards' : 'Deck options'}
@@ -126,6 +130,7 @@ function FlashDeck({ id }: { id: string }) {
       {phase.kind === 'run' && (
         <Study
           key={phase.round}
+          ref={study}
           session={phase.session}
           dir={dir}
           setDir={setDir}
@@ -170,8 +175,10 @@ function Setup({ id, total, size, setSize, dir, setDir, onStart }: { id: string;
 
 const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))
 const isControl = (t: EventTarget | null) => t instanceof HTMLElement && ['BUTTON', 'A', 'SUMMARY'].includes(t.tagName)
+/** Widgets that use the arrow keys themselves (the Direction switch is a radio group): ←/→ there must not grade the card (#306). */
+const ownsArrows = (t: EventTarget | null) => t instanceof Element && !!t.closest('[role="radiogroup"], [role="tablist"], [role="slider"], [role="listbox"], [role="menu"]')
 
-function Study({ session: initial, dir, setDir, onFinish, onQuit }: { session: Session; dir: Direction; setDir: (d: Direction) => void; onFinish: (s: Session) => void; onQuit: () => void }) {
+function Study({ session: initial, dir, setDir, onFinish, onQuit, ref }: { session: Session; dir: Direction; setDir: (d: Direction) => void; onFinish: (s: Session) => void; onQuit: () => void; ref?: Ref<HTMLElement> }) {
   const reduce = useReducedMotion()
   const [session, setSession] = useState(initial)
   const [flipped, setFlipped] = useState(false)
@@ -206,6 +213,8 @@ function Study({ session: initial, dir, setDir, onFinish, onQuit }: { session: S
         if (isControl(e.target)) return
         e.preventDefault()
         flip()
+      } else if (e.defaultPrevented || ownsArrows(e.target)) {
+        return
       } else if (e.key === 'ArrowLeft' || e.key === '1') {
         e.preventDefault()
         answer(false)
@@ -225,7 +234,7 @@ function Study({ session: initial, dir, setDir, onFinish, onQuit }: { session: S
   const announce = flipped ? `Answer. ${faceText(card, dir, dir === 'term' ? 'back' : 'front')}` : `Card ${settled + 1} of ${session.total}${retry ? ', coming back' : ''}. ${faceText(card, dir, 'front')}`
   const exit: Exit = { reduce: !!reduce, dir: leave }
   return (
-    <section className="fc-study" aria-label="Flashcards">
+    <section className="fc-study" aria-label="Flashcards" ref={ref}>
       <div className="fc-top">
         <p className="q-count" aria-hidden>
           {settled} of {session.total} done{retry ? ' · back again' : ''}

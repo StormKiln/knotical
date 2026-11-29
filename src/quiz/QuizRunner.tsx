@@ -23,6 +23,8 @@ interface Props {
   onBack: () => void
   /** a retry round of earlier misses: scores are not recorded */
   practice?: boolean
+  /** focus the first question's prompt on mount (the button that started the round has just gone) */
+  focusFirst?: boolean
 }
 
 const RIGHT = ['Right on.', 'Nailed it.', 'Spot on.', 'Correct.', 'That’s it.', 'Well sailed.']
@@ -64,13 +66,14 @@ function ReviewLink({ q, className = '' }: { q: Question; className?: string }) 
   )
 }
 
-export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, backLabel, onBack, practice }: Props) {
+export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, backLabel, onBack, practice, focusFirst }: Props) {
   const [i, setI] = useState(0)
   const [answers, setAnswers] = useState<(Answer | null)[]>(() => questions.map(() => null))
   const [done, setDone] = useState(false)
   const [retry, setRetry] = useState<{ round: number; questions: Question[] } | null>(null)
   const reduce = useReducedMotion()
   const top = useRef<HTMLDivElement>(null)
+  const resultsHeading = useRef<HTMLHeadingElement>(null)
   const recorded = useRef(new Set<number>())
   const q = questions[i]
   const a = answers[i]
@@ -98,8 +101,20 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
   }
 
   useEffect(() => {
-    top.current?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })
+    const el = top.current
+    if (!el) return
+    // The results (and a retry round's first question) open at their top, with the score in view. Question to question,
+    // 'nearest' is enough unless the runner's top has scrolled out of view: a tall runner that already overlaps the
+    // viewport counts as "nearest" and would not move at all (#284). The html scroll-padding keeps it below the top bar.
+    const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
+    const block = done || el.getBoundingClientRect().top < pad ? 'start' : 'nearest'
+    el.scrollIntoView({ block, behavior: reduce ? 'auto' : 'smooth' })
   }, [i, done, reduce])
+
+  // "See results" unmounts with the question: move focus to the results heading, which reads out the score
+  useEffect(() => {
+    if (done) resultsHeading.current?.focus({ preventScroll: true })
+  }, [done])
 
   useEffect(() => {
     if (done && pct >= PASS && !reduce) {
@@ -108,7 +123,7 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
   }, [done, pct, reduce])
 
   if (done && retry) {
-    return <QuizRunner key={retry.round} questions={retry.questions} practice onFinish={() => {}} onRestart={onRestart} backLabel={backLabel} onBack={onBack} />
+    return <QuizRunner key={retry.round} questions={retry.questions} practice focusFirst onFinish={() => {}} onRestart={onRestart} backLabel={backLabel} onBack={onBack} />
   }
   if (done) {
     // a label question with a pin wrong is shown for review even when enough pins were right to count as correct
@@ -123,8 +138,10 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
           <motion.div className={`results-head ${pass ? 'pass' : 'fail'}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
             <ScoreRing pct={pct} reduce={!!reduce} />
             <div>
-              <p className="results-title">{practice && missed.length === 0 ? 'All fixed' : pass ? 'Passed' : 'Keep practising'}</p>
-              <p>
+              <h2 className="results-title" ref={resultsHeading} tabIndex={-1} aria-describedby="results-score">
+                {practice && missed.length === 0 ? 'All fixed' : pass ? 'Passed' : 'Keep practising'}
+              </h2>
+              <p id="results-score">
                 {fmt(score)} of {fmt(total)} {marked ? 'marks' : 'correct'}.{' '}
                 {practice ? 'This was practice, so your best score is unchanged.' : `The written exam pass mark is ${PASS}%.`}
               </p>
@@ -134,7 +151,7 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
             <div className="review">
               {groups.length > 0 && (
                 <motion.div className="reread" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
-                  <p className="review-title">Reread these lessons</p>
+                  <h3 className="review-title">Reread these lessons</h3>
                   <ul className="reread-list">
                     {groups.map(({ sec, items }) => (
                       <li key={sec.id}>
@@ -153,7 +170,7 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
                   </ul>
                 </motion.div>
               )}
-              <p className="review-title">Review what you missed</p>
+              <h3 className="review-title">Review what you missed</h3>
               {[...groups.map(g => ({ key: g.sec.id, title: groups.length > 1 || loose.length ? g.sec.title : null, items: g.items })), ...(loose.length ? [{ key: 'other', title: 'Other', items: loose }] : [])].map(g => (
                 <section key={g.key} className="review-group">
                   {g.title && <h3 className="review-group-title">{g.title}</h3>}
@@ -215,7 +232,7 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
             <p className="q-count">
               Question {i + 1} of {questions.length}
             </p>
-            <QuestionView key={i} q={q} locked={!!a} reveal={showFeedback} onAnswer={answer} focusPrompt={i > 0} />
+            <QuestionView key={i} q={q} locked={!!a} reveal={showFeedback} onAnswer={answer} focusPrompt={i > 0 || !!focusFirst} />
             {/* the live region exists before its content, so screen readers announce the verdict */}
             <div role="status" aria-live="polite">
               <AnimatePresence>
@@ -227,6 +244,8 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
                         <strong>Answer:</strong> {answerText(q)}
                       </p>
                     )}
+                    {/* the ✓ option shows it on screen; a screen reader hears it here (#302) */}
+                    {!a!.correct && (q.kind === 'mcq' || q.kind === 'tf') && <p className="sr-only">Answer: {answerText(q)}</p>}
                     {q.explain && (
                       <motion.p className="why" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.12 }}>
                         <span className="why-label">Why</span> {q.explain}

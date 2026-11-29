@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ratio, scopeRule } from '../../content/terms'
 import '../../tackGybe.css'
 import '../../anchorSeq.css'
+import { useFocusRescue } from '../../lib/useFocusRescue'
 
 /**
  * Setting the anchor, step by step, in side view (the ScopeCalculator's drawing, animated), with a small chart
@@ -226,6 +227,8 @@ function rodePath(f: Frame) {
 export function AnchorSequence() {
   const reduce = useReducedMotion()
   const [step, setStep] = useState(0)
+  const root = useRef<HTMLDivElement>(null)
+  useFocusRescue(root, '.cob-nav .btn')
   const [drag, setDrag] = useState<'none' | 'dragging' | 'fixed'>('none')
   /** the weighing step, or null while setting */
   const [weigh, setWeigh] = useState<number | null>(null)
@@ -246,7 +249,7 @@ export function AnchorSequence() {
   const counter = weigh !== null ? `Weighing anchor: step ${weigh + 1} of ${WEIGH.length}` : drag === 'none' ? `Setting: step ${step + 1} of ${STEPS.length}` : 'What if it drags?'
   const said = (f.calls ?? []).map(c => `${WHO[c.who]}: “${c.text}”`).join(' ')
   return (
-    <div className="widget anchorseq">
+    <div ref={root} className="widget anchorseq">
       <div className="as-stage">
         <svg viewBox={`0 0 ${W} 290`} className="as-svg" role="img" aria-label={`Side view, not to scale. ${f.title}. ${f.anchor.aboard ? (weigh !== null ? 'The anchor is stowed on the bow.' : 'The anchor is still on the bow.') : `Rode out: ${f.out} feet.`}${f.main ? ' Mainsail up, sheet eased.' : ''}`}>
           <defs>
@@ -326,7 +329,7 @@ export function AnchorSequence() {
               Rode out: {f.out} ft
             </text>
           )}
-          <text x={W - 10} y="282" textAnchor="end" fontSize="11" fill="#4a5967" fontFamily="IBM Plex Sans Condensed">
+          <text x={W - 10} y="282" textAnchor="end" fontSize="11" fill="#0f3a5c" fontFamily="IBM Plex Sans Condensed">
             Not to scale
           </text>
         </svg>

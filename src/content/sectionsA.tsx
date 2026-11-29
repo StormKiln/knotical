@@ -1,6 +1,6 @@
 import type { Section } from './types'
 import { meta } from './meta'
-import { BY_THE_LEE, DIRS, PFD_CARE, RECOMMENDED_GEAR, SAIL_ALIASES, SAIL_TERMS } from './terms'
+import { BY_THE_LEE, DIRS, PFD_CARE, PFD_IN_WATER, RECOMMENDED_GEAR, SAIL_ALIASES, SAIL_TERMS } from './terms'
 import { Callout, Figure, Legend, Recall, Steps } from '../components/ui'
 import { AnatomyExplorer, PointsOfSailDial } from '../components/widgets/Sailing'
 import { RigExplorer } from '../components/widgets/RigExplorer'
@@ -184,12 +184,10 @@ export const parts: Section = {
           <p>All the parts of the sails together, as in your course materials’ diagram, with a spinnaker set ahead:</p>
           <SailPartsExplorer />
           <p>
-            <strong>Reefing</strong>: {REEF_DEFINITION.charAt(0).toLowerCase() + REEF_DEFINITION.slice(1)} With jiffy (slab) reefing, the first-reef cringles at the luff and leech become the new tack and clew, and the row of <strong>reef points</strong> between them gathers the loose sail. A second row of cringles and reef points higher up waits for a second reef. More in Seamanship, Reducing sail.
+            <strong>Reefing</strong>: {REEF_DEFINITION.charAt(0).toLowerCase() + REEF_DEFINITION.slice(1)} With jiffy (slab) reefing, the first-reef cringles at the luff and leech become the new tack and clew, and the row of <strong>reef points</strong> between them gathers the loose sail. A second row of cringles and reef points higher up waits for a second reef. When to reef and how to tie one in: <Link to={{ pathname: '/s/seamanship', search: '?lesson=reef' }}>Reducing sail</Link>.
           </p>
           <ReefExplorer />
-          <Callout tone="exam" title="Loose points, tight corners">
-            <p>{REEF_TIGHTNESS.points} {REEF_TIGHTNESS.lines}</p>
-          </Callout>
+          <p>{REEF_TIGHTNESS.points} {REEF_TIGHTNESS.lines}</p>
         </>
       ),
     },
@@ -223,7 +221,7 @@ export const parts: Section = {
           <p>
             <strong>Running rigging</strong> is everything you pull on: <strong>halyards</strong> raise sails, <strong>sheets</strong> trim them, and control lines like the <strong>outhaul</strong>, <strong>cunningham</strong>, <strong>boom vang</strong> and <strong>topping lift</strong> shape the sail and hold the boom.
           </p>
-          <p>Reducing sail is called reefing. With <strong>roller reefing or furling</strong>, the sail rolls up around a stay or spar. With <strong>jiffy (slab) reefing</strong>, you lower the main partway, hook the luff <strong>cringle</strong> down at the gooseneck, haul the leech cringle down to the boom, and tidy the loose cloth with the <strong>reef points</strong>. The inset at the top right of the diagram shows a jiffy reef tied in.</p>
+          <p>Reducing sail is called reefing. <strong>Roller reefing or furling</strong> rolls the sail up around a stay or spar; <strong>jiffy (slab) reefing</strong> pulls the main’s reef <strong>cringles</strong> down to the boom and gathers the loose cloth with the <strong>reef points</strong> (the inset at the top right of the diagram). The procedure is in <Link to={{ pathname: '/s/seamanship', search: '?lesson=reef' }}>Reducing sail</Link>.</p>
           <Callout tone="note" title="Dock lines">
             <p>A <strong>spring line</strong> runs diagonally fore and aft to stop the boat surging along the dock. A <strong>breast line</strong> runs straight across to hold the boat in. More in Knots, lines and docking.</p>
           </Callout>
@@ -601,7 +599,7 @@ export const sailing: Section = {
               ['Heading up', 'Turning towards the wind. Harden (pull in) the sheets as you go.'],
               ['Bearing away (bearing off)', 'Turning away from the wind. Ease (let out) the sheets.'],
               ['Beating', 'Getting upwind by zigzagging close-hauled from tack to tack.'],
-              ['Sailing by the lee', 'Running with the wind on the same side as the boom. One wave or wobble and the boom can gybe across unplanned.'],
+              ['Sailing by the lee', <>Running with the wind on the same side as the boom: see <Link to={{ pathname: '/s/sailing', search: '?lesson=bythelee' }}>Sailing by the lee</Link>.</>],
               ['Wing on wing', 'On a run, the jib set out on the opposite side from the main.'],
             ]}
           />
@@ -867,8 +865,8 @@ export const gear: Section = {
           <KitBuilder />
           <p>Several items on the 6–9 m list come with conditions. <strong>Navigation lights</strong> are only required if you operate between sunset and sunrise or in reduced visibility. A <strong>radar reflector</strong> is for boats under 20 m or built mostly of non-metallic materials, which covers almost every Basic Cruising boat; it can be left off if the boat is too small to fit or use one, or operates away from radar navigation, or sails only in limited traffic, by day and in good conditions, where a reflector isn’t essential to its safety. A <strong>bailer or manual bilge pump</strong> isn’t needed on a boat that can’t hold enough water to capsize, or whose watertight compartments are sealed and not readily accessible.</p>
           <p>
-            <strong>Why the watertight flashlight matters:</strong> almost every boat must carry one or flares, and if the electrics fail it may be your only way to signal for help at night. There are four types of approved flare, A to D; the{' '}
-            <Link to={{ pathname: '/s/distress', search: '?lesson=flares' }}>flares lesson</Link> covers what each one does and when to fire it.
+            <strong>Why the watertight flashlight matters:</strong> almost every boat must carry one or flares, and if the electrics fail it may be your only way to signal for help at night. The flare types, and when to fire each, are in the{' '}
+            <Link to={{ pathname: '/s/distress', search: '?lesson=flares' }}>flares lesson</Link>.
           </p>
           <p>
             <strong>Where flares are required:</strong> the exemption only covers a river, canal or lake where you can never be more than 1 nm from shore. As a rule of thumb, you need them on any ocean, and on a navigable river that flows into open water where you could be more than 1 nm from shore.
@@ -889,11 +887,11 @@ export const gear: Section = {
       title: 'Sail Canada recommended equipment',
       body: (
         <>
-          <p>The Transport Canada list is the legal minimum. Sail Canada recommends more for a cruising boat. Keep the two lists apart in your head: the items below are <strong>recommended</strong>, not required. Two of them overlap: a radar reflector and a compass are required (with exceptions), and the recommendation goes further, to a well-mounted reflector and a compass with a current deviation card.</p>
+          <p>The Transport Canada list is the legal minimum. Sail Canada recommends more for a cruising boat. Keep the two lists apart in your head: the items below are <strong>recommended</strong>, not required. Two of them overlap: a radar reflector and a compass are required (with exceptions); the recommendation adds mounting the reflector well and keeping a deviation card, both explained in <Link to={{ pathname: '/s/hazards', search: '?lesson=compass' }}>compass and radar reflector</Link>.</p>
           <Legend items={RECOMMENDED_GEAR} />
           <Callout tone="note" title="Where to read more">
             <p>
-              Harness fit and stowage: <Link to={{ pathname: '/s/distress', search: '?lesson=harness' }}>harnesses and lifelines</Link>. Radar reflector mounting and the deviation card: <Link to={{ pathname: '/s/hazards', search: '?lesson=compass' }}>compass and radar reflector</Link>. The publications: <Link to={{ pathname: '/s/regs', search: '?lesson=acts' }}>acts, regulations and publications</Link>. The ROC(M) and weather channels: <Link to={{ pathname: '/s/radio', search: '?lesson=basics' }}>VHF basics</Link>. Softwood plugs: <Link to={{ pathname: '/s/gear', search: '?lesson=stowage' }}>stowage</Link>.
+              Harness fit and stowage: <Link to={{ pathname: '/s/distress', search: '?lesson=harness' }}>harnesses and lifelines</Link>. The publications: <Link to={{ pathname: '/s/regs', search: '?lesson=acts' }}>acts, regulations and publications</Link>. The ROC(M) and weather channels: <Link to={{ pathname: '/s/radio', search: '?lesson=basics' }}>VHF basics</Link>. Softwood plugs: <Link to={{ pathname: '/s/gear', search: '?lesson=stowage' }}>stowage</Link>.
             </p>
           </Callout>
           <p>
@@ -920,17 +918,12 @@ export const gear: Section = {
           <p>
             <strong>Putting on a PFD in the water</strong> is much harder than on the dock, especially in cold water, in waves or in heavy clothes, which is the best argument for wearing it before you need it. If you do have to:
           </p>
-          <Steps
-            items={[
-              'Grab it and hug it to your chest so it floats you, and get your breathing under control first.',
-              'Spread it open in front of you, inside facing you and the collar up by your chin.',
-              'Put one arm through its armhole, then the other (or lean back into it).',
-              'Fasten every zip and buckle and tighten the straps; get help from a crewmate if your fingers are numb.',
-              'Then stay still in the HELP position, or huddle with the others, and wait for pickup.',
-            ]}
-          />
+          <Steps items={PFD_IN_WATER.map(s => s.long)} />
           <p>
-            <strong>Throwing a heaving line:</strong> coil it so it runs free, keep hold of the bitter end (or stand on it), shout to get the person’s attention, and throw past them and upwind or up-current, so the line drifts down onto them. Once they hold it, pull them in steadily, hand over hand. The standard also points to the <strong>Sail Canada Cruising Boat Checklist</strong> for checking all of this gear before you sail.
+            The <Link to={{ pathname: '/s/cold', search: '?lesson=hypothermia' }}>HELP position</Link> and huddling are explained with cold-water survival.
+          </p>
+          <p>
+            <strong>Throwing a heaving line:</strong> throw it past the person and upwind, keeping hold of the bitter end; the full steps are in <Link to={{ pathname: '/s/undersail', search: '?lesson=prelims' }}>Preliminaries</Link> (afloat item 1b). The standard also points to the <strong>Sail Canada Cruising Boat Checklist</strong> for checking all of this gear before you sail.
           </p>
         </>
       ),
@@ -1031,7 +1024,7 @@ export const gear: Section = {
         {
           kind: 'order',
           prompt: 'You’re in the water without your PFD on, but you’ve grabbed it. Put the steps for putting it on in order.',
-          items: ['Hug it to your chest and get your breathing under control', 'Spread it open in front of you, inside facing you, collar up', 'Put your arms through the armholes', 'Fasten the zips and buckles and tighten the straps', 'Adopt the HELP position and wait for pickup'],
+          items: PFD_IN_WATER.map(s => s.short),
           explain: 'Float on it first and beat the cold-shock gasp, then open it in front of you, arms through, fasten and tighten everything, and only then settle into HELP (or a huddle). In cold water your fingers fail fast, which is why you wear it before you fall in.',
         },
         tf('Putting a PFD on in cold water is quick and easy, so it’s fine to keep it handy rather than wear it.', false, 'In cold water you gasp, your fingers go numb within minutes, and waves and heavy clothes get in the way. Wear it.'),

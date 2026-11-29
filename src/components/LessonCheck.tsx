@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Section, Lesson } from '../content/types'
 import { QuestionView, answerText, type Answer } from '../quiz/QuestionView'
-import { buildLessonCheck } from '../quiz/helpers'
+import { buildLessonCheck, lessonCheckSize } from '../quiz/helpers'
 import { recordCheck } from '../lib/progress'
 import { recordQuestion } from '../quiz/itemId'
+import type { Question } from '../quiz/types'
 
 const COUNT = 3
 
@@ -17,19 +18,23 @@ export function LessonCheck({ section, lesson }: { section: Section; lesson: Les
   const [phase, setPhase] = useState<'idle' | 'running' | 'done'>('idle')
   const [i, setI] = useState(0)
   const [answers, setAnswers] = useState<(Answer | null)[]>([])
+  // Built on Start, not on render: most students never start a check, and generating a lesson's questions
+  // runs the bank's generators (#296). Each Start, including "Try new questions", draws a fresh set.
+  const [questions, setQuestions] = useState<Question[]>([])
   const heading = useRef<HTMLHeadingElement>(null)
-  // `round` is a deliberate dependency: bumping it draws a fresh set of questions.
-  // oxlint-disable-next-line react-hooks/exhaustive-deps
-  const questions = useMemo(() => buildLessonCheck(section.bank, lesson.id, COUNT), [section, lesson.id, round])
   useEffect(() => {
     if (phase === 'done') heading.current?.focus({ preventScroll: true })
   }, [phase])
-  if (questions.length === 0) return null
+  const size = lessonCheckSize(section.bank, lesson.id, COUNT)
+  if (size === 0) return null
 
   const titleId = `check-${lesson.id}`
   const start = () => {
-    setAnswers(questions.map(() => null))
+    const qs = buildLessonCheck(section.bank, lesson.id, COUNT)
+    setQuestions(qs)
+    setAnswers(qs.map(() => null))
     setI(0)
+    setRound(r => r + 1)
     setPhase('running')
   }
   const a = answers[i]
@@ -42,13 +47,13 @@ export function LessonCheck({ section, lesson }: { section: Section; lesson: Les
 
   return (
     <aside className="lesson-check" aria-labelledby={titleId}>
-      <h3 id={titleId} className="lesson-check-title" ref={heading} tabIndex={-1}>
+      <h3 id={titleId} className="lesson-check-title box-title" ref={heading} tabIndex={-1}>
         Check yourself<span className="sr-only">: {lesson.title}</span>
       </h3>
       {phase === 'idle' && (
         <>
           <p>
-            {questions.length} quick {questions.length === 1 ? 'question' : 'questions'} on this lesson. They are not scored toward your quiz results.
+            {size} quick {size === 1 ? 'question' : 'questions'} on this lesson. They are not scored toward your quiz results.
           </p>
           <button className="btn-ghost" onClick={start}>
             Start the check
@@ -73,6 +78,7 @@ export function LessonCheck({ section, lesson }: { section: Section; lesson: Les
                     <strong>Answer:</strong> {answerText(questions[i])}
                   </p>
                 )}
+                {!a.correct && (questions[i].kind === 'mcq' || questions[i].kind === 'tf') && <p className="sr-only">Answer: {answerText(questions[i])}</p>}
                 {questions[i].explain && (
                   <p className="why">
                     <span className="why-label">Why</span> {questions[i].explain}
@@ -96,10 +102,7 @@ export function LessonCheck({ section, lesson }: { section: Section; lesson: Les
           </p>
           <button
             className="btn-ghost"
-            onClick={() => {
-              setRound(r => r + 1)
-              setPhase('idle')
-            }}
+            onClick={() => setPhase('idle')}
           >
             Try new questions
           </button>

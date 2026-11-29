@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useReducedMotion } from 'framer-motion'
 import {
   ADVECTION_AIR,
@@ -20,6 +20,7 @@ import {
 } from '../../visuals/fog'
 import { usePhase } from '../../lib/motion'
 import '../../fog.css'
+import { Tabs } from '../Tabs'
 
 /* ---------- shared pieces ---------- */
 
@@ -541,43 +542,13 @@ const TABS = [
 export default function FogFormation() {
   const reduce = !!useReducedMotion()
   const [tab, setTab] = useState(0)
-  const base = useId().replace(/:/g, '')
-  const refs = useRef<(HTMLButtonElement | null)[]>([])
-  const key = (e: KeyboardEvent) => {
-    const n = e.key === 'ArrowRight' ? tab + 1 : e.key === 'ArrowLeft' ? tab - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? TABS.length - 1 : null
-    if (n === null) return
-    e.preventDefault()
-    const next = (n + TABS.length) % TABS.length
-    setTab(next)
-    refs.current[next]?.focus()
-  }
   return (
     <div className="widget fog">
-      <div className="tabs" role="tablist" aria-label="Kinds of fog" onKeyDown={key}>
-        {TABS.map((t, i) => (
-          <button
-            key={t.id}
-            ref={el => {
-              refs.current[i] = el
-            }}
-            type="button"
-            role="tab"
-            id={`${base}-tab-${t.id}`}
-            aria-selected={tab === i}
-            aria-controls={`${base}-panel`}
-            tabIndex={tab === i ? 0 : -1}
-            className={tab === i ? 'on' : ''}
-            onClick={() => setTab(i)}
-          >
-            {t.title}
-          </button>
-        ))}
-      </div>
-      <div role="tabpanel" id={`${base}-panel`} aria-labelledby={`${base}-tab-${TABS[tab].id}`}>
+      <Tabs label="Kinds of fog" value={tab} onChange={setTab} items={TABS.map(t => ({ id: t.id, label: t.title }))}>
         {tab === 0 && <Radiation reduce={reduce} />}
         {tab === 1 && <Advection reduce={reduce} />}
         {tab === 2 && <Steam reduce={reduce} />}
-      </div>
+      </Tabs>
     </div>
   )
 }

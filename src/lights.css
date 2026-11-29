@@ -6,11 +6,11 @@
   gap: 10px;
   margin-top: 12px;
   padding: 6px 12px 6px 6px;
-  border: 1px solid var(--line, #d5e2ea);
-  border-radius: 999px;
-  background: var(--white, #fff);
+  border: 1px solid var(--line, var(--shallow));
+  border-radius: var(--r-pill);
+  background: var(--white, var(--white));
   font-family: var(--ui);
-  font-size: 15px;
+  font-size: var(--fs-ui);
   color: var(--navy);
   cursor: pointer;
 }
@@ -22,8 +22,8 @@
   position: relative;
   width: 40px;
   height: 22px;
-  border-radius: 999px;
-  background: #b9c9d4;
+  border-radius: var(--r-pill);
+  background: var(--line);
   transition: background 0.25s;
   flex: none;
 }
@@ -34,12 +34,9 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--white);
   box-shadow: 0 1px 3px rgba(15, 58, 92, 0.3);
   transition: transform 0.25s;
-}
-.engine-switch.on .engine-track {
-  background: var(--magenta);
 }
 .engine-switch.on .engine-knob {
   transform: translateX(18px);
@@ -65,7 +62,7 @@
 .drill-group legend {
   font-family: var(--ui);
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--fs-ui);
   color: var(--navy);
   margin-bottom: 6px;
 }
@@ -91,7 +88,7 @@
   max-width: 200px;
 }
 .set-lights-situation {
-  font-size: 17px;
+  font-size: var(--fs-lg);
   margin: 4px 0 10px;
 }
 .set-lights-grid {
@@ -114,10 +111,10 @@
   gap: 10px;
   padding: 9px 12px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--white);
   font-family: var(--ui);
-  font-size: 15px;
+  font-size: var(--fs-ui);
   color: var(--navy);
   text-align: left;
   cursor: pointer;
@@ -130,21 +127,16 @@
   outline: 2px solid var(--magenta);
   outline-offset: 2px;
 }
-.light-switch.on {
-  background: #0b1c2c;
-  border-color: #0b1c2c;
-  color: #fff;
-}
 .light-dot {
   flex: none;
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #c3ced6;
+  background: var(--line);
   transition: box-shadow 0.2s, background 0.2s;
 }
 .light-switch.on .light-dot {
-  background: #fff8e0;
+  background: var(--note-bg);
   box-shadow: 0 0 8px 2px rgba(255, 248, 224, 0.7);
 }
 .light-switch.on .dot-sidelights {
@@ -152,7 +144,7 @@
   box-shadow: 0 0 8px 2px rgba(255, 120, 120, 0.5);
 }
 .light-switch.on .dot-tricolour {
-  background: conic-gradient(#35f08a 0 31%, #fff8e0 31% 69%, #ff3b3b 69% 100%);
+  background: conic-gradient(#35f08a 0 31%, var(--note-bg) 31% 69%, #ff3b3b 69% 100%);
 }
 .light-switch.on .dot-redgreen {
   background: linear-gradient(180deg, #ff3b3b 50%, #35f08a 50%);
@@ -180,15 +172,6 @@
     transition: none;
   }
 }
-.drill-opts .opt {
-  grid-template-columns: 1fr;
-  text-align: center;
-  font-family: var(--ui);
-  font-weight: 600;
-  font-size: 15px;
-  min-height: 44px;
-  padding: 8px 10px;
-}
 
 /* ---- label:lights (#171) ---- */
 .label-stage[data-diagram='lights'] .lights-label {
@@ -208,20 +191,20 @@
 }
 .light-rhythm-period {
   font-family: var(--ui);
-  font-size: 15px;
-  fill: var(--ink-2, #4a5967);
+  font-size: var(--fs-ui);
+  fill: var(--ink-2, var(--ink-2));
 }
 .light-rhythm-quiz {
   max-width: 440px;
   padding: 10px 8px 4px;
-  background: #eef5f9;
-  border-radius: var(--r-md, 12px);
+  background: var(--sky-bg);
+  border-radius: var(--r-md);
 }
 .light-explorer-stage {
   padding: 14px 10px 6px;
   margin: 4px 0 12px;
-  background: #eef5f9;
-  border-radius: var(--r-md, 12px);
+  background: var(--sky-bg);
+  border-radius: var(--r-md);
 }
 .light-explorer-abbr {
   font-family: var(--ui);
@@ -234,7 +217,7 @@
 }
 .light-explorer-abbr span {
   color: var(--ink-2);
-  font-size: 15px;
+  font-size: var(--fs-ui);
 }
 .light-explorer-detail > p {
   margin: 0 0 8px;
@@ -244,9 +227,9 @@
   gap: 2px;
   margin: 6px 0 10px;
   font-family: var(--ui);
-  font-size: 13.5px;
+  font-size: var(--fs-sm);
   font-weight: 600;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   overflow: hidden;
 }
 .light-split span {
@@ -257,12 +240,12 @@
   transition: flex-grow 0.35s ease;
 }
 .light-split-on {
-  background: #fff1b8;
+  background: var(--note-line);
   color: #5a4600;
 }
 .light-split-off {
-  background: #1c2733;
-  color: #fff;
+  background: var(--ink);
+  color: var(--white);
 }
 .light-family {
   font-family: var(--ui);

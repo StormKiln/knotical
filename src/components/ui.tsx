@@ -6,7 +6,7 @@ import '../hazards.css'
 export function Callout({ tone = 'note', title, children }: { tone?: 'note' | 'warn' | 'exam' | 'local'; title?: string; children: ReactNode }) {
   return (
     <aside className={`callout callout-${tone}`}>
-      {title && <p className="callout-title">{title}</p>}
+      {title && <p className="callout-title box-title">{title}</p>}
       {children}
     </aside>
   )
@@ -33,7 +33,7 @@ export function Recall({ title, items }: { title: string; items: ReactNode[] }) 
   return (
     <div className="recall">
       <div className="recall-head">
-        <p className="recall-title">{title}</p>
+        <p className="recall-title box-title">{title}</p>
         <button className="btn-text" onClick={() => setShown(items.map(() => !all))}>
           {all ? 'Hide all' : 'Show all'}
         </button>
@@ -85,15 +85,15 @@ export function Figure({ children, caption }: { children: ReactNode; caption?: R
   )
 }
 
-export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string }) {
+export function Segmented<T extends string>({ value, options, onChange, label, disabled }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string; disabled?: boolean }) {
   const roving = useRovingRadios(
     options.findIndex(o => o.value === value),
     true,
   )
   return (
-    <div className="segmented" role="radiogroup" aria-label={label} {...roving.group}>
+    <div className="segmented" role="radiogroup" aria-label={label} aria-disabled={disabled || undefined} {...roving.group}>
       {options.map((o, i) => (
-        <button key={o.value} role="radio" aria-checked={value === o.value} className={value === o.value ? 'on' : ''} onClick={() => onChange(o.value)} {...roving.item(i)}>
+        <button key={o.value} role="radio" aria-checked={value === o.value} className={value === o.value ? 'on' : ''} onClick={() => onChange(o.value)} disabled={disabled} {...roving.item(i)}>
           {o.label}
         </button>
       ))}

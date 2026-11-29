@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { Segmented } from '../ui'
 import { REBOARD_METHODS, reboard, type ReboardMethod } from '../../content/terms'
 import '../../reboard.css'
+import { StepDots } from '../StepDots'
 
 /**
  * “Back aboard” (#260): the Section VIII deck's ways of getting a crew overboard out of the water (slide 13), plus
@@ -190,17 +191,9 @@ export function ReboardExplainer() {
         <rect y={WATER + 3} width="360" height={227 - WATER} className="rb-water-front" />
         <path d={`M0 ${WATER} q15 -5 30 0${' t30 0'.repeat(11)}`} className="rb-wave" />
       </svg>
-      <ol className="rb-dots" aria-label="Steps">
-        {m.steps.map((x, j) => (
-          <li key={x.title}>
-            <button type="button" className={j === i ? 'on' : j < i ? 'past' : undefined} aria-current={j === i ? 'step' : undefined} aria-label={`Step ${j + 1}: ${x.title}`} onClick={() => setI(j)}>
-              {j + 1}
-            </button>
-          </li>
-        ))}
-      </ol>
+      <StepDots label="Steps" current={i} onPick={setI} items={m.steps.map((x, j) => ({ key: x.title, n: j + 1, label: `Step ${j + 1}: ${x.title}` }))} />
       <div className="rb-caption" aria-live="polite">
-        <p className="rb-title">
+        <p className="rb-title box-title">
           {m.name} · {i + 1}. {s.title}
         </p>
         <dl className="rb-roles">

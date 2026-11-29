@@ -6,26 +6,26 @@
   height: auto;
   display: block;
   margin: 12px 0 0;
-  border-radius: 16px;
+  border-radius: var(--r-lg);
   border: 1px solid var(--line);
 }
 .rb-sky {
-  fill: #eef6fb;
+  fill: var(--sky-bg);
 }
 .rb-water {
-  fill: #cfe6f3;
+  fill: var(--shallow);
 }
 .rb-water-front {
   fill: rgba(127, 179, 213, 0.45);
 }
 .rb-wave {
   fill: none;
-  stroke: #7fb3d5;
+  stroke: var(--contour);
   stroke-width: 1.6;
   stroke-linecap: round;
 }
 .rb-hull {
-  fill: #ffffff;
+  fill: var(--white);
   stroke: var(--ink);
   stroke-width: 1.8;
   stroke-linejoin: round;
@@ -35,16 +35,16 @@
   stroke-width: 3;
 }
 .rb-stanchion {
-  stroke: #6b7c8a;
+  stroke: var(--muted);
   stroke-width: 2.4;
 }
 .rb-lifeline {
-  stroke: #6b7c8a;
+  stroke: var(--muted);
   stroke-width: 1.4;
 }
 .rb-label {
   font-family: var(--ui);
-  font-size: 12px;
+  font-size: var(--fs-2xs);
   font-weight: 600;
   fill: var(--ink-2);
 }
@@ -52,18 +52,18 @@
   fill: var(--navy);
 }
 .rb-winch circle {
-  fill: #8796a3;
+  fill: var(--line-strong);
   stroke: var(--ink);
   stroke-width: 1.2;
 }
 .rb-ladder line {
-  stroke: #6b7c8a;
+  stroke: var(--muted);
   stroke-width: 2.6;
   stroke-linecap: round;
 }
 .rb-rope {
   fill: none;
-  stroke: #e8731a;
+  stroke: var(--orange);
   stroke-width: 2.4;
   stroke-linecap: round;
 }
@@ -74,24 +74,24 @@
   stroke-linejoin: round;
 }
 .rb-dinghy path {
-  fill: #9aa7b1;
+  fill: var(--line-strong);
   stroke: var(--ink);
   stroke-width: 1.2;
 }
 .rb-dinghy .rb-tube {
   fill: none;
-  stroke: #5f6d78;
+  stroke: var(--muted);
   stroke-width: 7;
   stroke-linecap: round;
 }
 .rb-pfd {
-  fill: #e8731a;
-  stroke: #8a3f05;
+  fill: var(--orange);
+  stroke: var(--orange-ink);
   stroke-width: 1.2;
 }
 .rb-arm {
   fill: none;
-  stroke: #8a3f05;
+  stroke: var(--orange-ink);
   stroke-width: 3;
   stroke-linecap: round;
 }
@@ -114,39 +114,10 @@
     transform: translateY(2.5px);
   }
 }
-.rb-dots {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 0;
-  margin: 10px 0;
-}
-.rb-dots button {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 2px solid var(--line);
-  background: var(--white);
-  font-family: var(--ui);
-  font-weight: 700;
-  font-size: 15px;
-  color: var(--navy);
-  cursor: pointer;
-}
-.rb-dots button.past {
-  border-color: #b0157a;
-  color: #8a0f5f;
-}
-.rb-dots button.on {
-  background: #b0157a;
-  border-color: #b0157a;
-  color: #fff;
-}
 .rb-caption {
   font-family: var(--ui);
-  font-size: 16px;
-  border-radius: 12px;
+  font-size: var(--fs-md);
+  border-radius: var(--r-md);
   padding: 10px 14px;
   background: var(--paper);
   border: 1px solid var(--line);
@@ -154,10 +125,6 @@
 }
 .rb-caption p {
   margin: 0 0 4px;
-}
-.rb-title {
-  font-weight: 700;
-  color: var(--navy);
 }
 .rb-roles {
   margin: 6px 0 0;
@@ -177,10 +144,10 @@
 }
 .rb-caution {
   font-family: var(--ui);
-  font-size: 15px;
+  font-size: var(--fs-ui);
   margin: 10px 0 0;
   padding-left: 10px;
-  border-left: 3px solid #e8731a;
+  border-left: 3px solid var(--orange);
 }
 .rb-nav {
   display: flex;

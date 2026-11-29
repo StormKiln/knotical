@@ -28,14 +28,14 @@ function SectionQuiz() {
   if (!s) return <NotFound />
   const idx = sectionIndex(id)
   return (
-    <div className="quiz-page">
+    <div className="page-narrow quiz-page">
       <div className="quiz-head">
         <Link to={`/s/${s.id}`} className="back">
           ← {idx + 1}. {s.title}
         </Link>
         <h1>{s.short} quiz</h1>
       </div>
-      <QuizRunner key={round} questions={questions} onFinish={pct => recordScore(s.id, pct)} onRestart={() => setRound(r => r + 1)} backLabel="Back to the lessons" onBack={() => nav(`/s/${s.id}`)} />
+      <QuizRunner key={round} questions={questions} focusFirst={round > 0} onFinish={pct => recordScore(s.id, pct)} onRestart={() => setRound(r => r + 1)} backLabel="Back to the lessons" onBack={() => nav(`/s/${s.id}`)} />
     </div>
   )
 }
@@ -55,7 +55,7 @@ export function ExamPage() {
   }, [started, round])
   if (!started)
     return (
-      <div className="quiz-page exam-intro">
+      <div className="page-narrow quiz-page exam-intro">
         <div className="quiz-head">
           <Link to="/" className="back">
             ← Chart
@@ -81,14 +81,14 @@ export function ExamPage() {
       </div>
     )
   return (
-    <div className="quiz-page">
+    <div className="page-narrow quiz-page">
       <div className="quiz-head">
         <Link to="/" className="back">
           ← Chart
         </Link>
         <h1>Mock exam</h1>
       </div>
-      <QuizRunner key={round} questions={questions} deferFeedback={defer === 'end'} onFinish={recordExam} onRestart={() => setRound(r => r + 1)} backLabel="Back to the chart" onBack={() => nav('/')} />
+      <QuizRunner key={round} questions={questions} focusFirst deferFeedback={defer === 'end'} onFinish={recordExam} onRestart={() => setRound(r => r + 1)} backLabel="Back to the chart" onBack={() => nav('/')} />
     </div>
   )
 }

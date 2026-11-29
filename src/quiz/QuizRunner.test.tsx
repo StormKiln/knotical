@@ -117,6 +117,15 @@ describe('results (issue #3)', () => {
     expect(within(groups[1] as HTMLElement).getByRole('link', { name: /Review this lesson/ }).getAttribute('href')).toBe(`/s/${B.id}`)
   })
 
+  it('moves focus to the results heading, described by the score, and gives the review lists headings', async () => {
+    await finish([mcq('Q1'), mcq('Q2')], [/^right$/, /wrong one/])
+    const h = screen.getByRole('heading', { level: 2, name: 'Keep practising' })
+    expect(document.activeElement).toBe(h)
+    expect(document.getElementById(h.getAttribute('aria-describedby')!)!.textContent).toContain('1 of 2 correct')
+    expect(screen.getByRole('heading', { level: 3, name: 'Review what you missed' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 3, name: 'Reread these lessons' })).toBeTruthy()
+  })
+
   it('omits the review block when nothing was missed', async () => {
     await finish([mcq('Q1')], [/^right$/])
     expect(screen.getByText('Passed')).toBeTruthy()
@@ -125,6 +134,14 @@ describe('results (issue #3)', () => {
 })
 
 describe('focus and state between questions', () => {
+  it('leaves focus alone on the first question unless asked (a fresh exam start asks)', () => {
+    setup([mcq('First question')])
+    expect(document.activeElement).toBe(document.body)
+    cleanup()
+    setup([mcq('First question')], { focusFirst: true })
+    expect(document.activeElement).toBe(screen.getByText('First question'))
+  })
+
   it('moves focus to the new question and starts it fresh', async () => {
     const { user } = setup([mcq('First question'), mcq('Second question')])
     await user.click(screen.getByRole('radio', { name: /wrong one/ }))
@@ -325,5 +342,75 @@ describe('keyboard: radio options and matching (issues #58, #59)', () => {
     await user.click(screen.getByRole('button', { name: /R1, matched with L1/ }))
     expect(document.querySelector('p.sr-only[role="status"]')!.textContent).toMatch(/no longer matched/)
     expect(screen.queryByRole('button', { name: /matched with/ })).toBeNull()
+  })
+})
+
+describe('right and wrong are not colour only (#302)', () => {
+  it('marks the right option ✓ and a wrong pick ✗, and says the answer to a screen reader', async () => {
+    const { user } = setup([mcq('Q1')])
+    await user.click(screen.getByRole('radio', { name: /wrong one/ }))
+    const [right, wrong, other] = screen.getAllByRole('radio')
+    expect(right.querySelector('.opt-key')!.textContent).toBe('✓')
+    expect(right.textContent).toContain('correct answer')
+    expect(wrong.querySelector('.opt-key')!.textContent).toBe('✗')
+    expect(wrong.textContent).toContain('your answer, wrong')
+    expect(other.querySelector('.opt-key')!.textContent).toBe('C')
+    const status = document.querySelector('[role="status"][aria-live="polite"]')!
+    expect(status.querySelector('.sr-only')!.textContent).toBe('Answer: right')
+  })
+
+  it('keeps letters and says nothing extra when the pick was right', async () => {
+    const { user } = setup([mcq('Q1')])
+    await user.click(screen.getByRole('radio', { name: /^right$/ }))
+    expect(screen.getAllByRole('radio')[0].textContent).toContain('your answer, correct')
+    expect(document.querySelector('[role="status"][aria-live="polite"] .sr-only')).toBeNull()
+  })
+
+  it('labels revealed multi-select options', async () => {
+    const q: Question = { kind: 'multi', prompt: 'Pick', options: ['a', 'b', 'c'], answers: [0, 1], source: A.bank }
+    const { user } = setup([q])
+    await user.click(screen.getByRole('checkbox', { name: 'a' }))
+    await user.click(screen.getByRole('checkbox', { name: 'c' }))
+    await user.click(screen.getByRole('button', { name: 'Check answer' }))
+    expect([...document.querySelectorAll('.opt-verdict')].map(v => v.textContent)).toEqual(['Right', 'Also right', 'Wrong'])
+  })
+
+  it('ticks right matches and crosses wrong ones', async () => {
+    const q: Question = { kind: 'match', prompt: 'Match', pairs: [['L1', 'R1'], ['L2', 'R2'], ['L3', 'R3']], source: A.bank }
+    const { user } = setup([q])
+    for (const [l, r] of [['L1', 'R1'], ['L2', 'R3'], ['L3', 'R2']]) {
+      await user.click(screen.getByRole('button', { name: l }))
+      await user.click(screen.getByRole('button', { name: r }))
+    }
+    await user.click(screen.getByRole('button', { name: 'Check answer' }))
+    expect(screen.getByRole('button', { name: /L1, matched with R1.*, right/ }).querySelector('.match-mark')).not.toBeNull()
+    expect(screen.getByRole('button', { name: /L2, matched with R3, wrong\. Answer:\s*→ R2/ })).toBeTruthy()
+  })
+})
+
+describe('scroll position (#284)', () => {
+  it('opens the results at their top, not wherever the last question left the page', async () => {
+    const spy = vi.mocked(Element.prototype.scrollIntoView)
+    const { user } = setup([mcq('Q1'), mcq('Q2')])
+    await user.click(screen.getByRole('radio', { name: /^right$/ }))
+    await user.click(screen.getByRole('button', { name: 'Next question' }))
+    await screen.findByText('Q2')
+    expect(spy.mock.lastCall![0]).toMatchObject({ block: 'nearest' })
+    await user.click(screen.getByRole('radio', { name: /wrong one/ }))
+    await user.click(screen.getByRole('button', { name: 'See results' }))
+    await screen.findByText(/Keep practising/)
+    expect(spy.mock.instances.at(-1)).toBe(document.querySelector('.results'))
+    expect(spy.mock.lastCall![0]).toMatchObject({ block: 'start' })
+  })
+
+  it('brings the runner top back into view when it has scrolled above the viewport', async () => {
+    const spy = vi.mocked(Element.prototype.scrollIntoView)
+    const { user } = setup([mcq('Q1'), mcq('Q2')])
+    await user.click(screen.getByRole('radio', { name: /^right$/ }))
+    const runner = document.querySelector('.runner')!
+    runner.getBoundingClientRect = () => ({ top: -400 }) as DOMRect
+    await user.click(screen.getByRole('button', { name: 'Next question' }))
+    await screen.findByText('Q2')
+    expect(spy.mock.lastCall![0]).toMatchObject({ block: 'start' })
   })
 })

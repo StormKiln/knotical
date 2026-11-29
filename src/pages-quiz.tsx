@@ -7,6 +7,7 @@ import { QuizRunner } from './quiz/QuizRunner'
 import { EXAM_LABEL_MARKS, buildExam, buildQuiz } from './quiz/helpers'
 import { Segmented } from './components/ui'
 import { NotFound } from './pages'
+import { DrillLink } from './components/DrillLink'
 
 /** Keyed by section id: React Router reuses this component when only `:id` changes, which would keep the old answers. */
 export function QuizPage() {
@@ -35,6 +36,7 @@ function SectionQuiz() {
           ← {idx + 1}. {s.title}
         </Link>
         <h1>{s.short} quiz</h1>
+        <DrillLink sectionId={s.id} />
       </div>
       <QuizRunner key={round} questions={questions} focusFirst={round > 0} onFinish={pct => recordScore(s.id, pct)} onRestart={() => setRound(r => r + 1)} backLabel="Back to the lessons" onBack={() => nav(`/s/${s.id}`)} />
     </div>

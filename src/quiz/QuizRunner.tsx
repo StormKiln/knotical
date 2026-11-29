@@ -7,6 +7,7 @@ import type { Question } from './types'
 import { QuestionView, answerText, type Answer } from './QuestionView'
 import { LabelView } from './LabelView'
 import { ListView } from './ListView'
+import { QuizStreak } from './Streak'
 import { earnedMarks, isPerfect, listBlanks, marksOf } from './grade'
 import { retryQuestions } from './helpers'
 import { recordQuestion } from './itemId'
@@ -235,6 +236,7 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
       <div className="runner" ref={top}>
         {practice && <p className="practice-note">Practice round: the questions you missed, reshuffled. Your best score is unchanged.</p>}
         <Passage total={questions.length} index={i} answers={answers} deferFeedback={deferFeedback} />
+        <QuizStreak answers={answers} deferFeedback={deferFeedback} />
         <AnimatePresence mode="wait">
           <motion.div key={i} className="q-card" initial={reduce ? false : { opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={reduce ? undefined : { opacity: 0, x: -30 }} transition={{ duration: 0.22 }}>
             <p className="q-count">

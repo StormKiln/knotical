@@ -15,6 +15,7 @@ import { useMotionPaused } from './lib/motion'
 const SectionPage = lazy(() => import('./pages-section'))
 const QuizPage = lazy(() => import('./pages-quiz').then(m => ({ default: m.QuizPage })))
 const ReviewPage = lazy(() => import('./pages-review'))
+const DrillPage = lazy(() => import('./pages-drill'))
 const CrewPage = lazy(() => import('./pages-crew'))
 const FlashHome = lazy(() => import('./pages-flash'))
 const FlashDeckPage = lazy(() => import('./pages-flash').then(m => ({ default: m.FlashDeckPage })))
@@ -127,6 +128,8 @@ function RoutedPages() {
           <Route path="/s/:id" element={<SectionPage />} />
           <Route path="/s/:id/quiz" element={<QuizPage />} />
           <Route path="/review" element={<ReviewPage />} />
+          <Route path="/drill" element={<DrillPage />} />
+          <Route path="/drill/:skill" element={<DrillPage />} />
           <Route path="/cards" element={<FlashHome />} />
           <Route path="/cards/:id" element={<FlashDeckPage />} />
           <Route path="/exam" element={<ExamPage />} />

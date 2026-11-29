@@ -289,6 +289,12 @@ export const GYBE: Frame[] = [
   },
 ]
 
+/** The frame (index into TACK or GYBE) that shows each row of the “steps in order” question, row by row (#387) */
+export const ORDER_ROW_FRAMES = [1, 1, 2, 3, 4, 5, 6]
+
+/** Frames for the calls of a tack or gybe in order: prepare, “Ready”, the helm's call, then (whole manoeuvre) the trim call (#387) */
+export const callFrames = (mode: Mode, n: 3 | 4) => [1, 1, 2, 6].slice(0, n).map(frame => ({ type: 'tackgybe' as const, mode, frame }))
+
 export const FRAMES: Record<Mode, Frame[]> = { tack: TACK, gybe: GYBE }
 
 /** The target the helm picks at “prepare”: the final heading, and the turn range the deck gives. */

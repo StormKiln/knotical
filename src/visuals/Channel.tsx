@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { motion } from 'framer-motion'
 import type { ChannelRoute, ChannelSpec } from './spec'
 import { C } from './Buoy'
 
@@ -80,13 +81,14 @@ const Label = ({ x, y, t }: { x: number; y: number; t: string }) => (
 )
 
 /** The handout’s practice-exam sketch, simplified: a fairway buoy, lateral marks and a bifurcation buoy, with candidate routes. */
-export function ChannelChart({ spec, size = 300, label }: { spec: ChannelSpec; size?: number; label?: string }) {
+export function ChannelChart({ spec, size = 300, label, revealed = false, reduce = false }: { spec: ChannelSpec; size?: number; label?: string; /** answered: highlight the keyed route, and settle the boat onto the range (#379) */ revealed?: boolean; reduce?: boolean }) {
   const [top, mid, bottom] = spec.bif === 'RGR' ? [C.red, C.green, C.red] : [C.green, C.red, C.green]
   const chart = spec.symbols === 'chart'
   const parts = [`a ${spec.bif} bifurcation buoy`]
   if (spec.range) parts.push(`a range leading up the entrance, with your boat ${spec.range.offset === 0 ? 'on the line' : `${Math.abs(spec.range.offset)} metres ${spec.range.offset < 0 ? 'left' : 'right'} of it`}`)
   if (spec.routes.length) parts.push(`${spec.routes.length} routes`)
-  const aria = label ?? `${chart ? 'Paper chart' : 'Chart'} of a channel entrance with ${parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0]}`
+  const keyedLetter = spec.answer ? String.fromCharCode(65 + spec.routes.indexOf(spec.answer)) : null
+  const aria = label ?? `${chart ? 'Paper chart' : 'Chart'} of a channel entrance with ${parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0]}${revealed && keyedLetter ? `. The preferred route, Route ${keyedLetter}, is highlighted` : ''}${revealed && spec.range ? `. The boat settles onto the leading line` : ''}`
   return (
     <svg viewBox="0 0 240 330" width={size * 0.73} height={size} className="channel-chart" role="img" aria-label={aria}>
       <rect width="240" height="330" fill="#eef5fa" />
@@ -147,13 +149,18 @@ export function ChannelChart({ spec, size = 300, label }: { spec: ChannelSpec; s
       <Label x={158} y={114} t="G" />
       {chart ? <ChartBuoy x={214} y={114} shape="nun" fills={[C.red]} /> : <Nun x={214} y={108} />}
       <Label x={214} y={126} t="R" />
-      {spec.range && <RangeOverlay offset={spec.range.offset} />}
+      {spec.range && <RangeOverlay offset={spec.range.offset} settle={revealed} reduce={reduce} />}
       {spec.routes.map((r, i) => {
         const pts = ROUTE_PATHS[r]
         const d = pts.map((p, j) => `${j ? 'L' : 'M'}${p[0]} ${p[1]}`).join(' ')
         const [ex, ey] = pts[pts.length - 1]
+        const keyed = revealed && spec.answer === r
+        const dim = revealed && spec.answer !== undefined && !keyed
         return (
-          <g key={r}>
+          <g key={r} opacity={dim ? 0.3 : 1}>
+            {keyed && (
+              <motion.path d={d} fill="none" stroke={ROUTE_COLOURS[i]} strokeWidth="6" strokeLinejoin="round" strokeLinecap="round" opacity=".35" initial={{ pathLength: reduce ? 1 : 0 }} animate={{ pathLength: 1 }} transition={{ duration: reduce ? 0 : 1.6, ease: 'easeInOut' }} />
+            )}
             <path d={d} fill="none" stroke={ROUTE_COLOURS[i]} strokeWidth="2.2" strokeDasharray="6 4" strokeLinejoin="round" />
             <path d={`M${ex - 5} ${ey + 8} L${ex} ${ey} L${ex + 5} ${ey + 8}`} fill="none" stroke={ROUTE_COLOURS[i]} strokeWidth="2.2" />
             <circle cx={ex} cy={ey - 11} r="8" fill={ROUTE_COLOURS[i]} />
@@ -171,8 +178,8 @@ export function ChannelChart({ spec, size = 300, label }: { spec: ChannelSpec; s
 }
 
 /** The leading line, the two range marks (black dots with magenta flares, as on slide 17) and the boat. */
-function RangeOverlay({ offset }: { offset: number }) {
-  const bx = RANGE_X + offset * RANGE_SCALE
+function RangeOverlay({ offset, settle, reduce }: { offset: number; settle: boolean; reduce: boolean }) {
+  const bx = RANGE_X + (settle ? 0 : offset) * RANGE_SCALE
   return (
     <g className="channel-range">
       <line x1={RANGE_X} y1="318" x2={RANGE_X} y2={RANGE_LEAVE_Y} stroke={MAGENTA} strokeWidth="1.6" />
@@ -186,9 +193,9 @@ function RangeOverlay({ offset }: { offset: number }) {
       <text x={RANGE_X - 6} y={RANGE_REAR_Y + 4} textAnchor="end" fontSize="8" fontWeight="700" fill={MAGENTA} fontFamily="IBM Plex Sans Condensed">
         Ldg Lts
       </text>
-      <g transform={`translate(${bx} 304)`} className="channel-boat">
+      <motion.g initial={false} animate={{ x: bx, y: 304 }} transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 60, damping: 18 }} className="channel-boat">
         <path d="M0 -9 Q5 -3 4 7 H-4 Q-5 -3 0 -9 Z" fill="#f4f1ea" stroke={C.ink} strokeWidth="1.2" />
-      </g>
+      </motion.g>
     </g>
   )
 }

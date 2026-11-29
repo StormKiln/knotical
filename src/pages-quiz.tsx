@@ -5,6 +5,8 @@ import { useSection, useSections } from './content/load'
 import { PASS, recordExam, recordScore } from './lib/progress'
 import { QuizRunner } from './quiz/QuizRunner'
 import { EXAM_LABEL_MARKS, buildExam, buildQuiz } from './quiz/helpers'
+import { examWeight } from './quiz/examWeights'
+import { historyRank } from './quiz/seen'
 import { Segmented } from './components/ui'
 import { NotFound } from './pages'
 import { DrillLink } from './components/DrillLink'
@@ -22,7 +24,7 @@ function SectionQuiz() {
   const [round, setRound] = useState(0)
   // `round` is a deliberate dependency: bumping it draws a fresh set of questions.
   // oxlint-disable-next-line react-hooks/exhaustive-deps
-  const questions = useMemo(() => (s ? buildQuiz([s.bank], 10) : []), [s, round])
+  const questions = useMemo(() => (s ? buildQuiz([s.bank], 10, { rank: historyRank }) : []), [s, round])
   useEffect(() => {
     if (s) document.title = `${s.short} quiz: Knotical`
     window.scrollTo({ top: 0 })
@@ -53,7 +55,7 @@ export function ExamPage() {
   const [started, setStarted] = useState(false)
   // `round` is a deliberate dependency: bumping it draws a fresh set of questions.
   // oxlint-disable-next-line react-hooks/exhaustive-deps
-  const questions = useMemo(() => buildExam(sections.map(s => s.bank), +len), [sections, len, round])
+  const questions = useMemo(() => buildExam(sections.map(s => s.bank), +len, sections.map(s => examWeight(s.id, s.lessons.length))), [sections, len, round])
   useEffect(() => {
     document.title = 'Mock exam: Knotical'
     window.scrollTo({ top: 0 })
@@ -68,7 +70,7 @@ export function ExamPage() {
           <h1>Mock exam</h1>
         </div>
         <div className="q-card">
-          <p>Questions drawn from all twenty sections, weighted by how much each section covers (its number of lessons) and spread across each section’s lessons. The real exam is closed book, and you need {PASS}% to pass. Exams of 40 or more questions include one label-the-diagram question, worth {EXAM_LABEL_MARKS} marks, as on the paper. Tap-the-part questions stay in practice quizzes; the paper has none.</p>
+          <p>Questions drawn from all twenty sections, weighted roughly by how much each section covers (its number of lessons; the real exam’s weighting is not published) and spread across each section’s lessons. The mix leans towards the paper: more naming, listing, ordering and matching than multiple choice. The real exam is closed book, and you need {PASS}% to pass. Exams of 40 or more questions include one label-the-diagram question, worth a mark for each pin (usually {EXAM_LABEL_MARKS} or more), as on the paper. Tap-the-part questions stay in practice quizzes; the paper has none.</p>
           <div className="exam-opts">
             <div>
               <p className="opt-label">Length</p>

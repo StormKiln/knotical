@@ -43,6 +43,8 @@ export interface Order extends Base {
   kind: 'order'
   /** items in the correct order */
   items: string[]
+  /** a picture for each item, parallel to `items`: played in order as a stepper once the question is answered (#387) */
+  frames?: VisualSpec[]
   /**
    * Steps whose order is a real constraint: [a, b] means items[a] must come before items[b]. Give these for a checklist
    * with independent steps, and any order that keeps them is right; leave it out and only `items` itself is right.

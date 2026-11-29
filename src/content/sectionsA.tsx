@@ -26,6 +26,10 @@ import { windName } from '../visuals/windGeometry'
 import { TopBoat } from '../visuals/TopBoat'
 import { HeadUpBearAwayFigure, LeewayFigure, PointsStrip, SailingCircleFigure, WindSidesFigure } from '../visuals/WindFigures'
 import type { RowBoat } from '../visuals/spec'
+import { ORDER_ROW_FRAMES } from '../visuals/tackGybe'
+
+/** one heading on starboard tack for each point of sail, close-hauled to a run (wind from 0°), for the order questions' pictures (#387) */
+const POINT_HEADINGS = [313, 295, 270, 228, 188]
 
 /**
  * Tag glossary items with the lesson that teaches each term. `glossary()` returns one item per entry, in order,
@@ -756,6 +760,7 @@ export const sailing: Section = {
           prompt: 'A boat bears away from close-hauled to a run. Put the mainsail’s positions in order.',
           items: ['Pulled in near the centreline', 'Eased a little', 'Eased about halfway out', 'Well out', 'Let right out, nearly square to the boat'],
           explain: 'Bearing away you ease the sails point by point: in near the centreline close-hauled, eased a little on a close reach, about halfway on a beam reach, well out on a broad reach, and right out on a run. Heading up, you trim them back in (Section I Part E).',
+          frames: POINT_HEADINGS.map(heading => ({ type: 'pos', heading })),
         },
       ]),
       ...inLesson('circle', [
@@ -789,6 +794,7 @@ export const sailing: Section = {
           prompt: 'Put the points of sail in order, starting closest to the wind.',
           items: ['Close-hauled', 'Close reach', 'Beam reach', 'Broad reach', 'Run'],
           explain: 'Going round from the no-go zone: close-hauled (about 45° off the wind), close reach, beam reach (wind abeam), broad reach (wind over the quarter), then a run (wind from astern).',
+          frames: POINT_HEADINGS.map(heading => ({ type: 'pos', heading })),
         },
         fill('Name the term: away from the direction the wind is blowing from.', ['leeward', 'lee'], 'Leeward (pronounced “loo-ard”).'),
         fill('Name the term: under sail, head to wind, with no steerage.', ['in irons', 'irons'], 'In irons: stopped head to wind in the no-go zone, with no way on and so no steerage.'),
@@ -841,6 +847,7 @@ export const sailing: Section = {
           items: ['Helm picks a target about 90–100° off on the windward beam', 'Crew wraps the new sheet on the windward winch and says “Ready”', 'Helm calls “Helm’s a-lee” and pushes the tiller to leeward', 'Jib crosses; the old sheet comes straight up off its winch', 'New sheet hardened, with one or two more wraps', 'Tiller centred, briefly pushed the other way, centred again', '“Trim for close-hauled”: trim until the telltales fly'],
           requires: [[0, 2], [1, 2], [2, 3], [3, 4], [2, 5], [3, 5], [4, 6], [5, 6]],
           explain: 'Prepare (target, wrap, “Ready”), “Helm’s a-lee” with the tiller to leeward, release the old sheet once the jib comes across, harden the new one, stop the turn on the target, then “Trim for close-hauled” (Section I Part F, slides 7–9).',
+          frames: ORDER_ROW_FRAMES.map(frame => ({ type: 'tackgybe', mode: 'tack', frame })),
         },
       ]),
       ...inLesson('gybing', [
@@ -859,6 +866,7 @@ export const sailing: Section = {
           items: ['Helm picks a target about 60–90° off on the leeward beam', 'Main trimmer centres the boom; crew say “Ready”', 'Helm calls “Gybe-ho” and pushes the tiller to windward', 'Brief pause as the stern crosses the wind', 'Jib crosses and the new sheet is hardened', 'Main trimmer lets the boom out', '“Trim for broad reach”: main about 90° to the wind'],
           requires: [[0, 2], [1, 2], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6]],
           explain: 'Prepare (target, boom centred, “Ready”), “Gybe-ho” with the tiller to windward, pause as the stern crosses, jib and main across and eased on the new side, then “Trim for broad reach” (Section I Part F, slides 12–16).',
+          frames: ORDER_ROW_FRAMES.map(frame => ({ type: 'tackgybe', mode: 'gybe', frame })),
         },
       ]),
     ],

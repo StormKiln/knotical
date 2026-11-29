@@ -167,7 +167,7 @@ export const tides: Section = {
         <>
           <p>Current tables describe the horizontal movement of water at reference stations: its speed in knots and its direction.</p>
           <Legend items={CURRENT_TERMS} />
-          <p>This is the handout’s Strong Water Pass table for 20 July 2021. The current builds from slack to a maximum, then slows back to slack, then turns the other way. Flood sets 090° true and ebb 270° true.</p>
+          <p>This is the handout’s Strong Water Pass table for 20 July 2021. The current builds from slack to a maximum, then slows back to slack, then turns the other way. Flood sets 090° true and ebb 270° true: every station’s flood and ebb directions (in degrees true) are printed with its table, usually along the foot of the page.</p>
           <CurrentExplorer />
           <Callout tone="exam" title="Worked answers from the handout">
             <p>Maximum current on 20 July: 0619 PST, so <strong>0719 DST</strong>, +8.0 knots flood. Daylight slack water: <strong>1005</strong> and <strong>1652 DST</strong> (the 0347 and 2147 PST turns fall in the dark). Start through between 30 minutes before and 15 minutes after each.</p>
@@ -196,6 +196,8 @@ export const tides: Section = {
         daylightSlackQ,
         num('Using the Strong Water Pass table, what is the rate of the maximum current on 20 July 2021? (knots)', 8.0, 'kn', 'The handout’s answer: +8.0 knots, a flood, at 0619 PST (0719 DST).', 0.05),
         mc('On 20 July 2021, what is the strongest current at Strong Water Pass?', 'Flood, 8.0 knots, setting 090° true', ['Ebb, 7.0 knots, setting 270° true', 'Flood, 4.3 knots, setting 090° true', 'Ebb, 8.0 knots, setting 270° true'], 'The biggest figure in the 20 July column is +8.0 at 0619 PST (0719 DST). “+” is flood, setting 090° true.'),
+        mc('Between two turns (slack waters), when does the current usually reach its maximum?', 'About midway between the two turns', ['Right after the first turn', 'Just before the next turn', 'At high or low tide'], 'The current builds from slack to its maximum, usually about midway, then eases to the next slack. The table prints the time and rate of each maximum.'),
+        mc('Where do you find which way a station’s flood and ebb currents set?', 'Printed with that station’s current table, usually at the foot of the page', ['On the chart’s compass rose', 'In the tide table for the nearest port', 'They always set north for flood and south for ebb'], 'Each station’s table gives its flood and ebb directions in degrees true, usually along the bottom of the page (the deck’s example: flood 335° true, ebb 155° true).'),
         multi('Which of the 20 July 2021 slack waters at Strong Water Pass fall in daylight? (Times in DST.)', ['1005', '1652'], ['0447', '2247'], 'The turns are 0347, 0905, 1552 and 2147 PST: 0447, 1005, 1652 and 2247 DST. Only 1005 and 1652 are in daylight, the handout’s answer.'),
       ]),
       ...inLesson('tides', [

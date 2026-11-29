@@ -670,6 +670,41 @@ describe('Section VI duty lists (#226)', () => {
   })
 })
 
+describe('Section VII Part A deck quiz (#236)', () => {
+  const byKey = (k: string) => {
+    const q = fixed('charts').find(i => i.key === k)
+    if (!q) throw new Error(`no item ${k}`)
+    return q
+  }
+
+  it('Q1: identifies the three slide symbols (4₁, rock awash, submarine cable)', () => {
+    const q = byKey('deck7a:q1-symbols')
+    expect(q.kind).toBe('match')
+    if (q.kind !== 'match') return
+    expect(q.pairs.map(p => p[1])).toEqual(['A depth of 4.1 m at chart datum', 'Rock awash at chart datum', 'Submarine cable'])
+    expect(q.lesson).toBe('symbols')
+    // each symbol is also asked from its picture
+    const pictured = fixed('charts').filter(i => i.visual?.type === 'symbol').map(i => i.visual?.type === 'symbol' && i.visual.sym)
+    for (const s of ['decimetres', 'awash', 'cable']) expect(pictured).toContain(s)
+  })
+
+  it('Q2: grades the deck’s three blanks and common wordings, and rejects nonsense', () => {
+    const q = byKey('deck7a:q2-chart-shows')
+    expect(q.kind).toBe('list')
+    if (q.kind !== 'list') return
+    expect(q.lesson).toBe('chart')
+    for (const typed of [
+      ['depth', 'navigation', 'hazards'],
+      ['Depths', 'navigate', 'dangers'],
+      ['soundings', 'Navigation', 'obstructions'],
+      ['hazards', 'depth', 'navigation'],
+    ])
+      expect(gradeList(q, typed).credit, typed.join(', ')).toBe(1)
+    expect(gradeList(q, ['fish', 'boats', 'weather']).got).toBe(0)
+    expect(gradeList(q, ['depth', 'depth', 'depth']).got).toBe(1)
+  })
+})
+
 describe('Section VII Part D deck quiz Q3–Q4 and the emergency follow-ups (#235)', () => {
   const seaList = (key: string) => {
     const q = fixed('seamanship').find(i => i.key === key)

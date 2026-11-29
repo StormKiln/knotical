@@ -571,6 +571,7 @@ export const CURRENT_TERMS: [string, string][] = [
         ['Flood current', 'As the tide rises, water moves towards the shore. Shown with a + sign.'],
         ['Ebb current', 'As the tide falls, water moves away from the shore. Shown with a − sign.'],
         ['Slack water (turn)', 'The moment the current stops and reverses. The safe time to go through a narrow pass.'],
+        ['Maximum', 'The strongest current between two turns, usually about midway between them. The table gives its time and rate in knots.'],
 ]
 
 /** sectionsE lesson “lines” */

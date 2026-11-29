@@ -158,6 +158,15 @@ function body(kind: BuoyKind, num?: number) {
           <path d="M37 64 L50 40 L63 64 Z" fill={C.red} />
         </g>
       )
+    case 'port-junction-day':
+    case 'starboard-junction-day':
+      return (
+        <g>
+          <rect x="47" y="72" width="6" height="70" fill="#8a6a43" stroke={C.ink} strokeWidth="1" />
+          <path d="M50 12 L84 46 L50 80 L16 46 Z" fill={C.white} stroke={C.red} strokeWidth="7" strokeLinejoin="round" />
+          {kind === 'port-junction-day' ? <rect x="40" y="36" width="20" height="20" fill={C.green} /> : <path d="M38 56 L50 34 L62 56 Z" fill={C.red} />}
+        </g>
+      )
     case 'fairway':
       return (
         <g>
@@ -215,6 +224,46 @@ function body(kind: BuoyKind, num?: number) {
           <path d="M20 140 Q20 112 50 108 Q80 112 80 140 Z" fill={C.white} stroke={C.ink} strokeWidth="1.5" />
           <path d="M28 118 Q50 104 72 118 L70 112 Q50 98 30 112 Z" fill={C.orange} />
           <circle cx="50" cy="100" r="5" fill="none" stroke={C.ink} strokeWidth="2" />
+        </g>
+      )
+    case 'diving':
+      return (
+        <g>
+          <line x1="50" y1="106" x2="50" y2="26" stroke={C.ink} strokeWidth="2.5" strokeLinecap="round" />
+          <g className="buoy-flag">
+            <path d="M51 27 H83 V51 H51 Z" fill={C.red} stroke={C.ink} strokeWidth="1" />
+            <path d="M51 27 L57 27 L83 46 L83 51 L77 51 L51 32 Z" fill={C.white} />
+          </g>
+          <path d="M32 140 V110 Q32 104 50 104 Q68 104 68 110 V140 Z" fill={C.white} stroke={C.ink} strokeWidth="1.5" />
+          <ellipse cx="50" cy="110" rx="18" ry="4" fill="none" stroke={C.ink} strokeWidth="1" opacity=".5" />
+        </g>
+      )
+    case 'odas':
+      return (
+        <g>
+          <path d="M12 140 Q12 120 28 117 H72 Q88 120 88 140 Z" fill={C.yellow} stroke={C.ink} strokeWidth="1.5" />
+          <path d="M36 117 L41 80 H59 L64 117 Z" fill={C.yellow} stroke={C.ink} strokeWidth="1.5" strokeLinejoin="round" />
+          <text x="50" y="134" textAnchor="middle" fontSize="11" fontWeight="700" fill={C.ink} fontFamily="IBM Plex Sans Condensed">
+            ODAS
+          </text>
+          <line x1="50" y1="80" x2="50" y2="34" stroke={C.ink} strokeWidth="2" />
+          <line x1="34" y1="54" x2="66" y2="54" stroke={C.ink} strokeWidth="1.5" />
+          {/* anemometer cups and wind vane: the instruments that report wind and weather */}
+          <g className="buoy-anemo" style={{ transformOrigin: '34px 48px' }}>
+            <line x1="28" y1="48" x2="40" y2="48" stroke={C.ink} strokeWidth="1.2" />
+            <circle cx="28" cy="48" r="2.6" fill={C.ink} />
+            <circle cx="40" cy="48" r="2.6" fill={C.ink} />
+          </g>
+          <line x1="34" y1="54" x2="34" y2="48" stroke={C.ink} strokeWidth="1.2" />
+          <path d="M66 54 V46 M60 46 H72 L70 42 Z" fill={C.ink} stroke={C.ink} strokeWidth="1.2" strokeLinejoin="round" />
+          <g stroke={C.ink} strokeWidth="7" strokeLinecap="round">
+            <line x1="42" y1="12" x2="58" y2="28" />
+            <line x1="58" y1="12" x2="42" y2="28" />
+          </g>
+          <g stroke={C.yellow} strokeWidth="4.5" strokeLinecap="round">
+            <line x1="42" y1="12" x2="58" y2="28" />
+            <line x1="58" y1="12" x2="42" y2="28" />
+          </g>
         </g>
       )
     case 'hazard':

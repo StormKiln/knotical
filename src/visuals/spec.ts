@@ -10,6 +10,8 @@ export type BuoyKind =
   | 'starboard-bif'
   | 'port-day'
   | 'starboard-day'
+  | 'port-junction-day'
+  | 'starboard-junction-day'
   | 'fairway'
   | 'isolated'
   | 'N'
@@ -24,6 +26,8 @@ export type BuoyKind =
   | 'keepout'
   | 'control'
   | 'information'
+  | 'diving'
+  | 'odas'
 
 /** sail: hull sidelights + sternlight; tricolour: the same arcs in one masthead lantern; redgreen: hull lights plus all-round red over green at the masthead */
 export type LightVessel = 'sail' | 'tricolour' | 'redgreen' | 'power' | 'anchor' | 'small'

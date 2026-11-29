@@ -816,11 +816,32 @@ const buoyQ = (pool: BuoyKind[]) => (): Question => {
 }
 
 const sideQ = (): Question => {
+  if (Math.random() < 0.3) return junctionQ()
   const k = pick(['port', 'starboard', 'port-day', 'starboard-day'] as const)
   const up = Math.random() < 0.6
   const keep = k.startsWith('starboard') === up ? 'starboard' : 'port'
   const what = k.endsWith('-day') ? 'daybeacon' : 'buoy'
   return mc(`You are heading ${up ? 'upstream (returning from sea)' : 'downstream (towards the sea)'}. Which side do you leave this ${what} on?`, `On your ${keep} side`, [`On your ${keep === 'port' ? 'starboard' : 'port'} side`, 'On either side'], up ? 'Upstream: red right returning. Green port-hand buoys on your left, red on your right.' : 'Downstream everything flips: red buoys on your left, green on your right.', { type: 'buoy', buoy: k, num: k === 'port' ? 5 : k === 'starboard' ? 6 : undefined })
+}
+
+/** A junction daybeacon: which side to leave it on, going upstream, to stay in the preferred channel. */
+const junctionQ = (): Question => {
+  const k = pick(['port-junction-day', 'starboard-junction-day'] as const)
+  const keep = k === 'port-junction-day' ? 'port' : 'starboard'
+  return mc(
+    'Heading upstream, you reach this daybeacon where the channel divides. You want the preferred channel. Which side do you leave it on?',
+    `On your ${keep} side`,
+    [`On your ${keep === 'port' ? 'starboard' : 'port'} side`, 'On either side: both channels are equally good'],
+    `${BUOYS[k].desc} ${BUOYS[k].pass}`,
+    { type: 'buoy', buoy: k },
+  )
+}
+
+/** Picture → what to do. Every aid in BUOYS has a course of action; distractors come from other aids in the same pool. */
+const buoyActionQ = (pool: BuoyKind[]) => (): Question => {
+  const k = pick(pool)
+  const others = [...new Set(pool.filter(x => x !== k).map(x => BUOYS[x].pass))].filter(p => p !== BUOYS[k].pass)
+  return mc(`What should you do when you see this ${k.endsWith('-day') ? 'daybeacon' : 'buoy'}?`, BUOYS[k].pass, sample(others, 3), `It’s a ${BUOYS[k].name.toLowerCase()}. ${BUOYS[k].desc}`, { type: 'buoy', buoy: k })
 }
 
 /** One light question per lesson, so a missed question links to the lesson that teaches that buoy. */
@@ -829,6 +850,42 @@ const lightQ = (pool: BuoyKind[], picture: boolean) => (): Question => {
   const label = (b: BuoyKind) => LIGHT[b]!.label
   return mc(`Which light would you expect on a lit ${BUOYS[k].name.toLowerCase()}?`, label(k), sample(pool.filter(x => x !== k), 3).map(label), BUOYS[k].desc, picture ? { type: 'buoy', buoy: k } : undefined)
 }
+
+/** Section VII Part C slide 21: identify each aid, then say what it means and the course of action. One blank each. */
+export const DECK7C_Q21: { key: string; buoy: BuoyKind; prompt: string; name: string[]; action: string[]; explain: string }[] = [
+  {
+    key: 'deck7c:q21-diving',
+    buoy: 'diving',
+    prompt: 'Identify this white buoy flying a flag, then say what it means or what you should do.',
+    name: ['diving buoy', 'diver buoy', 'dive buoy', 'divers buoy', 'diver down buoy', 'diver-down buoy', 'dive flag buoy', 'diver flag buoy', 'diving flag buoy', 'diver down flag', 'diver-down flag', 'diving flag', 'dive flag', 'scuba buoy'],
+    action: ['divers below', 'divers down', 'diver down', 'diver below', 'divers in the water', 'diver in the water', 'divers nearby', 'divers in the area', 'diving in progress', 'keep clear', 'keep well clear', 'stay clear', 'stay well clear', 'keep away', 'stay away', 'avoid', 'avoid it', 'avoid the area', 'give it a wide berth', 'wide berth', 'slow down', 'go slow', 'slow down and keep clear', 'keep clear and slow down', 'slow down and keep well clear', 'slow down and stay clear', 'watch for divers', 'look out for divers', 'look for bubbles', 'watch for bubbles'],
+    explain: 'A diving buoy: white, flying the red diver-down flag with a white diagonal stripe (the flag in common use in North America). Divers are below, so slow down, keep well clear and watch for bubbles and divers surfacing.',
+  },
+  {
+    key: 'deck7c:q21-mooring',
+    buoy: 'mooring',
+    prompt: 'Identify this white buoy with an orange top, then say what it means or what you may do.',
+    name: ['mooring buoy', 'mooring ball', 'mooring', 'mooring can', 'mooring float', 'mooring buoys'],
+    action: ['tie up to it', 'you can tie up to it', 'tie up', 'tie to it', 'tie your boat to it', 'secure to it', 'secure your boat to it', 'secure the boat to it', 'moor to it', 'you can moor to it', 'moor', 'pick it up', 'pick up the mooring', 'for mooring', 'for mooring boats', 'for mooring vessels', 'for tying up', 'for securing vessels', 'for securing boats', 'boats can tie up to it', 'not a navigation mark', 'not a channel mark', 'for large vessels', 'large vessels moor to it'],
+    explain: 'A mooring buoy: white with the top third orange. Boats may secure (tie up) to it; your slides add that they are usually large and meant for large vessels. It isn’t a navigation mark.',
+  },
+  {
+    key: 'deck7c:q21-hazard',
+    buoy: 'hazard',
+    prompt: 'Identify this white buoy with an orange diamond, then say what it means or what you should do.',
+    name: ['hazard buoy', 'hazard', 'hazard marker', 'hazard marker buoy', 'hazard mark', 'danger buoy', 'white hazard buoy'],
+    action: ['keep clear', 'keep well clear', 'stay clear', 'stay away', 'keep away', 'avoid', 'avoid it', 'avoid the hazard', 'keep clear of the hazard', 'stay clear of the hazard', 'marks a hazard', 'marks hazards', 'marks random hazards', 'random hazard', 'random hazards', 'hazard nearby', 'danger', 'danger nearby', 'rocks', 'shoal', 'shoals', 'rocks or shoal', 'rocks or shoals', 'shoal or rocks', 'rocks and shoals', 'hazard such as rocks', 'hazard such as rocks or shoal', 'hazard such as rocks or a shoal', 'underwater hazard', 'give it a wide berth', 'wide berth', 'read the symbol', 'check the symbol', 'read the symbol in the diamond'],
+    explain: 'A hazard buoy: white with an orange diamond between two orange bands. It marks a random hazard such as rocks or a shoal, shown inside the diamond: keep clear of it.',
+  },
+  {
+    key: 'deck7c:q21-isolated',
+    buoy: 'isolated',
+    prompt: 'Identify this black buoy with a red band and two black balls on top, then say what it means or what you should do.',
+    name: ['isolated danger buoy', 'isolated danger', 'isolated danger mark', 'isolated danger marker', 'isolated hazard buoy', 'isolated danger beacon'],
+    action: ['danger beneath it', 'danger underneath', 'danger underneath it', 'danger under it', 'danger below', 'danger below it', 'isolated danger underneath', 'danger underneath the buoy', 'small danger', 'small danger underneath', 'navigable water all round', 'navigable water all around', 'safe water all round', 'safe water all around', 'pass on either side', 'pass either side', 'either side', 'can be passed on either side', 'give it a wide berth', 'give it a good berth', 'wide berth', 'keep clear', 'stay clear', 'keep well clear', 'avoid', 'avoid it', 'check the chart', 'check the chart and give it a wide berth', 'give it a wide berth and check the chart'],
+    explain: 'An isolated danger buoy: black with a red band, two black balls on top and, if lit, a white Fl(2) light. It sits on or above a small danger with navigable water all round, so you may pass either side, upstream or down: check the chart and give it a good berth.',
+  },
+]
 
 /** The handout's practice-exam question D4: trace the preferred channel, returning from sea, past a bifurcation buoy. */
 const channelQ = (): Question => {
@@ -866,9 +923,12 @@ export const buoys: Section = {
               ['Shapes', 'Unlit starboard hand buoys have a pointed (conical) top; unlit port hand buoys have a flat top. Lit lateral buoys are pillar or spar shapes, so go by colour, number and light.'],
               ['Numbers', 'Port buoys are odd, starboard buoys are even, increasing as you go upstream.'],
               ['Bifurcation', 'Where a channel splits, you may pass on either side going upstream. The colour of the top band tells you how to treat it to stay in the main (preferred) channel.'],
-              ['Daybeacons', 'Fixed signs on posts or structures, passed like the matching buoy. A port hand daybeacon is a square: white with a green border and a black square centre. A starboard hand daybeacon is a triangle: white with a red border and a red triangle centre. A bifurcation daybeacon is diamond-shaped; the handout’s answer for the port one is a green square in the middle.'],
+              ['Daybeacons', 'Fixed signs on posts or structures, passed like the matching buoy. A port hand daybeacon is a square: white with a green border and a black square centre. A starboard hand daybeacon is a triangle: white with a red border and a red triangle centre. A junction daybeacon (older name: bifurcation daybeacon) is a white diamond with a red border, where the channel divides: a green square centre means treat it as green and keep it to port for the preferred channel (to the right); a red triangle centre means treat it as red and keep it to starboard (preferred channel to the left).'],
             ]}
           />
+          <Callout tone="note" title="Junction, bifurcation, green or black">
+            <p>Transport Canada’s current standard (TP 14541) calls the diamond-shaped marks <strong>junction daybeacons</strong>; the handout calls the port one a bifurcation daybeacon. Both names are accepted here. Your Section VII slides say the centre of a port hand daybeacon is “green or black”; the current standard is black, so that is what this app shows, though you may still meet older boards with a green centre.</p>
+          </Callout>
         </>
       ),
     },
@@ -891,6 +951,9 @@ export const buoys: Section = {
       body: (
         <>
           <p>Special buoys don’t mark a channel. They tell you about an area. Their shape has no meaning, they carry letters rather than numbers, and if lit they all show a yellow light (Fl 4s). The white buoys with an orange symbol (information, control, hazard, keep out) carry it between two orange bands.</p>
+          <p>
+            Two more you may meet: a <strong>diving buoy</strong>, a white buoy flying the red diver-down flag with its white diagonal stripe, means divers are below, so slow down and keep well clear; and a yellow <strong>scientific (ODAS) buoy</strong> collects weather and wave data (Lake Simcoe has one mid-lake), so keep clear and never moor to it. For every buoy, know what it means and what to do: tap one below to see both.
+          </p>
           <Callout tone="note" title="Names differ">
             <p>The handout puts every buoy on this page under “special buoys”. In the Canadian Aids to Navigation System the white ones with orange symbols (information, control, hazard, keep out) are grouped separately as information and regulatory buoys, often laid privately. The meanings are the same either way.</p>
           </Callout>
@@ -909,7 +972,10 @@ export const buoys: Section = {
       ]),
       ...inLesson('special', [
         ...Array.from({ length: 3 }, () => buoyQ(SPECIAL)),
+        ...Array.from({ length: 2 }, () => buoyActionQ(SPECIAL)),
+        ...DECK7C_Q21.map(q => list(q.prompt, [q.name, q.action], q.explain, { noun: 'answer', key: q.key, visual: { type: 'buoy', buoy: q.buoy } })),
       ]),
+      ...inLesson('lateral', [buoyActionQ(LATERAL)]),
       ...inLesson('lateral', [
         ...Array.from({ length: 3 }, () => sideQ),
       ]),
@@ -942,7 +1008,9 @@ export const buoys: Section = {
         fill('Cardinal buoys are placed so that the safest, deepest water is where?', ['on the named side', 'the named side', 'named side', 'on the named side of the buoy', 'the named side of the buoy', 'on the side it is named for', 'the side it is named after', 'the side named', 'on the side named', 'side it is named for', 'in the direction it is named', 'in the named direction'], 'The handout’s answer: to the named side of the buoy. A north cardinal has safe water to its north, an east cardinal to its east, and so on.'),
       ]),
       ...inLesson('lateral', [
-        fill('What colour and shape is in the middle of a port bifurcation daybeacon’s diamond?', ['green square', 'a green square', 'square green', 'green squares'], 'The handout’s answer is a green square, the port-hand shape and colour, because you treat it as a port mark for the main channel.'),
+        fill('What colour and shape is in the middle of a port bifurcation (junction) daybeacon’s diamond?', ['green square', 'a green square', 'square green', 'green squares'], 'The handout’s answer is a green square, the port-hand shape and colour, because you treat it as a port mark for the main channel. Transport Canada now calls it a junction daybeacon.'),
+        fill('A white diamond with a red border, on a post where the channel divides: what is this daybeacon called?', ['junction daybeacon', 'junction day beacon', 'junction', 'junction beacon', 'bifurcation daybeacon', 'bifurcation day beacon', 'bifurcation beacon', 'bifurcation', 'port junction daybeacon', 'starboard junction daybeacon', 'port bifurcation daybeacon', 'starboard bifurcation daybeacon'], 'A junction daybeacon (TP 14541’s name; the handout says bifurcation daybeacon). A green square centre: keep it to port for the preferred channel. A red triangle centre: keep it to starboard.', 'Name the daybeacon'),
+        mc('What is in the centre of the junction daybeacon you keep on your STARBOARD side, going upstream, to stay in the preferred channel?', 'A red triangle', ['A green square', 'A black square', 'A red and white vertical stripe'], 'Red triangle: treat it like a red starboard hand mark, so keep it to starboard and the preferred channel lies to the left. A green square centre is the other way round.'),
       ]),
       ...inLesson('cardinal', [
         { kind: 'match', prompt: 'Match each cardinal buoy to its topmark.', pairs: [['North', 'Both cones point up'], ['South', 'Both cones point down'], ['East', 'Cones point apart'], ['West', 'Cones point together']], explain: 'The cones point to where the black is: up (north, black on top), down (south, black below), apart (east, black top and bottom), together (west, black band in the middle).' },

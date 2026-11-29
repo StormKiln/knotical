@@ -5,6 +5,8 @@ import type { Fill, Question } from '../quiz/types'
 import { CREW_DUTIES, DUTY_PAIRS, LOCAL_HAZARDS, SKIPPER_DUTIES, WEATHER_HAZARDS } from './terms'
 import { tackOf } from '../visuals/sailing'
 import { LOCAL_HAZARD_ANSWERS } from './sectionsB'
+import { BUOYS, CARDINAL, LATERAL, SPECIAL } from './buoys'
+import type { BuoyKind } from '../visuals/spec'
 
 /** The fixed (non-generator) items of a section's bank. */
 const fixed = (id: string) => sectionById(id)!.bank.items.filter((i): i is Question => typeof i !== 'function')
@@ -766,5 +768,93 @@ describe('Section VII Part D deck quiz Q3–Q4 and the emergency follow-ups (#23
       const right = q.options.filter((_, i) => q.answers.includes(i))
       expect(right.some(o => /can\b|aluminium|aluminum|brass|bronze/i.test(o)), q.prompt).toBe(false)
     }
+  })
+})
+
+
+describe('Section VII Part C: special buoys, junction daybeacons and the slide 21 quiz (#239)', () => {
+  const buoyList = (key: string) => {
+    const q = fixed('buoys').find(i => i.key === key)
+    if (!q || q.kind !== 'list') throw new Error(`no list item ${key} in buoys`)
+    return q
+  }
+  const grade = (key: string, typed: string[]) => gradeList(buoyList(key), typed)
+
+  it('has all four slide 21 aids as typed name + meaning/action items with their picture, in the special lesson', () => {
+    const want: [string, BuoyKind][] = [
+      ['deck7c:q21-diving', 'diving'],
+      ['deck7c:q21-mooring', 'mooring'],
+      ['deck7c:q21-hazard', 'hazard'],
+      ['deck7c:q21-isolated', 'isolated'],
+    ]
+    for (const [key, buoy] of want) {
+      const q = buoyList(key)
+      expect(q.lesson, key).toBe('special')
+      expect(q.answers, key).toHaveLength(2)
+      expect(q.visual, key).toEqual({ type: 'buoy', buoy })
+      expect(q.explain, key).toBeTruthy()
+    }
+  })
+
+  it('grades the canonical answers and common wordings correct', () => {
+    expect(grade('deck7c:q21-diving', ['Diving buoy', 'Divers below']).credit).toBe(1)
+    expect(grade('deck7c:q21-diving', ['dive buoy', 'slow down and keep clear']).credit).toBe(1)
+    expect(grade('deck7c:q21-diving', ['diver down flag', 'keep well clear']).credit).toBe(1)
+    expect(grade('deck7c:q21-mooring', ['Mooring buoy', 'You can tie up to it']).credit).toBe(1)
+    expect(grade('deck7c:q21-mooring', ['mooring ball', 'secure to it']).credit).toBe(1)
+    expect(grade('deck7c:q21-hazard', ['Hazard buoy', 'hazard such as rocks or shoal']).credit).toBe(1)
+    expect(grade('deck7c:q21-hazard', ['hazard', 'keep clear']).credit).toBe(1)
+    expect(grade('deck7c:q21-isolated', ['Isolated danger buoy', 'danger beneath it']).credit).toBe(1)
+    expect(grade('deck7c:q21-isolated', ['isolated danger', 'navigable water all round']).credit).toBe(1)
+    expect(grade('deck7c:q21-isolated', ['isolated danger mark', 'give it a wide berth']).credit).toBe(1)
+  })
+
+  it('grades nonsense, swapped names and two names wrong', () => {
+    expect(grade('deck7c:q21-diving', ['swimming buoy', 'swim here']).got).toBe(0)
+    expect(grade('deck7c:q21-mooring', ['hazard buoy', 'keep clear']).got).toBe(0)
+    expect(grade('deck7c:q21-hazard', ['keep out buoy', 'do not enter']).got).toBe(0)
+    expect(grade('deck7c:q21-isolated', ['fairway buoy', 'safe water']).got).toBe(0)
+    expect(grade('deck7c:q21-isolated', ['isolated danger buoy', 'isolated danger']).got).toBe(1)
+  })
+
+  it('every aid has a course of action, and the new aids are in the galleries’ groups', () => {
+    for (const [k, b] of Object.entries(BUOYS)) expect(b.pass, k).toBeTruthy()
+    expect(LATERAL).toEqual(expect.arrayContaining(['port-junction-day', 'starboard-junction-day']))
+    expect(SPECIAL).toEqual(expect.arrayContaining(['diving', 'odas']))
+    expect([...LATERAL, ...CARDINAL, ...SPECIAL].sort()).toEqual((Object.keys(BUOYS) as BuoyKind[]).sort())
+  })
+
+  it('names the junction daybeacon by TP 14541 and still accepts the handout’s “bifurcation daybeacon”', () => {
+    expect(BUOYS['port-junction-day'].name).toMatch(/^Junction daybeacon/)
+    expect(BUOYS['port-junction-day'].pass).toMatch(/port/)
+    expect(BUOYS['starboard-junction-day'].pass).toMatch(/starboard/)
+    const q = find('buoys', 'A white diamond with a red border') as Fill
+    for (const t of ['junction daybeacon', 'Bifurcation daybeacon', 'junction day beacon']) expect(gradeFill(q, t), t).toBe(true)
+    expect(gradeFill(q, 'isolated danger buoy')).toBe(false)
+    expect(gradeFill(find('buoys', 'What colour and shape is in the middle of a port bifurcation') as Fill, 'green square')).toBe(true)
+  })
+
+  it('the course-of-action and junction generators key the right answer', () => {
+    const items = sectionById('buoys')!.bank.items.filter((i): i is () => Question => typeof i === 'function')
+    let action = 0
+    let junction = 0
+    for (let n = 0; n < 400; n++) {
+      for (const g of items) {
+        const q = g()
+        if (q.kind !== 'mcq' || q.visual?.type !== 'buoy') continue
+        const b = q.visual.buoy
+        if (q.prompt.startsWith('What should you do')) {
+          action++
+          expect(q.options[q.answer]).toBe(BUOYS[b].pass)
+          expect(new Set(q.options).size).toBe(q.options.length)
+        }
+        if (q.prompt.includes('You want the preferred channel')) {
+          junction++
+          expect(q.options[q.answer]).toBe(b === 'port-junction-day' ? 'On your port side' : 'On your starboard side')
+        }
+      }
+    }
+    expect(action).toBeGreaterThan(0)
+    expect(junction).toBeGreaterThan(0)
   })
 })

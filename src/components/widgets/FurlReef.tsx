@@ -6,6 +6,7 @@ import { heelTone } from '../../visuals/HeelScene'
 import { JIFFY_STEPS, TABLE_MAX, furledArea, furlWords, planHeadsail, reefArea, reefHeel, sailSelection, windBand } from '../../visuals/sailArea'
 import { HANKED_VS_FURLING, headsail, planWords } from '../../content/sails'
 import { Meter } from './HeelHelm'
+import { LiveReadout } from '../LiveReadout'
 
 /** Roll a furling headsail in and out with the furling line (slides 12–13). */
 export function FurlExplainer() {
@@ -36,9 +37,9 @@ export function FurlExplainer() {
           Unfurl
         </button>
       </div>
-      <p className="fx-readout" aria-live="polite">
+      <LiveReadout as="p" className="fx-readout">
         {furlWords(f)}
-      </p>
+      </LiveReadout>
       <p className="widget-note">Pulling the furling line turns the drum, and the sail wraps round the foil while the swivel lets it turn under the halyard. To set it again, let the furling line run and haul in the sheet. Compare a hanked-on sail: {HANKED_VS_FURLING.hanked.charAt(0).toLowerCase() + HANKED_VS_FURLING.hanked.slice(1)}</p>
     </div>
   )
@@ -133,7 +134,7 @@ export function HeadsailWind() {
           ))}
         </div>
       )}
-      <div className="fx-readout" aria-live="polite">
+      <LiveReadout className="fx-readout">
         <p>
           <strong>{title}</strong>
           {h ? (
@@ -148,7 +149,7 @@ export function HeadsailWind() {
         </p>
         <p>{sel ? sel.sentence : `Beyond the course table: over ${TABLE_MAX} knots is a gale. If you are caught out, a storm jib; better, stay in harbour.`}</p>
         <p className="hsw-band">{windBand(kn)}</p>
-      </div>
+      </LiveReadout>
       <p className="widget-note">
         A guide only: when to change down depends on the boat, the sea and the crew. The Section I slides name the numbered headsails but give no wind speeds; the change-down points here are the Section V course table’s, which switches from the genoa to the jib at 13 knots. On a roller-furling boat you would partly furl the genoa instead of changing sails. Basic Cruising itself is for winds under 15 knots.
       </p>

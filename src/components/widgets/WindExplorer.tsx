@@ -5,6 +5,7 @@ import { TopBoat } from '../../visuals/TopBoat'
 import { BANDS, norm } from '../../visuals/sailing'
 import { CLOSEST, leewayAngle, leewayOffset, polar, turn, windName, windRelation } from '../../visuals/windGeometry'
 import { usePhase, useTween } from '../../lib/motion'
+import { LiveReadout } from '../LiveReadout'
 
 const WINDWARD = '#17598f'
 const LEEWARD = '#a3500f'
@@ -146,7 +147,7 @@ export function WindExplorer() {
           </g>
         </svg>
         <div className="wx-side">
-          <div className="wx-readout" aria-live="polite">
+          <LiveReadout className="wx-readout">
             <p className="wx-wind">
               {cap(name.adj)} wind <span>blowing from the {name.word}</span>
             </p>
@@ -171,7 +172,7 @@ export function WindExplorer() {
               </p>
             )}
             {said && <p className="wx-said">{said}</p>}
-          </div>
+          </LiveReadout>
           <div className="wx-row" role="group" aria-label="Steer">
             <button type="button" className="btn-ghost" onClick={() => steer('up')}>
               Head up

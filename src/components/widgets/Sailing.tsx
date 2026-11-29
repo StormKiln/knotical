@@ -9,6 +9,7 @@ import { BANDS, NO_GO, bandOf, norm, tackOf, trim, twa } from '../../visuals/sai
 import { sailAngle } from '../../visuals/windGeometry'
 import { useTouchSafeDrag } from '../../lib/touchDrag'
 import { Segmented } from '../ui'
+import { LiveReadout } from '../LiveReadout'
 
 const GROUPS: { value: Part['group'] | 'all'; label: string }[] = [
   { value: 'hull', label: 'Hull' },
@@ -166,7 +167,7 @@ export function PointsOfSailDial() {
         </motion.g>
         <TopBoat heading={heading} scale={2.4} wingOnWing={wingOnWing} />
       </svg>
-      <div className="dial-readout" aria-live="polite">
+      <LiveReadout className="dial-readout">
         <p className="dial-pos">{name}</p>
         <p className="dial-range">{band.range}</p>
         <p>
@@ -192,7 +193,7 @@ export function PointsOfSailDial() {
             </button>
           ))}
         </div>
-      </div>
+      </LiveReadout>
     </div>
   )
 }

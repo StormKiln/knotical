@@ -200,7 +200,7 @@ export function ReboardExplainer() {
         ))}
       </ol>
       <div className="rb-caption" aria-live="polite">
-        <p className="rb-title">
+        <p className="rb-title box-title">
           {m.name} · {i + 1}. {s.title}
         </p>
         <dl className="rb-roles">

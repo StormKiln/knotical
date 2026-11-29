@@ -29,10 +29,10 @@
   gap: 8px;
   padding: 6px 10px;
   border: 2px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--white);
   font-family: var(--ui);
-  font-size: 15px;
+  font-size: var(--fs-ui);
   font-weight: 600;
   color: var(--ink-2);
   cursor: pointer;
@@ -57,7 +57,7 @@
 .bw-rail li.done .bw-rail-n {
   background: var(--port-text);
   border-color: var(--port-text);
-  color: #fff;
+  color: var(--white);
 }
 .bw-rail-t {
   overflow: hidden;
@@ -69,13 +69,13 @@
     flex-direction: column;
     gap: 2px;
     padding: 6px 2px;
-    font-size: 13px;
+    font-size: var(--fs-xs);
   }
 }
 
 .bw-panel h3 {
   margin: 4px 0 6px;
-  font-size: 22px;
+  font-size: var(--fs-3xl);
   color: var(--navy);
 }
 .bw-panel > p {
@@ -97,11 +97,11 @@
   gap: 10px;
   padding: 10px 12px;
   border: 1.5px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--white);
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
-  font-size: 16.5px;
+  font-size: var(--fs-lg);
   line-height: 1.3;
 }
 .bw-tick input {
@@ -116,7 +116,7 @@
 }
 .bw-tick.on {
   border-color: var(--port-text);
-  background: #eef7f1;
+  background: var(--ok-bg);
 }
 .bw-box {
   flex: none;
@@ -124,7 +124,7 @@
   height: 24px;
   margin-top: 1px;
   border: 2px solid var(--ink-2);
-  border-radius: 6px;
+  border-radius: var(--r-xs);
   background: var(--white);
   display: grid;
   place-items: center;
@@ -136,7 +136,7 @@
 }
 .bw-box path {
   fill: none;
-  stroke: #fff;
+  stroke: var(--white);
   stroke-width: 2.6;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -155,13 +155,13 @@
   display: block;
   margin-top: 2px;
   font-family: var(--ui);
-  font-size: 14px;
+  font-size: var(--fs-sm);
   color: var(--ink-2);
 }
 .bw-count {
   margin: 10px 0 0;
   font-family: var(--ui);
-  font-size: 15px;
+  font-size: var(--fs-ui);
   color: var(--ink-2);
 }
 
@@ -195,13 +195,13 @@
 }
 .bw-stop text {
   font-family: var(--ui);
-  font-size: 16px;
+  font-size: var(--fs-md);
   font-weight: 700;
   fill: var(--navy);
   pointer-events: none;
 }
 .bw-stop.seen .bw-dot {
-  fill: #e3f2e8;
+  fill: var(--ok-bg);
   stroke: var(--port-text);
 }
 .bw-stop.seen text {
@@ -212,7 +212,7 @@
   stroke: var(--magenta);
 }
 .bw-stop.on text {
-  fill: #fff;
+  fill: var(--white);
 }
 .bw-pulse {
   fill: none;
@@ -230,12 +230,12 @@
 }
 .bw-stop-where {
   font-family: var(--ui);
-  font-size: 14px;
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--ink-2);
 }
 .bw-stop-gear {
-  font-size: 19px;
+  font-size: var(--fs-body);
   font-weight: 600;
   color: var(--navy);
   margin-top: 2px !important;
@@ -245,7 +245,7 @@
   padding: 10px 12px;
   border-left: 4px solid var(--magenta);
   background: var(--white);
-  border-radius: 0 8px 8px 0;
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
   font-style: italic;
 }
 .bw-say::before {
@@ -257,7 +257,7 @@
 }
 .bw-more {
   margin-top: 8px !important;
-  font-size: 16px;
+  font-size: var(--fs-md);
   color: var(--ink-2);
 }
 .bw-stops {
@@ -270,10 +270,10 @@
   min-height: 36px;
   padding: 4px 10px;
   border: 1.5px solid var(--line);
-  border-radius: 99px;
+  border-radius: var(--r-pill);
   background: var(--white);
   font-family: var(--ui);
-  font-size: 14px;
+  font-size: var(--fs-sm);
   color: var(--ink);
   cursor: pointer;
 }
@@ -286,7 +286,7 @@
 }
 .bw-chip.on {
   border-color: var(--magenta);
-  background: #fbeaf4;
+  background: var(--sel-bg);
 }
 .bw-nav {
   display: flex;
@@ -298,11 +298,11 @@
 /* the forecast call */
 .bw-forecast {
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--navy);
-  color: #fff;
+  color: var(--white);
   font-family: var(--ui);
-  font-size: 16px;
+  font-size: var(--fs-md);
 }
 .bw-call {
   border: 0;
@@ -322,9 +322,9 @@
   gap: 10px;
   padding: 10px 12px;
   border: 1.5px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   cursor: pointer;
-  font-size: 16.5px;
+  font-size: var(--fs-lg);
 }
 .bw-opt input {
   margin-top: 4px;
@@ -332,16 +332,16 @@
 }
 .bw-opt.ok {
   border-color: var(--port-text);
-  background: #eef7f1;
+  background: var(--ok-bg);
 }
 .bw-opt.no {
   border-color: var(--stbd);
-  background: #fdeeee;
+  background: var(--warn-bg);
 }
 .bw-said {
   min-height: 1.5em;
   margin: 10px 0 0;
-  font-size: 16px;
+  font-size: var(--fs-md);
 }
 .bw-said.ok strong {
   color: var(--port-text);
@@ -358,7 +358,7 @@
   display: grid;
   gap: 4px;
   font-family: var(--ui);
-  font-size: 17px;
+  font-size: var(--fs-lg);
 }
 .bw-summary li.done span {
   color: var(--port-text);
@@ -366,7 +366,7 @@
 }
 .bw-summary em {
   color: var(--ink-2);
-  font-size: 15px;
+  font-size: var(--fs-ui);
 }
 .bw-foot {
   display: flex;
@@ -380,7 +380,7 @@
 }
 .bw-plan {
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: var(--r-md);
 }
 .bw-plan-inner {
   will-change: transform;

@@ -672,6 +672,18 @@ describe('Section VI duty lists (#226)', () => {
   })
 })
 
+describe('Section VII Part D deck quiz Q2: the double sheet bend (#237)', () => {
+  it('is answerable as asked, with the usual names', () => {
+    const q = fixed('knots').find(i => i.key === 'deck7D:q2-sheet-bend')
+    if (!q || q.kind !== 'fill') throw new Error('no Q2 item')
+    expect(q.prompt).toMatch(/extend a line/)
+    expect(q.lesson).toBe('knots')
+    expect(gradeFill(q, 'double sheet bend')).toBe(true)
+    expect(gradeFill(q, 'Sheet bend')).toBe(true)
+    expect(gradeFill(q, 'reef knot')).toBe(false)
+  })
+})
+
 describe('Section VII Part A deck quiz (#236)', () => {
   const byKey = (k: string) => {
     const q = fixed('charts').find(i => i.key === k)

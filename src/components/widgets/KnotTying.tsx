@@ -1,0 +1,157 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { KNOTS, type Knot } from '../../content/knots'
+import { KnotFigure } from '../../visuals/KnotSteps'
+import { KNOT_DRAWINGS, type KnotId } from '../../visuals/knotShapes'
+import { KnotTimer, type KnotTimerHandle } from './Seamanship'
+
+export const DRAWN = KNOTS.filter((k): k is Knot & { id: KnotId; steps: string[] } => k.id in KNOT_DRAWINGS && !!k.steps)
+const isDrawn = (id: string) => DRAWN.some(k => k.id === id)
+
+const PLAY_MS = 2600
+const GROW_MS = 1100
+
+/**
+ * Grow the working end from one cut to the next, frame by frame. Between animations (and always under reduced
+ * motion) the target is shown as it is.
+ */
+function useGrow(target: number[], key: string, reduce: boolean | null) {
+  const [anim, setAnim] = useState<number[] | null>(null)
+  const prev = useRef<{ key: string; cuts: number[] } | null>(null)
+  useEffect(() => {
+    const from = prev.current
+    prev.current = { key, cuts: target }
+    if (reduce || !from || from.key !== key || from.cuts.length !== target.length) return
+    let raf = 0
+    const t0 = performance.now()
+    const tick = (now: number) => {
+      const f = Math.min(1, (now - t0) / GROW_MS)
+      const e = 1 - Math.pow(1 - f, 3)
+      const cur = target.map((t, i) => from.cuts[i] + (t - from.cuts[i]) * e)
+      prev.current = { key, cuts: cur }
+      setAnim(f < 1 ? cur : null)
+      if (f < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [target, key, reduce])
+  return anim ?? target
+}
+
+/** A drawn, animated step-through for one knot: pick a knot, Prev / Next / Play, and race the clock. */
+export function KnotTying({ id, onRace }: { id: KnotId; onRace: (id: KnotId) => void }) {
+  const reduce = useReducedMotion()
+  const k = DRAWN.find(x => x.id === id)!
+  const d = KNOT_DRAWINGS[id]
+  const [step, setStep] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  const n = d.steps.length
+  useEffect(() => {
+    if (!playing) return
+    const t = window.setTimeout(() => {
+      setStep(step + 1)
+      if (step + 1 >= n - 1) setPlaying(false)
+    }, PLAY_MS)
+    return () => window.clearTimeout(t)
+  }, [playing, step, n])
+
+  const frame = d.steps[step]
+  const shape = d.shapes[frame.shape]
+  // a full cut list for the frame, so a strand that isn't cut still animates from where it was
+  const targetKey = shape.strands.map((st, i) => frame.cuts?.[i] ?? st.pts.length - 1).join(',')
+  const target = useMemo(() => targetKey.split(',').map(Number), [targetKey])
+  const cuts = useGrow(target, `${id}:${frame.shape}`, reduce)
+  const nextFrame = d.steps[step + 1]
+  const next =
+    nextFrame && nextFrame.shape === frame.shape
+      ? shape.strands
+          .map((st, i) => ({ strand: i, to: nextFrame.cuts?.[i] ?? st.pts.length - 1, from: target[i] }))
+          .find(x => x.to > x.from + 0.01) ?? null
+      : null
+
+  return (
+    <div className="widget knot-tying">
+      <div className="knot-stage">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div key={`${id}:${frame.shape}`} className="knot-frame" initial={reduce ? false : { opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={reduce ? undefined : { opacity: 0, scale: 0.97 }} transition={{ duration: 0.3 }}>
+            <KnotFigure shape={shape} cuts={cuts} next={next} label={`${k.name}, step ${step + 1} of ${n}: ${k.steps[step]}`} />
+          </motion.div>
+        </AnimatePresence>
+        <ol className="knot-dots" aria-hidden="true">
+          {d.steps.map((_, i) => (
+            <li key={i} className={i === step ? 'on' : i < step ? 'done' : ''} />
+          ))}
+        </ol>
+      </div>
+      <p className="knot-say" aria-live="polite">
+        <span className="knot-step-n">
+          Step {step + 1} of {n}
+        </span>{' '}
+        {k.steps[step]}
+      </p>
+      <div className="knot-controls">
+        <button type="button" className="btn-ghost" onClick={() => {
+            setPlaying(false)
+            setStep(s => Math.max(0, s - 1))
+          }} disabled={step === 0}>
+          ← Prev
+        </button>
+        <button
+          type="button"
+          className="btn-ghost"
+          aria-pressed={playing}
+          onClick={() => {
+            if (playing) {
+              setPlaying(false)
+              return
+            }
+            if (step >= n - 1) setStep(0)
+            setPlaying(true)
+          }}
+        >
+          {playing ? 'Pause' : step >= n - 1 ? 'Play again' : 'Play'}
+        </button>
+        <button type="button" className="btn" onClick={() => {
+            setPlaying(false)
+            setStep(s => Math.min(n - 1, s + 1))
+          }} disabled={step >= n - 1}>
+          Next →
+        </button>
+        <button type="button" className="btn-ghost knot-race" onClick={() => onRace(id)}>
+          Race the clock
+        </button>
+      </div>
+      <p className="hint">The working end is orange{id === 'reef' || id === 'sheet-bend' ? ' and the other line blue' : ''}; the dashed arrow shows where it goes next. Where one part crosses another, the gap shows which is underneath.</p>
+    </div>
+  )
+}
+
+/** The step-through above the 30-second timer, wired together: "Show me" on a timer card opens the knot, "Race the clock" starts its timer. */
+export default function KnotPractice() {
+  const [id, setId] = useState<KnotId>('figure-eight')
+  const timer = useRef<KnotTimerHandle>(null)
+  const top = useRef<HTMLDivElement>(null)
+  return (
+    <>
+      <div ref={top} className="knot-practice-top" tabIndex={-1} role="group" aria-label="Knot step-through">
+        <div className="knot-pick" role="group" aria-label="Knot to tie">
+          {DRAWN.map(x => (
+            <button key={x.id} type="button" aria-pressed={x.id === id} className={x.id === id ? 'on' : ''} onClick={() => setId(x.id)}>
+              {x.name}
+            </button>
+          ))}
+        </div>
+        <KnotTying key={id} id={id} onRace={k => timer.current?.race(k)} />
+      </div>
+      <KnotTimer
+        ref={timer}
+        drawn={isDrawn}
+        onShow={k => {
+          setId(k as KnotId)
+          top.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' })
+          top.current?.focus({ preventScroll: true })
+        }}
+      />
+    </>
+  )
+}

@@ -1,4 +1,5 @@
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useReducedMotion } from '../lib/motion'
 import type { ReactNode } from 'react'
 import type { LightVessel } from './spec'
 import type { LightSwitch } from './lightRules'

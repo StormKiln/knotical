@@ -1,5 +1,4 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { useReducedMotion } from 'framer-motion'
 import {
   ADVECTION_AIR,
   ADVECTION_DEW_POINT,
@@ -18,7 +17,7 @@ import {
   waterTemp,
   type Sky,
 } from '../../visuals/fog'
-import { useOnScreen, usePhase } from '../../lib/motion'
+import { useOnScreen, usePhase, useReducedMotion } from '../../lib/motion'
 import '../../fog.css'
 import { Tabs } from '../Tabs'
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useReducedMotion } from 'framer-motion'
+import { useReducedMotion } from '../lib/motion'
 import { TopBoat } from './TopBoat'
 import { SHORE_KMH, SHORE_M, WATERS, WATER_ORDER, shoreVerdict, type SpeedWater } from './speedRule'
 

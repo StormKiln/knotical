@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useReducedMotion } from '../../lib/motion'
 import { SailDiagram } from '../../visuals/SailDiagrams'
 import { SAIL_DIAGRAMS, type Rig, type SailDiagramId } from '../../visuals/sailGeometry'
 import { HEADSAILS, RIGS, type HeadsailId } from '../../content/sails'

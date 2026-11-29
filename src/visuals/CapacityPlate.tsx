@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useReducedMotion } from '../lib/motion'
 import { Segmented } from '../components/ui'
 import { LoadCheck } from './LoadCheck'
 import { StepDots } from '../components/StepDots'

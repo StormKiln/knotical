@@ -1,5 +1,6 @@
 import { useRef, type ReactNode, type Ref } from 'react'
-import { motion, useMotionValue, useReducedMotion, useTransform, type PanInfo } from 'framer-motion'
+import { motion, useMotionValue, useTransform, type PanInfo } from 'framer-motion'
+import { useReducedMotion } from '../lib/motion'
 import { BoatProfile } from '../visuals/BoatProfile'
 import { Visual } from '../visuals/Visual'
 import type { Card } from './decks'

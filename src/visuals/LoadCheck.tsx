@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useReducedMotion } from '../lib/motion'
 import { checkLoad, FUEL_KG_PER_L, grossSum, PLATE, type Limit, type Load } from './capacity'
 import type { PlateField } from './CapacityPlate'
 

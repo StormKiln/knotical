@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type Ref } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useReducedMotion } from './lib/motion'
 import { SECTION_META as SECTIONS, metaIndex } from './content/meta'
 import { Segmented } from './components/ui'
 import { getItemHistory, recordAnswer } from './lib/history'

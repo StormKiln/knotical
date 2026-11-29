@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
-import { useReducedMotion } from 'framer-motion'
+import { useReducedMotion } from './lib/motion'
 import { SECTIONS, findLesson, lessonIds, sectionById, sectionIndex } from './content'
 import { Buoy } from './visuals/Buoy'
 import { PASS, checkKey, markVisited, useProgress } from './lib/progress'

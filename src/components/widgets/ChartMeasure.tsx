@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { useReducedMotion } from 'framer-motion'
+import { useReducedMotion } from '../../lib/motion'
 import { Segmented } from '../ui'
 import { Dividers, LatBorder, LonBorder } from '../../visuals/ChartPieces'
 import { PRACTICE_CHART as F, chartHeight, chartWidth, fmtLat, fmtLon, latToY, lonToX, measureOnLatScale, readOnLonScale, xToLon, yToLat, type Pt } from '../../visuals/chartMath'

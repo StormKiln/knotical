@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { Segmented } from '../ui'
 import { Meter } from './HeelHelm'
 import { windCategory } from './Safety'
@@ -7,7 +7,7 @@ import { heelTone } from '../../visuals/HeelScene'
 import { SquallScene } from '../../visuals/SquallScene'
 import { CHOICES, GUST_FRONT, KNOCKDOWN, SQUALL_STAGES, squallMoment, warningUsed, type SquallChoice } from '../../visuals/squall'
 import { EXCESSIVE_HEEL } from '../../visuals/heel'
-import { useOnScreen, usePhase, useTween } from '../../lib/motion'
+import { useOnScreen, usePhase, useReducedMotion, useTween } from '../../lib/motion'
 
 const STEP_MS = 5200
 

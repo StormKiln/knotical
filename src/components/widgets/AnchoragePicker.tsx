@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useReducedMotion } from '../../lib/motion'
 import { Segmented } from '../ui'
 import { AnchorageChart } from '../../visuals/AnchorageChart'
 import { BOAT, BOTTOM_NAME, CONSIDERATION_NAME, PICKER_ANCHORS, SPOTS, TIDE_RANGE, checkSpot, type Level, type PickerAnchor, type Pt, type Situation, type Status } from '../../visuals/anchorage'

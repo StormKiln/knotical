@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
+import { useReducedMotion } from '../lib/motion'
 import { encode } from 'uqr'
 
 /** A QR code as one SVG path (no images, nothing sent anywhere). Phones scan it with the ordinary camera app. */

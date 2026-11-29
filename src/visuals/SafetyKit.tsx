@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { Segmented } from '../components/ui'
-import { useOnScreen } from '../lib/motion'
+import { useOnScreen, useReducedMotion } from '../lib/motion'
 
 /**
  * The required safety kit, drawn as the course draws it (Section II deck, slide 6): ten numbered pictures of the

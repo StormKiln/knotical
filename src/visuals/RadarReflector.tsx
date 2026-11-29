@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
-import { useOnScreen } from '../lib/motion'
+import { motion } from 'framer-motion'
+import { useOnScreen, useReducedMotion } from '../lib/motion'
 import '../radar.css'
 
 /*

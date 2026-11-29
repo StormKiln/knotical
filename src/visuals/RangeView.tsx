@@ -1,5 +1,6 @@
 import '../ranges.css'
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
+import { useReducedMotion } from '../lib/motion'
 import { RANGE, rangeView, type RangeMarks } from './range'
 
 /** Horizontal scale of the helm's-eye view, picture units per degree of bearing. */

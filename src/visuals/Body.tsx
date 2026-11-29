@@ -1,6 +1,6 @@
 import type { KeyboardEvent, Ref } from 'react'
-import { OffScreen, useOffScreen, useOnScreen } from '../lib/motion'
-import { motion, useReducedMotion } from 'framer-motion'
+import { OffScreen, useOffScreen, useOnScreen, useReducedMotion } from '../lib/motion'
+import { motion } from 'framer-motion'
 import type { BodyRegion, Posture } from './spec'
 import { REGION_CENTRES, REGIONS, region } from '../components/widgets/hypothermiaFacts'
 

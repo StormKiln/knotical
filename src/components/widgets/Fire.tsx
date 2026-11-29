@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useReducedMotion } from '../../lib/motion'
 import { Segmented } from '../ui'
 import { BurningItem, ClassBadge, FireTriangle, GAS_COLOR, GasCutaway, RefuelScene } from '../../visuals/Fire'
 import type { BoatGas, FireSide } from '../../visuals/spec'

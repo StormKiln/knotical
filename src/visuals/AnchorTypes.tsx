@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
+import { useReducedMotion } from '../lib/motion'
 import '../anchoring.css'
 import { ANCHOR_TYPES, BOTTOM_LABEL, type AnchorBottom, type AnchorId, type Holding } from '../content/terms'
 

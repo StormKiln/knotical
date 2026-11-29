@@ -1,6 +1,6 @@
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react'
-import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from 'framer-motion'
-import { useOnScreen } from '../../lib/motion'
+import { AnimatePresence, animate, motion, useMotionValue } from 'framer-motion'
+import { useOnScreen, useReducedMotion } from '../../lib/motion'
 import { DockLines, FENDER_DEF, FENDERS, linesOf, type DockLayout, type DockMove } from '../../visuals/DockLines'
 import { ALL_PARTS, MOVE_TEXT, boatTransform, freedMoves, scrapedAt } from '../../visuals/dockMoves'
 import { Segmented } from '../ui'

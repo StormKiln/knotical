@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import type { Section } from './types'
 import { meta } from './meta'
 import { COLD_SHOCK, COLD_SURVIVAL, CO_POISONING, DIVE_FLAGS, EXPLOSION_HAZARDS, FIRE_SOURCES, FLARE_TYPES, HYPOTHERMIA, LOCAL_HAZARDS, REFUEL_STEPS, SAFE_RULES } from './terms'
@@ -355,7 +356,7 @@ export const hazards: Section = {
             <strong>Deviation card:</strong> the boat’s own engine, wiring and metal pull the compass off by an amount that changes with heading. That error is called deviation, and a deviation card lists it heading by heading. Keep a current one aboard, and check it again whenever you install new equipment near the compass.
           </p>
           <p>
-            <strong>Radar reflector:</strong> make your boat visible to avoid collisions. Fibreglass sailboats barely show up on a ship’s radar; a reflector makes you a bigger target, especially in fog, rain or at night. Mount it as high as possible and the right way up: your Section II slides say at least <strong>4 m</strong> above the deck, and your Section III slides at least 4 m off the water; either way, higher is better. Mount it in the <strong>catch-rain</strong> position (an open corner facing up, as if to catch rain, not balanced on a point). An <strong>octahedral</strong> reflector works much better than the tubular type, and on a small boat your Section II slides recommend a sectional panel type that folds flat when not in use.
+            <strong>Radar reflector:</strong> make your boat visible to avoid collisions. Fibreglass sailboats barely show up on a ship’s radar; a reflector makes you a bigger target, especially in fog, rain or at night. Mount it as high as possible (at least <strong>4 m</strong> up: the figure below gives both course figures; higher is better) and the right way up. Mount it in the <strong>catch-rain</strong> position (an open corner facing up, as if to catch rain, not balanced on a point). An <strong>octahedral</strong> reflector works much better than the tubular type, and on a small boat your Section II slides recommend a sectional panel type that folds flat when not in use.
           </p>
           <RadarReflector />
           <p>
@@ -514,7 +515,9 @@ export const distress: Section = {
           <p>Most boating deaths come from a handful of avoidable mistakes. Your Section III slides gather the habits that prevent them into eight rules for keeping safe.</p>
           <Recall title="Eight rules for keeping safe: how many can you name?" items={SAFE_RULES.map(([rule]) => rule)} />
           <Legend items={SAFE_RULES} />
-          <p>Capsizing, float plans and the pre-departure checklist are covered in “Capsize, float plans and checklists” below; distress signals in “Flares and distress signals”.</p>
+          <p>
+            Capsizing, float plans and the pre-departure checklist are covered in <Link to={{ pathname: '/s/distress', search: '?lesson=capsize' }}>Capsize, float plans and checklists</Link>; distress signals in <Link to={{ pathname: '/s/distress', search: '?lesson=flares' }}>Flares and distress signals</Link>.
+          </p>
         </>
       ),
     },

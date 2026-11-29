@@ -2009,7 +2009,7 @@ strong.starboard {
   font-weight: 700;
 }
 .opt-verdict.right {
-  color: var(--port);
+  color: var(--port-text);
 }
 .opt-verdict.wrong {
   color: var(--stbd);
@@ -2155,7 +2155,7 @@ strong.starboard {
   margin-left: 6px;
   font-family: var(--ui);
   font-weight: 700;
-  color: var(--port);
+  color: var(--port-text);
 }
 .match-fix [aria-hidden] {
   color: var(--stbd);

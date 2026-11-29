@@ -48,12 +48,14 @@ export interface AnchorageChartProps {
   letters?: string[]
   /** the chosen spot, highlighted, with its swing circle (radius in feet) */
   chosen?: { at: Pt; radius: number; letter?: string; ok?: boolean } | null
+  /** a second swing circle drawn alone, e.g. the spot the student picked beside the keyed one */
+  also?: { at: Pt; radius: number } | null
   label: string
   reduce?: boolean
   onPick?: (p: Pt) => void
 }
 
-export function AnchorageChart({ wind, letters, chosen, label, reduce, onPick }: AnchorageChartProps) {
+export function AnchorageChart({ wind, letters, chosen, also, label, reduce, onPick }: AnchorageChartProps) {
   const svg = useRef<SVGSVGElement>(null)
   const shown = useMemo(() => SPOTS.filter(s => !letters || letters.includes(s.id)), [letters])
   const pick = (e: PointerEvent<SVGSVGElement>) => {
@@ -171,6 +173,7 @@ export function AnchorageChart({ wind, letters, chosen, label, reduce, onPick }:
           Wind
         </text>
       </g>
+      {also && <circle cx={also.at.x} cy={also.at.y} r={also.radius / FT} fill="#d2232a14" stroke="#d2232a" strokeWidth="2.2" strokeDasharray="7 5" aria-hidden="true" />}
       {chosen && boat && (
         <g aria-hidden="true">
           <motion.circle initial={false} animate={{ cx: chosen.at.x, cy: chosen.at.y, r: chosen.radius / FT }} transition={t} fill={chosen.ok ? '#1f8a4c18' : '#d2232a14'} stroke={chosen.ok ? '#1f8a4c' : '#d2232a'} strokeWidth="2.2" strokeDasharray="7 5" />

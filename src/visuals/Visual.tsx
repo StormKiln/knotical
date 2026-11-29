@@ -1,6 +1,6 @@
-import type { VisualSpec } from './spec'
+import type { RowScenario, VisualSpec } from './spec'
 import { Buoy } from './Buoy'
-import { NightView } from './NavLights'
+import { ArcDiagram, NightView } from './NavLights'
 import { RowView } from './RowView'
 import { FleetView } from './FleetView'
 import { ChartSymbol, Flag } from './ChartSymbol'
@@ -9,7 +9,7 @@ import { TopBoat, WindArrow } from './TopBoat'
 import { CurrentGraph, TideGraph } from './TideGraph'
 import { ChannelChart } from './Channel'
 import { HeelScene } from './HeelScene'
-import { heelState, plan } from './heel'
+import { bestPlan, heelState, plan, type SailPlanId } from './heel'
 import { LeeShoreChart } from './LeeShoreChart'
 import { QUIZ_BOAT, compass, COMPASS_WORD } from './leeShore'
 import { KnotPicture } from './KnotSteps'
@@ -30,19 +30,141 @@ import { RangeView } from './RangeView'
 import { AnchorPicture } from './AnchorTypes'
 import { AnchorageChart } from './AnchorageChart'
 import { depthAt, spotById, swingRadius } from './anchorage'
+import { TackGybeFrame } from './TackGybeFrame'
+import { avoidingAction } from './avoid'
+import { useTween } from '../lib/useTween'
+import { useReducedMotion } from '../lib/motion'
+import { FleetArrows, PosOverlay, hasReveal, posRevealLabel, useSettled } from './AnswerReveal'
+import { useGiven, useRevealed } from './reveal'
+import { useMemo, useState, type ReactNode } from 'react'
 
-export function PosView({ heading, size = 240 }: { heading: number; size?: number }) {
+export function PosView({ heading, size = 240, label = 'A sailboat seen from above with the wind from the top', children }: { heading: number; size?: number; label?: string; children?: ReactNode }) {
   return (
-    <svg viewBox="-120 -120 240 240" width={size} height={size} className="pos-view" role="img" aria-label="A sailboat seen from above with the wind from the top">
+    <svg viewBox="-120 -120 240 240" width={size} height={size} className="pos-view" role="img" aria-label={label}>
       <circle r="112" fill="#cfe6f3" />
       <circle r="112" fill="none" stroke="#7fb3d5" strokeDasharray="2 6" />
+      {children}
       <WindArrow x={-90} y={-108} len={50} />
       <TopBoat heading={heading} scale={2.2} />
     </svg>
   )
 }
 
+/**
+ * A quiz picture. Once the question has been answered and its verdict is showing (the `Revealed` context) a picture that can
+ * show the answer plays it once, with a Play again button; the rest are drawn as asked (#379).
+ */
 export function Visual({ spec }: { spec: VisualSpec }) {
+  const answered = useRevealed()
+  if (answered && hasReveal(spec)) return <RevealedVisual spec={spec} />
+  return <Asked spec={spec} />
+}
+
+/** The answered picture, which replays when its button is pressed. */
+function RevealedVisual({ spec }: { spec: VisualSpec }) {
+  const [plays, setPlays] = useState(0)
+  return (
+    <div className="q-reveal">
+      <Answer key={plays} spec={spec} />
+      <button type="button" className="btn-ghost q-replay" onClick={() => setPlays(n => n + 1)}>
+        Play again
+      </button>
+    </div>
+  )
+}
+
+function Answer({ spec }: { spec: VisualSpec }) {
+  const reduce = useReducedMotion()
+  const settled = useSettled(reduce)
+  switch (spec.type) {
+    case 'row':
+      return <RowReveal scenario={spec.scenario} avoid={spec.avoid!} />
+    case 'fleet':
+      return (
+        <FleetView scenario={spec.scenario} focus={spec.focus} label={`Boats converging, with arrows from Boat ${spec.focus} to each boat it keeps clear of`}>
+          <FleetArrows scenario={spec.scenario} focus={spec.focus!} reduce={reduce} />
+        </FleetView>
+      )
+    case 'lights':
+      return (
+        <div className="q-lights-reveal">
+          <NightView vessel={spec.vessel} aspect={spec.aspect} silhouette />
+          <ArcDiagram vessel={spec.vessel} observer={spec.aspect} />
+        </div>
+      )
+    case 'pos':
+      return (
+        <PosView heading={spec.heading} label={posRevealLabel(spec.heading)}>
+          <PosOverlay heading={spec.heading} reduce={reduce} />
+        </PosView>
+      )
+    case 'range':
+      return <RangeView offset={settled ? 0 : spec.offset} night={spec.night} label={`Looking up a range from the helm${spec.night ? ' at night' : ''}: the boat steers back onto the line, and the rear mark ends directly above the front mark.`} />
+    case 'channel':
+      return <ChannelChart spec={spec.channel} revealed={settled} reduce={reduce} />
+    case 'anchorage':
+      return <AnchorageReveal spec={spec} reduce={reduce} />
+    case 'telltales':
+      return <LuffSection state={spec.state} attack={spec.state === 'windward' ? 2 : spec.state === 'leeward' ? 34 : 15} />
+    case 'turn':
+      return <TurnView heading={spec.heading} up={spec.up} play={settled} reduce={reduce} />
+    case 'heel':
+      return <HeelReveal kn={spec.kn} sail={spec.sail} settled={settled} reduce={reduce} />
+    default:
+      return <Asked spec={spec} />
+  }
+}
+
+/** The best spot with its swing circle, and the spot the student picked with its own, when it was another. */
+function AnchorageReveal({ spec, reduce }: { spec: Extract<VisualSpec, { type: 'anchorage' }>; reduce: boolean }) {
+  const given = useGiven()
+  const k = spec.keyed!
+  const at = spotById(k.spot).at
+  const radius = swingRadius(depthAt(at), k)
+  const letter = /Spot ([A-Z])\b/.exec(given ?? '')?.[1]
+  const other = letter && letter !== k.spot && spec.letters.includes(letter) ? spotById(letter) : null
+  const also = other ? { at: other.at, radius: swingRadius(depthAt(other.at), k) } : null
+  return <AnchorageChart wind={spec.wind} letters={spec.letters} chosen={{ at, radius, letter: k.spot, ok: true }} also={also} label={`Chart of a cove with spots ${spec.letters.join(', ')}. The best spot, ${k.spot}, is shown with its swing circle, ${radius} feet, clear of every hazard.${other ? ` Your spot, ${other.id}, is shown with its own swing circle in red.` : ''}`} reduce={reduce} />
+}
+
+/**
+ * The results review of a missed right-of-way question: the student's choice played beside the correct avoiding
+ * action (stacked on a phone, side by side from 600px).
+ */
+export function RowCompare({ spec, picked }: { spec: Extract<VisualSpec, { type: 'row' }>; picked: 'A' | 'B' | 'both' }) {
+  const avoid = spec.avoid!
+  const mine = useMemo(() => avoidingAction({ ...avoid, answer: picked, scenario: spec.scenario }), [spec, avoid, picked])
+  const right = useMemo(() => avoidingAction({ ...avoid, scenario: spec.scenario }), [spec, avoid])
+  return (
+    <div className="review-compare">
+      <figure>
+        <RowView scenario={spec.scenario} avoid={mine} label={`Your answer: ${picked === 'both' ? 'both boats alter to starboard' : `Boat ${picked} keeps clear`}`} />
+        <figcaption>Your answer</figcaption>
+      </figure>
+      <figure>
+        <RowView scenario={spec.scenario} avoid={right} />
+        <figcaption>Correct</figcaption>
+      </figure>
+    </div>
+  )
+}
+
+/** Two boats converging, playing the avoiding action. */
+function RowReveal({ scenario, avoid }: { scenario: RowScenario; avoid: NonNullable<Extract<VisualSpec, { type: 'row' }>['avoid']> }) {
+  const track = useMemo(() => avoidingAction({ ...avoid, scenario }), [scenario, avoid])
+  return <RowView scenario={scenario} avoid={track} />
+}
+
+/** Heel and helm easing as sail is reduced to the plan that suits the wind. */
+function HeelReveal({ kn, sail, settled, reduce }: { kn: number; sail: SailPlanId; settled: boolean; reduce: boolean }) {
+  const to = bestPlan(kn)
+  const now = heelState(kn, settled ? to : sail)
+  const [heel, helm, leeway] = useTween([now.heel, now.helm, now.leeway], { ms: 1600, reduce })
+  const id = settled ? to : sail
+  return <HeelScene kn={kn} sail={id} heel={heel} helm={helm} leeway={leeway} label={`A boat close-hauled with ${plan(id).label.toLowerCase()}, seen from astern heeled ${Math.round(heel)} degrees, and from above with the tiller held ${Math.round(helm)} degrees to windward${settled ? '. Reducing sail has eased the heel and the helm' : ''}`} />
+}
+
+function Asked({ spec }: { spec: VisualSpec }) {
   switch (spec.type) {
     case 'buoy':
       return <Buoy kind={spec.buoy} num={spec.num} size={170} />
@@ -50,6 +172,8 @@ export function Visual({ spec }: { spec: VisualSpec }) {
       return <NightView vessel={spec.vessel} aspect={spec.aspect} />
     case 'pos':
       return <PosView heading={spec.heading} />
+    case 'tackgybe':
+      return <TackGybeFrame mode={spec.mode} frame={spec.frame} />
     case 'row':
       return <RowView scenario={spec.scenario} />
     case 'fleet':

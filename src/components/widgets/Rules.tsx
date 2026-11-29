@@ -25,7 +25,7 @@ const VESSEL_NOTE: Record<LightVessel, string> = {
   redgreen: 'Optional for a sailing vessel: two all-round lights at the masthead, red over green, as well as the hull sidelights and sternlight (Rule 25(c)). Never with the tricolour, and sailing only. At night: two lights stacked high above a low sidelight.',
   power: 'A sailboat with its engine running is a power-driven vessel: add the white masthead (steaming) light, shining forward over 225°. A power-driven vessel under 12 m may instead show sidelights plus one all-round white light.',
   anchor: 'One white all-round light (360°), where it can best be seen.',
-  small: 'A canoe, kayak, rowboat or rowing shell, or a sailboat under 7 m, shows the sailing lights if practicable. If not, it must have a flashlight or lantern showing a white light, ready to show in time to prevent a collision. The course deck words this as a white light that shines all round (360°).',
+  small: 'A canoe, kayak, rowboat or rowing shell, or a sailboat under 7 m, shows the sailing lights if practicable. If not, it must have a flashlight or lantern showing a white light, ready to show in time to prevent a collision. The Section III Part B slides word this as a white light that shines all round (360°).',
 }
 
 /** what the engine switch changes, per sailing configuration */

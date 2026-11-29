@@ -83,7 +83,7 @@ export const SITUATIONS: Record<LightSituation, SituationRule> = {
       tricolour: 'A tricolour is a sailing light at the top of a mast.',
       redgreen: 'Red over green is for sailing vessels.',
     },
-    done: 'Under oars: sidelights and sternlight if you can, otherwise a flashlight or lantern showing white, ready in time to prevent a collision. (The course deck says a white light visible all round.)',
+    done: 'Under oars: sidelights and sternlight if you can, otherwise a flashlight or lantern showing white, ready in time to prevent a collision. (The Section III Part B slides say a white light visible all round.)',
   },
   daysailer: {
     text: 'You’re sailing a 6 m daysailer at dusk.',
@@ -91,7 +91,7 @@ export const SITUATIONS: Record<LightSituation, SituationRule> = {
     extra: {
       masthead: UNDER_POWER,
     },
-    done: 'Under 7 m: the sailing lights (or a tricolour) if practicable; if not, a flashlight or lantern showing white, ready in time. (The course deck says a white light visible all round.)',
+    done: 'Under 7 m: the sailing lights (or a tricolour) if practicable; if not, a flashlight or lantern showing white, ready in time. (The Section III Part B slides say a white light visible all round.)',
   },
 }
 

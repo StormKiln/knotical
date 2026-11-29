@@ -3,10 +3,10 @@ import { meta } from './meta'
 import { sectionById } from './index'
 
 describe('section meta', () => {
-  it('Under sail opens with the preliminaries and cites Section VIII as well as X', () => {
+  it('Under sail opens with the preliminaries and cites their afloat items as well as 14–20', () => {
     expect(sectionById('undersail')!.lessons.map(l => l.id)).toEqual(['prelims', 'sails', 'cob'])
-    expect(meta('undersail').standard).toMatch(/VIII/)
-    expect(meta('undersail').standard).toMatch(/\bX\b/)
+    // afloat items 1–2 and 4 are the Section VIII preliminaries, 14–20 the Section X skills (#274: cited by item)
+    expect(meta('undersail').standard).toBe('Afloat skills, items 1–2, 4 and 14–20')
     expect(meta('undersail').summary).not.toMatch(/reef/i)
   })
 

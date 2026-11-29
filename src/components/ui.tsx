@@ -2,12 +2,52 @@ import { useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useRovingRadios } from '../lib/roving'
 import '../hazards.css'
+import '../examToday.css'
 
 export function Callout({ tone = 'note', title, children }: { tone?: 'note' | 'warn' | 'exam' | 'local'; title?: string; children: ReactNode }) {
   return (
     <aside className={`callout callout-${tone}`}>
       {title && <p className="callout-title box-title">{title}</p>}
       {children}
+    </aside>
+  )
+}
+
+/** One fact where the course materials and current practice differ. */
+export interface ExamVsTodayRow {
+  /** what the fact is about, e.g. “Strong wind warning” */
+  fact?: ReactNode
+  /** the answer the course (slides or handout) gives, and so the one to write on the exam */
+  exam: ReactNode
+  /** what the regulations, Environment Canada or current practice say */
+  today: ReactNode
+}
+
+/**
+ * The one shape for every “the course says X, today it’s Y” note (#274): a compact two-column box headed
+ * “On the exam” and “On the water today”, one row per fact. Pass `exam` and `today` for a single fact, or `rows`.
+ */
+export function ExamVsToday({ topic, exam, today, rows, children }: { topic?: string; exam?: ReactNode; today?: ReactNode; rows?: ExamVsTodayRow[]; children?: ReactNode }) {
+  const all: ExamVsTodayRow[] = rows ?? [{ exam, today }]
+  return (
+    <aside className="callout callout-examtoday" aria-label={topic ? `On the exam and on the water today: ${topic}` : 'On the exam and on the water today'}>
+      {topic && <p className="callout-title">{topic}</p>}
+      {all.map((r, i) => (
+        <div key={i} className="examtoday-row">
+          {r.fact && <p className="examtoday-fact">{r.fact}</p>}
+          <dl className="examtoday">
+            <div className="examtoday-exam">
+              <dt>On the exam</dt>
+              <dd>{r.exam}</dd>
+            </div>
+            <div className="examtoday-today">
+              <dt>On the water today</dt>
+              <dd>{r.today}</dd>
+            </div>
+          </dl>
+        </div>
+      ))}
+      {children && <div className="examtoday-more">{children}</div>}
     </aside>
   )
 }

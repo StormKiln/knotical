@@ -80,7 +80,7 @@ describe('the Section V sail-selection table (#216)', () => {
       ['jib and reefed main'],
       ['jib alone', 'reefed main alone'],
     ])
-    expect(sailSelection(15)!.sentence).toBe('Course table (Section V), 13–18 knots true: jib and full main, or genoa and reefed main.')
+    expect(sailSelection(15)!.sentence).toBe('Course table (Section V slides), 13–18 knots true: jib and full main, or genoa and reefed main.')
   })
 
   it('names the numbered headsail each plan draws', () => {

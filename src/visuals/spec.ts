@@ -1,6 +1,7 @@
 import type { SailPlanId } from './heel'
 import type { EmergencyId } from '../content/seamanship'
 import type { CloudId } from '../content/clouds'
+import type { AnchorId } from '../content/terms'
 
 export type BuoyKind =
   | 'port'
@@ -48,6 +49,7 @@ export type ChartSym =
   | 'wreck'
   | 'dangerwreck'
   | 'light'
+  | 'islet'
 
 export interface RowBoat {
   x: number
@@ -98,6 +100,8 @@ export type VisualSpec =
   | SafetyVisual
   /** dividers laid on a chart's latitude scale, points at minutes `from` and `to` past 45° N */
   | { type: 'latscale'; from: number; to: number }
+  /** a chart compass rose, inner (magnetic) ring turned by `variation` degrees (west negative) (#236) */
+  | { type: 'compassrose'; variation: number }
   /** a slice through the jib luff showing which telltale is streaming */
   | { type: 'telltales'; state: 'both' | 'windward' | 'leeward' }
   /** a boat with an arrow turning it towards (heading up) or away from (bearing away) the wind */
@@ -110,6 +114,8 @@ export type VisualSpec =
   | { type: 'cloud'; cloud: CloudId }
   /** one stage of the thunderstorm / squall-line approach (index into SQUALL_STAGES), under full sail (#214) */
   | { type: 'squall'; step: number }
+  /** a drawing of one anchor type, for “Which anchor is this?” (#232) */
+  | { type: 'anchor'; id: AnchorId }
 
 /** A small harbour-entrance chart for the preferred-channel question: drawn returning from sea (bottom to top). */
 export interface ChannelSpec {

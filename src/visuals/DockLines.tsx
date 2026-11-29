@@ -15,6 +15,8 @@ export interface DockLine {
   /** the path, in that picture's own units */
   d: string
   color: string
+  /** where it runs in the picture, in words, without naming it: the quiz picture's accessible description (#250) */
+  look: string
   /** the movements this line is what stops (alongside layout) */
   stops?: readonly DockMove[]
 }
@@ -27,6 +29,7 @@ export interface DockLine {
 export const DOCK_LINES: readonly DockLine[] = [
   {
     id: 'primarybow',
+    look: 'from the bow, forward and to the left, to the head dock on the finger-dock side',
     name: 'Primary bow line',
     note: 'Bring it with you',
     def: 'Runs from the bow, through the bow chocks, to a cleat on the dock ahead on the finger side. It holds the bow in position.',
@@ -36,6 +39,7 @@ export const DOCK_LINES: readonly DockLine[] = [
   },
   {
     id: 'secondarybow',
+    look: 'from the bow, forward and to the right, to the far side of the head dock',
     name: 'Secondary bow line',
     note: 'Stays on the dock',
     def: 'Runs from the bow, through the bow chocks, to a cleat on the dock ahead on the other side, so the bow is held from both sides. It stays on the dock when you leave.',
@@ -45,6 +49,7 @@ export const DOCK_LINES: readonly DockLine[] = [
   },
   {
     id: 'spring',
+    look: 'from a cleat near the middle of the boat, back along the finger dock to its far end',
     name: 'Spring line',
     note: 'Bring it with you',
     def: 'Runs from a cleat near the shrouds, aft along the finger dock to a cleat near the stern. It stops the boat surging forward into the dock.',
@@ -54,6 +59,7 @@ export const DOCK_LINES: readonly DockLine[] = [
   },
   {
     id: 'travelling',
+    look: 'a line lying coiled in the cockpit, not tied to the dock',
     name: 'Travelling stern line',
     note: 'Bring it with you',
     def: 'A stern line kept coiled in the cockpit that travels with the boat, so a line is ready wherever you tie up. The handout shows it coiled aboard rather than made fast.',
@@ -63,6 +69,7 @@ export const DOCK_LINES: readonly DockLine[] = [
   },
   {
     id: 'stern',
+    look: 'from the stern, a short way across to the end of the finger dock',
     name: 'Stern line',
     note: 'Bring it with you',
     def: 'Runs from the stern cleat to the cleat at the aft end of the finger dock, holding the stern in against the dock.',
@@ -72,6 +79,7 @@ export const DOCK_LINES: readonly DockLine[] = [
   },
   {
     id: 'breastbow',
+    look: 'from the bow, straight across to the dock, square to the boat',
     name: 'Bow breast line',
     note: 'Holds the bow in',
     def: 'A breast line runs roughly square to the boat (about 90° to the centreline) from a bow cleat straight across to the dock. It holds the bow in against the dock and stops it swinging away.',
@@ -82,6 +90,7 @@ export const DOCK_LINES: readonly DockLine[] = [
   },
   {
     id: 'breaststern',
+    look: 'from the stern, straight across to the dock, square to the boat',
     name: 'Stern breast line',
     note: 'Holds the stern in',
     def: 'The other breast line, from a stern cleat straight across to the dock (about 90° to the centreline). It holds the stern in against the dock and stops it swinging away.',
@@ -92,6 +101,7 @@ export const DOCK_LINES: readonly DockLine[] = [
   },
   {
     id: 'forwardspring',
+    look: 'from a cleat behind the middle of the boat, at an angle forward to the dock',
     name: 'Forward spring line',
     note: 'Leads forward; stops backing',
     def: 'A spring line leads at an angle along the dock rather than across it. This one runs from a cleat aft of amidships forward to the dock, and stops the boat moving backwards along the dock.',
@@ -102,6 +112,7 @@ export const DOCK_LINES: readonly DockLine[] = [
   },
   {
     id: 'aftspring',
+    look: 'from a cleat ahead of the middle of the boat, at an angle back to the dock',
     name: 'Aft spring line',
     note: 'Leads aft; stops surging',
     def: 'A spring line at an angle along the dock. This one runs from a cleat forward of amidships aft to the dock, crossing the first, and stops the boat moving forward along the dock.',
@@ -226,10 +237,19 @@ function Alongside({ highlight, onPick, removed, boatTransform, scrapes = [], pu
   )
 }
 
+/** For a picture with no picking: say which line (or the fenders) is highlighted, by where it runs. */
+const highlightText = (highlight?: string) => {
+  if (!highlight) return ''
+  if (highlight.startsWith('fender')) return '. Highlighted: the cushions hanging between the hull and the dock'
+  const l = lineById(highlight)
+  return l ? `. Highlighted: the line running ${l.look}` : ''
+}
+
 export function DockLines({ layout = 'bowin', highlight, onPick, label, ...rest }: Props) {
+  const hl = onPick ? '' : highlightText(highlight)
   if (layout === 'alongside') {
     return (
-      <svg viewBox="0 -26 400 216" className="dock-lines dock-alongside" role="group" aria-label={label ?? 'Boat lying alongside a dock, seen from above'}>
+      <svg viewBox="0 -26 400 216" className="dock-lines dock-alongside" role="group" aria-label={label ?? `Boat lying alongside a dock, seen from above, bow to the left${hl}`}>
         <rect y="-26" width="400" height="216" rx="12" fill="#cfe6f3" />
         <Alongside highlight={highlight} onPick={onPick} {...rest} />
       </svg>
@@ -237,7 +257,7 @@ export function DockLines({ layout = 'bowin', highlight, onPick, label, ...rest 
   }
   const lines = linesOf('bowin')
   return (
-    <svg viewBox="0 0 300 400" className="dock-lines" role="group" aria-label="Boat secured bow-in to a dock">
+    <svg viewBox="0 0 300 400" className="dock-lines" role="group" aria-label={`Boat secured bow-in to a dock, seen from above: head dock across the bow, finger dock on the left${hl}`}>
       <rect width="300" height="400" rx="12" fill="#cfe6f3" />
       {/* head dock across the bow, finger dock to port */}
       <rect x="0" y="0" width="300" height="34" fill="#e9d5a1" />
@@ -265,7 +285,7 @@ export function DockLines({ layout = 'bowin', highlight, onPick, label, ...rest 
         <rect key={y} x="112" y={y} width="12" height="28" rx="6" fill="#2f63c8" />
       ))}
       {lines.map(l => (
-        <g key={l.id} className={`dockline${highlight === l.id ? ' on' : ''}`} onClick={() => onPick?.(l.id)} role="button" tabIndex={onPick ? 0 : -1} aria-label={l.name} onKeyDown={onKey(() => onPick?.(l.id))}>
+        <g key={l.id} className={`dockline${highlight === l.id ? ' on' : ''}`} onClick={() => onPick?.(l.id)} role={onPick ? 'button' : undefined} tabIndex={onPick ? 0 : -1} aria-label={onPick ? l.name : undefined} onKeyDown={onKey(() => onPick?.(l.id))}>
           <path d={l.d} fill="none" stroke="transparent" strokeWidth="32" />
           <path d={l.d} fill="none" stroke={l.color} strokeWidth={highlight === l.id ? 5 : 3} strokeLinecap="round" />
         </g>

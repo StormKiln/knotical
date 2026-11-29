@@ -15,7 +15,7 @@ import { QUIZ_BOAT, compass, COMPASS_WORD } from './leeShore'
 import { EmergencyScene } from './EmergencyScene'
 import { BodyView, PostureScene } from './Body'
 import { BurningItem, FireTriangle, GasCutaway, RefuelScene } from './Fire'
-import { LatScaleReading } from './ChartPieces'
+import { CompassRose, LatScaleReading } from './ChartPieces'
 import { LuffSection } from './LuffSection'
 import { TurnView, WindFromView } from './WindFigures'
 import { SpeedZoneQuizView } from './SpeedZone'
@@ -23,6 +23,7 @@ import { CloudPicture } from './CloudAtlas'
 import { SquallScene } from './SquallScene'
 import { LightCharBar } from './LightCharBar'
 import { SQUALL_STAGES, squallMoment } from './squall'
+import { AnchorPicture } from './AnchorTypes'
 
 export function PosView({ heading, size = 240 }: { heading: number; size?: number }) {
   return (
@@ -81,6 +82,8 @@ export function Visual({ spec }: { spec: VisualSpec }) {
       return <GasCutaway gas={spec.gas} label="Cutaway of a sailboat showing where a gas is collecting" />
     case 'refuel':
       return <RefuelScene step={spec.step} legacy />
+    case 'compassrose':
+      return <CompassRose variation={spec.variation} size={260} neutral />
     case 'latscale':
       return <LatScaleReading from={spec.from} to={spec.to} />
     case 'telltales':
@@ -93,6 +96,8 @@ export function Visual({ spec }: { spec: VisualSpec }) {
       return <SpeedZoneQuizView dist={spec.dist} kmh={spec.kmh} />
     case 'cloud':
       return <CloudPicture id={spec.cloud} />
+    case 'anchor':
+      return <AnchorPicture id={spec.id} size={170} />
     case 'squall': {
       const m = squallMoment(spec.step)
       const st = SQUALL_STAGES[spec.step]

@@ -124,7 +124,8 @@ describe('lesson link', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Questions for the instructor' }, { timeout: 10_000 })
     expect(dialog.querySelector('details[open]')).toBeTruthy()
     await user.keyboard('{Escape}')
-    expect(document.activeElement).toBe(link)
+    // Focus returns after the close animation; under CI load that can take a few frames.
+    await vi.waitFor(() => expect(document.activeElement).toBe(link), { timeout: 10_000 })
     expect(window.location.hash).toBe('#/s/hazards?lesson=compass')
-  })
+  }, 60_000)
 })

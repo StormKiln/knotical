@@ -55,7 +55,10 @@ describe('anchor types (#232)', () => {
   it('puts every anchor, the kedge included, in the flashcards with its picture', () => {
     const cards = sectionDeck('anchoring')
     expect(cards.map(c => c.term)).toContain('Kedge (Fisherman)')
-    expect(cards.every(c => c.picture?.type === 'visual')).toBe(true)
+    // the anchor cards; the deck also has picture-less ground tackle and scope cards since #276
+    const anchors = cards.filter(c => c.termLabel === 'Anchor')
+    expect(anchors).toHaveLength(ANCHOR_TYPES.length)
+    expect(anchors.every(c => c.picture?.type === 'visual')).toBe(true)
   })
 
   it('draws each anchor with an accessible name, and the table reads by text', async () => {

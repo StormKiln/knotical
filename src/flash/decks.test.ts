@@ -86,3 +86,16 @@ describe('Section V fog cards (#215)', () => {
     expect(sectionDeck('weather').filter(c => c.term === 'Fog')).toHaveLength(1)
   })
 })
+
+describe('no tiny decks (#276)', () => {
+  it.each(SECTION_META.map(s => s.id))('%s has at least 10 cards', id => expect(deckSize(id)).toBeGreaterThanOrEqual(10))
+
+  it('the new cards for the smallest decks are tagged with the lesson that teaches them', () => {
+    const lessonOf = (sec: string, term: string) => sectionDeck(sec).find(c => c.term === term)?.lesson
+    expect(lessonOf('undersail', 'Spotter')).toBe('cob')
+    expect(lessonOf('undersail', 'Boarding ladder')).toBe('aboard')
+    expect(lessonOf('power', 'Flooded engine')).toBe('engine')
+    expect(lessonOf('anchoring', 'Scope')).toBe('scope')
+    expect(lessonOf('tides', 'Current table')).toBe('currents')
+  })
+})

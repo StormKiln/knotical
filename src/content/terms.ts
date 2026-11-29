@@ -898,3 +898,33 @@ export const INCIDENT_FACTORS: [factor: string, meaning: string, accept: string[
   ['Excessive speed', 'Going too fast for the conditions, the traffic or the visibility.', ['excessive speed', 'speed', 'speeding', 'too fast', 'going too fast', 'high speed', 'unsafe speed', 'excess speed']],
   ['Lack of familiarity with the boat', 'Not knowing the boat, or not having enough knowledge or skill for the trip.', ['lack of familiarity with the vessel', 'lack of familiarity with the boat', 'lack of familiarity', 'unfamiliarity with the boat', 'unfamiliar with the boat', 'unfamiliar with the vessel', 'not knowing the boat', 'not knowing your boat', 'insufficient knowledge', 'insufficient skills', 'insufficient knowledge or skills', 'lack of knowledge', 'lack of skills', 'lack of knowledge or skills', 'lack of experience', 'inexperience', 'inexperienced']],
 ]
+
+/* ---------- Extra flashcards for the smallest decks (#276), worded from their lessons ---------- */
+
+/** tides: the key ideas of the tide and current tables lessons that aren't in TIDE_TERMS / CURRENT_TERMS. */
+export const TIDE_CARDS: [string, string, 'tides' | 'currents'][] = [
+  ['Chart datum', 'The level tide-table heights are measured above, so actual depth = charted depth + height of tide.', 'tides'],
+  ['Actual depth', 'Charted depth + height of tide. Chart shows 11 ft and the tide is 9.2 ft? You have 20.2 ft of water.', 'tides'],
+  ['Standard time', 'Tide and current tables are printed in standard time. In summer, add one hour for daylight saving time.', 'tides'],
+  ['Current table', 'The horizontal movement of water at a reference station: its speed in knots and its direction, with the flood and ebb directions in degrees true.', 'currents'],
+]
+
+/** anchoring: ground tackle, rode and scope (the scope figures come from SCOPE_RULES). */
+export const ANCHORING_CARDS: [string, string][] = [
+  ['Ground tackle', 'All your anchoring gear: anchor, chain and line, sized to the size and weight of the boat.'],
+  ['Rode', 'Everything between the boat and the anchor: the chain, cable or rope (usually nylon) fastened to it.'],
+  ['Scope', 'The ratio of rode length to the height from the seabed to your bow: charted depth + the tide (or water-level) rise + the height of the bow chock.'],
+  ['Chain next to the anchor', `${CHAIN_ADVANTAGES.map((c, i) => (i ? c.charAt(0).toLowerCase() + c.slice(1) : c)).join('; ')}.`],
+  ...SCOPE_RULES.map((r): [string, string] => [`Scope for ${r.phrase}`, `${ratio(r.course)} on the course (many skippers use ${ratio(r.common)}).`]),
+]
+
+/** power: starting the outboard and handling at the dock. */
+export const POWER_CARDS: [string, string, 'engine' | 'manoeuvres'][] = [
+  ['Kill cord', 'Attach the red kill cord to the kill switch before you start, and before every restart.', 'engine'],
+  ['Primer bulb', 'Squeeze it 2–3 times until firm before you start. A soft bulb is one reason the engine won’t start.', 'engine'],
+  ['Choke', 'All the way out for a first start, pushed in once it’s running. Pulling with the choke out more than about three times floods the engine.', 'engine'],
+  ['Flooded engine', 'Too much fuel. Check the tank vent is open, disconnect the fuel line, close the choke, throttle to maximum and pull a few times to clear it; throttle down as soon as it starts, then reconnect the fuel line.', 'engine'],
+  ['Why it won’t start', 'Kill cord not attached, fuel line not clicked in or kinked, bulb not firm, tank empty or vent closed, or, most often, flooded.', 'engine'],
+  ['Leaving the dock', 'Brief the crew, start and check the engine, look around, take off lines in the order the skipper calls, push off or spring off, then bring lines and fenders aboard once clear.', 'manoeuvres'],
+  ['Coming alongside', 'Fenders and lines ready on the correct side; approach slowly at about 20–30°; stop parallel with reverse, no more than two feet off; crew step, never jump, ashore with the lines.', 'manoeuvres'],
+]

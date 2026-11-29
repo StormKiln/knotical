@@ -306,10 +306,15 @@ export function isLabelItem(item: BankItem): boolean {
   return is
 }
 
-/** Round-robin over banks, so no bank gets a second question until every bank that can has had its first. */
-function drawBalanced(banks: Bank[], n: number, skip?: (item: BankItem) => boolean): Question[] {
-  const seen = new Set<string>()
-  let active = banks.map(bank => ({ bank, pool: shuffle(skip ? bank.items.filter(i => !skip(i)) : bank.items) }))
+/** A pool to draw from, and the bank its questions are credited to (a whole bank, or one lesson's items of it). */
+interface Group {
+  bank: Bank
+  items: BankItem[]
+}
+
+/** Round-robin over groups, so no group gets a second question until every group that can has had its first. */
+function drawRoundRobin(groups: Group[], n: number, seen = new Set<string>()): Question[] {
+  let active = groups.map(g => ({ bank: g.bank, pool: shuffle(g.items) }))
   const out: Question[] = []
   while (out.length < n && active.length) {
     for (const p of shuffle(active)) {
@@ -322,34 +327,46 @@ function drawBalanced(banks: Bank[], n: number, skip?: (item: BankItem) => boole
   return out
 }
 
-export function buildQuiz(banks: Bank[], n: number): Question[] {
-  // a quiz is a plain random draw, so draw every bank into one pool
-  const seen = new Set<string>()
-  const pool = banks.flatMap(b => b.items.map(item => ({ item, bank: b })))
-  const order = shuffle(pool)
-  const out: Question[] = []
-  while (out.length < n && order.length) {
-    const { item, bank } = order.pop()!
-    const q = drawDistinct([item], bank, seen)
-    if (q) out.push(q)
+/**
+ * A bank split by lesson tag: one group per lesson, plus one for any untagged items, so a draw that round-robins
+ * over the groups reaches every lesson before any lesson gets a second question (#276).
+ */
+function lessonGroups(bank: Bank, skip?: (item: BankItem) => boolean): Group[] {
+  const byLesson = new Map<string, BankItem[]>()
+  for (const [lesson, items] of tagged(bank)) {
+    const keep = skip ? items.filter(i => !skip(i)) : items
+    if (keep.length) byLesson.set(lesson, keep)
   }
-  return out
+  return [...byLesson.values()].map(items => ({ bank, items }))
+}
+
+/**
+ * A section quiz: `n` questions round-robin across the lessons of every bank, so small lessons are asked about as
+ * often as big ones instead of being drowned by a lesson with a large generated pool (#276).
+ */
+export function buildQuiz(banks: Bank[], n: number): Question[] {
+  return shuffle(drawRoundRobin(banks.flatMap(b => lessonGroups(b)), n))
 }
 
 const taggedCache = new WeakMap<Bank, Map<string, BankItem[]>>()
 
-/** The bank's items tagged for `lessonId`, from the tags inLesson recorded: no question is generated. */
-function itemsForLesson(bank: Bank, lessonId: string): BankItem[] {
+/** The bank's items by lesson tag ('' for untagged), from the tags inLesson recorded: no question is generated. */
+function tagged(bank: Bank): Map<string, BankItem[]> {
   let byLesson = taggedCache.get(bank)
   if (!byLesson) {
     byLesson = new Map()
     for (const item of bank.items) {
-      const lesson = lessonTag(item)
-      if (lesson) byLesson.set(lesson, [...(byLesson.get(lesson) ?? []), item])
+      const lesson = lessonTag(item) ?? ''
+      byLesson.set(lesson, [...(byLesson.get(lesson) ?? []), item])
     }
     taggedCache.set(bank, byLesson)
   }
-  return byLesson.get(lessonId) ?? []
+  return byLesson
+}
+
+/** The bank's items tagged for `lessonId`. */
+function itemsForLesson(bank: Bank, lessonId: string): BankItem[] {
+  return tagged(bank).get(lessonId) ?? []
 }
 
 /** How many questions the lesson's check will ask, without building them (the check shows it before Start). */
@@ -426,8 +443,47 @@ export function pickExamLabel(banks: Bank[]): { bank: Bank; item: BankItem; diag
   return group && pick(group)
 }
 
+/**
+ * How many of `n` questions each bank gets, in proportion to its weight (largest remainder), with at least one each
+ * when there are enough questions to go round. Exported for the tests.
+ */
+export function apportion(weights: number[], n: number): number[] {
+  const total = weights.reduce((a, b) => a + b, 0)
+  if (!total) return weights.map(() => 0)
+  const target = weights.map(w => (n * w) / total)
+  const q = target.map(Math.floor)
+  const order = shuffle(target.map((_, i) => i)).sort((a, b) => target[b] - q[b] - (target[a] - q[a]))
+  for (let left = n - q.reduce((a, b) => a + b, 0), k = 0; left > 0; left--, k++) q[order[k % order.length]]++
+  if (n >= weights.filter(w => w > 0).length)
+    for (let i = 0; i < q.length; i++)
+      if (weights[i] > 0 && q[i] === 0) {
+        // take one from the bank furthest over its target
+        let j = -1
+        for (let k = 0; k < q.length; k++) if (q[k] > 1 && (j < 0 || q[k] - target[k] > q[j] - target[j])) j = k
+        if (j < 0) break
+        q[j]--
+        q[i]++
+      }
+  return q
+}
+
+/**
+ * A mock exam. Each bank's share is in proportion to how many lessons it has (so a 7-lesson section gets about
+ * three times the questions of a 2-lesson one, #276), and within a bank the questions go round its lessons. Label
+ * and tap-the-part items are left out of the draw; an exam of EXAM_LABEL_MIN or more then gets one label question
+ * in place of an ordinary question from the label's own bank.
+ */
 export function buildExam(banks: Bank[], n: number): Question[] {
-  const qs = drawBalanced(banks, n, item => isLabelItem(item) || isHotspotItem(item))
+  const skip = (item: BankItem) => isLabelItem(item) || isHotspotItem(item)
+  const groups = banks.map(b => lessonGroups(b, skip))
+  const quota = apportion(
+    groups.map(g => g.length),
+    n,
+  )
+  const seen = new Set<string>()
+  const qs = groups.flatMap((g, i) => drawRoundRobin(g, quota[i], seen))
+  // a bank that ran short (too few distinct items) is topped up from the rest, still lesson by lesson
+  if (qs.length < n) qs.push(...drawRoundRobin(groups.flat(), n - qs.length, seen))
   if (n >= EXAM_LABEL_MIN) {
     const chosen = pickExamLabel(banks)
     const label = chosen && drawDistinct([chosen.item], chosen.bank, new Set(qs.map(questionKey)))

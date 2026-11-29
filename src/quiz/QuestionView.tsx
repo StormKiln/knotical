@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Reorder } from 'framer-motion'
+import { Reorder, useDragControls } from 'framer-motion'
 import type { Fill, Match, Multi, Order, Question } from './types'
 import { gradeFill, gradeMatch, gradeMulti, gradeOrder, gradeTf } from './grade'
 import { shuffle, shuffleMoved } from '../lib/random'
@@ -259,26 +259,13 @@ function OrderView({ q, locked, reveal, onAnswer }: { q: Order } & Omit<Props, '
   }
   return (
     <>
-      <p className="hint">Drag to reorder, or use the arrow buttons. First at the top.</p>
+      <p className="hint">Drag an item by its handle to reorder, or use the arrow buttons. First at the top.</p>
       <div ref={list}>
         <Reorder.Group axis="y" values={items} onReorder={locked ? () => {} : setItems} className="order-list">
           {items.map((it, i) => {
             const ok = locked && reveal ? q.items[i] === it : null
             return (
-              <Reorder.Item key={it} value={it} className={`order-item${ok === true ? ' correct' : ok === false ? ' wrong' : ''}`} dragListener={!locked}>
-                <span className="order-n">{i + 1}</span>
-                <span className="order-text">{it}</span>
-                {!locked && (
-                  <span className="order-btns">
-                    <button data-item={it} data-dir="up" aria-label={`Move “${it}” up`} onClick={() => move(i, -1)} disabled={i === 0}>
-                      ↑
-                    </button>
-                    <button data-item={it} data-dir="down" aria-label={`Move “${it}” down`} onClick={() => move(i, 1)} disabled={i === items.length - 1}>
-                      ↓
-                    </button>
-                  </span>
-                )}
-              </Reorder.Item>
+              <OrderRow key={it} it={it} i={i} n={items.length} want={q.items.indexOf(it) + 1} ok={ok} locked={locked} move={move} />
             )
           })}
         </Reorder.Group>
@@ -292,6 +279,53 @@ function OrderView({ q, locked, reveal, onAnswer }: { q: Order } & Omit<Props, '
         </button>
       )}
     </>
+  )
+}
+
+/**
+ * One row of an order question. Only the grip (the dots and the number) starts a drag, so a finger swiping
+ * over the text scrolls the page instead of reordering the answer (#282). The arrows stay as the precise way.
+ * Once marked, each row says (not just colours) whether it is in the correct position (#302).
+ */
+function OrderRow({ it, i, n, want, ok, locked, move }: { it: string; i: number; n: number; want: number; ok: boolean | null; locked: boolean; move: (i: number, d: number) => void }) {
+  const controls = useDragControls()
+  return (
+    <Reorder.Item value={it} className={`order-item${ok === true ? ' correct' : ok === false ? ' wrong' : ''}`} dragListener={false} dragControls={controls}>
+      <span
+        className="order-grip"
+        onPointerDown={e => {
+          if (locked) return
+          e.preventDefault()
+          controls.start(e)
+        }}
+      >
+        {!locked && (
+          <span className="order-grip-dots" aria-hidden>
+            ⋮⋮
+          </span>
+        )}
+        <span className="order-n">{i + 1}</span>
+        {ok !== null && (
+          <span className="order-mark" aria-hidden>
+            {ok ? '✓' : '✗'}
+          </span>
+        )}
+      </span>
+      <span className="order-text">
+        {it}
+        {ok !== null && <span className="sr-only">{ok ? ', correct position' : `, wrong position, should be number ${want}`}</span>}
+      </span>
+      {!locked && (
+        <span className="order-btns">
+          <button data-item={it} data-dir="up" aria-label={`Move “${it}” up`} onClick={() => move(i, -1)} disabled={i === 0}>
+            ↑
+          </button>
+          <button data-item={it} data-dir="down" aria-label={`Move “${it}” down`} onClick={() => move(i, 1)} disabled={i === n - 1}>
+            ↓
+          </button>
+        </span>
+      )}
+    </Reorder.Item>
   )
 }
 

@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useTouchSafeDrag } from '../../lib/touchDrag'
 import { useReducedMotion } from 'framer-motion'
 import { TopBoat } from '../../visuals/TopBoat'
 import { BANDS, norm } from '../../visuals/sailing'
@@ -51,6 +52,7 @@ export function WindExplorer() {
     if (Math.hypot(dx, dy) < b.width * 0.22) return // the middle is the boat, not the wind ring
     changeWind(Math.round(norm((Math.atan2(dx, -dy) * 180) / Math.PI) / 5) * 5)
   }
+  const touch = useTouchSafeDrag(drag, '.drag-handle', ref)
   const key = (e: KeyboardEvent) => {
     const step = e.shiftKey ? 45 : 15
     if (e.key === 'ArrowRight' || e.key === 'ArrowUp') changeWind(wind + step)
@@ -94,8 +96,7 @@ export function WindExplorer() {
           aria-valuemax={359}
           aria-valuenow={wind}
           aria-valuetext={`${cap(name.adj)} wind, from the ${name.word}, ${wind} degrees`}
-          onPointerDown={drag}
-          onPointerMove={drag}
+          {...touch}
           onKeyDown={key}
         >
           <title>{label}</title>
@@ -139,7 +140,10 @@ export function WindExplorer() {
           <g transform={`translate(${tail.x} ${tail.y}) rotate(${wind})`}>
             <path d="M-9 -8 L0 6 L9 -8" fill="none" stroke="#0f3a5c" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" />
           </g>
-          <circle cx={hand.x} cy={hand.y} r="10" fill="#b0157a" stroke="#fff" strokeWidth="3" className="dial-handle" />
+          <g className="drag-handle">
+            <circle cx={hand.x} cy={hand.y} r="24" fill="transparent" />
+            <circle cx={hand.x} cy={hand.y} r="10" fill="#b0157a" stroke="#fff" strokeWidth="3" className="dial-handle" />
+          </g>
         </svg>
         <div className="wx-side">
           <div className="wx-readout" aria-live="polite">

@@ -1,4 +1,4 @@
-import { SECTIONS } from '../content'
+import { loadedSection } from '../content/load'
 import { forgetItems } from '../lib/history'
 import type { DueItem } from '../lib/history'
 import { resolve, retryQuestions } from './helpers'
@@ -57,7 +57,8 @@ const retryOne = (q: Question): Question => retryQuestions([{ ...q, origin: unde
 /** A fresh, askable version of the question with this id, or undefined if no bank item produces it any more. */
 export function questionForId(id: string): Question | undefined {
   if (isCardId(id)) return undefined // flashcards share the history but are not questions
-  const sec = SECTIONS.find(s => id.startsWith(`${s.id}:`))
+  // the review page loads every section before it builds a deck
+  const sec = loadedSection(id.split(':')[0])
   if (!sec) return undefined
   const hit = indexSection(sec).items.get(id)
   if (!hit) return undefined

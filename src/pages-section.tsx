@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { useReducedMotion } from 'framer-motion'
-import { SECTIONS, findLesson, lessonIds, sectionById, sectionIndex } from './content'
+import { SECTION_META, metaIndex } from './content/meta'
+import { findLesson, lessonIds } from './content/lessons'
+import { useSection } from './content/load'
 import { Buoy } from './visuals/Buoy'
 import { PASS, checkKey, markVisited, useProgress } from './lib/progress'
 import { LessonCheck } from './components/LessonCheck'
@@ -12,8 +14,9 @@ import './toc.css'
 
 export default function SectionPage() {
   const { id = '' } = useParams()
-  const s = sectionById(id)
-  const idx = sectionIndex(id)
+  // suspends (route spinner) until this section's content file has loaded; only that file is fetched
+  const s = useSection(id)
+  const idx = metaIndex(id)
   const p = useProgress()
   const reduce = useReducedMotion()
   useEffect(() => {
@@ -40,8 +43,8 @@ export default function SectionPage() {
   }, [s, lesson, key, reduce])
   const current = useCurrentLesson(s ? s.lessons.map(l => `lesson-${l.id}`) : [])
   if (!s) return <NotFound />
-  const prev = SECTIONS[idx - 1]
-  const next = SECTIONS[idx + 1]
+  const prev = SECTION_META[idx - 1]
+  const next = SECTION_META[idx + 1]
   const best = p.best[s.id]
   const checkOf = (id: string) => lessonIds(s.lessons.find(l => l.id === id)!).map(k => p.checks[checkKey(s.id, k)]).find(v => v !== undefined)
   const checked = s.lessons.filter(l => checkOf(l.id) !== undefined).length

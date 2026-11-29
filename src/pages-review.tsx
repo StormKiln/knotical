@@ -6,6 +6,7 @@ import { BOX_GAPS_DAYS, formatDay, setExamDate, useReviewSummary, weakItems, due
 import type { Weakness } from './lib/history'
 import { QuizRunner } from './quiz/QuizRunner'
 import { buildReviewDeck } from './quiz/review'
+import { useSections } from './content/load'
 
 const SESSION = 10
 const sectionOf = (id: string) => SECTIONS.find(s => s.id === id)
@@ -109,6 +110,8 @@ function ExamDate({ examDate, days }: { examDate?: string; days?: number }) {
 }
 
 export default function ReviewPage() {
+  // the deck can hold questions from any section, so the page waits for every section's content
+  useSections()
   const s = useReviewSummary()
   const nav = useNavigate()
   const [run, setRun] = useState<{ round: number; questions: ReturnType<typeof buildReviewDeck>['questions'] } | null>(null)

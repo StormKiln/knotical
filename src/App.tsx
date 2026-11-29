@@ -6,6 +6,7 @@ import { PASS, useProgress } from './lib/progress'
 import { useReviewSummary } from './lib/history'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { PwaPrompts } from './components/PwaPrompts'
+import { loadSection, loadSections, prefetchSectionsWhenIdle } from './content/load'
 
 const SectionPage = lazy(() => import('./pages-section'))
 const QuizPage = lazy(() => import('./pages-quiz').then(m => ({ default: m.QuizPage })))
@@ -91,8 +92,24 @@ function Header() {
 }
 
 /** Catches render and lazy-chunk errors for the routed page; navigating elsewhere clears the error. */
+/**
+ * Start fetching the content a route needs at the same time as the route's own code, instead of after it has run
+ * (#295): a section or its quiz needs that section's file; the exam and the review deck need every section.
+ * Both loads are cached, so the page's own call reuses the request.
+ */
+function prefetchContent(pathname: string) {
+  const sec = /^\/s\/([^/]+)/.exec(pathname)
+  if (sec) void loadSection(sec[1]).catch(() => {})
+  else if (pathname === '/exam' || pathname === '/review') void loadSections().catch(() => {})
+}
+
 function RoutedPages() {
   const { pathname } = useLocation()
+  prefetchContent(pathname)
+  useEffect(() => {
+    if (document.readyState === 'complete') prefetchSectionsWhenIdle()
+    else window.addEventListener('load', () => prefetchSectionsWhenIdle(), { once: true })
+  }, [])
   return (
     <ErrorBoundary resetKey={pathname}>
       <Suspense fallback={<div className="route-loading" role="status" aria-label="Loading"><span /></div>}>

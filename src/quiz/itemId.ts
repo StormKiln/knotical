@@ -1,4 +1,4 @@
-import { SECTIONS } from '../content'
+import { loadedSections } from '../content/load'
 import type { Bank, Question } from './types'
 import { normalize } from './grade'
 import { recordAnswer } from '../lib/history'
@@ -90,7 +90,7 @@ export function sectionIdOf(q: Question): string | undefined {
   if (!q.source) return undefined
   let id = sectionByBank.get(q.source)
   if (!id) {
-    id = SECTIONS.find(s => s.bank === q.source)?.id
+    id = loadedSections().find(s => s.bank === q.source)?.id
     if (id) sectionByBank.set(q.source, id)
   }
   return id

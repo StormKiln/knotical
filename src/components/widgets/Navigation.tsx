@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { useOnScreen } from '../../lib/motion'
+import { useOnScreen, useReducedMotion } from '../../lib/motion'
 import { Buoy, LIGHT } from '../../visuals/Buoy'
 import type { BuoyKind, ChartSym } from '../../visuals/spec'
 import { BUOYS } from '../../content/buoys'
@@ -258,7 +258,7 @@ export function CurrentExplorer() {
   const r = known ? currentAt(time) : -2
   // the current arrows flow only while the picture is on screen
   const [onScreenRef, onScreen] = useOnScreen<SVGSVGElement>()
-  const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const reduce = useReducedMotion()
   return (
     <div className="widget current">
       <label className="toggle">

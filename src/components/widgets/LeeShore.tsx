@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { animate, useReducedMotion } from 'framer-motion'
+import { animate } from 'framer-motion'
 import { LeeShoreChart, KIND_COLOUR } from '../../visuals/LeeShoreChart'
 import { COMPASS_WORD, NM, compass, downwind, driftHit, norm, upwindHit, type Hit, type Pt } from '../../visuals/leeShore'
-import { useOnScreen, usePhase } from '../../lib/motion'
+import { useOnScreen, usePhase, useReducedMotion } from '../../lib/motion'
 import { LiveReadout } from '../LiveReadout'
 
 /** Assumed drift speed of a disabled boat, for turning room into time. */

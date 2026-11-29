@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { useReducedMotion } from 'framer-motion'
 import { Segmented } from '../ui'
-import { useOnScreen } from '../../lib/motion'
+import { useOnScreen, useReducedMotion } from '../../lib/motion'
 import { TopBoat } from '../../visuals/TopBoat'
 import { hits, hullWorld, propWalk, rudderTurn, step, toKnots, WASH, type BoatState, type Controls, type Gear, type Prop, type Rect } from '../../visuals/underPower'
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
-import { useOnScreen } from '../lib/motion'
+import { motion } from 'framer-motion'
+import { useOnScreen, useReducedMotion } from '../lib/motion'
 import type { RowScenario } from './spec'
 import type { Avoidance } from './avoid'
 import { TopBoat, WindArrow } from './TopBoat'

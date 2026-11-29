@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
+import { useReducedMotion } from '../lib/motion'
 
 /**
  * PFD or lifejacket? Both count as the required "PFD or lifejacket", but they are built for different jobs.

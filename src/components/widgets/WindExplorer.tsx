@@ -1,10 +1,9 @@
 import { useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { useTouchSafeDrag } from '../../lib/touchDrag'
-import { useReducedMotion } from 'framer-motion'
 import { TopBoat } from '../../visuals/TopBoat'
 import { BANDS, norm } from '../../visuals/sailing'
 import { CLOSEST, leewayAngle, leewayOffset, polar, turn, windName, windRelation } from '../../visuals/windGeometry'
-import { useOnScreen, usePhase, useTween } from '../../lib/motion'
+import { useOnScreen, usePhase, useReducedMotion, useTween } from '../../lib/motion'
 import { LiveReadout } from '../LiveReadout'
 
 const WINDWARD = '#17598f'

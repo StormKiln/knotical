@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
-import { useReducedMotion } from 'framer-motion'
 import { BEARING_STEPS, bearingPreset, bearingSeries, type BearingPreset, type BearingSample } from '../../visuals/bearing'
 import { CHANNEL, CHANNEL_STEPS, channelAt, stepAt, type SceneBoat } from '../../visuals/channelScene'
 import { Can, Nun } from '../../visuals/Channel'
 import { TopBoat, WindArrow } from '../../visuals/TopBoat'
 import { Segmented } from '../ui'
-import { useOnScreen } from '../../lib/motion'
+import { useOnScreen, useReducedMotion } from '../../lib/motion'
 
 /** 0..1 progress that loops every `ms` (holding a moment at the end); stopped when `run` is false. */
 function useLoop(ms: number, run: boolean, restart: unknown) {

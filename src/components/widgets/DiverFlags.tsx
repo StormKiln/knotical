@@ -1,6 +1,6 @@
 import { useRef, useState, type PointerEvent } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { useOnScreen } from '../../lib/motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useOnScreen, useReducedMotion } from '../../lib/motion'
 import '../../fuelDivers.css'
 
 /*

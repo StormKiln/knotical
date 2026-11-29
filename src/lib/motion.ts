@@ -1,5 +1,58 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react'
-import { animate } from 'framer-motion'
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { animate, useReducedMotion as useOsReducedMotion } from 'framer-motion'
+
+/* ---------- the site's "Pause animations" switch (#309) ---------- */
+
+const PAUSE_KEY = 'knotical.motion'
+const readPaused = () => {
+  try {
+    return localStorage.getItem(PAUSE_KEY) === 'paused'
+  } catch {
+    return false
+  }
+}
+let paused = typeof window !== 'undefined' && readPaused()
+const pauseListeners = new Set<() => void>()
+
+/** Mirrors the switch onto <html class="no-motion">, which src/no-motion.css uses to stop the CSS loops. */
+export function applyMotionClass() {
+  if (typeof document !== 'undefined') document.documentElement.classList.toggle('no-motion', paused)
+}
+applyMotionClass()
+
+/** Turn the site-wide pause on or off; remembered on this device. */
+export function setMotionPaused(on: boolean) {
+  paused = on
+  try {
+    localStorage.setItem(PAUSE_KEY, on ? 'paused' : 'on')
+  } catch {
+    // private mode: the choice lasts until the page closes
+  }
+  applyMotionClass()
+  for (const f of pauseListeners) f()
+}
+
+/** Whether the student has paused animations site-wide. */
+export function useMotionPaused() {
+  return useSyncExternalStore(
+    cb => {
+      pauseListeners.add(cb)
+      return () => pauseListeners.delete(cb)
+    },
+    () => paused,
+    () => false,
+  )
+}
+
+/**
+ * Reduced motion for the whole app: the OS "reduce motion" setting, or the site's Pause animations switch.
+ * Use this instead of framer-motion's useReducedMotion, which only knows about the OS setting.
+ */
+export function useReducedMotion(): boolean {
+  const os = useOsReducedMotion()
+  const site = useMotionPaused()
+  return !!os || site
+}
 
 /* ---------- on-screen detection (#297) ---------- */
 

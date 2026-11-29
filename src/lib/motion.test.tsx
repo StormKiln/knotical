@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, render, screen } from '@testing-library/react'
-import { useOnScreen, usePhase, useOffScreen, OffScreen } from './motion'
+import userEvent from '@testing-library/user-event'
+import { useOnScreen, usePhase, useOffScreen, OffScreen, setMotionPaused, useReducedMotion } from './motion'
+import { MotionToggle } from '../components/MotionToggle'
 
 type Cb = (entries: { target: Element; isIntersecting: boolean }[]) => void
 let fire: Cb = () => {}
@@ -125,5 +127,33 @@ describe('usePhase', () => {
     tick(0)
     tick(500)
     expect(screen.getByTestId('p').textContent).toBe('1.5')
+  })
+})
+
+describe('Pause animations switch (#309)', () => {
+  afterEach(() => setMotionPaused(false))
+  function Reduce() {
+    return <span data-testid="r">{useReducedMotion() ? 'still' : 'moving'}</span>
+  }
+  it('reduces motion app-wide, marks <html>, and is remembered', async () => {
+    const user = userEvent.setup()
+    render(
+      <>
+        <MotionToggle />
+        <Reduce />
+      </>,
+    )
+    const btn = screen.getByRole('button', { name: 'Pause animations' })
+    expect(btn.getAttribute('aria-pressed')).toBe('false')
+    expect(screen.getByTestId('r').textContent).toBe('moving')
+    await user.click(btn)
+    expect(screen.getByRole('button', { name: 'Play animations' }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByTestId('r').textContent).toBe('still')
+    expect(document.documentElement.classList.contains('no-motion')).toBe(true)
+    expect(localStorage.getItem('knotical.motion')).toBe('paused')
+    await user.click(screen.getByRole('button', { name: 'Play animations' }))
+    expect(screen.getByTestId('r').textContent).toBe('moving')
+    expect(document.documentElement.classList.contains('no-motion')).toBe(false)
+    expect(localStorage.getItem('knotical.motion')).toBe('on')
   })
 })

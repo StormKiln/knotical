@@ -1,11 +1,10 @@
 import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
-import { useReducedMotion } from 'framer-motion'
 import { Segmented } from '../ui'
 import { HeelScene, heelTone } from '../../visuals/HeelScene'
 import { EXCESSIVE_HEEL, SAIL_PLANS, STRONG_HELM, bestPlan, heelState, plan, type SailPlanId } from '../../visuals/heel'
 import { windCategory } from './Safety'
-import { useOnScreen, usePhase, useTween } from '../../lib/motion'
+import { useOnScreen, usePhase, useReducedMotion, useTween } from '../../lib/motion'
 import { LiveReadout } from '../LiveReadout'
 
 const GUST = 7

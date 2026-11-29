@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useReducedMotion } from '../../lib/motion'
 import { EMERGENCIES, firstActionDistractors, type Emergency, type EmergencyId } from '../../content/seamanship'
 import { EmergencyScene } from '../../visuals/EmergencyScene'
 import { gradeText } from '../../quiz/grade'

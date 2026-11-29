@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { TopBoat, WindArrow } from '../../visuals/TopBoat'
 import { DEAD_BAND, GYBE_AT, ZONE_TEXT, gybes, leeAngle, leeZone, turn, type LeeZone } from '../../visuals/byTheLee'
-import { useOnScreen, useTween } from '../../lib/motion'
+import { useOnScreen, useReducedMotion, useTween } from '../../lib/motion'
 import '../../byTheLee.css'
 
 const START = 168

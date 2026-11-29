@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { animate, motion, useReducedMotion } from 'framer-motion'
+import { animate, motion } from 'framer-motion'
+import { useReducedMotion } from './lib/motion'
 import { SECTION_META as SECTIONS } from './content/meta'
 import { BOX_GAPS_DAYS, formatDay, setExamDate, useReviewSummary, weakItems, dueItems } from './lib/history'
 import type { Weakness } from './lib/history'

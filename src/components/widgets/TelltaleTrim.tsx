@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useReducedMotion } from 'framer-motion'
+import { useReducedMotion } from '../../lib/motion'
 import { TopBoat, WindArrow } from '../../visuals/TopBoat'
 import { LuffSection } from '../../visuals/LuffSection'
 import { ADVICE, attack, NO_GO, telltales } from '../../visuals/telltales'

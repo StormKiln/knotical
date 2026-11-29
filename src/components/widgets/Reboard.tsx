@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
+import { useReducedMotion } from '../../lib/motion'
 import { Segmented } from '../ui'
 import { REBOARD_METHODS, reboard, type ReboardMethod } from '../../content/terms'
 import '../../reboard.css'

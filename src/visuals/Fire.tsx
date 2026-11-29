@@ -1,6 +1,6 @@
 import type { KeyboardEvent } from 'react'
-import { OffScreen, useOffScreen, useOnScreen } from '../lib/motion'
-import { motion, useReducedMotion } from 'framer-motion'
+import { OffScreen, useOffScreen, useOnScreen, useReducedMotion } from '../lib/motion'
+import { motion } from 'framer-motion'
 import type { BoatGas, BurnItem, FireSide } from './spec'
 import { BLOWER_DEMO_SECONDS, CLASSES, GASES, LEGACY_REFUEL_SCENE, REFUEL_STEPS, SIDES, refuelState, type FireClass, type RefuelState } from '../components/widgets/fireFacts'
 

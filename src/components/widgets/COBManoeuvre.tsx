@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useReducedMotion } from '../../lib/motion'
 import { Segmented, Steps } from '../ui'
 import { TopBoat, WindArrow } from '../../visuals/TopBoat'
 import { WHO, cobSteps, gradeCall, range, relBearing, simulate, type CobStep, type Method, type Sample } from '../../visuals/cobManoeuvre'

@@ -1,5 +1,6 @@
 import { useRef, useState, type PointerEvent } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useReducedMotion } from '../../lib/motion'
 import { Segmented } from '../ui'
 import { useTween } from '../../lib/useTween'
 import { ANSWERS, BOW, HALF_BEAM, bowTurns, classify, isInWater, matches, positionName, sideSeen, spotFor, type Position, type Side, type Where } from '../../visuals/positions'

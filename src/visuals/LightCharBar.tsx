@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useReducedMotion } from 'framer-motion'
+import { useReducedMotion } from '../lib/motion'
 import { blinkFrames, COLOUR_HEX, cyclePeriod, describe, parseCharacter, segments, spellOut } from './lightRhythm'
 
 const W = 360

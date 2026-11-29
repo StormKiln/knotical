@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useReducedMotion } from '../../lib/motion'
 import { KNOTS, type Knot } from '../../content/knots'
 import { KnotFigure } from '../../visuals/KnotSteps'
 import { KNOT_DRAWINGS, type KnotId } from '../../visuals/knotShapes'

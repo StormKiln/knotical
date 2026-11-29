@@ -29,9 +29,9 @@ export const hornListenQ = (): Question => {
   return mc(`Tap Play and listen. ${lead} What does it mean?`, s.means, sample(pool, 3).map(x => x.means), explainFor(s), { type: 'horn', pattern: patternOf(s), mode: 'listen' })
 }
 
-/** Read what a vessel is doing, then pick the signal it sounds; hear the right one after answering. */
+/** Read what a vessel is doing, then pick the signal it sounds; each option has its own Play button. */
 export const hornReverseQ = (): Question => {
   const s = pick(SIGNALS)
   const pool = poolFor(s)
-  return mc(s.ask, optionFor(s), sample(pool, 3).map(optionFor), explainFor(s), { type: 'horn', pattern: patternOf(s), mode: 'after' })
+  return mc(s.ask, optionFor(s), sample(pool, 3).map(optionFor), explainFor(s), { type: 'horn', pattern: patternOf(s), mode: 'options' })
 }

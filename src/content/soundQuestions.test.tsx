@@ -70,3 +70,44 @@ describe('sound-signal questions (#382)', () => {
     expect(screen.getByRole('button', { name: /hear the signal/i }).getAttribute('aria-pressed')).toBe('false')
   })
 })
+
+describe('per-option and set Play buttons (#382)', () => {
+  it('the reverse question puts a Play button on every option, lettered as the options are', async () => {
+    const { OptionPlays } = await import('../visuals/HornButton')
+    const q = hornReverseQ() as MCQ
+    expect(q.visual).toMatchObject({ type: 'horn', mode: 'options' })
+    render(<OptionPlays options={q.options} />)
+    expect(screen.getAllByRole('button')).toHaveLength(4)
+    for (const l of ['A', 'B', 'C', 'D']) expect(screen.getByRole('button', { name: `Play ${l}` })).toBeTruthy()
+  })
+
+  it('patternFromGlyphs reads an option’s blasts back', async () => {
+    const { patternFromGlyphs } = await import('../visuals/HornButton')
+    expect(patternFromGlyphs('One prolonged blast, two short blasts (▬ ● ●)')).toEqual(['p', 's', 's'])
+    expect(patternFromGlyphs('A bell rung rapidly for 5 seconds (🔔)')).toBe('bell')
+    expect(patternFromGlyphs('A vessel at anchor')).toBeUndefined()
+  })
+
+  it('Rule 71’s match and distress 35 carry horn pictures; a continuous sounding is available', async () => {
+    const { SECTIONS } = await import('../content')
+    const visuals = (sec: string) => {
+      const out: string[] = []
+      for (const item of SECTIONS.find(s => s.id === sec)!.bank.items) {
+        const q = typeof item === 'function' ? item() : item
+        if (q.visual?.type === 'hornset') out.push(q.prompt)
+      }
+      return out
+    }
+    expect(visuals('rules').some(p => /manoeuvring signal/.test(p))).toBe(true)
+    expect(visuals('distress').some(p => /recognized distress signals/.test(p))).toBe(true)
+    const { hornSeconds, patternText } = await import('../lib/horn')
+    expect(hornSeconds('continuous')).toBeGreaterThan(6)
+    expect(patternText('continuous')).toMatch(/continuously/)
+  })
+
+  it('a hornset has one labelled Play button per signal', async () => {
+    render(<Visual spec={{ type: 'hornset', patterns: ['continuous', ['s', 's', 's']] }} />)
+    expect(screen.getByRole('button', { name: /play a horn sounded continuously/i })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /play three short blasts/i })).toBeTruthy()
+  })
+})

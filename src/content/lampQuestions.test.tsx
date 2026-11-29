@@ -116,3 +116,44 @@ describe('stopwatch (#383)', () => {
     spy.mockRestore()
   })
 })
+
+// the banks are big and CI is slow: only the two sections that hold light questions are drawn
+describe('every watch-the-light question in the banks (#383)', { timeout: 120_000 }, () => {
+  it('flashes at most 2 times a second (WCAG 2.3.1), never names the light in its prompt, and has the four options', async () => {
+    const { SECTIONS } = await import('../content')
+    let seen = 0
+    for (const s of SECTIONS.filter(x => x.id === 'charts' || x.id === 'buoys'))
+      for (const item of s.bank.items) {
+        const draws = typeof item === 'function' ? Array.from({ length: 40 }, item) : [item]
+        for (const q of draws) {
+          if (q.visual?.type !== 'lightchar' || !q.visual.watch) continue
+          seen++
+          const c = parseCharacter(q.visual.char)
+          expect(q.prompt, q.prompt).not.toContain(q.visual.char)
+          expect(q.prompt).toMatch(/^Watch the light/)
+          const p = cyclePeriod(c)
+          let t = 0
+          const starts: number[] = []
+          for (const sg of segments(c)) {
+            if (sg.on) starts.push(t)
+            t += sg.s
+          }
+          const gaps = starts.map((x, i) => (i + 1 < starts.length ? starts[i + 1] : starts[0] + p) - x)
+          if (c.cls !== 'F') expect(Math.min(...gaps), q.visual.char).toBeGreaterThanOrEqual(0.5 - 1e-9)
+          if (q.kind === 'mcq') expect(new Set(q.options).size).toBe(4)
+        }
+      }
+    expect(seen).toBeGreaterThan(20)
+  })
+
+  it('has watching versions of the IQ G and Oc(2+3) W 15s questions and of the cardinal-light question', async () => {
+    const { SECTIONS } = await import('../content')
+    const chars = new Set<string>()
+    for (const s of SECTIONS.filter(x => x.id === 'charts' || x.id === 'buoys'))
+      for (const item of s.bank.items) {
+        const draws = typeof item === 'function' ? Array.from({ length: 60 }, item) : [item]
+        for (const q of draws) if (q.visual?.type === 'lightchar' && q.visual.watch) chars.add(q.visual.char)
+      }
+    for (const c of ['IQ G', 'Oc(2+3) W 15s', 'Q W', 'Q(3) W 10s', 'Q(6)+LFl W 15s', 'Q(9) W 15s']) expect(chars.has(c), c).toBe(true)
+  })
+})

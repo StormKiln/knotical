@@ -70,6 +70,22 @@ describe('flashcards page', () => {
     await user.keyboard('1')
     expect(Object.values(getProgress().history).some(e => !e.lastOk)).toBe(true)
   })
+  it('arrowing through the Direction switch changes direction without grading the card (#306)', async () => {
+    const user = userEvent.setup()
+    at('/cards/knots')
+    await user.click(screen.getByRole('button', { name: /^Start/ }))
+    const term = screen.getByRole('radio', { name: 'Term → meaning' })
+    term.focus()
+    await user.keyboard('{ArrowRight}')
+    await sleep()
+    expect(screen.getByRole('radio', { name: 'Meaning → term' }).getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByText(/0 of \d+ done/)).toBeTruthy()
+    expect(Object.keys(getProgress().history)).toHaveLength(0)
+    // focus on nothing: the arrows still grade
+    ;(document.activeElement as HTMLElement).blur()
+    await user.keyboard('{ArrowRight}')
+    expect(screen.getByText(/1 of \d+ done/)).toBeTruthy()
+  })
   it('an unknown deck is not found', () => {
     at('/cards/nope')
     expect(screen.getByText(/Off the chart/)).toBeTruthy()

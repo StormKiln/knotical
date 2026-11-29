@@ -57,7 +57,7 @@ export function SailSteer() {
               <path d={`M12 ${y} h40 M44 ${y - 6} l8 6 l-8 6`} stroke="#5f6f7d" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
             </g>
           ))}
-          <text x="14" y="30" fontSize="12" fill="#5f6f7d" fontFamily="IBM Plex Sans Condensed">
+          <text x="14" y="30" fontSize="12" fill="#4a5967" fontFamily="IBM Plex Sans Condensed">
             wind
           </text>
           <g transform="translate(160 140)">
@@ -75,7 +75,7 @@ export function SailSteer() {
         <svg viewBox="0 0 300 260" className="sail-steer-svg" role="img" aria-label="Running downwind with a long line trailed astern, one end cleated on each quarter and a light weight in the middle. The port end is shortened, so the boat turns to port.">
           <rect width="300" height="260" rx="14" fill="#dcebf4" />
           <path d="M150 12 v30 M144 34 l6 8 l6 -8" stroke="#5f6f7d" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-          <text x="160" y="28" fontSize="12" fill="#5f6f7d" fontFamily="IBM Plex Sans Condensed">
+          <text x="160" y="28" fontSize="12" fill="#4a5967" fontFamily="IBM Plex Sans Condensed">
             wind astern
           </text>
           <g transform="translate(150 170) rotate(180)">

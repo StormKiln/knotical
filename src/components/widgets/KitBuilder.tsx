@@ -133,7 +133,7 @@ function BoatScene({ b, reduce }: { b: Boat; reduce: boolean }) {
       </g>
       <path d="M0 128 H640 V170 H0 Z" fill={b.night ? '#0d2f4a' : '#7fb3d5'} opacity=".9" />
       <path className={reduce ? undefined : 'kb-swell'} d="M-40 134 q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="2" />
-      <text x="626" y="160" textAnchor="end" className="kb-tag" fill="#fff">
+      <text x="626" y="160" textAnchor="end" className="kb-tag" fill={b.night ? '#fff' : '#0f3a5c'}>
         {b.length} m · {isLarge(b) ? '9–12 m list' : '6–9 m list'}
       </text>
     </svg>

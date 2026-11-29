@@ -101,7 +101,14 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
   }
 
   useEffect(() => {
-    top.current?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })
+    const el = top.current
+    if (!el) return
+    // The results (and a retry round's first question) open at their top, with the score in view. Question to question,
+    // 'nearest' is enough unless the runner's top has scrolled out of view: a tall runner that already overlaps the
+    // viewport counts as "nearest" and would not move at all (#284). The html scroll-padding keeps it below the top bar.
+    const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
+    const block = done || el.getBoundingClientRect().top < pad ? 'start' : 'nearest'
+    el.scrollIntoView({ block, behavior: reduce ? 'auto' : 'smooth' })
   }, [i, done, reduce])
 
   // "See results" unmounts with the question: move focus to the results heading, which reads out the score
@@ -237,6 +244,8 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
                         <strong>Answer:</strong> {answerText(q)}
                       </p>
                     )}
+                    {/* the ✓ option shows it on screen; a screen reader hears it here (#302) */}
+                    {!a!.correct && (q.kind === 'mcq' || q.kind === 'tf') && <p className="sr-only">Answer: {answerText(q)}</p>}
                     {q.explain && (
                       <motion.p className="why" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.12 }}>
                         <span className="why-label">Why</span> {q.explain}

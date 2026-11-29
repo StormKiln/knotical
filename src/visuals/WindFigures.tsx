@@ -6,7 +6,7 @@ import { norm } from './sailing'
 /* Section I Parts D and E figures, drawn in the app's own style (TopBoat, WindArrow). */
 
 const WINDWARD = '#17598f'
-const LEEWARD = '#a3500f'
+const LEEWARD = '#8a3f05'
 
 /** A small "N" compass mark. */
 function North({ x, y }: { x: number; y: number }) {

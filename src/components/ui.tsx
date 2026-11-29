@@ -126,15 +126,15 @@ export function Figure({ children, caption }: { children: ReactNode; caption?: R
   )
 }
 
-export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string }) {
+export function Segmented<T extends string>({ value, options, onChange, label, disabled }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string; disabled?: boolean }) {
   const roving = useRovingRadios(
     options.findIndex(o => o.value === value),
     true,
   )
   return (
-    <div className="segmented" role="radiogroup" aria-label={label} {...roving.group}>
+    <div className="segmented" role="radiogroup" aria-label={label} aria-disabled={disabled || undefined} {...roving.group}>
       {options.map((o, i) => (
-        <button key={o.value} role="radio" aria-checked={value === o.value} className={value === o.value ? 'on' : ''} onClick={() => onChange(o.value)} {...roving.item(i)}>
+        <button key={o.value} role="radio" aria-checked={value === o.value} className={value === o.value ? 'on' : ''} onClick={() => onChange(o.value)} disabled={disabled} {...roving.item(i)}>
           {o.label}
         </button>
       ))}

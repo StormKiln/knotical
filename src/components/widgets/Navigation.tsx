@@ -217,7 +217,7 @@ export function TideExplorer() {
           <rect width="320" height="240" fill="#f7fafb" />
           <rect x="0" y={200 - depth * scale} width="320" height={depth * scale + 40} fill="#7fb3d5" opacity=".6" />
           <line x1="0" x2="320" y1={200 - charted * scale} y2={200 - charted * scale} stroke="#1c2733" strokeDasharray="5 4" />
-          <text x="6" y={200 - charted * scale - 5} className="axis-label">
+          <text x="6" y={200 - charted * scale - 5} className="axis-label" style={{ fill: 'var(--ink)' }}>
             chart datum
           </text>
           <path d="M0 200 Q160 196 320 204 V240 H0 Z" fill="#c9a96b" />

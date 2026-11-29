@@ -1,4 +1,5 @@
 import type { BuoyKind } from './spec'
+import { blinkFor } from './buoyBlink'
 
 export const C = {
   green: '#1f8a4c',
@@ -10,7 +11,7 @@ export const C = {
   ink: '#1c2733',
 }
 
-/** Light rhythm per buoy, as CSS animation names defined in styles.css */
+/** Light per buoy. The lamp blinks the rhythm in `label` (buoyBlink.ts, #242); `anim` is no longer used for that. */
 export const LIGHT: Partial<Record<BuoyKind, { color: string; anim: string; label: string }>> = {
   port: { color: '#3ee07a', anim: 'fl4', label: 'Fl G 4s (or Q G)' },
   starboard: { color: '#ff4d4d', anim: 'fl4', label: 'Fl R 4s (or Q R)' },
@@ -56,10 +57,18 @@ export function Buoy({ kind, num, size = 120, lit = true, className }: Props) {
       <ellipse cx="50" cy="141" rx="46" ry="9" fill="#7fb3d5" opacity=".6" className="buoy-water" />
       <path d="M14 141 Q24 136 34 141 T54 141 T74 141 T88 141" fill="none" stroke="#fff" strokeWidth="1.5" opacity=".85" />
       {/* can and nun shapes are the unlit buoys; lit lateral buoys are pillars or spars, so no light here */}
-      {lit && light && !UNLIT_SHAPES.includes(kind) && (
-        <circle cx="50" cy="36" r="9" fill={light.color} className={`buoy-light anim-${light.anim}`} style={{ filter: `drop-shadow(0 0 6px ${light.color})` }} />
-      )}
+      {lit && light && !UNLIT_SHAPES.includes(kind) && <Lamp color={light.color} label={light.label} />}
     </svg>
+  )
+}
+
+function Lamp({ color, label }: { color: string; label: string }) {
+  const b = blinkFor(label)
+  return (
+    <>
+      <style>{b.css}</style>
+      <circle cx="50" cy="36" r="9" fill={color} className="buoy-light" style={{ filter: `drop-shadow(0 0 6px ${color})`, animationName: b.name, animationDuration: `${b.seconds}s`, animationIterationCount: 'infinite', animationTimingFunction: 'linear' }} />
+    </>
   )
 }
 

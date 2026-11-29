@@ -6,7 +6,7 @@ import '../hazards.css'
 export function Callout({ tone = 'note', title, children }: { tone?: 'note' | 'warn' | 'exam' | 'local'; title?: string; children: ReactNode }) {
   return (
     <aside className={`callout callout-${tone}`}>
-      {title && <p className="callout-title">{title}</p>}
+      {title && <p className="callout-title box-title">{title}</p>}
       {children}
     </aside>
   )
@@ -33,7 +33,7 @@ export function Recall({ title, items }: { title: string; items: ReactNode[] }) 
   return (
     <div className="recall">
       <div className="recall-head">
-        <p className="recall-title">{title}</p>
+        <p className="recall-title box-title">{title}</p>
         <button className="btn-text" onClick={() => setShown(items.map(() => !all))}>
           {all ? 'Hide all' : 'Show all'}
         </button>

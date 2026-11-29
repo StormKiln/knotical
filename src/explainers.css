@@ -6,7 +6,7 @@
   height: auto;
   display: block;
   margin: 10px 0 6px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   border: 1px solid var(--line);
   user-select: none;
   -webkit-user-select: none;
@@ -31,8 +31,8 @@
 }
 .cm-readout {
   font-family: var(--ui);
-  font-size: 16px;
-  border-radius: 12px;
+  font-size: var(--fs-md);
+  border-radius: var(--r-md);
   padding: 10px 14px;
   background: var(--paper);
   border: 1px solid var(--line);
@@ -43,17 +43,17 @@
 }
 .cm-readout.lat {
   border-color: var(--port);
-  background: #eef7f1;
+  background: var(--ok-bg);
 }
 .cm-readout.lat strong {
   color: var(--port-text);
 }
 .cm-readout.lon {
   border-color: var(--stbd);
-  background: #fdf0f0;
+  background: var(--warn-bg);
 }
 .cm-readout.lon strong {
-  color: #a8161c;
+  color: var(--warn-ink);
 }
 .cm-fix {
   color: var(--magenta);
@@ -91,18 +91,18 @@
   width: 100%;
   height: auto;
   display: block;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   border: 1px solid var(--line);
 }
 .up-label {
   font-family: var(--ui);
-  font-size: 15px;
+  font-size: var(--fs-ui);
   font-weight: 600;
   fill: var(--navy);
 }
 .up-bump {
   font-family: var(--ui);
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   font-weight: 700;
   fill: var(--stbd);
 }
@@ -110,7 +110,7 @@
   display: grid;
   gap: 10px;
   font-family: var(--ui);
-  font-size: 15px;
+  font-size: var(--fs-ui);
 }
 .up-panel .range {
   margin: 0;
@@ -119,12 +119,12 @@
   display: flex;
   justify-content: space-between;
   color: var(--ink-2);
-  font-size: 13px;
+  font-size: var(--fs-xs);
 }
 .up-prop-note {
   margin: 0;
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: var(--fs-sm);
 }
 .up-gauges {
   display: grid;
@@ -135,11 +135,11 @@
 .up-gauges div {
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   padding: 6px 10px;
 }
 .up-gauges dt {
-  font-size: 12px;
+  font-size: var(--fs-2xs);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--ink-2);
@@ -172,7 +172,7 @@
 }
 .up-hint {
   margin-top: 12px;
-  font-size: 16px;
+  font-size: var(--fs-md);
 }
 .up-hint summary {
   font-family: var(--ui);
@@ -217,13 +217,13 @@
 .cob-bubble {
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-md);
   padding: 14px 16px;
   min-height: 150px;
 }
 .cob-n {
   font-family: var(--ui);
-  font-size: 14px;
+  font-size: var(--fs-sm);
   color: var(--ink-2);
   margin-bottom: 4px;
 }
@@ -257,7 +257,7 @@
   width: 100%;
   height: auto;
   display: block;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   border: 1px solid var(--line);
 }
 .as-bearings {
@@ -319,7 +319,7 @@
 .tt-controls {
   margin-top: 12px;
   font-family: var(--ui);
-  font-size: 15px;
+  font-size: var(--fs-ui);
 }
 .tt-row {
   display: flex;
@@ -328,23 +328,23 @@
   align-items: center;
 }
 .tt-advice {
-  font-size: 16px;
+  font-size: var(--fs-md);
   margin: 8px 0 0;
   padding: 10px 14px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   border: 1px solid var(--line);
   background: var(--paper);
   min-height: 3.4em;
 }
 .tt-advice.both {
   border-color: var(--port);
-  background: #eef7f1;
+  background: var(--ok-bg);
 }
 .tt-advice.windward,
 .tt-advice.leeward,
 .tt-advice.irons {
   border-color: #c2410c;
-  background: #fdf3ec;
+  background: var(--orange-bg);
 }
 @media (max-width: 700px) {
   .tt-stage {

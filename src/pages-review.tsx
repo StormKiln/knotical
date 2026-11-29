@@ -131,7 +131,7 @@ export default function ReviewPage() {
   if (run) {
     if (run.questions.length === 0) {
       return (
-        <div className="quiz-page">
+        <div className="page-narrow quiz-page">
           <div className="q-card">
             <h1>Nothing to ask</h1>
             <p>Those questions have been reworded since you last saw them, so they were cleared from your review.</p>
@@ -143,7 +143,7 @@ export default function ReviewPage() {
       )
     }
     return (
-      <div className="quiz-page">
+      <div className="page-narrow quiz-page">
         <div className="quiz-head">
           <Link to="/review" className="back" onClick={() => setRun(null)}>
             ← Review
@@ -156,7 +156,7 @@ export default function ReviewPage() {
   }
 
   return (
-    <div className="quiz-page review-page">
+    <div className="page-narrow quiz-page review-page">
       <div className="quiz-head">
         <Link to="/" className="back">
           ← Chart

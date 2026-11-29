@@ -28,7 +28,7 @@ function SectionQuiz() {
   if (!s) return <NotFound />
   const idx = sectionIndex(id)
   return (
-    <div className="quiz-page">
+    <div className="page-narrow quiz-page">
       <div className="quiz-head">
         <Link to={`/s/${s.id}`} className="back">
           ← {idx + 1}. {s.title}
@@ -55,7 +55,7 @@ export function ExamPage() {
   }, [started, round])
   if (!started)
     return (
-      <div className="quiz-page exam-intro">
+      <div className="page-narrow quiz-page exam-intro">
         <div className="quiz-head">
           <Link to="/" className="back">
             ← Chart
@@ -81,7 +81,7 @@ export function ExamPage() {
       </div>
     )
   return (
-    <div className="quiz-page">
+    <div className="page-narrow quiz-page">
       <div className="quiz-head">
         <Link to="/" className="back">
           ← Chart

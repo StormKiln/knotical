@@ -9,15 +9,15 @@
 .hazard-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 16px;
+  font-size: var(--fs-md);
   line-height: 1.5;
 }
 .hazard-table thead th {
   background: var(--navy);
-  color: #fff;
+  color: var(--white);
   font-family: var(--ui);
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--fs-ui);
   letter-spacing: 0.02em;
   text-align: left;
   padding: 10px 12px;
@@ -26,7 +26,7 @@
   border-top: 1px solid var(--line);
 }
 .hazard-table tbody tr:nth-child(even) {
-  background: #f2f7fa;
+  background: var(--sky-bg);
 }
 .hazard-table tbody th,
 .hazard-table td {
@@ -38,7 +38,7 @@
   font-family: var(--ui);
   font-weight: 600;
   color: var(--navy);
-  font-size: 17px;
+  font-size: var(--fs-lg);
   width: 15%;
 }
 .hazard-table td:nth-of-type(1) {
@@ -96,7 +96,7 @@
   }
   .hazard-table tbody th {
     background: var(--navy);
-    color: #fff;
+    color: var(--white);
     padding: 9px 14px;
   }
   .hazard-table td {
@@ -109,7 +109,7 @@
     content: attr(data-label);
     display: block;
     font-family: var(--ui);
-    font-size: 13px;
+    font-size: var(--fs-xs);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.06em;

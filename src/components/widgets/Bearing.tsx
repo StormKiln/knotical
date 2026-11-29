@@ -67,7 +67,7 @@ function TopDown({ series, shown, preset }: { series: BearingSample[]; shown: nu
         You
       </text>
       <g transform="translate(392 22)">
-        <rect x={-150} y={-14} width="150" height="24" rx="12" fill={preset === 'collision' ? '#d2232a' : '#1f8a4c'} />
+        <rect x={-150} y={-14} width="150" height="24" rx="12" fill={preset === 'collision' ? '#d2232a' : '#176c3b'} />
         <text x={-75} y={3} textAnchor="middle" fontSize="12" fontWeight="700" fill="#fff" fontFamily="IBM Plex Sans Condensed">
           {preset === 'collision' ? 'Risk of collision' : 'Bearing changing'}
         </text>

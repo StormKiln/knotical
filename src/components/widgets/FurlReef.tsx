@@ -74,7 +74,7 @@ export function JiffyReef() {
         </div>
       </div>
       <div className="jx-text" aria-live="polite">
-        <p className="jx-title">
+        <p className="jx-title box-title">
           {i + 1}. {step.title}
         </p>
         <p>{step.text}</p>

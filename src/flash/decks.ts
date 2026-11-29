@@ -13,6 +13,7 @@ import type { BuoyKind, ChartSym, VisualSpec } from '../visuals/spec'
 import { cardId } from '../quiz/itemId'
 import { CLOUDS } from '../content/clouds'
 import { shuffle } from '../lib/random'
+import { patternOf, SIGNALS } from '../lib/horn'
 
 /**
  * Flashcard decks, built from the data the lessons already render (content/terms.ts, parts, buoys, chart symbols,
@@ -32,6 +33,8 @@ export interface Card {
   /** a second line on the back: the follow-up to a first action, how to pass a buoy */
   more?: string
   picture?: CardPicture
+  /** show the picture on the answer side only (the abbreviation is the question, the lamp the answer's picture) */
+  pictureSide?: 'back'
   /** what to ask when the picture is the whole front ("Which buoy is this?") */
   ask?: string
   /** what the two sides are called ("Emergency" / "First action"); default "Term" / "Meaning" */
@@ -47,6 +50,24 @@ interface Opts {
 }
 
 const pairs = (sec: string, rows: readonly Pair[], o: Opts = {}): Card[] => rows.map(([term, meaning]) => ({ id: cardId(sec, term), sec, term, meaning, ...o }))
+
+/** The light each abbreviation card's lamp blinks (the card's terms are those of terms.ts LIGHT_CHARACTERS). */
+const LAMP_FOR: Record<string, string> = {
+  F: 'F R',
+  Fl: 'Fl G 4s',
+  'Fl(3) or GpFl(3)': 'Fl(3) R 10s',
+  'Fl(2+1)': 'Fl(2+1) G 10s',
+  'LFl, Mo(A)': 'LFl W 10s',
+  'Q (and VQ)': 'Q W',
+  'Q(3)': 'Q(3) W 10s',
+  'IQ or Int Qk Fl': 'IQ G',
+  'Oc or Occ': 'Oc R 4s',
+  'Oc(2) or GpOcc(2)': 'Oc(2) G 8s',
+  'Oc(2+3)': 'Oc(2+3) W 15s',
+  'Iso or E Int': 'Iso W 4s',
+  'R, G, W, Y': 'Fl R 4s',
+  '4s': 'Fl G 4s',
+}
 
 /** Ranges (#238): one picture card on the line, one off it. */
 const RANGE_CARDS: Card[] = [
@@ -101,7 +122,25 @@ const SOURCES: Record<string, () => Card[]> = {
   ],
   distress: () => [...pairs('distress', T.SAFE_RULES, { lesson: 'rules', termLabel: 'Rule for keeping safe' }), ...pairs('distress', T.FLARE_TYPES, { lesson: 'flares', termLabel: 'Flare' })],
   lights: () => [...pairs('lights', T.LIGHT_TERMS, { lesson: 'arcs', termLabel: 'Light' }), ...pairs('lights', T.READING_LIGHTS, { lesson: 'reading', termLabel: 'You see', meaningLabel: 'It means' })],
-  rules: () => [...pairs('rules', T.RULE_TERMS, { termLabel: 'Rule' }), ...pairs('rules', T.GIVE_WAY, { lesson: 'giveway', termLabel: 'Situation', meaningLabel: 'Who does what' })],
+  rules: () => [
+    ...pairs('rules', T.RULE_TERMS, { termLabel: 'Rule' }),
+    ...pairs('rules', T.GIVE_WAY, { lesson: 'giveway', termLabel: 'Situation', meaningLabel: 'Who does what' }),
+    // one card per sound signal: the blasts on the front with a Play button (CardHorn), what it means and its Rule on the back (#382)
+    ...SIGNALS.map(
+      (s): Card => ({
+        id: cardId('rules', `Sound signal: ${s.name}`),
+        sec: 'rules',
+        lesson: 'sound',
+        term: s.name,
+        meaning: s.when,
+        more: `${s.rule}.`,
+        picture: { type: 'visual', spec: { type: 'horn', pattern: patternOf(s) } },
+        ask: 'Which signal is this, and when is it sounded?',
+        termLabel: 'Sound signal',
+        meaningLabel: 'When it is used',
+      }),
+    ),
+  ],
   regs: () => [...pairs('regs', T.VESSEL_TERMS), ...pairs('regs', T.REG_TERMS, { lesson: 'registration' }), ...pairs('regs', T.ACTS, { termLabel: 'Act or regulation' }), ...pairs('regs', T.SPEED_TERMS, { lesson: 'speed', termLabel: 'Restriction' })],
   weather: () => [
     ...pairs('weather', T.WIND_WORDS, { lesson: 'wind', termLabel: 'Forecast words' }),
@@ -147,7 +186,8 @@ const SOURCES: Record<string, () => Card[]> = {
       }),
     ),
     ...pairs('charts', T.CHART_MARKS, { lesson: 'symbols', termLabel: 'On the chart' }),
-    ...pairs('charts', T.LIGHT_CHARACTERS, { lesson: 'symbols', termLabel: 'Light abbreviation' }),
+    // each abbreviation's answer shows a lamp blinking it, without the bar (#383)
+    ...pairs('charts', T.LIGHT_CHARACTERS, { lesson: 'symbols', termLabel: 'Light abbreviation' }).map(c => (LAMP_FOR[c.term] ? { ...c, picture: { type: 'visual', spec: { type: 'lightchar', char: LAMP_FOR[c.term], lampOnly: true } } as CardPicture, pictureSide: 'back' as const } : c)),
     ...LIGHT_EXAMPLES.map(
       ({ char }): Card => ({
         id: cardId('charts', `period bar ${char}`),

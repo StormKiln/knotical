@@ -5,6 +5,7 @@ import { gradeFill, gradeMatch, gradeMulti, gradeOrder, gradeTf } from './grade'
 import { shuffle, shuffleMoved } from '../lib/random'
 import { useRovingRadios } from '../lib/roving'
 import { Visual } from '../visuals/Visual'
+import { Revealed } from '../visuals/reveal'
 import { BoatProfile } from '../visuals/BoatProfile'
 import { PARTS } from '../content/parts'
 import { LabelView } from './LabelView'
@@ -44,7 +45,9 @@ export function QuestionView({ q, locked, reveal, onAnswer, focusPrompt }: Props
       </p>
       {q.visual && (
         <div className="q-visual">
-          <Visual spec={q.visual} />
+          <Revealed.Provider value={locked && reveal}>
+            <Visual spec={q.visual} />
+          </Revealed.Provider>
         </div>
       )}
       {q.kind === 'mcq' && <Choices options={q.options} correct={[q.answer]} locked={locked} reveal={reveal} onPick={i => onAnswer({ correct: i === q.answer, given: q.options[i] })} />}

@@ -1,0 +1,30 @@
+/* AnchorSequence: helm and crew calls, the weighing phase (Section IX, #265) */
+.as-calls {
+  margin: 4px 0 10px;
+  min-height: 0;
+}
+.as-helm .tg-who {
+  background: #0f3a5c;
+}
+.as-crew .tg-who {
+  background: #176c3b;
+}
+.as-bubble.weigh {
+  border-color: var(--navy);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .as-luff {
+    animation: as-luff 1.4s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: right center;
+  }
+}
+@keyframes as-luff {
+  0%,
+  100% {
+    transform: skewY(0deg);
+  }
+  50% {
+    transform: skewY(-3deg);
+  }
+}

@@ -412,7 +412,7 @@ export const anchoring: Section = {
       title: 'Setting and raising the anchor',
       body: (
         <>
-          <p>Step through it, then see what to do if the anchor drags.</p>
+          <p>Step through it with the helm’s and crew’s calls, see what to do if the anchor drags, then weigh it (raise it) and get underway.</p>
           <AnchorSequence />
           <Steps
             items={['Pick your spot and approach slowly into the wind (or current).', 'Stop the boat. Lower the anchor to the bottom; don’t throw it.', 'Drift or reverse slowly back, paying out rode, until you have the scope you want.', 'Snub it (cleat it off) and let the boat pull it in.', 'Set it under power: back down gently, then to half throttle astern. It shouldn’t drag.', 'Take bearings or note transits on shore to check you aren’t dragging.']}
@@ -421,8 +421,27 @@ export const anchoring: Section = {
             <strong>If it drags:</strong> the first action is to <strong>increase scope</strong> (let out more rode). If it still drags, re-set it or re-anchor, using the engine, and consider a second anchor.
           </p>
           <p>
-            <strong>Raising:</strong> make the boat ready to go (engine running, sails ready, crew briefed). Motor slowly up towards the anchor while the foredeck crew takes in rode, pointing to show where it lies. When the rode is straight up and down, break the anchor out, bring it aboard, clean it and secure it, and get underway.
+            <strong>Weighing anchor</strong> means raising it. Your Section IX slides do it like this:
           </p>
+          <Steps
+            items={[
+              <>
+                <strong>Helm:</strong> hoist the main if you want it, but keep the mainsheet <strong>fully eased</strong> until the anchor is up, or the boat sails over her anchor. Start the engine and call <strong>“Ready to weigh anchor.”</strong>
+              </>,
+              <>
+                <strong>Crew:</strong> take the half hitch and figure-eight off the cleat, keeping a full turn on it, and answer <strong>“Ready.”</strong>
+              </>,
+              <>
+                <strong>Helm:</strong> <strong>“Raise the anchor.”</strong> The crew hauls the rode in, <strong>flaking</strong> it neatly as it comes.
+              </>,
+              'If the wind is strong or the crew needs help, the helm motors gently towards the anchor, guided by the crew pointing, to take the strain off the rode. When the rode is straight up and down, stop the boat.',
+              'As the anchor breaks free of the bottom, the crew tells the helm, who now steers clear of other boats and shallow water.',
+              'Finish raising it. Wash off any mud or clay, then stow and secure it.',
+            ]}
+          />
+          <Callout tone="note" title="Haul by hand, or motor up?">
+            <p>Section IX has the crew haul the rode in by hand, with the engine helping only when it’s windy or the crew needs it. Earlier material (and many skippers) motor slowly up to the anchor as a matter of course while the crew takes in the slack. Both end the same way: rode straight up and down, then break it out. Your instructor will say which they want (#267).</p>
+          </Callout>
         </>
       ),
     },
@@ -489,6 +508,16 @@ export const anchoring: Section = {
         mc('How do you stop the anchor shackle pin from working loose?', 'Mouse it: wire the pin so it can’t turn', ['Grease it well', 'Paint it red', 'Leave it finger-tight so it’s easy to undo'], 'Mousing the shackle (seizing the pin with wire or a cable tie) stops it unscrewing as the rode twists.'),
         tf('The bitter end of the anchor rode should be tied to the boat.', true, 'Secure the bitter end so you can’t lose the whole anchor and rode over the side.'),
         mc('Why should you know the day’s largest tidal range before anchoring?', 'So you’ll stay afloat at low tide and have enough rode at high tide', ['So you can predict how the wind will shift during the night', 'So you know when the current will turn in your anchorage tonight', 'Because scope is always measured from the lowest low tide of the day'], 'The handout: the largest high–low difference tells you whether you’ll have enough water at low tide and enough rode at high tide.'),
+      ]),
+      /* Section IX (#265): weighing anchor (slides 13–14) */
+      ...inLesson('setting', [
+        { ...fill('What is it called when you raise the anchor? To _____ anchor.', ['weigh', 'weigh anchor', 'weighing', 'weigh the anchor'], 'Section IX slide 13: weighing anchor means raising it.', 'Type one word'), key: 'deck9:weigh-word' },
+        { ...mc('You hoist the main before weighing anchor. Why must the mainsheet stay fully eased until the anchor is up?', 'Otherwise the boat sails over her own anchor', ['So the boom can be used to lift the anchor aboard', 'So the main helps hold the bow into the wind', 'So the sail dries out before you get underway'], 'Section IX slide 13: a drawing main drives the boat forward, over the anchor and its rode, before it’s free. Keep the sheet right out until the anchor is up.'), key: 'deck9:mainsheet-eased' },
+        { ...mc('Getting ready to weigh anchor, what does the crew leave on the bow cleat?', 'A full turn, after taking off the half hitch and figure-eight', ['Nothing: the rode comes right off the cleat', 'The half hitch only, so it can’t slip', 'The whole cleat hitch until the anchor is aboard'], 'Section IX slide 13: off come the half hitch and figure-eight, but a full turn stays on, so the crew can still hold the load until the helm calls “Raise the anchor”.'), key: 'deck9:full-turn' },
+        { ...fill('As the crew hauls the anchor rode in, what do they do with it so it’s ready to run next time?', ['flake it', 'flake', 'flaking', 'flake it neatly', 'flaking it', 'flake the rode', 'coil it', 'coil', 'coil it neatly', 'flake or coil it'], 'Section IX slide 14: flake it neatly as it comes in, so it runs out cleanly next time.', 'Type what they do'), key: 'deck9:flake' },
+        { ...mc('When does the crew tell the helm while weighing anchor?', 'As soon as the anchor breaks free of the bottom', ['Only once the anchor is washed and stowed', 'When half the rode is back aboard', 'Only if the anchor won’t come up'], 'Section IX slide 14: once it’s off the bottom the boat is drifting, so the helm needs to know at once to steer clear of other boats and shallows.'), key: 'deck9:off-bottom' },
+        { ...tf('An anchor coated in mud or clay should be washed before it’s stowed.', true, 'Section IX slide 14: wash it off, then stow and secure it.'), key: 'deck9:wash' },
+        { kind: 'order', prompt: 'Put the steps of weighing anchor in order (Section IX).', items: ['Helm: main up if wanted, sheet fully eased; engine on', 'Helm: “Ready to weigh anchor”', 'Crew takes off the hitches, keeping a full turn: “Ready”', 'Helm: “Raise the anchor”', 'Crew hauls in and flakes the rode until it’s straight up and down', 'Crew tells the helm the anchor is off the bottom', 'Wash, stow and secure the anchor'], explain: 'Section IX slides 13–14: prepare (main eased, engine on), the two calls, haul and flake (motoring gently up only if needed), call it off the bottom, then wash and stow.', key: 'deck9:weigh-order' },
       ]),
       ...inLesson('setting', [
         mc('Your anchor is dragging. What is the first action?', 'Increase scope (let out more rode)', ['Pull in some rode to tighten the pull', 'Raise the anchor and motor away at once', 'Drop a second anchor off the bow at once'], 'The handout’s first action is to increase scope. If it still drags, re-set or re-anchor, using the engine as needed.'),

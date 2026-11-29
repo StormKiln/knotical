@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
-import { useReducedMotion } from '../lib/motion'
+import { useOnScreen, useReducedMotion } from '../lib/motion'
+import { RowCompare, Visual } from '../visuals/Visual'
+import { pickedRowAnswer } from '../visuals/rowPick'
+import { Given, Revealed } from '../visuals/reveal'
+import { BoatProfile } from '../visuals/BoatProfile'
+import { PARTS } from '../content/parts'
 import confetti from 'canvas-confetti'
 import type { Question } from './types'
 import { QuestionView, answerText, type Answer } from './QuestionView'
 import { LabelView } from './LabelView'
 import { ListView } from './ListView'
+import { SequenceReveal } from './SequenceReveal'
 import { earnedMarks, isPerfect, listBlanks, marksOf } from './grade'
 import { retryQuestions } from './helpers'
 import { recordQuestion } from './itemId'
@@ -185,6 +191,7 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
                   {g.items.map(({ q: mq, a: ma }, k) => (
                     <motion.div key={k} className="review-item" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 + Math.min(k, 6) * 0.05 }}>
                       <p className="review-q">{mq.prompt}</p>
+                      <ReviewFigure q={mq} given={ma?.given} />
                       {mq.kind === 'label' && ma?.pins ? (
                         <LabelView q={mq} locked reveal initial={ma.pins} onAnswer={() => {}} />
                       ) : mq.kind === 'list' && ma?.entries ? (
@@ -199,6 +206,7 @@ export function QuizRunner({ questions, deferFeedback, onFinish, onRestart, back
                           </p>
                         </>
                       )}
+                      {mq.kind === 'order' && mq.frames && <SequenceReveal items={mq.items} frames={mq.frames} />}
                       {mq.explain && (
                         <p className="review-x">
                           <span className="why-label">Why</span> {mq.explain}
@@ -314,5 +322,38 @@ function ScoreRing({ pct, reduce }: { pct: number; reduce: boolean }) {
         {pct}%
       </text>
     </svg>
+  )
+}
+
+/**
+ * The picture of a missed question, kept in the review (#381). A figure that can show its answer plays it when the
+ * item scrolls into view (drawn in its final state under reduced motion); a hotspot shows its boat with the keyed part
+ * and the student's pick marked.
+ */
+function ReviewFigure({ q, given }: { q: Question; given?: string }) {
+  const [ref, onScreen] = useOnScreen<HTMLDivElement>()
+  const [seen, setSeen] = useState(false)
+  if (onScreen && !seen) setSeen(true)
+  if (q.kind === 'hotspot')
+    return (
+      <div className="review-figure q-boat" ref={ref}>
+        <BoatProfile anonymous reveal={{ correct: q.target, picked: PARTS.find(p => p.name === given)?.id ?? null }} />
+      </div>
+    )
+  if (!q.visual || q.kind === 'label' || q.kind === 'list') return null
+  const row = q.visual.type === 'row' && q.visual.avoid ? q.visual : null
+  const picked = row && seen ? pickedRowAnswer(given, row.scenario.you) : undefined
+  return (
+    <div className="review-figure" ref={ref}>
+      {row && picked && picked !== row.avoid!.answer ? (
+        <RowCompare spec={row} picked={picked} />
+      ) : (
+        <Revealed.Provider value={seen}>
+          <Given.Provider value={given}>
+            <Visual spec={q.visual} />
+          </Given.Provider>
+        </Revealed.Provider>
+      )}
+    </div>
   )
 }

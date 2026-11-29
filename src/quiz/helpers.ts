@@ -317,14 +317,116 @@ interface Group {
   items: BankItem[]
 }
 
-/** Round-robin over groups, so no group gets a second question until every group that can has had its first. */
-function drawRoundRobin(groups: Group[], n: number, seen = new Set<string>()): Question[] {
-  let active = groups.map(g => ({ bank: g.bank, pool: shuffle(g.items) }))
+/** Most questions of one template (a generator's prompt with its digits blanked) in one quiz (#364). */
+export const FAMILY_CAP = 2
+/** How many candidates from a lesson's pool are weighed against each other for each question drawn. */
+const WINDOW = 3
+/** badness of a candidate whose template is already at its cap (above any kind penalty) */
+const CAPPED = 1000
+/** a quiz (with no kind shares) tries not to hold more than this many questions of one kind */
+const KIND_SOFT_CAP = 4
+
+/** What the draw has asked so far, so later picks can favour kinds and templates not yet used. Shared across calls to span banks. */
+export interface Tally {
+  kinds: Map<string, number>
+  families: Map<string, number>
+  /** questions drawn */
+  n: number
+}
+export const newTally = (): Tally => ({ kinds: new Map(), families: new Map(), n: 0 })
+
+/** Options for a draw: how to spread kinds, and which items to favour. */
+export interface DrawOpts {
+  /** The share each kind should have of the draw (any scale). Without it, every kind is as good as any other and the draw just avoids repeating one. */
+  kindShare?: Record<string, number>
+  /** How worth asking again an item is: lower is asked first (0 never answered, 1 last missed, 2..3 answered right, the oldest nearest 2). History-aware draws only. */
+  rank?: (q: Question, bank: Bank) => number
+  /** how many candidates to weigh per question (default WINDOW) */
+  window?: number
+}
+
+/** Generators are told apart by their prompt with the numbers blanked ("depth 12 m" and "depth 7 m" are one template). Fixed items have no family. */
+function familyOf(q: Question): string | undefined {
+  return q.gen ? q.kind + '#' + normalize(q.prompt).replace(/\d+(?:\.\d+)?/g, '#') : undefined
+}
+
+/** Lower is better: penalise a template already used twice, a kind that is over its share, and (given a rank) a question already seen. */
+function badness(q: Question, bank: Bank, t: Tally, opts: DrawOpts): number {
+  const fam = familyOf(q)
+  let score = fam && (t.families.get(fam) ?? 0) >= FAMILY_CAP ? CAPPED : 0
+  const have = t.kinds.get(q.kind) ?? 0
+  // a fifth question of one kind is worth looking further down the pool to avoid
+  if (!opts.kindShare && have >= KIND_SOFT_CAP) score += CAPPED / 2
+  const share = opts.kindShare ? (opts.kindShare[q.kind] ?? 0.01) : 1
+  score += ((have + 1) / share) * (opts.kindShare ? 10 : 1)
+  // a never-seen question (rank 0) beats a seen one (2 and up) by more than a kind's worth of balance
+  if (opts.rank) score += opts.rank({ ...q, source: bank }, bank) * 3
+  return score + Math.random() * 0.5
+}
+
+/**
+ * Next question from `pool` (best candidates at the end): the best of the last few by `badness`, skipping any whose key
+ * is in `seen`. A template already at its cap is deferred, not dropped: it is drawn only when nothing else is left.
+ */
+/** A bank item in a draw's pool with its question once generated, so each item is generated at most once per draw. */
+interface PoolEntry {
+  item: BankItem
+  q?: Question
+}
+
+function drawBest(pool: PoolEntry[], bank: Bank, seen: Set<string>, t: Tally, opts: DrawOpts): Question | undefined {
+  const cands: { e: PoolEntry; q: Question; key: string; score: number }[] = []
+  const take = (count: number) => {
+    while (pool.length && count > 0) {
+      const e = pool.pop()!
+      const q = (e.q ??= resolve(e.item))
+      const key = questionKey(q)
+      if (seen.has(key)) continue
+      cands.push({ e, q, key, score: badness(q, bank, t, opts) })
+      count--
+    }
+  }
+  take(opts.window ?? WINDOW)
+  // every candidate is over a cap (template or kind): look further down the pool before giving in
+  while (pool.length && cands.every(c => c.score >= CAPPED / 2)) take(WINDOW)
+  if (!cands.length) return undefined
+  let best = 0
+  cands.forEach((c, i) => {
+    if (c.score < cands[best].score) best = i
+  })
+  const [chosen] = cands.splice(best, 1)
+  // the others go back, best-ranked last, to be weighed again next time
+  for (const c of cands.reverse()) pool.push(c.e)
+  seen.add(chosen.key)
+  const fam = familyOf(chosen.q)
+  if (fam) t.families.set(fam, (t.families.get(fam) ?? 0) + 1)
+  t.kinds.set(chosen.q.kind, (t.kinds.get(chosen.q.kind) ?? 0) + 1)
+  t.n++
+  return { ...chosen.q, source: bank, origin: chosen.e.item }
+}
+
+/** A lesson's items, shuffled; with a `rank`, best-to-ask-first at the END (it is popped from there). */
+function orderPool(items: BankItem[], bank: Bank, rank?: DrawOpts['rank']): PoolEntry[] {
+  if (!rank) return shuffle(items).map(item => ({ item }))
+  const keyed = items.map(item => {
+    const q = resolve(item)
+    return { item, q, k: rank({ ...q, source: bank }, bank) + Math.random() * 0.001 }
+  })
+  return keyed.sort((a, b) => b.k - a.k).map(({ item, q }) => ({ item, q }))
+}
+
+/**
+ * Round-robin over groups, so no group gets a second question until every group that can has had its first. Within a
+ * group the pick favours a kind and a generator template the quiz has not had yet (#344, #364), and, given a `rank`,
+ * items the student has not seen or missed (#376).
+ */
+function drawRoundRobin(groups: Group[], n: number, seen = new Set<string>(), tally = newTally(), opts: DrawOpts = {}): Question[] {
+  let active = groups.map(g => ({ bank: g.bank, pool: orderPool(g.items, g.bank, opts.rank) }))
   const out: Question[] = []
   while (out.length < n && active.length) {
     for (const p of shuffle(active)) {
       if (out.length >= n) break
-      const q = drawDistinct(p.pool, p.bank, seen)
+      const q = drawBest(p.pool, p.bank, seen, tally, opts)
       if (q) out.push(q)
       else active = active.filter(x => x !== p)
     }
@@ -349,8 +451,8 @@ function lessonGroups(bank: Bank, skip?: (item: BankItem) => boolean): Group[] {
  * A section quiz: `n` questions round-robin across the lessons of every bank, so small lessons are asked about as
  * often as big ones instead of being drowned by a lesson with a large generated pool (#276).
  */
-export function buildQuiz(banks: Bank[], n: number): Question[] {
-  return shuffle(drawRoundRobin(banks.flatMap(b => lessonGroups(b)), n))
+export function buildQuiz(banks: Bank[], n: number, opts: Pick<DrawOpts, 'rank'> = {}): Question[] {
+  return shuffle(drawRoundRobin(banks.flatMap(b => lessonGroups(b)), n, new Set(), newTally(), opts))
 }
 
 const taggedCache = new WeakMap<Bank, Map<string, BankItem[]>>()
@@ -473,28 +575,42 @@ export function apportion(weights: number[], n: number): number[] {
 }
 
 /**
- * A mock exam. Each bank's share is in proportion to how many lessons it has (so a 7-lesson section gets about
- * three times the questions of a 2-lesson one, #276), and within a bank the questions go round its lessons. Label
- * and tap-the-part items are left out of the draw; an exam of EXAM_LABEL_MIN or more then gets one label question
- * in place of an ordinary question from the label's own bank.
+ * The mix of question kinds a mock exam aims for (#339), nearer the paper than the bank: it asks the student to name,
+ * list, order and match more than to pick from options, and the closed-choice kinds (mcq, tf) are about 30% in all.
+ * The shares only steer which candidate is drawn next; a section that cannot give a kind is not forced to. Hotspot
+ * and label are left out of the draw (a label question is added separately), so they have no share.
  */
-export function buildExam(banks: Bank[], n: number): Question[] {
+export const EXAM_KIND_SHARE: Record<string, number> = { mcq: 0.22, tf: 0.08, fill: 0.22, multi: 0.08, list: 0.16, order: 0.12, match: 0.12 }
+
+/**
+ * A mock exam. Each bank's share is in proportion to its weight (default: how many lessons it has, so a 7-lesson
+ * section gets about three times the questions of a 2-lesson one, #276; see examWeights.ts for the real-paper table
+ * to fill in, #338), and within a bank the questions go round its lessons. The kinds follow EXAM_KIND_SHARE across
+ * the whole exam. Label and tap-the-part items are left out of the draw; an exam of EXAM_LABEL_MIN or more then gets
+ * one label question in place of an ordinary question from the label's own bank.
+ */
+export function buildExam(banks: Bank[], n: number, weights?: number[]): Question[] {
   const skip = (item: BankItem) => isLabelItem(item) || isHotspotItem(item)
   const groups = banks.map(b => lessonGroups(b, skip))
-  const quota = apportion(
-    groups.map(g => g.length),
-    n,
-  )
+  const quota = apportion(weights ?? groups.map(g => g.length), n)
   const seen = new Set<string>()
-  const qs = groups.flatMap((g, i) => drawRoundRobin(g, quota[i], seen))
+  const tally = newTally()
+  const opts: DrawOpts = { kindShare: EXAM_KIND_SHARE, window: 6 }
+  // banks take turns in a random order, so no section gets first pick of the rarer kinds
+  const qs = shuffle(groups.map((g, i) => ({ g, i }))).flatMap(({ g, i }) => drawRoundRobin(g, quota[i], seen, tally, opts))
   // a bank that ran short (too few distinct items) is topped up from the rest, still lesson by lesson
-  if (qs.length < n) qs.push(...drawRoundRobin(groups.flat(), n - qs.length, seen))
+  if (qs.length < n) qs.push(...drawRoundRobin(groups.flat(), n - qs.length, seen, tally, opts))
   if (n >= EXAM_LABEL_MIN) {
+    // a diagram that can ask EXAM_LABEL_MARKS pins does, so the marks are never few: re-draw a thin subset
     const chosen = pickExamLabel(banks)
-    const label = chosen && drawDistinct([chosen.item], chosen.bank, new Set(qs.map(questionKey)))
-    if (label && label.kind === 'label') {
+    let label = chosen && drawDistinct([chosen.item], chosen.bank, new Set(qs.map(questionKey)))
+    for (let i = 0; i < 12 && chosen && label?.kind === 'label' && label.pins.length < EXAM_LABEL_MARKS; i++) {
+      const again = drawDistinct([chosen.item], chosen.bank, new Set(qs.map(questionKey)))
+      if (again?.kind === 'label' && again.pins.length > label.pins.length) label = again
+    }
+    if (chosen && label && label.kind === 'label') {
       const from = qs.flatMap((q, i) => (q.source === chosen.bank ? [i] : []))
-      const marked = { ...label, marks: EXAM_LABEL_MARKS }
+      const marked = { ...label, marks: label.pins.length } // a mark a pin, so "3.3 of 5" cannot happen
       if (from.length) qs[pick(from)] = marked
       else qs.push(marked) // only when its own bank gave nothing, which a full-size exam never does
     }

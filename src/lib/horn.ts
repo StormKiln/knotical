@@ -7,8 +7,8 @@
  */
 
 export type Blast = 's' | 'p'
-/** a run of short and prolonged blasts, or the rapid bell of a vessel at anchor */
-export type HornPattern = Blast[] | 'bell'
+/** a run of short and prolonged blasts, the rapid bell of a vessel at anchor, or a horn sounded continuously (a distress signal) */
+export type HornPattern = Blast[] | 'bell' | 'continuous'
 
 export interface Signal {
   name: string
@@ -43,10 +43,10 @@ export const SIGNALS: Signal[] = [
 export const patternOf = (s: Signal): HornPattern => (s.bell ? 'bell' : s.pattern)
 
 /** The signal that has this pattern, if any. */
-export const signalFor = (p: HornPattern): Signal | undefined => SIGNALS.find(s => (s.bell ? p === 'bell' : p !== 'bell' && s.pattern.join('') === p.join('')))
+export const signalFor = (p: HornPattern): Signal | undefined => SIGNALS.find(s => (s.bell ? p === 'bell' : typeof p !== 'string' && s.pattern.join('') === p.join('')))
 
 /** Glyphs for a pattern: ● short, ▬ prolonged, a bell for the rapid bell. */
-export const glyphs = (p: HornPattern): string => (p === 'bell' ? '🔔' : p.map(b => (b === 's' ? '●' : '▬')).join(' '))
+export const glyphs = (p: HornPattern): string => (p === 'bell' ? '🔔' : p === 'continuous' ? '▬▬▬▬▬▬' : p.map(b => (b === 's' ? '●' : '▬')).join(' '))
 
 const COUNT = ['zero', 'one', 'two', 'three', 'four', 'five']
 const times = (n: number, word: string) => `${COUNT[n] ?? n} ${word} ${n === 1 ? 'blast' : 'blasts'}`
@@ -54,6 +54,7 @@ const times = (n: number, word: string) => `${COUNT[n] ?? n} ${word} ${n === 1 ?
 /** The pattern in words, the text alternative to hearing it: "one prolonged blast, two short blasts". */
 export function patternText(p: HornPattern): string {
   if (p === 'bell') return 'a bell rung rapidly for about 5 seconds'
+  if (p === 'continuous') return 'a horn sounded continuously'
   const runs: { b: Blast; n: number }[] = []
   for (const b of p) {
     const last = runs[runs.length - 1]
@@ -68,6 +69,8 @@ const SHORT = 0.9
 const PROLONGED = 4.5
 const BELL_STRIKES = 20
 const BELL_EVERY = 0.25
+/** how long “continuous sounding” plays on a button: long enough to hear that it never stops, with a Stop button */
+const CONTINUOUS = 12
 
 /** Silence after blast `i`: about 2 s between two prolonged blasts (Rule 35(b)), quick between five short (34(d)). */
 function gapAfter(p: Blast[], i: number): number {
@@ -78,6 +81,7 @@ function gapAfter(p: Blast[], i: number): number {
 /** How long the whole signal sounds, in seconds. */
 export function hornSeconds(p: HornPattern): number {
   if (p === 'bell') return BELL_STRIKES * BELL_EVERY
+  if (p === 'continuous') return CONTINUOUS
   return p.reduce((a, b, i) => a + (b === 's' ? SHORT : PROLONGED) + (i < p.length - 1 ? gapAfter(p, i) : 0), 0)
 }
 
@@ -137,8 +141,8 @@ export function playHorn(p: HornPattern, onEnd?: () => void): () => void {
         t += BELL_EVERY
       }
     } else {
-      p.forEach((b, i) => {
-        const len = b === 's' ? SHORT : PROLONGED
+      const runs = p === 'continuous' ? [{ len: CONTINUOUS, gap: 0 }] : p.map((b, i) => ({ len: b === 's' ? SHORT : PROLONGED, gap: gapAfter(p, i) }))
+      runs.forEach(({ len, gap }) => {
         for (const f of [196, 247]) {
           const o = ac.createOscillator()
           const g = ac.createGain()
@@ -153,7 +157,7 @@ export function playHorn(p: HornPattern, onEnd?: () => void): () => void {
           o.stop(t + len)
           oscs.push(o)
         }
-        t += len + gapAfter(p, i)
+        t += len + gap
       })
     }
     const me: NonNullable<typeof active> = { out, oscs, onEnd }

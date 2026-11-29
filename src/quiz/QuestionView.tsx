@@ -5,12 +5,14 @@ import { gradeFill, gradeMatch, gradeMulti, gradeOrder, gradeTf, multiCredit, or
 import { shuffle, shuffleMoved } from '../lib/random'
 import { useRovingRadios } from '../lib/roving'
 import { Visual } from '../visuals/Visual'
-import { Revealed } from '../visuals/reveal'
+import { OptionPlays } from '../visuals/HornButton'
+import { Given, Revealed } from '../visuals/reveal'
 import { BoatProfile } from '../visuals/BoatProfile'
 import { PARTS } from '../content/parts'
 import { LabelView } from './LabelView'
 import { ListView } from './ListView'
 import { SetView } from './SetView'
+import { SequenceReveal } from './SequenceReveal'
 
 export interface Answer {
   correct: boolean
@@ -33,8 +35,14 @@ interface Props {
   onAnswer: (a: Answer) => void
 }
 
-export function QuestionView({ q, locked, reveal, onAnswer, focusPrompt }: Props & { focusPrompt?: boolean }) {
+export function QuestionView({ q, locked, reveal, onAnswer: report, focusPrompt }: Props & { focusPrompt?: boolean }) {
   const prompt = useRef<HTMLParagraphElement>(null)
+  // what was answered, so the picture can mark the student's own choice as well as the right one
+  const [given, setGiven] = useState<string>()
+  const onAnswer = (a: Answer) => {
+    setGiven(a.given)
+    report(a)
+  }
   // A new question gets keyboard focus so screen readers announce it and Tab starts from its options.
   useEffect(() => {
     if (focusPrompt) prompt.current?.focus({ preventScroll: true })
@@ -47,10 +55,13 @@ export function QuestionView({ q, locked, reveal, onAnswer, focusPrompt }: Props
       {q.visual && (
         <div className="q-visual">
           <Revealed.Provider value={locked && reveal}>
-            <Visual spec={q.visual} />
+            <Given.Provider value={given}>
+              <Visual spec={q.visual} />
+            </Given.Provider>
           </Revealed.Provider>
         </div>
       )}
+      {q.kind === 'mcq' && q.visual?.type === 'horn' && q.visual.mode === 'options' && <OptionPlays options={q.options} />}
       {q.kind === 'mcq' && <Choices options={q.options} correct={[q.answer]} locked={locked} reveal={reveal} onPick={i => onAnswer({ correct: i === q.answer, given: q.options[i] })} />}
       {q.kind === 'tf' && <Choices options={['True', 'False']} correct={[q.answer ? 0 : 1]} locked={locked} reveal={reveal} onPick={i => onAnswer({ correct: gradeTf(q.answer, i), given: i === 0 ? 'True' : 'False' })} />}
       {q.kind === 'multi' && <MultiView q={q} locked={locked} reveal={reveal} onAnswer={onAnswer} />}
@@ -305,6 +316,7 @@ function OrderView({ q, locked, reveal, onAnswer }: { q: Order } & Omit<Props, '
       <p className="sr-only" role="status" aria-live="polite">
         {note}
       </p>
+      {locked && reveal && q.frames && <SequenceReveal items={q.items} frames={q.frames} />}
       {!locked && (
         <button className="btn submit" onClick={() => onAnswer({ correct: gradeOrder(q.items, items, q.requires), given: items.join(' → ') })}>
           Check order

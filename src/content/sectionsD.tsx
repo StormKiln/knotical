@@ -15,6 +15,7 @@ import { SYMBOL_INFO } from '../visuals/ChartSymbol'
 import { CompassRose } from '../visuals/ChartPieces'
 import { describe, family, parseCharacter } from '../visuals/lightRhythm'
 import { LIGHT } from '../visuals/Buoy'
+import { primaryCharacter } from '../visuals/buoyBlink'
 import { lampQ } from './lampQuestions'
 import { rangeView } from '../visuals/range'
 import { REEF_DEFINITION, REEF_TIGHTNESS } from './sails'
@@ -25,6 +26,7 @@ import { HeelHelm } from '../components/widgets/HeelHelm'
 import { LeeShore } from '../components/widgets/LeeShore'
 import { EmergencyDrill } from '../components/widgets/EmergencyDrill'
 import { SailSteer } from '../components/widgets/SailSteer'
+import { callFrames } from '../visuals/tackGybe'
 
 /* ============ 11. Skipper & crew ============ */
 
@@ -172,10 +174,10 @@ export const crew: Section = {
         multiFrom('What are the crew’s responsibilities? (Select all that apply.)', ['Obey the skipper', 'Assist the skipper'], ['Choose the destination', 'Decide when to reef', 'Plan the route and the passage', 'Brief the other crew on safety gear'], 'The standard gives the crew exactly two responsibilities: obey the skipper and assist the skipper.'),
       ]),
       ...inLesson('commands', [
-        { kind: 'order', prompt: 'Put the tacking calls in order.', items: ['“Ready about”', '“Ready”', '“Helm’s a-lee”'], explain: 'The skipper commands “Ready about”, the crew answers “Ready” when prepared, and the helm calls “Helm’s a-lee” as the tiller goes over.' },
-        { kind: 'order', prompt: 'Put the gybing calls in order.', items: ['“Ready to gybe”', '“Ready”', '“Gybe-ho”'], explain: 'Command “Ready to gybe”, response “Ready”, then the alert “Gybe-ho” as the stern crosses the wind and the boom comes across.' },
-        { kind: 'order', prompt: 'Put the calls for a whole tack in order, as your course slides give them.', items: ['“Prepare to tack”', '“Ready”', '“Helm’s a-lee”', '“Trim for close-hauled”'], explain: 'The helm warns “Prepare to tack” (or “Ready about”), the crew answer “Ready”, the helm calls “Helm’s a-lee” as the tiller goes to leeward, and after the tack “Trim for close-hauled” (Section I Part F, slides 7–9).' },
-        { kind: 'order', prompt: 'Put the calls for a whole gybe in order, as your course slides give them.', items: ['“Prepare to gybe”', '“Ready”', '“Gybe-ho”', '“Trim for broad reach”'], explain: 'The helm warns “Prepare to gybe” (or “Ready to gybe”), the jib crew and main trimmer each answer “Ready”, the helm calls “Gybe-ho” as the tiller goes to windward, then “Trim for broad reach” (Section I Part F, slides 13–16).' },
+        { kind: 'order', prompt: 'Put the tacking calls in order.', items: ['“Ready about”', '“Ready”', '“Helm’s a-lee”'], explain: 'The skipper commands “Ready about”, the crew answers “Ready” when prepared, and the helm calls “Helm’s a-lee” as the tiller goes over.', frames: callFrames('tack', 3) },
+        { kind: 'order', prompt: 'Put the gybing calls in order.', items: ['“Ready to gybe”', '“Ready”', '“Gybe-ho”'], explain: 'Command “Ready to gybe”, response “Ready”, then the alert “Gybe-ho” as the stern crosses the wind and the boom comes across.', frames: callFrames('gybe', 3) },
+        { kind: 'order', prompt: 'Put the calls for a whole tack in order, as your course slides give them.', items: ['“Prepare to tack”', '“Ready”', '“Helm’s a-lee”', '“Trim for close-hauled”'], explain: 'The helm warns “Prepare to tack” (or “Ready about”), the crew answer “Ready”, the helm calls “Helm’s a-lee” as the tiller goes to leeward, and after the tack “Trim for close-hauled” (Section I Part F, slides 7–9).', frames: callFrames('tack', 4) },
+        { kind: 'order', prompt: 'Put the calls for a whole gybe in order, as your course slides give them.', items: ['“Prepare to gybe”', '“Ready”', '“Gybe-ho”', '“Trim for broad reach”'], explain: 'The helm warns “Prepare to gybe” (or “Ready to gybe”), the jib crew and main trimmer each answer “Ready”, the helm calls “Gybe-ho” as the tiller goes to windward, then “Trim for broad reach” (Section I Part F, slides 13–16).', frames: callFrames('gybe', 4) },
         fill('After a tack, what does the helm call to tell the crew which point of sail to set the sails for? (Two words, then the point of sail.)', ['Trim for', 'trim for close-hauled', 'trim for close hauled'], '“Trim for …”, e.g. “Trim for close-hauled”: the crew trim until the telltales fly correctly (Section I Part F, slide 9).', 'Type the call'),
         mc('What is the alert called when the helm is put over for a tack?', '“Helm’s a-lee”', ['“Gybe-ho”', '“Ready about”', '“Lee-ho-ho”'], '“Helm’s a-lee” is the alert that the tiller has been pushed to leeward and the boat is turning into the wind now.'),
         mc('What does “harden sheets” mean?', 'Pull the sheets in', ['Let the sheets out', 'Tie off the sheets', 'Coil the sheets'], 'Harden means pull in; ease means let out.'),
@@ -567,7 +569,7 @@ const RHYTHM_WORD: Record<Rhythm, string> = {
   Iso: 'Iso is isophase: light and dark equal (also written E Int)',
 }
 
-const lightCharQ = (): Question => {
+const lightCharQ = (watch = false): Question => {
   const r = pick(RHYTHMS)
   const c = pick(['R', 'G', 'W', 'Y'])
   const p = pick(periodsOf(r))
@@ -579,7 +581,10 @@ const lightCharQ = (): Question => {
   if (!NO_PERIOD.includes(r)) for (const p2 of [4, 6, 8, 10, 12, 15]) if (p2 !== p) wrong.add(lightDesc(r, c, p2))
   wrong.delete(right)
   const abbr = lightAbbr(r, c, p)
-  return mc(`A light on the chart is labelled “${abbr}”. What does it show?`, right, sample([...wrong], 3), `Read it as rhythm, colour, period: ${RHYTHM_WORD[r]}, ${c} is ${COLOUR_WORD[c]}${NO_PERIOD.includes(r) ? '' : `, and ${p}s is how long one full cycle takes`}.`)
+  const why = `Read it as rhythm, colour, period: ${RHYTHM_WORD[r]}, ${c} is ${COLOUR_WORD[c]}${NO_PERIOD.includes(r) ? '' : `, and ${p}s is how long one full cycle takes`}.`
+  // the watching version doesn't name the light: the lamp blinks it and the chart label comes with the answer (#383)
+  if (watch) return { ...mc(`Watch the light. What does it show? (Tap at the start of each cycle to time the period. With animation off, the period bar is shown instead.)`, right, sample([...wrong], 3), `On a chart this light is labelled “${abbr}”. ${why}`, { type: 'lightchar', char: abbr, watch: true }), key: 'light-char-watch' }
+  return mc(`A light on the chart is labelled “${abbr}”. What does it show?`, right, sample([...wrong], 3), why)
 }
 
 /** Chart 1 period bars (the deck's slides 13–14): show the bar, name the character. */
@@ -744,12 +749,15 @@ export const charts: Section = {
         ...Array.from({ length: 2 }, () => lightCharQ),
         ...Array.from({ length: 3 }, () => lightBarQ),
         ...Array.from({ length: 2 }, () => lampQ),
+        ...Array.from({ length: 2 }, () => () => lightCharQ(true)),
         mc('Over one period, a light is on for longer than it is off: a steady light broken by short eclipses. What class of light is it?', 'Occulting (Oc)', ['Flashing (Fl)', 'Isophase (Iso)', 'Quick flashing (Q)'], 'Chart 1’s rule: occulting means the total light is longer than the total dark. Flashing is the reverse (less light than dark), and isophase is exactly equal.'),
         mc('A light whose light and dark spells are exactly equal is called…', 'Isophase (Iso)', ['Occulting (Oc)', 'Long flashing (LFl)', 'Fixed (F)'], 'Isophase: equal light and dark. Older Canadian charts may print it as E Int (equal interval).'),
         mc('What makes a light “flashing” rather than occulting, by Chart 1’s definition?', 'Its total light is shorter than its total dark', ['Its total light is longer than its total dark', 'It shows a colour other than white', 'It repeats more than 50 times a minute'], 'Flashing: light shorter than dark. Occulting: light longer than dark. Isophase: equal. Quick (50 to 79 a minute) is one kind of flashing.'),
         fill('A long flash (LFl) lasts at least how many seconds?', ['2', 'two', '2 s', '2 seconds', 'two seconds', '2 sec', '2s'], 'Chart 1: a long flash is one of 2 seconds or longer, as on a fairway buoy’s LFl W 10s.', 'Seconds'),
         mc('A quick-flashing light (Q) repeats how often?', '50 to 79 flashes a minute, usually 50 or 60', ['About 20 to 30 flashes a minute', 'Once every 4 seconds', 'Exactly 120 flashes a minute'], 'Quick: 50 to 79 a minute, usually 50 or 60, so about one a second. Very quick (VQ) is 80 to 159 a minute, usually 100 or 120.'),
         mc('A light is labelled “IQ G”. What will you see?', 'Quick green flashes, broken by a regular long dark spell', ['A green light that is on longer than off', 'Green flashes in groups of 1 and 2', 'A steady green light'], 'IQ is interrupted quick (national form Int Qk Fl): quick flashes with a regular eclipse breaking the run.'),
+        { ...mc('Watch the light. Which description fits it? (Tap at the start of each cycle to time the period.)', 'Quick green flashes, broken by a regular long dark spell', ['A green light that is on longer than off', 'Green flashes in groups of 1 and 2', 'A steady green light'], 'On the chart it is “IQ G”: interrupted quick (national form Int Qk Fl), quick flashes with a regular eclipse breaking the run (Chart No. 1, section P).', { type: 'lightchar', char: 'IQ G', watch: true }), key: 'light-watch-iq' },
+        { ...mc('Watch the light. Which description fits it? (Tap at the start of each cycle to time the period.)', 'Composite group occulting: 2 eclipses, then 3, every 15 seconds', ['Composite group flashing: 2 flashes, then 3, every 15 seconds', 'Group quick: 5 quick flashes every 15 seconds', 'Isophase: on and off for 2 to 3 seconds at a time'], 'On the chart it is “Oc(2+3) W 15s”. Oc means the light is mostly on and the groups count eclipses: a group of 2, then a group of 3, in each 15-second period (Chart No. 1, section P).', { type: 'lightchar', char: 'Oc(2+3) W 15s', watch: true }), key: 'light-watch-oc23' },
         mc('A light is labelled “Oc(2+3) W 15s”. What is it?', 'Composite group occulting: 2 eclipses, then 3, every 15 seconds', ['Composite group flashing: 2 flashes, then 3, every 15 seconds', 'Group quick: 5 quick flashes every 15 seconds', 'Isophase: on and off for 2 to 3 seconds at a time'], 'Oc means the light is mostly on and the groups count eclipses: here a group of 2, then a group of 3, in each 15-second period.'),
         { kind: 'match', prompt: 'Older Canadian charts may print the national abbreviation. Match each to the international one.', pairs: [['GpFl(3)', 'Fl(3)'], ['Occ', 'Oc'], ['E Int', 'Iso'], ['QkFl', 'Q'], ['Int Qk Fl', 'IQ']], explain: 'Chart 1 lists both forms: group flashing, occulting, isophase (equal interval), quick flashing and interrupted quick. They describe the same light.' },
         { kind: 'match', prompt: 'Match each light abbreviation to what you see.', pairs: [['F R', 'A steady red light'], ['Fl G 4s', 'One green flash every 4 seconds'], ['Q W', 'Quick white flashes, about one a second'], ['Fl(3) R 10s', 'Three red flashes, then a pause, every 10 seconds']], explain: 'F fixed, Fl flashing, Q quick flashing, Fl(3) (or GpFl(3)) a group of three. The letter is the colour and the figure with “s” is the period of one full cycle.' },
@@ -867,6 +875,16 @@ const buoyActionQ = (pool: BuoyKind[]) => (): Question => {
   return mc(`What should you do when you see this ${k.endsWith('-day') ? 'daybeacon' : 'buoy'}?`, BUOYS[k].pass, sample(others, 3), `It’s a ${BUOYS[k].name.toLowerCase()}. ${BUOYS[k].desc}`, { type: 'buoy', buoy: k })
 }
 
+/** Watch a cardinal buoy's light and say which cardinal it is: the lamp blinks it, the period bar comes with the answer (#383). */
+const lampCardinalQ = (): Question => {
+  const k = pick(CARDINAL)
+  const char = primaryCharacter(LIGHT[k]!.label)
+  return {
+    ...mc('Watch the light on this lit cardinal buoy. Which cardinal is it? (Tap at the start of each cycle to time the period. With animation off, the period bar is shown instead.)', BUOYS[k].name, sample(CARDINAL.filter(x => x !== k), 3).map(x => BUOYS[x].name), `Its light is ${LIGHT[k]!.label}. ${BUOYS[k].desc}`, { type: 'lightchar', char, watch: true }),
+    key: 'light-cardinal-watch',
+  }
+}
+
 /** One light question per lesson, so a missed question links to the lesson that teaches that buoy. */
 const lightQ = (pool: BuoyKind[], picture: boolean) => (): Question => {
   const k = pick(pool)
@@ -922,7 +940,7 @@ const channelQ = (): Question => {
     letter(preferred),
     [letter(other), letter('outside')],
     `The bifurcation buoy is ${bif === 'RGR' ? 'red on top (RGR), so treat it as a starboard hand buoy: keep it on your starboard side and pass west of it, up the left-hand channel' : 'green on top (GRG), so treat it as a port hand buoy: keep it on your port side and pass east of it, up the right-hand channel'}. On the way in, keep the fairway buoy (RW) to port and the marks red right returning. ${letter(other)} takes the secondary channel; ${letter('outside')} passes the wrong side of the fairway buoy and the green daybeacon.`,
-    { type: 'channel', channel: { bif, routes } },
+    { type: 'channel', channel: { bif, routes, answer: preferred } },
   )
 }
 
@@ -1070,6 +1088,7 @@ export const buoys: Section = {
       ]),
       ...inLesson('cardinal', [
         lightQ(CARDINAL, true),
+        lampCardinalQ,
       ]),
       ...inLesson('lateral', [
         lightQ(['port', 'starboard', 'port-bif', 'starboard-bif', 'fairway', 'isolated'], false),

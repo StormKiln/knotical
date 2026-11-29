@@ -6,6 +6,7 @@ import { ANSWERS, BOW, HALF_BEAM, bowTurns, classify, isInWater, matches, positi
 import { ArcDiagram, NightView } from '../../visuals/NavLights'
 import { TopBoat } from '../../visuals/TopBoat'
 import { norm } from '../../visuals/sailing'
+import { useFocusRescue } from '../../lib/useFocusRescue'
 
 const INK = '#1c2733'
 const HULL = `M0 ${-BOW} C${HALF_BEAM * 0.8} -60 ${HALF_BEAM + 2} 10 ${HALF_BEAM * 0.82} ${BOW - 6} Q0 ${BOW + 2} ${-HALF_BEAM * 0.82} ${BOW - 6} C${-HALF_BEAM - 2} 10 ${-HALF_BEAM * 0.8} -60 0 ${-BOW} Z`
@@ -150,6 +151,8 @@ export function PositionsDrill() {
   const [ask, setAsk] = useState<Position>(() => pickOf(PLACE_ASKS))
   const [picked, setPicked] = useState<{ pos: Position | null; label: string; at?: { x: number; y: number } } | null>(null)
   const [score, setScore] = useState({ right: 0, total: 0 })
+  const root = useRef<HTMLDivElement>(null)
+  useFocusRescue(root, '.pos-opts .opt, .pos-spots .chip')
 
   const answer = mode === 'name' ? task.answer : ask
   const right = !!picked && matches(picked.pos, answer)
@@ -184,7 +187,7 @@ export function PositionsDrill() {
   const verdict = picked && (right ? 'Right.' : picked.pos ? `Not quite: that spot is ${describe(picked.pos)}.` : 'That spot is between two names (off the bow or the quarter). Try a clearer spot.')
 
   return (
-    <div className="widget positions-drill">
+    <div ref={root} className="widget positions-drill">
       <div className="row-head">
         <Segmented
           label="Drill"

@@ -1,4 +1,4 @@
-.PHONY: icons install dev lint typecheck test build ci preview
+.PHONY: icons install dev lint typecheck test build check-preloads ci preview
 
 # Regenerate the committed PWA icon PNGs from public/favicon.svg.
 icons:
@@ -25,5 +25,9 @@ build:
 preview:
 	npm run preview
 
+# The home page must not load course content (run after build).
+check-preloads:
+	node scripts/check-preloads.mjs
+
 # Everything CI runs, in order.
-ci: lint typecheck test build
+ci: lint typecheck test build check-preloads

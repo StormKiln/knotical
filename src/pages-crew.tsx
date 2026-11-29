@@ -117,7 +117,9 @@ function ShareLink({ url, title, text, qrLabel, qr = true }: { url: string; titl
   )
 }
 
-function IncomingSummary({ summary, onDone }: { summary: CrewSummary; onDone: (msg?: string) => void }) {
+type Done = (msg?: string, focusMember?: string) => void
+
+function IncomingSummary({ summary, onDone }: { summary: CrewSummary; onDone: Done }) {
   const { members } = useBoard()
   const existing = findByName(summary.name)
   const older = existing !== undefined && summary.day < existing.day
@@ -142,7 +144,7 @@ function IncomingSummary({ summary, onDone }: { summary: CrewSummary; onDone: (m
           disabled={full}
           onClick={() => {
             const r = saveMember(summary)
-            onDone(r ? `${r.member.name} ${r.updated ? 'updated' : 'added to the crew board'}.` : undefined)
+            onDone(r ? `${r.member.name} ${r.updated ? 'updated' : 'added to the crew board'}.` : undefined, r?.member.id)
           }}
         >
           {existing ? (older ? 'Replace with the older one' : `Update ${existing.name}`) : 'Add to my crew board'}
@@ -228,7 +230,7 @@ function IncomingMove({ param, onDone }: { param: string; onDone: (msg?: string)
   return transfer.ok ? <IncomingTransfer incoming={transfer.value} onDone={onDone} /> : <LinkProblem message={transfer.error} onDismiss={() => onDone()} />
 }
 
-function Incoming({ onDone }: { onDone: (msg?: string) => void }) {
+function Incoming({ onDone }: { onDone: Done }) {
   const [params] = useSearchParams()
   const p = params.get('p')
   const m = params.get('m')
@@ -296,7 +298,9 @@ function Member({ m, highlight }: { m: CrewSummary & { id?: string }; highlight?
             </button>
           </form>
         ) : (
-          <h3>{id ? m.name : 'You'}</h3>
+          <h3 id={id ? `crew-member-${id}` : undefined} tabIndex={id ? -1 : undefined}>
+            {id ? m.name : 'You'}
+          </h3>
         )}
         {id && !renaming && (
           <div className="crew-member-actions">
@@ -423,10 +427,25 @@ export default function CrewPage() {
   useEffect(() => {
     document.title = 'Crew: Knotical'
   }, [])
-  const done = (msg?: string) => {
+  // the incoming card unmounts on any choice: focus the new board entry after "Add", the page heading otherwise
+  const [focusTo, setFocusTo] = useState<{ member?: string } | null>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const done: Done = (msg, member) => {
     setNote(msg ?? '')
     setParams({}, { replace: true })
+    setFocusTo({ member })
   }
+  useEffect(() => {
+    if (!focusTo) return
+    const el = (focusTo.member && document.getElementById(`crew-member-${focusTo.member}`)) || heading.current
+    if (!el) return
+    el.focus({ preventScroll: true })
+    // the new entry is still sliding into place (framer layout transform), so centre it on its layout position
+    // (offsetTop ignores transforms) rather than where it is drawn this frame
+    let top = 0
+    for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) top += n.offsetTop
+    window.scrollTo({ top: Math.max(0, top - (window.innerHeight - el.offsetHeight) / 2), behavior: 'instant' })
+  }, [focusTo])
   const incoming = params.has('p') || params.has('m')
   return (
     <div className="page-narrow quiz-page crew-page">
@@ -434,7 +453,9 @@ export default function CrewPage() {
         <Link to="/" className="back">
           ← Chart
         </Link>
-        <h1>Crew</h1>
+        <h1 ref={heading} tabIndex={-1}>
+          Crew
+        </h1>
         <p className="lede">Study with your crew. Everything travels in the link itself: there’s no account and no server, and nobody can see anything you haven’t sent.</p>
       </div>
       <div role="status" className="crew-note">

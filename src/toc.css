@@ -1,0 +1,113 @@
+/* ---------- section TOC: current lesson, and the sticky lesson bar on narrow layouts ---------- */
+.toc a[aria-current='location'] {
+  color: var(--magenta);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--magenta);
+  margin-left: -19px;
+  padding-left: 19px;
+}
+.lesson > h2:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.lesson-bar {
+  display: none;
+}
+@media (max-width: 980px) {
+  .toc a[aria-current='location'] {
+    margin-left: 0;
+    padding-left: 0;
+    box-shadow: none;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  /* zero-height sticky row between the TOC and the lessons, so showing the bar never shifts the page */
+  .lesson-bar {
+    display: block;
+    position: sticky;
+    z-index: 25;
+    height: 0;
+    margin: 0 calc(-1 * clamp(16px, 4vw, 40px));
+  }
+  .lesson-bar-inner {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    font-family: var(--ui);
+    font-size: 16px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 4px 12px rgba(15, 58, 92, 0.08);
+  }
+  .lesson-bar-inner[hidden] {
+    display: none;
+  }
+  .lesson-bar-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 6px clamp(16px, 4vw, 40px);
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--navy);
+    text-align: left;
+    cursor: pointer;
+  }
+  .lesson-bar-count {
+    flex: none;
+    font-size: 14px;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .lesson-bar-title {
+    flex: 1;
+    min-width: 0;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lesson-bar-caret {
+    flex: none;
+    transition: transform 0.15s;
+  }
+  .lesson-bar-toggle[aria-expanded='true'] .lesson-bar-caret {
+    transform: rotate(180deg);
+  }
+  .lesson-bar-list {
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 4px clamp(16px, 4vw, 40px) 12px;
+    border-top: 1px solid var(--line);
+  }
+  .lesson-bar-list ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .lesson-bar-list a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: none;
+    color: var(--navy);
+  }
+  .lesson-bar-list a[aria-current='location'] {
+    color: var(--magenta);
+    font-weight: 600;
+  }
+  /* a jump lands below the top bar (html scroll-padding) and the lesson bar */
+  .lesson {
+    scroll-margin-top: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lesson-bar-caret {
+    transition: none;
+  }
+}

@@ -59,12 +59,12 @@ export function TopBoat({ x = 0, y = 0, heading, scale = 1, type = 'sail', hull 
   )
 }
 
-export function WindArrow({ x, y, len = 60 }: { x: number; y: number; len?: number }) {
+export function WindArrow({ x, y, len = 60, upright = 0 }: { x: number; y: number; len?: number; /** degrees the arrow's group is turned by: the label is turned back so it stays readable */ upright?: number }) {
   return (
     <g transform={`translate(${x} ${y})`} className="wind-arrow">
       <line x1="0" y1="0" x2="0" y2={len} stroke="#0f3a5c" strokeWidth="3" />
       <path d={`M-8 ${len - 10} L0 ${len + 2} L8 ${len - 10}`} fill="none" stroke="#0f3a5c" strokeWidth="3" strokeLinejoin="round" />
-      <text x="12" y={len / 2} fontSize="13" fill="#0f3a5c" fontFamily="IBM Plex Sans Condensed" fontWeight="600">
+      <text x="12" y={len / 2} transform={upright ? `rotate(${-upright} 12 ${len / 2})` : undefined} fontSize="13" fill="#0f3a5c" fontFamily="IBM Plex Sans Condensed" fontWeight="600">
         Wind
       </text>
     </g>

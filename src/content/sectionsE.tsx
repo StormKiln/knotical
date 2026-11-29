@@ -18,6 +18,7 @@ import { labelDock } from '../quiz/labels'
 import { fill, inLesson, list, mc, multi, multiFrom, num, tf } from '../quiz/helpers'
 import { between, pick, sample } from '../lib/random'
 import type { Question } from '../quiz/types'
+import { dockLineQ, propWalkQ, tideChangeQ, telltaleFollowQ, telltaleQ } from './generatorsQ'
 import { CURRENT_TABLE, fmt, TIDE_TABLE, toMin } from '../visuals/tides'
 
 /* ============ 15. Tides & currents ============ */
@@ -91,13 +92,6 @@ const tideDepthQ = (): Question => {
   const c = between(4, 14)
   const d = +(c + e.h).toFixed(1)
   return num(`On ${day} July 2021 the charted depth where you are is ${c} ft. Using the Point Perfection table, how deep is the water at the ${e.when} (${fmt(toMin(e.t) + 60)} DST)?`, d, 'ft', `Charted depth + tide height = ${c} + ${e.h} = ${d} ft.`, 0.05)
-}
-
-const riseQ = (): Question => {
-  const day = pick([14, 29] as const)
-  const [, , low, high] = TIDE_TABLE[day]
-  const r = +(high.h - low.h).toFixed(1)
-  return num(`You anchor at the afternoon low on ${day} July 2021 (${fmt(toMin(low.t) + 60)} DST). Using the Point Perfection table, how much will the water rise by the evening high?`, r, 'ft', `Evening high ${high.h} ft − afternoon low ${low.h} ft = ${r} ft more water by ${fmt(toMin(high.t) + 60)} DST.`, 0.05)
 }
 
 const currentRateQ = (): Question => {
@@ -194,7 +188,8 @@ export const tides: Section = {
         ...Array.from({ length: 2 }, () => dstQ),
         ...Array.from({ length: 2 }, () => tideTableQ),
         tideDepthQ,
-        riseQ,
+        tideChangeQ,
+        tideChangeQ,
       ]),
       ...inLesson('currents', [
         currentRateQ,
@@ -703,10 +698,7 @@ export const knots: Section = {
         }),
       ]),
       ...inLesson('docking', [
-        ...DOCK_LINES.map(l => (): Question => {
-          const same = DOCK_LINES.filter(x => x.layout === l.layout && x.id !== l.id)
-          return mc('Which dock line is highlighted?', l.name, sample(same, Math.min(3, same.length)).map(x => x.name), `${l.def} (${l.note}.)`, { type: 'docklines', highlight: l.id, layout: l.layout })
-        }),
+        ...DOCK_LINES.map(l => dockLineQ(l.id)),
         fill('What do you call a dock line that runs at about 90° to the boat’s centreline and holds it in against the dock?', ['breast line', 'breast', 'brest line', 'brest', 'breast lines', 'brest lines'], 'Breast lines run square across from the boat to the dock, one at the bow and one at the stern. They hold the boat in; they do not stop it sliding forward or back.', 'Type the line'),
         fill('What do you call the dock lines that run at an angle and stop the boat moving forward and back along the dock?', ['spring line', 'spring', 'spring lines', 'springs'], 'Spring lines lead at an angle and cross near the middle of the boat, so one stops it moving forward and the other stops it drifting back.', 'Type the line'),
         fill('What do you call the inflated cushions between the hull and the dock?', ['fender', 'fenders', 'bumper', 'bumpers'], FENDER_DEF, 'Type the name'),
@@ -852,16 +844,6 @@ export const radio: Section = {
 
 /* ============ 19. Under power ============ */
 
-/** Prop walk depends on the propeller: right-hand walks the stern to port in reverse, left-hand to starboard. */
-const propWalkQ = (): Question => {
-  const rh = Math.random() < 0.6
-  const side = rh ? 'port' : 'starboard'
-  return {
-    ...fill(`Your boat has a ${rh ? 'right' : 'left'}-hand propeller. From a standstill you go into reverse with the tiller centred. Which way does the stern walk: port or starboard?`, [side, `to ${side}`, `the stern goes to ${side}`], `Prop walk: in reverse a ${rh ? 'right' : 'left'}-hand propeller walks the stern to ${side}${rh ? ' (the usual case)' : ''}, strongest before the boat has sternway. Learn which way your boat kicks and use it.`, 'port or starboard'),
-    key: 'propwalk-side',
-  }
-}
-
 export const power: Section = {
   ...meta('power'),
   lessons: [
@@ -943,32 +925,6 @@ export const power: Section = {
 }
 
 /* ============ 20. Under sail & COB ============ */
-
-/** Read the jib telltales (the trim explainer's skill): what to do for each picture. */
-const TT_DO = { windward: 'Trim in, or bear away', leeward: 'Ease the sheet, or head up', both: 'Leave it: the trim is right' } as const
-const TT_WRONG = ['Trim in, or head up', 'Ease the sheet, or bear away']
-const telltaleQ = (): Question => {
-  const state = pick(['windward', 'leeward', 'windward', 'leeward', 'both'] as const)
-  const right = TT_DO[state]
-  const wrong = [...TT_WRONG, ...Object.values(TT_DO).filter(v => v !== right)].slice(0, 3)
-  return {
-    ...mc(
-      'Sailing on a reach, you look at the telltales near the jib’s luff (shown from above). What should you do?',
-      right,
-      wrong,
-      state === 'windward' ? 'The windward (inside) telltale is lifting: the sail is too far out for the course, or you are pinching. Trim in, or bear away, until both stream aft.' : state === 'leeward' ? 'The leeward (outside) telltale is fluttering: the sail is stalled, in too far for the course. Ease the sheet, or head up, until both stream aft.' : 'Both telltales are streaming aft, so the air is flowing smoothly on both sides. Leave the trim alone (and keep checking: when in doubt, let it out).',
-      { type: 'telltales', state },
-    ),
-    key: 'telltale-read',
-  }
-}
-const telltaleSteerQ = (): Question => {
-  const windward = Math.random() < 0.5
-  return {
-    ...fill(`Your jib sheet is cleated. The ${windward ? 'windward (inside)' : 'leeward (outside)'} telltale starts to flutter. Which way do you steer: head up or bear away?`, windward ? ['bear away', 'bear off', 'bearing away', 'away'] : ['head up', 'heading up', 'luff up', 'up'], windward ? 'A lifting windward telltale means the wind is meeting the sail too fine: you’re pinching. Bear away (or trim in) until it streams.' : 'A fluttering leeward telltale means the sail is stalled: you’ve borne away too far for the trim. Head up (or ease) until it streams.', 'head up or bear away'),
-    key: 'telltale-steer',
-  }
-}
 
 /** “What's your next call?” (#259): from the same step table as the animation, so the bank and the drill agree. */
 // the calls don't depend on the solved legs, but read them through cobSteps so the step table stays the one source
@@ -1143,8 +1099,7 @@ export const undersail: Section = {
         mc('After hoisting, what do you do with the halyard tails?', 'Flake or coil them so they run free', ['Wrap them round the winch and cleat them', 'Tie them round the mast in a knot', 'Leave them in a pile in the cockpit'], 'Afloat item 14 includes flaking halyards, so they can run out cleanly when you need to drop a sail in a hurry.'),
         mc('How do you find the right sheet trim?', 'Ease until the sail just starts to luff, then trim in a little', ['Pull it in until the sail stops moving, then cleat it', 'Let it out until the sail flogs, then trim to stop it', 'Trim in until the boat heels, then hold it there'], 'Ease to the luff, then trim in slightly. Telltales streaming aft evenly on both sides show smooth airflow.'),
         telltaleQ,
-        telltaleQ,
-        telltaleSteerQ,
+        telltaleFollowQ,
         { kind: 'match', prompt: 'Match each change of course to the sail adjustment.', pairs: [['Heading up', 'Harden the sheets: pull them right in'], ['Bearing away', 'Ease the sheets: let them right out'], ['Sails luffing', 'Trim in a little: the sail is just a bit too far out'], ['Leeward telltale stalling', 'Ease a little: the sail is just a bit too far in']], explain: 'Turning towards the wind needs the sails in; turning away needs them out. A luffing sail wants trimming in a little; a stalled leeward telltale means the sail is in too far, so ease it a little. The pairs differ in degree: a change of course means a big sheet change, a luffing sail or a stalled telltale only a small one.' },
         mc('Where can you lower or furl the sails, according to the standard?', 'Under power, at anchor or on a mooring', ['Only alongside the dock, once lines are on', 'Only while running downwind under sail', 'Only once you’re inside the marina basin'], 'Afloat item 20: lower or furl sails while under power, at anchor or on a mooring, usually head to wind.'),
       ]),

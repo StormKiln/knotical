@@ -1,4 +1,5 @@
 import type { Section } from './types'
+import { rowNightQ, rowRuleQ, rowTypesQ, rowWhoQ } from './rowQ'
 import { Link } from 'react-router-dom'
 import { meta } from './meta'
 import { ACTS, FOG_TERMS, GIVE_WAY, LIGHT_TERMS, READING_LIGHTS, REG_TERMS, RULE_TERMS, SPEED_TERMS, VESSEL_TERMS, WEATHER_HAZARDS, WIND_WORDS } from './terms'
@@ -23,7 +24,7 @@ import { fill, glossary, list, mc, multiFrom, num, tf, inLesson } from '../quiz/
 import { coin, pick, sample } from '../lib/random'
 import type { Question } from '../quiz/types'
 import { LIGHT_CASES, lightWrongs } from '../visuals/lightCases'
-import { DECK4B_CASES, DECK4B_SLIDE13A, HELM_CASES, rowCase, type HelmCase, type RowCase, type RowKind } from '../visuals/rightOfWay'
+import { DECK4B_CASES, DECK4B_SLIDE13A, HELM_CASES, type HelmCase, type RowCase } from '../visuals/rightOfWay'
 import { BALLOON, explainBoat, FOUR_POWER, giveWayList, randomFleet, standOnOverAll } from '../visuals/fleet'
 import type { FleetScenario } from '../visuals/spec'
 import { hornListenQ, hornReverseQ } from './soundQuestions'
@@ -192,11 +193,6 @@ const rowOptions = (c: RowCase) =>
   c.kind === 'headon'
     ? ['Both alter course to starboard', 'Both alter course to port', 'Boat A keeps clear; B stands on', 'Boat B keeps clear; A stands on']
     : [`Boat ${c.answer} keeps clear`, `Boat ${c.answer === 'A' ? 'B' : 'A'} keeps clear`, 'Both alter course to starboard']
-
-const rowQ = (kind?: RowKind) => (): Question => {
-  const c = rowCase(kind)
-  return { kind: 'mcq', prompt: c.stem, options: rowOptions(c), answer: 0, explain: c.explain, visual: { type: 'row', scenario: c.scenario } }
-}
 
 /** One of the course slides' right-of-way figures (Section IV Part B, slides 11–13) as a fixed question. */
 const deckRowQ = (id: string): Question => {
@@ -397,13 +393,18 @@ export const rules: Section = {
         multiFrom('Which are factors in deciding safe speed? (Select all that apply.)', ['Visibility', 'Traffic density', 'Your boat’s stopping distance and turning ability', 'Wind, waves and current', 'Background lights at night', 'Draft compared with available depth'], ['The colour of your hull', 'How many people are aboard', 'The age of your boat'], 'Rule 6: visibility, traffic, how your boat stops and turns, background lights, wind, sea, current and hazards, and draft versus depth.'),
       ]),
       ...inLesson('giveway', [
-        ...Array.from({ length: 3 }, () => rowQ('opposite')),
-        ...Array.from({ length: 2 }, () => rowQ('same')),
-        rowQ('overtaking'),
-        rowQ('headon'),
-        rowQ('crossing'),
-        rowQ('crossing'),
-        rowQ('powersail'),
+        rowWhoQ('opposite'),
+        rowWhoQ('same'),
+        rowWhoQ('overtaking'),
+        rowWhoQ('headonMix'),
+        rowWhoQ('crossing'),
+        rowWhoQ('powersail'),
+        rowTypesQ,
+        rowTypesQ,
+        ...Array.from({ length: 3 }, () => rowWhoQ(undefined, 'plain')),
+        rowRuleQ,
+        rowRuleQ,
+        ...Array.from({ length: 3 }, () => rowNightQ),
         ...Array.from({ length: 3 }, () => fleetQ(() => BALLOON, 'The handout’s balloon puzzle (Section B, question 1).')),
         fill('In the handout’s balloon puzzle (8 boats converging on a balloon), which boat is the stand-on vessel over all the others and picks up the balloon first? (Type its letter.)', ['c', 'boat c'], 'Handout answer key: Boat C. It is on starboard tack and the most leeward of the starboard-tack boats, so every sailboat either is on port tack or is to windward of it, and the power-driven boats D and G keep clear of all sail.', 'Boat letter'),
         ...Array.from({ length: 2 }, () => fleetQ(randomFleet, 'A new scene, built the same way as the handout’s balloon puzzle.')),

@@ -6,6 +6,8 @@ import type { Avoidance } from './avoid'
 import { TopBoat, WindArrow } from './TopBoat'
 
 const STEP_MS = 45
+/** where the wind arrow sits for each side the wind blows from: it starts on that edge and points across the picture (#372) */
+const WIND_PLACE = { 0: 'translate(30 14)', 90: 'translate(384 30) rotate(90)', 180: 'translate(370 296) rotate(180)', 270: 'translate(16 280) rotate(270)' } as const
 
 /**
  * Two boats converging, seen from above. Given `avoid`, it plays the answer once: the give-way boat's avoiding track
@@ -42,7 +44,11 @@ export function RowView({ scenario, animate = true, avoid, label }: { scenario: 
       {[...Array(9)].map((_, i) => (
         <path key={i} d={`M${(i * 97) % 380} ${30 + ((i * 61) % 260)} q10 -5 20 0 t20 0`} fill="none" stroke="#7fb3d5" strokeWidth="1.3" />
       ))}
-      {hasSail && <WindArrow x={30} y={14} len={54} />}
+      {hasSail && (
+        <g transform={WIND_PLACE[scenario.wind ?? 0]}>
+          <WindArrow x={0} y={0} len={54} upright={scenario.wind ?? 0} />
+        </g>
+      )}
       {avoid &&
         avoid.movers.map(l => {
           const t = avoid.tracks[l]
@@ -81,6 +87,11 @@ export function RowView({ scenario, animate = true, avoid, label }: { scenario: 
             {unsure && (
               <text x={b.x + 30} y={b.y - 22} fontSize="22" fontWeight="700" fill="#d2232a" fontFamily="IBM Plex Sans Condensed">
                 ?
+              </text>
+            )}
+            {b.tag && (
+              <text x={b.x} y={b.y + 46} textAnchor="middle" fontSize="12" fontWeight="600" fill="#0f3a5c" fontFamily="IBM Plex Sans Condensed">
+                {b.tag}
               </text>
             )}
             <line x1={b.x} y1={b.y} x2={b.x + dx * 3.2} y2={b.y + dy * 3.2} stroke="#0f3a5c" strokeDasharray="2 6" strokeWidth="2" strokeLinecap="round" opacity={avoid ? 0.3 : 0.55} />

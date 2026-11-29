@@ -20,6 +20,7 @@ import { BurningItem, FireTriangle, GasCutaway, RefuelScene } from './Fire'
 import { CompassRose, LatScaleReading } from './ChartPieces'
 import { LuffSection } from './LuffSection'
 import { BearingWatch } from './BearingWatch'
+import { ScopeRevealFigure, TideRevealFigure } from './TideScopeReveal'
 import { NightWatch } from './NightWatch'
 import { TurnView, WindFromView } from './WindFigures'
 import { SpeedZoneQuizView } from './SpeedZone'
@@ -114,6 +115,10 @@ function Answer({ spec }: { spec: VisualSpec }) {
       return <TurnView heading={spec.heading} up={spec.up} play={settled} reduce={reduce} />
     case 'heel':
       return <HeelReveal kn={spec.kn} sail={spec.sail} settled={settled} reduce={reduce} />
+    case 'tidegraph':
+      return <TideRevealFigure reveal={spec.reveal!} />
+    case 'scope':
+      return <ScopeRevealFigure charted={spec.charted} rise={spec.rise} bow={spec.bow} ratio={spec.ratio} />
     default:
       return <Asked spec={spec} />
   }
@@ -201,7 +206,10 @@ function Asked({ spec }: { spec: VisualSpec }) {
     case 'docklines':
       return <DockLines highlight={spec.highlight} layout={spec.layout} />
     case 'tidegraph':
+      if (spec.reveal) return null
       return <TideGraph time={spec.mark !== undefined ? +spec.mark : undefined} dst={spec.mark !== undefined} />
+    case 'scope':
+      return null
     case 'currentgraph':
       return <CurrentGraph />
     case 'channel':

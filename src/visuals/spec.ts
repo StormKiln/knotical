@@ -108,7 +108,9 @@ export type VisualSpec =
   | { type: 'kit'; id: KitId }
   | { type: 'docklines'; highlight: string; layout?: 'bowin' | 'alongside' }
   /** the 14 July tide graph; `mark` is a cursor at that many minutes after midnight PST (the axis then reads in DST), as a string */
-  | { type: 'tidegraph'; mark?: string }
+  | { type: 'tidegraph'; mark?: string; reveal?: TideReveal }
+  /** the anchor rode paid out to the keyed length, drawn once the question is answered (#384); nothing is shown while it is asked */
+  | { type: 'scope'; charted: number; rise: number; bow: number; ratio: number }
   | { type: 'currentgraph' }
   | { type: 'channel'; channel: ChannelSpec }
   | { type: 'heel'; kn: number; sail: SailPlanId }
@@ -143,6 +145,14 @@ export type VisualSpec =
   | { type: 'anchor'; id: AnchorId }
   /** the “Pick the anchorage” cove with some lettered spots; `circle` draws one spot's swing circle (#241) */
   | { type: 'anchorage'; letters: string[]; wind: number; circle?: { spot: string; situation: Situation; level: Level }; keyed?: { spot: string; situation: Situation; level: Level } }
+
+/** What a tide question shows once answered: the 14 July graph with a cursor at `at` (and `also`), and/or the boat over the seabed there (`charted`), or at a tide `height` with no graph. */
+export interface TideReveal {
+  at?: number
+  also?: number
+  charted?: number
+  height?: number
+}
 
 /** A small harbour-entrance chart for the preferred-channel question: drawn returning from sea (bottom to top). */
 export interface ChannelSpec {

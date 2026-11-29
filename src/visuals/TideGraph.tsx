@@ -13,6 +13,8 @@ interface Props {
   onTime?: (m: number) => void
   /** a span of the day to shade as the accepted answer, in minutes (a set question once answered) */
   band?: readonly [number, number]
+  /** a second cursor, drawn in the same style at a fixed time (the other turning point of a rise) */
+  also?: number
 }
 
 function Axis({ dst }: { dst?: boolean }) {
@@ -37,7 +39,7 @@ function scrub(e: RPE<SVGSVGElement>, onTime?: (m: number) => void) {
   onTime(Math.max(0, Math.min(1439, ((px - PAD.l) / (W - PAD.l - PAD.r)) * 1440)))
 }
 
-export function TideGraph({ time, dst, onTime, band }: Props) {
+export function TideGraph({ time, dst, onTime, band, also }: Props) {
   const touch = useTouchSafeDrag<SVGSVGElement>(e => scrub(e, onTime))
   const y = (h: number) => H - PAD.b - (h / 18) * (H - PAD.t - PAD.b)
   const pts = Array.from({ length: 145 }, (_, i) => [x(i * 10), y(tideAt(i * 10))])
@@ -67,11 +69,13 @@ export function TideGraph({ time, dst, onTime, band }: Props) {
           </text>
         </g>
       ))}
-      {time !== undefined && (
-        <g>
-          <line x1={x(time)} x2={x(time)} y1={PAD.t} y2={H - PAD.b} stroke="#b0157a" strokeWidth="2" />
-          <circle cx={x(time)} cy={y(tideAt(time))} r="6" fill="#b0157a" stroke="#fff" strokeWidth="2" />
-        </g>
+      {[time, also].map((t, i) =>
+        t === undefined ? null : (
+          <g key={i}>
+            <line x1={x(t)} x2={x(t)} y1={PAD.t} y2={H - PAD.b} stroke="#b0157a" strokeWidth="2" />
+            <circle cx={x(t)} cy={y(tideAt(t))} r="6" fill="#b0157a" stroke="#fff" strokeWidth="2" />
+          </g>
+        ),
       )}
     </svg>
   )

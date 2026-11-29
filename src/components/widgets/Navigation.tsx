@@ -12,23 +12,32 @@ import { rangeCaption, rangeView } from '../../visuals/range'
 import { LightCharBar } from '../../visuals/LightCharBar'
 import { describe, family, format, LIGHT_EXAMPLES, lightDark, nationalForm, parseCharacter } from '../../visuals/lightRhythm'
 import { LiveReadout } from '../LiveReadout'
+import { Tabs } from '../Tabs'
 
 export function BuoyGallery({ kinds }: { kinds: BuoyKind[] }) {
-  const [sel, setSel] = useState<BuoyKind>(kinds[0])
+  const [at, setAt] = useState(0)
+  const sel = kinds[at]
   const info = BUOYS[sel]
   return (
     <div className="widget buoys">
-      <div className="buoy-row" role="tablist">
-        {kinds.map(k => (
-          <button key={k} role="tab" aria-selected={sel === k} className={`buoy-pick${sel === k ? ' on' : ''}`} onClick={() => setSel(k)}>
-            <span aria-hidden>
-              <Buoy kind={k} num={k === 'port' ? 3 : k === 'starboard' ? 4 : undefined} size={84} lit={sel === k} />
-            </span>
-            <span>{BUOYS[k].name.replace(/ buoy$/, '')}</span>
-            <span className="sr-only"> buoy</span>
-          </button>
-        ))}
-      </div>
+      <Tabs
+        label="Buoy types"
+        variant="cards"
+        value={at}
+        onChange={setAt}
+        items={kinds.map(k => ({
+          id: k,
+          label: (
+            <>
+              <span aria-hidden>
+                <Buoy kind={k} num={k === 'port' ? 3 : k === 'starboard' ? 4 : undefined} size={84} lit={sel === k} />
+              </span>
+              <span>{BUOYS[k].name.replace(/ buoy$/, '')}</span>
+              <span className="sr-only"> buoy</span>
+            </>
+          ),
+        }))}
+      >
       <AnimatePresence mode="wait">
         <motion.div key={sel} className="buoy-detail" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} transition={{ duration: 0.18 }}>
           <div className="buoy-night">
@@ -42,6 +51,7 @@ export function BuoyGallery({ kinds }: { kinds: BuoyKind[] }) {
           </div>
         </motion.div>
       </AnimatePresence>
+      </Tabs>
     </div>
   )
 }

@@ -526,49 +526,6 @@
     opacity: 0;
   }
 }
-.cap-list {
-  list-style: none;
-  margin: 12px 0 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 6px;
-}
-.cap-list button {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--paper);
-  font: 500 var(--fs-ui)/1.2 var(--ui);
-  color: var(--ink);
-  text-align: left;
-  cursor: pointer;
-  transition:
-    background-color 0.2s,
-    border-color 0.2s;
-}
-.cap-list button.on {
-  border-color: var(--magenta);
-  background: var(--sel-bg);
-}
-.cap-n {
-  flex: none;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font: 700 var(--fs-xs)/1 var(--ui);
-  color: var(--white);
-  background: var(--navy);
-}
-.cap-list button.on .cap-n {
-  background: var(--magenta);
-}
 .cap-def {
   margin: 10px 0 0;
   font-size: var(--fs-lg);
@@ -719,6 +676,12 @@
   transition:
     background-color 0.2s,
     border-color 0.2s;
+}
+@media (pointer: coarse) {
+  .lic-stepper button {
+    width: 44px;
+    height: 44px;
+  }
 }
 .lic-stepper button:hover:not(:disabled) {
   border-color: var(--navy);

@@ -79,6 +79,9 @@ const ALIAS_INDEX = (() => {
   return m
 })()
 
+/** The other spellings the shared table accepts where `answer` is asked (normalized). */
+export const aliasesOf = (answer: string): string[] => [...(ALIAS_INDEX.get(normalize(answer)) ?? [])]
+
 export function gradeText(accept: readonly string[], typed: string): boolean {
   const g = normalize(typed)
   if (!g) return false

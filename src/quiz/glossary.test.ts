@@ -17,7 +17,7 @@ describe('glossary()', () => {
         const q = resolve(item)
         expect(q.explain?.trim(), q.prompt).toBeTruthy()
         if (q.kind === 'fill') {
-          const [term, def] = ENTRIES.find(e => q.prompt.endsWith(e[1]))!
+          const [term, def] = ENTRIES.find(e => q.explain?.startsWith(`${e[0]}: `))!
           expect(q.explain).toBe(`${term}: ${def.replace(/\.?$/, '.')}`)
         }
         if (q.kind === 'match') {

@@ -240,6 +240,14 @@ export default function ReviewPage() {
       )}
 
       <section className="review-block">
+        <h2>Quick drill</h2>
+        <p className="fine">Endless short questions on one skill, with the answer straight away.</p>
+        <Link className="btn-ghost" to="/drill">
+          Choose a drill
+        </Link>
+      </section>
+
+      <section className="review-block">
         <ExamDate examDate={s.examDate} days={s.daysToExam} />
       </section>
     </div>

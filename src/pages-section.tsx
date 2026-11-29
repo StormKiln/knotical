@@ -11,6 +11,7 @@ import { LessonQuestionLink } from './components/LessonQuestionLink'
 import { NotFound } from './pages'
 import { deckSize } from './flash/decks'
 import { useCurrentLesson } from './lib/currentLesson'
+import { DrillLink } from './components/DrillLink'
 import './toc.css'
 
 export default function SectionPage() {
@@ -118,6 +119,7 @@ export default function SectionPage() {
             <Link className="btn" to={`/s/${s.id}/quiz`}>
               Take the {s.short.toLowerCase()} quiz
             </Link>
+            <DrillLink sectionId={s.id} />
           </div>
           <nav className="pager" aria-label="Other sections">
             {prev ? (

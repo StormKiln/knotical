@@ -4531,7 +4531,9 @@ strong.starboard {
 }
 .fc-stage {
   position: relative;
-  height: clamp(340px, calc(100dvh - 400px), 480px);
+  /* the card and its answer buttons fit on one screen from 360×740 up (#291); the page scrolls them into view
+     when the deck title would push the buttons off a shorter one */
+  height: clamp(260px, calc(100dvh - 405px), 480px);
   margin: 0 7px 20px;
 }
 .fc-swipe {
@@ -4673,29 +4675,24 @@ strong.starboard {
   font-size: 1.1rem;
   color: var(--navy);
 }
+/* The picture takes whatever height the face has left after its text, up to a cap, so it is large on a desktop or
+   tablet card and shrinks to fit on a phone without anything spilling out of the card (#280). */
 .fc-picture {
   display: grid;
   place-items: center;
+  flex: 1 1 0;
   width: 100%;
   min-height: 0;
+  max-height: 330px;
 }
 .fc-picture svg {
   display: block;
+  width: 100%;
+  height: 100%;
   max-width: 100%;
-  height: auto;
 }
-.fc-picture-buoy svg {
-  max-height: 190px;
-  width: auto;
-}
-.fc-picture-symbol svg,
-.fc-picture-docklines svg {
-  max-height: 170px;
-  width: auto;
-}
-.fc-picture-part svg {
-  max-height: 170px;
-  width: auto;
+.fc-picture-symbol {
+  max-height: 220px;
 }
 .fc-face:has(.fc-picture) {
   gap: 6px;
@@ -4821,6 +4818,40 @@ strong.starboard {
   text-align: center;
   margin: 6px 0 0;
 }
+/* a short portrait phone (iPhone SE): the page starts scrolled past the deck title, so the card can use that height */
+@media (max-height: 700px) and (min-height: 501px) {
+  .fc-stage {
+    height: clamp(260px, calc(100dvh - 235px), 480px);
+  }
+}
+/* a phone in landscape: the answer buttons sit beside the card, so card and buttons share one screen (#291) */
+@media (max-height: 500px) and (min-width: 560px) {
+  .fc-study {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 190px;
+    column-gap: 14px;
+    align-items: center;
+  }
+  .fc-study > * {
+    grid-column: 1 / -1;
+  }
+  .fc-progress {
+    margin: 6px 0 8px;
+  }
+  .fc-study > .fc-stage {
+    grid-column: 1;
+    height: clamp(200px, calc(100dvh - 145px), 340px);
+    margin-bottom: 0;
+  }
+  .fc-study > .fc-actions {
+    grid-column: 2;
+    grid-template-columns: 1fr;
+    margin: 0;
+  }
+  .fc-hint {
+    margin-top: 10px;
+  }
+}
 
 /* summary */
 .fc-sum-head {
@@ -4882,7 +4913,6 @@ strong.starboard {
 }
 @media (max-width: 420px) {
   .fc-stage {
-    height: clamp(340px, calc(100dvh - 380px), 480px);
     margin-inline: 4px;
   }
   .fc-actions {

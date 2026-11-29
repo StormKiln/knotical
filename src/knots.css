@@ -102,9 +102,8 @@
     margin-left: 0;
   }
 }
-.fc-picture-knot svg {
-  max-height: 180px;
-  width: auto;
+.fc-picture-knot {
+  max-height: 260px;
 }
 .knot-uses {
   margin: 0;

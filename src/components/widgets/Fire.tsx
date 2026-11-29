@@ -150,7 +150,7 @@ export function GasExplorer() {
   return (
     <div className="widget gasx">
       <div className="gasx-hazards">
-        <p className="gasx-hazards-title" id="gasx-hazards">
+        <p className="gasx-hazards-title box-title" id="gasx-hazards">
           Four explosion hazards (course deck)
         </p>
         <ol aria-labelledby="gasx-hazards">

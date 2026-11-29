@@ -448,7 +448,7 @@ export default function CrewPage() {
   }, [focusTo])
   const incoming = params.has('p') || params.has('m')
   return (
-    <div className="quiz-page crew-page">
+    <div className="page-narrow quiz-page crew-page">
       <div className="quiz-head">
         <Link to="/" className="back">
           ← Chart

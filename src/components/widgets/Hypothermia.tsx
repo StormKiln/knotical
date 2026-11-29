@@ -284,7 +284,7 @@ export function ColdWaterPositions() {
           {!pfd && <p className="widget-note">HELP and the huddle need flotation to hold you still: with no PFD you have to keep moving to keep your head up.</p>}
         </div>
         <div className="survival">
-          <p className="survival-title" id="survival-title">
+          <p className="survival-title box-title" id="survival-title">
             Survival time, compared
           </p>
           <ul aria-labelledby="survival-title">

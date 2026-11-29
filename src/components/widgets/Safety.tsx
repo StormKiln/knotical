@@ -104,7 +104,7 @@ export function ColdWaterTimeline() {
         {phases.map(p => (
           <div key={p.t} className="cw-card" style={{ borderTopColor: p.color }}>
             <p className="cw-t">{p.t}</p>
-            <p className="cw-title">{p.title}</p>
+            <p className="cw-title box-title">{p.title}</p>
             <p>{p.body}</p>
           </div>
         ))}

@@ -5,7 +5,7 @@
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 12px;
+  border-radius: var(--r-md);
 }
 .radar-beam {
   margin-top: 14px;
@@ -28,7 +28,7 @@
 }
 .radar-screen-cap {
   margin: 4px 0 0;
-  font: 600 14px/1.2 var(--ui);
+  font: 600 var(--fs-sm)/1.2 var(--ui);
   color: var(--navy);
 }
 .radar-toggles {
@@ -39,19 +39,19 @@
 .radar-verdict {
   margin: 10px 0 0;
   padding: 8px 12px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   border-left: 5px solid;
-  font: 400 15px/1.4 var(--ui);
+  font: 400 var(--fs-ui)/1.4 var(--ui);
 }
 .radar-verdict.ok {
   border-left-color: var(--port);
-  background: #f2f8f1;
+  background: var(--ok-bg);
   color: var(--port-text);
 }
 .radar-verdict.warn {
   border-left-color: var(--stbd);
-  background: #fff1f0;
-  color: #8a1418;
+  background: var(--warn-bg);
+  color: var(--warn-ink-deep);
 }
 @media (max-width: 560px) {
   .radar-beam-row {

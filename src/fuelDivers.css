@@ -3,15 +3,8 @@
 .gasx-hazards {
   margin-bottom: 12px;
   padding: 10px 14px;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--shallow);
-}
-.gasx-hazards-title {
-  margin: 0 0 6px;
-  font-family: var(--ui);
-  font-weight: 600;
-  font-size: 15px;
-  color: var(--navy);
 }
 .gasx-hazards ol {
   margin: 0;
@@ -20,7 +13,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 2px 18px;
   font-family: var(--ui);
-  font-size: 15px;
+  font-size: var(--fs-ui);
   color: var(--ink-2);
 }
 .gasx-hazards li.on {
@@ -38,10 +31,10 @@
 .gas-deck-note {
   margin-top: 8px !important;
   padding: 8px 12px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   border: 1.5px dashed var(--line);
   font-family: var(--ui);
-  font-size: 14px;
+  font-size: var(--fs-sm);
   color: var(--ink-2);
 }
 .gasx-actions {
@@ -64,7 +57,7 @@
 .refuel-group-name {
   margin: 0;
   font-family: var(--ui);
-  font-size: 13px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -88,7 +81,7 @@
   columns: 2;
   column-gap: 24px;
   font-family: var(--ui);
-  font-size: 14px;
+  font-size: var(--fs-sm);
   color: var(--ink-2);
 }
 .refuel-key li.ok {
@@ -105,7 +98,7 @@
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   touch-action: pan-y;
 }
 .divers-handle {

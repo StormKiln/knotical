@@ -5,6 +5,7 @@ import type { CloudId } from '../content/clouds'
 import type { AnchorId } from '../content/terms'
 import type { Level, Situation } from './anchorage'
 import type { HornPattern } from '../lib/horn'
+import type { KitId } from './SafetyKit'
 
 export type BuoyKind =
   | 'port'
@@ -95,6 +96,8 @@ export type VisualSpec =
   /** a sound signal with a Play button (never autoplays); `listen` hides the pattern until answered, `after` shows the signal only once answered (#382) */
   | { type: 'horn'; pattern: HornPattern; mode?: 'listen' | 'after' }
   | { type: 'flag'; flag: 'diver' | 'alpha' }
+  /** the icon of one required safety item (PFD, heaving line, flares ...), from the safety-kit figure */
+  | { type: 'kit'; id: KitId }
   | { type: 'docklines'; highlight: string; layout?: 'bowin' | 'alongside' }
   | { type: 'tidegraph'; mark?: string }
   | { type: 'currentgraph' }

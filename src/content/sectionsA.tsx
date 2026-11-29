@@ -1,6 +1,6 @@
 import type { Section } from './types'
 import { meta } from './meta'
-import { BY_THE_LEE, DIRS, PFD_CARE, PFD_IN_WATER, RECOMMENDED_GEAR, SAIL_ALIASES, SAIL_TERMS } from './terms'
+import { BY_THE_LEE, DIRS, PFD_CARE, PFD_IN_WATER, RECOMMENDED_GEAR, SAIL_ALIASES, SAIL_LESSON, SAIL_TERMS } from './terms'
 import { Callout, Figure, Legend, Recall, Steps, ExamVsToday } from '../components/ui'
 import { AnatomyExplorer, PointsOfSailDial } from '../components/widgets/Sailing'
 import { RigExplorer } from '../components/widgets/RigExplorer'
@@ -16,7 +16,7 @@ import { FurlerExplorer, FurlExplainer, HeadsailWind, ReefExplorer, SailPartsExp
 import { WindExplorer } from '../components/widgets/WindExplorer'
 import { ByTheLee } from '../components/widgets/ByTheLee'
 import { PARTS, MORE_TERMS, PART_TERM_ALIASES } from './parts'
-import { HANKED_VS_FURLING, HEADSAILS, MAINSAIL_FITTINGS, REEF_DEFINITION, REEF_TIGHTNESS, RIGS, SAIL_CATEGORIES, SAIL_CATEGORY_ANSWERS, SAIL_PART_ALIASES, SAIL_PART_GROUPS, SAIL_PART_LESSON, SAIL_PART_TERMS, SHEET_LEAD } from './sails'
+import { HANKED_VS_FURLING, HEADSAILS, MAINSAIL_FITTINGS, REEF_DEFINITION, REEF_TIGHTNESS, RIGS, SAIL_CATEGORIES, SAIL_CATEGORY_ANSWERS, SAIL_PART_ALIASES, SAIL_PART_GROUPS, SAIL_PART_TERMS, SHEET_LEAD, partLesson } from './sails'
 import { fill, glossary, list, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
 import { labelBoat, labelDeck, labelDirections, labelFurler, labelPoints, labelRig, labelRigFront, labelSail, labelSailParts, labelSailPlan, labelSheetLead, labelWind } from '../quiz/labels'
 import { pick, sample, coin } from '../lib/random'
@@ -41,25 +41,6 @@ const hotspot = (): Question => {
   const p = pick(PARTS)
   const what = p.ask ?? `the ${p.name.toLowerCase().replace(' (corner)', '')}`
   return { kind: 'hotspot', prompt: `Tap ${what} on the diagram.`, target: p.id, explain: `${p.name}: ${p.def}` }
-}
-
-/** Terms taught in the sails and rigging lessons rather than on the explorer. */
-const PART_LESSON: Record<string, string> = {
-  Jib: 'sailtypes',
-  'Storm jib': 'sailtypes',
-  Spinnaker: 'sailtypes',
-  Slides: 'sails',
-  'Running rigging': 'rigging',
-  'Standing rigging': 'rigging',
-  'Roller reefing': 'rigging',
-  'Roller furling': 'rigging',
-  'Spring line': 'rigging',
-  'Breast line': 'rigging',
-  Cunningham: 'rigging',
-  'Upper shrouds': 'rigging',
-  'Lower shrouds': 'rigging',
-  'Stemhead fitting': 'rigging',
-  'Shroud telltales': 'rigging',
 }
 
 const PART_TERMS: [string, string][] = [...PARTS.map(p => [p.name.replace(' (corner)', ''), p.def] as [string, string]), ...MORE_TERMS, ...SAIL_PART_TERMS]
@@ -274,7 +255,7 @@ export const parts: Section = {
             ['Deck', 'Foredeck', 'Toe rail'],
           ],
         })
-        return tagGlossary(PART_TERMS, items, t => PART_LESSON[t] ?? SAIL_PART_LESSON[t], 'explore')
+        return tagGlossary(PART_TERMS, items, partLesson, 'explore')
       })(),
       ...inLesson('explore', [
         fill('Name the part: the pin, usually on the rudder, that drops into a socket to hang the rudder.', ['pintle', 'pintles'], 'Pintle: the pin. It drops into a gudgeon, the socket (eye), usually on the transom. Handout exam figure: pintle 1, gudgeon 16.', 'Type the part'),
@@ -398,27 +379,6 @@ export const parts: Section = {
 
 
 const ORDER = ['Close-hauled', 'Close reach', 'Beam reach', 'Broad reach', 'Running'] as const
-
-/** Where each SAIL_TERMS entry is taught; everything else is in 'circle'. Wind terms follow Section I Part D. */
-const SAIL_LESSON: Record<string, string> = {
-  Port: 'directions',
-  Starboard: 'directions',
-  Tacking: 'tacking',
-  Gybing: 'gybing',
-  Windward: 'wind',
-  Leeward: 'wind',
-  Leeway: 'wind',
-  Heading: 'wind',
-  'Course over ground': 'wind',
-  'Lee of shore': 'wind',
-  'Heading up': 'wind',
-  'Bearing away': 'wind',
-  Wash: 'tacking',
-  Wake: 'tacking',
-  Underway: 'tacking',
-  'No way': 'tacking',
-  Luffing: 'tacking',
-}
 
 /** Two boats on the same tack, one clearly further downwind (handout sample exam, Section A, question 6). */
 const leewardQ = (): Question => {

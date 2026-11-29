@@ -5,6 +5,7 @@ import { RowView } from './RowView'
 import { FleetView } from './FleetView'
 import { ChartSymbol, Flag } from './ChartSymbol'
 import { DockLines } from './DockLines'
+import { KitIcon } from './SafetyKit'
 import { TopBoat, WindArrow } from './TopBoat'
 import { CurrentGraph, TideGraph } from './TideGraph'
 import { ChannelChart } from './Channel'
@@ -64,6 +65,8 @@ export function Visual({ spec }: { spec: VisualSpec }) {
       return <HornFigure pattern={spec.pattern} mode={spec.mode} />
     case 'flag':
       return <Flag flag={spec.flag} size={170} />
+    case 'kit':
+      return <KitIcon id={spec.id} size={150} />
     case 'docklines':
       return <DockLines highlight={spec.highlight} layout={spec.layout} />
     case 'tidegraph':

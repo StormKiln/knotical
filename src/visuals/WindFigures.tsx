@@ -245,7 +245,7 @@ export function WindFromView({ from, size = 240 }: { from: number; size?: number
   const hand = polar(from, 106)
   const tail = polar(from, 30)
   return (
-    <svg viewBox="-125 -125 250 250" width={size} height={size} className="pos-view wind-fig" role="img" aria-label={`A compass rose with an arrow showing the wind blowing in from the ${windName(from).word}`}>
+    <svg viewBox="-125 -125 250 250" width={size} height={size} className="pos-view wind-fig" role="img" aria-label={`A compass rose marked N, NE, E, SE, S, SW, W and NW, with an arrow starting at the ${windName(from).short} mark and pointing across to the ${windName((from + 180) % 360).short} mark`}>
       <circle r="120" fill="#cfe6f3" stroke="#7fb3d5" />
       {[0, 45, 90, 135, 180, 225, 270, 315].map(b => {
         const p = polar(b, 100)

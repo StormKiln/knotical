@@ -1,0 +1,281 @@
+/* Anchoring: anchor types and slide 9's holding table (#232). */
+
+.anchor-pic {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.anchor-cards {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 14px;
+}
+.anchor-card {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--white);
+}
+.anchor-card.extra {
+  background: var(--paper);
+  border-style: dashed;
+}
+.anchor-card .anchor-pic {
+  width: 96px;
+  background: var(--shallow);
+  border-radius: 12px;
+}
+.anchor-card h3 {
+  margin: 0 0 6px;
+  font-family: var(--ui);
+  font-size: 18px;
+  color: var(--navy);
+}
+.anchor-card p {
+  margin: 0 0 6px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.anchor-card strong {
+  font-family: var(--ui);
+  color: var(--navy);
+}
+
+.holding-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--ui);
+  font-size: 15px;
+  margin-bottom: 10px;
+}
+.holding-wrap {
+  overflow-x: auto;
+}
+.holding-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--ui);
+  font-size: 15px;
+}
+.holding-table caption {
+  text-align: left;
+  font-weight: 600;
+  color: var(--navy);
+  padding-bottom: 6px;
+}
+.holding-table th,
+.holding-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+  transition: background-color 0.25s;
+}
+.holding-table thead th {
+  color: var(--navy);
+  font-weight: 600;
+}
+.holding-table tbody th {
+  text-align: left;
+  font-weight: 500;
+}
+.holding-anchor {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.holding-anchor .anchor-pic {
+  flex: none;
+}
+.holding-table .hold-yes {
+  color: #176c3b;
+  font-weight: 600;
+}
+.holding-table .hold-fair {
+  color: #8a5a00;
+  font-weight: 600;
+}
+.holding-table .hold-no {
+  color: var(--ink-2);
+}
+.holding-table .dinghy {
+  color: var(--ink-2);
+  font-style: italic;
+}
+.holding-table .on {
+  background: var(--shallow);
+}
+.holding-say {
+  font-family: var(--ui);
+  font-size: 15px;
+  margin: 10px 0 0;
+  min-height: 2.6em;
+}
+@media (max-width: 520px) {
+  .holding-table {
+    font-size: 13px;
+  }
+  .holding-table th,
+  .holding-table td {
+    padding: 5px 3px;
+  }
+  .holding-anchor .anchor-pic {
+    display: none;
+  }
+  .anchor-card {
+    grid-template-columns: 72px 1fr;
+  }
+  .anchor-card .anchor-pic {
+    width: 72px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .holding-table th,
+  .holding-table td {
+    transition: none;
+  }
+}
+
+/* ---- Pick the anchorage (#241) ---- */
+.anc-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+.anc-svg.pickable {
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+.q-visual .anc-svg {
+  max-width: 600px;
+}
+.anc-sounding {
+  font-family: var(--ui);
+  font-size: 13px;
+  fill: var(--ink-2);
+  text-anchor: middle;
+}
+.anc-bottom {
+  font-family: Newsreader, serif;
+  font-style: italic;
+  font-size: 17px;
+  fill: var(--ink);
+  text-anchor: middle;
+}
+.anc-feature,
+.anc-note,
+.anc-cable {
+  font-family: var(--ui);
+  font-size: 12px;
+  fill: var(--ink);
+  text-anchor: middle;
+}
+.anc-cable {
+  fill: var(--magenta);
+  text-anchor: start;
+}
+.anc-note {
+  fill: var(--ink-2);
+  text-anchor: end;
+}
+.anc-spot circle {
+  fill: #fff;
+  stroke: var(--navy);
+  stroke-width: 2;
+}
+.anc-spot text {
+  font-family: var(--ui);
+  font-weight: 700;
+  font-size: 14px;
+  fill: var(--navy);
+  text-anchor: middle;
+}
+.anc-spot.on circle {
+  fill: var(--navy);
+}
+.anc-spot.on text {
+  fill: #fff;
+}
+.anc-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+.anc-stage {
+  display: grid;
+  gap: 12px;
+}
+.anc-spots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.anc-summary {
+  font-family: var(--ui);
+  font-size: 16px;
+  font-weight: 600;
+  margin: 12px 0 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.anc-summary.ok {
+  border-color: var(--port);
+  background: #eef7f1;
+}
+.anc-summary.bad {
+  border-color: #d2232a;
+  background: #fdf0f0;
+}
+.anc-summary.warn {
+  border-color: #c2410c;
+  background: #fdf3ec;
+}
+.anc-verdicts {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.anc-v {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.anc-mark {
+  font-family: var(--ui);
+  font-weight: 700;
+  font-size: 13px;
+  text-align: center;
+  border-radius: 6px;
+  padding: 2px 0;
+  align-self: start;
+}
+.anc-v.pass .anc-mark {
+  background: #e3f3e9;
+  color: #176c3b;
+}
+.anc-v.warn .anc-mark {
+  background: #fdecd9;
+  color: #8a3a06;
+}
+.anc-v.fail .anc-mark {
+  background: #fbe2e2;
+  color: #a8161c;
+}
+/* ---- end Pick the anchorage ---- */

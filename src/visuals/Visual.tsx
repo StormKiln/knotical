@@ -16,13 +16,18 @@ import { KnotPicture } from './KnotSteps'
 import { EmergencyScene } from './EmergencyScene'
 import { BodyView, PostureScene } from './Body'
 import { BurningItem, FireTriangle, GasCutaway, RefuelScene } from './Fire'
-import { LatScaleReading } from './ChartPieces'
+import { CompassRose, LatScaleReading } from './ChartPieces'
 import { LuffSection } from './LuffSection'
 import { TurnView, WindFromView } from './WindFigures'
 import { SpeedZoneQuizView } from './SpeedZone'
 import { CloudPicture } from './CloudAtlas'
 import { SquallScene } from './SquallScene'
+import { LightCharBar } from './LightCharBar'
 import { SQUALL_STAGES, squallMoment } from './squall'
+import { RangeView } from './RangeView'
+import { AnchorPicture } from './AnchorTypes'
+import { AnchorageChart } from './AnchorageChart'
+import { depthAt, spotById, swingRadius } from './anchorage'
 
 export function PosView({ heading, size = 240 }: { heading: number; size?: number }) {
   return (
@@ -49,6 +54,8 @@ export function Visual({ spec }: { spec: VisualSpec }) {
       return <FleetView scenario={spec.scenario} focus={spec.focus} />
     case 'symbol':
       return <ChartSymbol sym={spec.sym} size={130} />
+    case 'lightchar':
+      return <LightCharBar char={spec.char} neutral className="light-rhythm-quiz" />
     case 'flag':
       return <Flag flag={spec.flag} size={170} />
     case 'docklines':
@@ -59,6 +66,8 @@ export function Visual({ spec }: { spec: VisualSpec }) {
       return <CurrentGraph />
     case 'channel':
       return <ChannelChart spec={spec.channel} />
+    case 'range':
+      return <RangeView offset={spec.offset} night={spec.night} />
     case 'heel': {
       const s = heelState(spec.kn, spec.sail)
       return <HeelScene kn={spec.kn} sail={spec.sail} heel={s.heel} helm={s.helm} leeway={s.leeway} label={`A boat close-hauled with ${plan(spec.sail).label.toLowerCase()}, seen from astern heeled ${Math.round(s.heel)} degrees, and from above with the tiller held ${Math.round(s.helm)} degrees to windward`} />
@@ -81,6 +90,8 @@ export function Visual({ spec }: { spec: VisualSpec }) {
       return <GasCutaway gas={spec.gas} label="Cutaway of a sailboat showing where a gas is collecting" />
     case 'refuel':
       return <RefuelScene step={spec.step} legacy />
+    case 'compassrose':
+      return <CompassRose variation={spec.variation} size={260} neutral />
     case 'latscale':
       return <LatScaleReading from={spec.from} to={spec.to} />
     case 'telltales':
@@ -93,6 +104,13 @@ export function Visual({ spec }: { spec: VisualSpec }) {
       return <SpeedZoneQuizView dist={spec.dist} kmh={spec.kmh} />
     case 'cloud':
       return <CloudPicture id={spec.cloud} />
+    case 'anchor':
+      return <AnchorPicture id={spec.id} size={170} />
+    case 'anchorage': {
+      const at = spec.circle ? spotById(spec.circle.spot).at : null
+      const radius = spec.circle && at ? swingRadius(depthAt(at), spec.circle) : 0
+      return <AnchorageChart wind={spec.wind} letters={spec.letters} chosen={spec.circle && at ? { at, radius, letter: spec.circle.spot } : null} label={`Chart of a cove open to the south, wind from the ${COMPASS_WORD[compass(spec.wind)]}, with soundings in feet, bottom letters, a wreck, a rock awash, a submarine cable and two anchored boats. Spots ${spec.letters.join(', ')} are marked.${spec.circle ? ` Spot ${spec.circle.spot} is shown with its swing circle, ${radius} feet.` : ''}`} />
+    }
     case 'squall': {
       const m = squallMoment(spec.step)
       const st = SQUALL_STAGES[spec.step]

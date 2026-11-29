@@ -2,6 +2,8 @@ import type { SailPlanId } from './heel'
 import type { EmergencyId } from '../content/seamanship'
 import type { KnotId } from './knotShapes'
 import type { CloudId } from '../content/clouds'
+import type { AnchorId } from '../content/terms'
+import type { Level, Situation } from './anchorage'
 
 export type BuoyKind =
   | 'port'
@@ -10,6 +12,8 @@ export type BuoyKind =
   | 'starboard-bif'
   | 'port-day'
   | 'starboard-day'
+  | 'port-junction-day'
+  | 'starboard-junction-day'
   | 'fairway'
   | 'isolated'
   | 'N'
@@ -24,6 +28,8 @@ export type BuoyKind =
   | 'keepout'
   | 'control'
   | 'information'
+  | 'diving'
+  | 'odas'
 
 /** sail: hull sidelights + sternlight; tricolour: the same arcs in one masthead lantern; redgreen: hull lights plus all-round red over green at the masthead */
 export type LightVessel = 'sail' | 'tricolour' | 'redgreen' | 'power' | 'anchor' | 'small'
@@ -45,6 +51,7 @@ export type ChartSym =
   | 'wreck'
   | 'dangerwreck'
   | 'light'
+  | 'islet'
 
 export interface RowBoat {
   x: number
@@ -82,6 +89,8 @@ export type VisualSpec =
   | { type: 'row'; scenario: RowScenario }
   | { type: 'fleet'; scenario: FleetScenario; focus?: string }
   | { type: 'symbol'; sym: ChartSym }
+  /** a light character as a Chart 1 period bar with a blinking lamp, e.g. `Oc(2) R 8s` (lightRhythm.ts, #234) */
+  | { type: 'lightchar'; char: string }
   | { type: 'flag'; flag: 'diver' | 'alpha' }
   | { type: 'docklines'; highlight: string; layout?: 'bowin' | 'alongside' }
   | { type: 'tidegraph'; mark?: string }
@@ -95,6 +104,8 @@ export type VisualSpec =
   | SafetyVisual
   /** dividers laid on a chart's latitude scale, points at minutes `from` and `to` past 45° N */
   | { type: 'latscale'; from: number; to: number }
+  /** a chart compass rose, inner (magnetic) ring turned by `variation` degrees (west negative) (#236) */
+  | { type: 'compassrose'; variation: number }
   /** a slice through the jib luff showing which telltale is streaming */
   | { type: 'telltales'; state: 'both' | 'windward' | 'leeward' }
   /** a boat with an arrow turning it towards (heading up) or away from (bearing away) the wind */
@@ -107,6 +118,12 @@ export type VisualSpec =
   | { type: 'cloud'; cloud: CloudId }
   /** one stage of the thunderstorm / squall-line approach (index into SQUALL_STAGES), under full sail (#214) */
   | { type: 'squall'; step: number }
+  /** the helm's-eye view of a range's two marks, `offset` metres off the line (negative left), by day or night (#238) */
+  | { type: 'range'; offset: number; night?: boolean }
+  /** a drawing of one anchor type, for “Which anchor is this?” (#232) */
+  | { type: 'anchor'; id: AnchorId }
+  /** the “Pick the anchorage” cove with some lettered spots; `circle` draws one spot's swing circle (#241) */
+  | { type: 'anchorage'; letters: string[]; wind: number; circle?: { spot: string; situation: Situation; level: Level } }
 
 /** A small harbour-entrance chart for the preferred-channel question: drawn returning from sea (bottom to top). */
 export interface ChannelSpec {
@@ -114,6 +131,10 @@ export interface ChannelSpec {
   bif: 'RGR' | 'GRG'
   /** candidate routes, labelled A, B, C in this order */
   routes: ChannelRoute[]
+  /** draw a range (leading line) up the entrance, with a boat `offset` metres off it: negative left, positive right (#238) */
+  range?: { offset: number }
+  /** draw the marks as small pictures (default) or as paper-chart symbols: leaning buoy outlines, daybeacon squares and triangles, magenta light flares */
+  symbols?: 'pictures' | 'chart'
 }
 
 /** left: up the left-hand branch; right: up the right-hand branch; outside: wrong side of the fairway buoy and the entrance marks */

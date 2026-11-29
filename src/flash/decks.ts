@@ -5,6 +5,7 @@ import { BUOYS, CARDINAL, LATERAL, SPECIAL } from '../content/buoys'
 import * as T from '../content/terms'
 import { EMERGENCIES, followUp } from '../content/seamanship'
 import { SYMBOL_INFO } from '../visuals/ChartSymbol'
+import { describe as describeLight, LIGHT_EXAMPLES, parseCharacter } from '../visuals/lightRhythm'
 import { DOCK_LINES } from '../visuals/DockLines'
 import { KNOTS } from '../content/knots'
 import { KNOT_DRAWINGS, type KnotId } from '../visuals/knotShapes'
@@ -46,6 +47,30 @@ interface Opts {
 }
 
 const pairs = (sec: string, rows: readonly Pair[], o: Opts = {}): Card[] => rows.map(([term, meaning]) => ({ id: cardId(sec, term), sec, term, meaning, ...o }))
+
+/** Ranges (#238): one picture card on the line, one off it. */
+const RANGE_CARDS: Card[] = [
+  {
+    id: cardId('buoys', 'On the range'),
+    sec: 'buoys',
+    lesson: 'ranges',
+    term: 'On the range',
+    meaning: 'The rear (higher, farther) mark sits directly above the front one: you are on the leading line. Hold your course.',
+    picture: { type: 'visual', spec: { type: 'range', offset: 0 } },
+    ask: 'Where are you, and what do you do?',
+    termLabel: 'Range',
+  },
+  {
+    id: cardId('buoys', 'Left of the range: steer right'),
+    sec: 'buoys',
+    lesson: 'ranges',
+    term: 'Left of the range: steer right',
+    meaning: 'The rear mark appears left of the front one, towards your side of the line, so you are left of it. Steer right, towards the front mark, until they line up.',
+    picture: { type: 'visual', spec: { type: 'range', offset: -30 } },
+    ask: 'Where are you, and what do you do?',
+    termLabel: 'Range',
+  },
+]
 
 const SOURCES: Record<string, () => Card[]> = {
   parts: () => {
@@ -123,6 +148,18 @@ const SOURCES: Record<string, () => Card[]> = {
     ),
     ...pairs('charts', T.CHART_MARKS, { lesson: 'symbols', termLabel: 'On the chart' }),
     ...pairs('charts', T.LIGHT_CHARACTERS, { lesson: 'symbols', termLabel: 'Light abbreviation' }),
+    ...LIGHT_EXAMPLES.map(
+      ({ char }): Card => ({
+        id: cardId('charts', `period bar ${char}`),
+        sec: 'charts',
+        lesson: 'symbols',
+        term: char,
+        meaning: describeLight(parseCharacter(char)),
+        picture: { type: 'visual', spec: { type: 'lightchar', char } },
+        ask: 'Which light character does this period bar show?',
+        termLabel: 'Light character',
+      }),
+    ),
   ],
   buoys: () => {
     const lessonOf = (k: BuoyKind) => (LATERAL.includes(k) ? 'lateral' : CARDINAL.includes(k) ? 'cardinal' : SPECIAL.includes(k) ? 'special' : undefined)
@@ -138,10 +175,23 @@ const SOURCES: Record<string, () => Card[]> = {
         ask: 'Which buoy or beacon is this?',
         termLabel: 'Buoy',
       }),
-    )
+    ).concat(RANGE_CARDS)
   },
   tides: () => [...pairs('tides', T.TIDE_TERMS, { lesson: 'tides' }), ...pairs('tides', T.CURRENT_TERMS, { lesson: 'currents' })],
-  anchoring: () => pairs('anchoring', T.ANCHORS, { lesson: 'where', termLabel: 'Anchor' }),
+  anchoring: () =>
+    T.ANCHOR_TYPES.map(
+      (a): Card => ({
+        id: cardId('anchoring', a.name),
+        sec: 'anchoring',
+        lesson: 'types',
+        term: a.name,
+        meaning: a.desc,
+        more: `Use: ${a.use}`,
+        picture: { type: 'visual', spec: { type: 'anchor', id: a.id } },
+        ask: 'Which anchor is this?',
+        termLabel: 'Anchor',
+      }),
+    ),
   knots: () => [
     ...KNOTS.map(
       (k): Card => ({

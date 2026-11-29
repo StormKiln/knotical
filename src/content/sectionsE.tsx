@@ -1,13 +1,15 @@
 import type { Section } from './types'
 import { meta } from './meta'
-import { ANCHORS, COB_RECOVERY, COIL_SECURING, COIL_STYLES, CURRENT_TERMS, POWER_HANDLING, TIDE_TERMS, VHF_BASICS, VHF_CALLS, VHF_WORDS } from './terms'
+import { ANCHOR_TYPES, ANCHORAGE_EXTRAS, ANCHORAGE_FOUR, BOTTOM_LABEL, anchorType, type AnchorType, CHAIN_ADVANTAGES, COB_RECOVERY, COIL_SECURING, COIL_STYLES, CURRENT_TERMS, POWER_HANDLING, TIDE_TERMS, VHF_BASICS, VHF_CALLS, VHF_WORDS, SCOPE_EXAMPLE, SCOPE_RULES, ratio, rodeNeeded, scopeRule, scopeSummary } from './terms'
 import { Callout, Legend, Recall, Steps } from '../components/ui'
 import { CurrentExplorer, TideExplorer } from '../components/widgets/Navigation'
-import { AnchorSequence, TelltaleTrim, UnderPower } from '../components/widgets/Explainers'
+import { AnchoragePicker, AnchorSequence, KnotPractice, TelltaleTrim, UnderPower } from '../components/widgets/Explainers'
+import { BEST_CASES, BOAT, CONSIDERATIONS, CONSIDERATION_NAME, SINGLE_FAIL_CASES, TIDE_RANGE, type Conditions, type SpotResult } from '../visuals/anchorage'
+import { compass, COMPASS_WORD } from '../visuals/leeShore'
 import { COBTriangle, DockLinesExplorer, EngineChecklist, MaydayBuilder, ScopeCalculator } from '../components/widgets/Seamanship'
 import { KNOTS, KNOT_NAMES, knot } from './knots'
-import { KnotPractice } from '../components/widgets/Explainers'
 import { DOCK_LINES, FENDER_DEF } from '../visuals/DockLines'
+import { AnchorTypeCards, HoldingTable } from '../visuals/AnchorTypes'
 import { labelDock } from '../quiz/labels'
 import { fill, inLesson, list, mc, multi, multiFrom, num, tf } from '../quiz/helpers'
 import { between, pick, sample } from '../lib/random'
@@ -168,7 +170,7 @@ export const tides: Section = {
         <>
           <p>Current tables describe the horizontal movement of water at reference stations: its speed in knots and its direction.</p>
           <Legend items={CURRENT_TERMS} />
-          <p>This is the handout’s Strong Water Pass table for 20 July 2021. The current builds from slack to a maximum, then slows back to slack, then turns the other way. Flood sets 090° true and ebb 270° true.</p>
+          <p>This is the handout’s Strong Water Pass table for 20 July 2021. The current builds from slack to a maximum, then slows back to slack, then turns the other way. Flood sets 090° true and ebb 270° true: every station’s flood and ebb directions (in degrees true) are printed with its table, usually along the foot of the page.</p>
           <CurrentExplorer />
           <Callout tone="exam" title="Worked answers from the handout">
             <p>Maximum current on 20 July: 0619 PST, so <strong>0719 DST</strong>, +8.0 knots flood. Daylight slack water: <strong>1005</strong> and <strong>1652 DST</strong> (the 0347 and 2147 PST turns fall in the dark). Start through between 30 minutes before and 15 minutes after each.</p>
@@ -197,6 +199,8 @@ export const tides: Section = {
         daylightSlackQ,
         num('Using the Strong Water Pass table, what is the rate of the maximum current on 20 July 2021? (knots)', 8.0, 'kn', 'The handout’s answer: +8.0 knots, a flood, at 0619 PST (0719 DST).', 0.05),
         mc('On 20 July 2021, what is the strongest current at Strong Water Pass?', 'Flood, 8.0 knots, setting 090° true', ['Ebb, 7.0 knots, setting 270° true', 'Flood, 4.3 knots, setting 090° true', 'Ebb, 8.0 knots, setting 270° true'], 'The biggest figure in the 20 July column is +8.0 at 0619 PST (0719 DST). “+” is flood, setting 090° true.'),
+        mc('Between two turns (slack waters), when does the current usually reach its maximum?', 'About midway between the two turns', ['Right after the first turn', 'Just before the next turn', 'At high or low tide'], 'The current builds from slack to its maximum, usually about midway, then eases to the next slack. The table prints the time and rate of each maximum.'),
+        mc('Where do you find which way a station’s flood and ebb currents set?', 'Printed with that station’s current table, usually at the foot of the page', ['On the chart’s compass rose', 'In the tide table for the nearest port', 'They always set north for flood and south for ebb'], 'Each station’s table gives its flood and ebb directions in degrees true, usually along the bottom of the page (the deck’s example: flood 335° true, ebb 155° true).'),
         multi('Which of the 20 July 2021 slack waters at Strong Water Pass fall in daylight? (Times in DST.)', ['1005', '1652'], ['0447', '2247'], 'The turns are 0347, 0905, 1552 and 2147 PST: 0447, 1005, 1652 and 2247 DST. Only 1005 and 1652 are in daylight, the handout’s answer.'),
       ]),
       ...inLesson('tides', [
@@ -235,27 +239,90 @@ export const tides: Section = {
 
 
 const anchorTypeQ = (): Question => {
-  const [name, desc] = pick(ANCHORS)
-  return mc(`Which anchor is this? ${desc}`, name, sample(ANCHORS.filter(a => a[0] !== name), 3).map(a => a[0]), `${name}: ${desc.charAt(0).toLowerCase() + desc.slice(1)}`)
+  const a = pick(ANCHOR_TYPES)
+  return mc(`Which anchor is this? ${a.desc}`, a.name, sample(ANCHOR_TYPES.filter(o => o !== a), 3).map(o => o.name), `${a.name}: ${a.desc.charAt(0).toLowerCase() + a.desc.slice(1)}`)
 }
 
-const scopeQ = (): Question => {
+/** “Which anchor is this?” from the drawing (#232). */
+const anchorPictureQ = (): Question => {
+  const a = pick(ANCHOR_TYPES)
+  return { ...mc('Which anchor is this?', a.name, sample(ANCHOR_TYPES.filter(o => o !== a), 3).map(o => o.name), `${a.name}. ${a.good} ${a.use}`, { type: 'anchor', id: a.id }), key: `anchor-pic:${a.id}` }
+}
+
+/** Slide 9's table, read as questions; each test picks out exactly one of the deck's five (checked in anchors.test.ts). */
+export const HOLDING_QS: { prompt: string; test: (a: AnchorType) => boolean }[] = [
+  { prompt: 'On the course’s holding table, which anchor is marked “yes” for both weed and rock?', test: a => a.bottoms.weed === 'yes' && a.bottoms.rock === 'yes' },
+  { prompt: 'On the course’s holding table, which anchor holds in mud and sand but isn’t marked for weed or rock?', test: a => a.bottoms.mud === 'yes' && a.bottoms.sand === 'yes' && a.bottoms.weed === 'no' && a.bottoms.rock === 'no' },
+  { prompt: 'On the course’s holding table, which anchor is the only one marked “fair” on rock?', test: a => a.bottoms.rock === 'fair' },
+  { prompt: 'On the course’s holding table, which anchor holds in mud, sand and weed but has no mark at all for rock?', test: a => a.bottoms.mud === 'yes' && a.bottoms.weed === 'yes' && a.bottoms.rock === 'no' },
+  { prompt: 'On the course’s holding table, which anchor is mainly for dinghies but marked “yes” for rock?', test: a => a.id === 'grapnel' },
+]
+const holdingRow = (a: AnchorType) => (['mud', 'sand', 'weed', 'rock'] as const).map(b => `${BOTTOM_LABEL[b].toLowerCase()} ${a.bottoms[b] === 'no' ? '–' : a.bottoms[b]}`).join(', ')
+
+/* “Pick the anchorage” questions (#241): the cove chart with lettered spots */
+const setting = (c: Conditions) => `The wind is from the ${COMPASS_WORD[compass(c.wind)]}${c.level === 'tidal' ? ` and the tide range is ${TIDE_RANGE.tidal} ft` : ', with no tide'}. Your boat draws ${BOAT.draft} ft and carries ${BOAT.rode} ft of rode; use the course scope (${ratio(scopeRule(c.situation).course)} for ${scopeRule(c.situation).phrase}).`
+const whyNot = (s: SpotResult) => `Spot ${s.id}: ${s.check.verdicts.filter(v => v.status === 'fail').map(v => v.text).join(' ')}`
+
+export const anchorageBestQ = (): Question => {
+  const k = pick(BEST_CASES)
+  const single = k.bad.filter(b => b.fails.length === 1)
+  const others = sample(single.length >= 3 ? single : k.bad, 3)
+  const anchorName = anchorType(k.c.anchor).name
+  const letters = [k.best.id, ...others.map(o => o.id)].sort()
+  return {
+    ...mc(`${setting(k.c)} Which spot is best for ${scopeRule(k.c.situation).phrase} with a ${anchorName} anchor?`, `Spot ${k.best.id}`, others.map(o => `Spot ${o.id}`), `Spot ${k.best.id} passes all four of the course’s checks (depth, bottom, obstructions, swing room) and is sheltered. ${others.map(whyNot).join(' ')}`, { type: 'anchorage', letters, wind: k.c.wind }),
+    key: 'anchorage:best',
+  }
+}
+
+export const anchorageFailQ = (): Question => {
+  const k = pick(SINGLE_FAIL_CASES)
+  const fail = k.spot.fails[0]
+  const wrong = sample(CONSIDERATIONS.filter(x => x !== fail), 3).map(x => CONSIDERATION_NAME[x])
+  const anchorName = anchorType(k.c.anchor).name
+  return {
+    ...mc(`${setting(k.c)} You plan to anchor at spot ${k.spot.id} with a ${anchorName} anchor; its swing circle is drawn. Which consideration does it fail?`, CONSIDERATION_NAME[fail], wrong, k.spot.check.verdicts.find(v => v.id === fail)!.text + ' The rest check out.', { type: 'anchorage', letters: [k.spot.id], wind: k.c.wind, circle: { spot: k.spot.id, situation: k.c.situation, level: k.c.level } }),
+    key: 'anchorage:fails',
+  }
+}
+
+const holdingQ = (): Question => {
+  const deck = ANCHOR_TYPES.filter(a => a.deck)
+  const h = pick(HOLDING_QS)
+  const a = deck.find(h.test)!
+  return mc(h.prompt, a.name, sample(deck.filter(d => d !== a), 3).map(d => d.name), `${a.name}: ${holdingRow(a)}${a.id === 'grapnel' ? ' (mainly dinghy use)' : ''}. ${a.good}`)
+}
+
+/** The explanation's tail: the conservative alternative to the course figure (#233, #240 item B1). */
+const moreScope = (r: (typeof SCOPE_RULES)[number], height: number) => ` Many sailors use more, about ${ratio(r.common)} (${height * r.common} ft), when there’s room.`
+
+export const scopeQ = (): Question => {
   const d = between(8, 25)
   const b = between(2, 5)
-  const [r, label] = pick([
-    [5, 'a lunch stop'],
-    [7, 'an overnight stay'],
-    [10, 'rough weather'],
-  ] as [number, string][])
-  return num(`You’re anchoring for ${label} in ${d} ft of water (at high tide). Your bow is ${b} ft above the water. How much rode should you let out?`, (d + b) * r, 'ft', `Scope for ${label} is ${r}:1, measured from the bow down to the seabed at high tide. (${d} + ${b}) × ${r} = ${(d + b) * r} ft.`, 0)
+  const r = pick(SCOPE_RULES)
+  return num(`You’re anchoring for ${r.phrase} in ${d} ft of water (at high tide). Your bow is ${b} ft above the water. How much rode should you let out?`, (d + b) * r.course, 'ft', `The course’s scope for ${r.phrase} is ${ratio(r.course)}, measured from the bow down to the seabed at high tide. (${d} + ${b}) × ${r.course} = ${(d + b) * r.course} ft.${moreScope(r, d + b)}`, 0)
+}
+
+/** Slide 10's method: charted depth + tide rise + bow chock height, times the ratio. */
+export const scopeTideQ = (): Question => {
+  const c = between(6, 25)
+  const t = between(1, 8)
+  const b = between(2, 6)
+  const r = pick(SCOPE_RULES)
+  const rode = rodeNeeded(c, t, b, r.course)
+  return { ...num(`The chart shows ${c} ft, the tide will rise ${t} ft while you’re there, and your bow chock is ${b} ft above the water. Using the course figure for ${r.phrase}, how much rode do you let out?`, rode, 'ft', `Height = charted depth + tide + bow height = ${c} + ${t} + ${b} = ${c + t + b} ft. ${r.label}: × ${r.course} = ${rode} ft.${moreScope(r, c + t + b)}`, 0), key: 'scope:tide-height' }
 }
 
 const scopeRatioQ = (): Question => {
   const d = between(6, 20)
   const b = between(2, 5)
-  const r = pick([5, 7, 10])
-  return num(`You’re anchored in ${d} ft of water (high tide) with your bow ${b} ft above the water and ${(d + b) * r} ft of rode out. What scope is that? (Answer the first number of the ratio, e.g. 5 for 5:1.)`, r, ':1', `Scope = rode ÷ (depth + bow height) = ${(d + b) * r} ÷ (${d} + ${b}) = ${r}, so ${r}:1.`, 0)
+  const r = pick(SCOPE_RULES).course
+  return num(`You’re anchored in ${d} ft of water (high tide) with your bow ${b} ft above the water and ${(d + b) * r} ft of rode out. What scope is that? (Answer the first number of the ratio, e.g. 4 for 4:1.)`, r, ':1', `Scope = rode ÷ (depth + bow height) = ${(d + b) * r} ÷ (${d} + ${b}) = ${r}, so ${ratio(r)}.`, 0)
 }
+
+const EX = SCOPE_EXAMPLE
+const EX_H = EX.charted + EX.tide + EX.bow
+const OVERNIGHT = scopeRule('overnight')
 
 export const anchoring: Section = {
   ...meta('anchoring'),
@@ -265,8 +332,45 @@ export const anchoring: Section = {
       title: 'Choosing an anchorage',
       body: (
         <>
-          <Recall title="A secure anchorage has…" items={['Shelter from the wind and waves, including any forecast shift', 'Good holding ground (sand or mud is best)', 'Enough depth at low tide, but not too deep for your rode', 'Room to swing all the way round without hitting anything', 'No cables, pipelines or channels', 'A clear way out if things change']} />
-          <Legend items={ANCHORS.map(([a, b]) => [a, b])} />
+          <p>The course names four things to weigh when you pick a spot to anchor. Look for them on the chart before you go in, then check them as you arrive.</p>
+          <Recall title="Four considerations when picking an anchorage" items={['Water depth: enough at low water, but not so deep you can’t let out the scope you need', 'Bottom type: mud and clay hold best, sand is good; weed, rock and shale are poor for most anchors', 'Obstructions: underwater reefs, rocks, wrecks, and cables or pipelines', 'Swing room: room to swing all the way round on your rode, clear of the shore, shoals and other boats']} />
+          <p>Also think about:</p>
+          <ul>
+            <li>
+              <strong>Shelter</strong> from the wind, waves and current for as long as you plan to stay, including any forecast shift.
+            </li>
+            <li>
+              <strong>How the boats already there are anchored</strong> (one anchor or two, short or long scope), so you swing the way they do.
+            </li>
+            <li>
+              <strong>The tide or water-level range</strong>, so you stay afloat at low water and have scope enough at high.
+            </li>
+            <li>
+              <strong>Channels</strong> and <strong>a clear way out</strong> if things change.
+            </li>
+          </ul>
+          <h3>Pick the anchorage</h3>
+          <p>Try it on a chart. Set the situation, the anchor you carry, the wind and the tide, then drop the anchor on a lettered spot or anywhere on the water. The swing circle uses the course scope; each consideration gets a verdict.</p>
+          <AnchoragePicker />
+        </>
+      ),
+    },
+    {
+      id: 'types',
+      title: 'Types of anchor',
+      body: (
+        <>
+          <p>
+            The course describes five anchor types: the <strong>fluke</strong> (Danforth), the <strong>plough</strong> (CQR, Delta), the <strong>claw</strong> (Bruce), the <strong>kedge</strong> (Fisherman) and the <strong>grapnel</strong>. Burying anchors (fluke, plough, claw) dig into soft bottoms; hooking anchors (kedge, grapnel) catch on weed and rock. The mushroom, for permanent moorings, is a sixth worth knowing.
+          </p>
+          <AnchorTypeCards />
+          <h3>Which anchor holds where</h3>
+          <HoldingTable />
+          <Callout tone="note" title="Two notes on the course slides">
+            <p>
+              One course slide ranks mud and clay above sand, while its table marks both “yes”: treat mud and clay as best and sand as good. And one slide says a plough can be hard to set in weed while another says ploughs do well in grass; the table marks it “yes”, so take that, but expect it to be slow to set in thick weed.
+            </p>
+          </Callout>
         </>
       ),
     },
@@ -279,14 +383,23 @@ export const anchoring: Section = {
             The <strong>rode</strong> is everything between the boat and the anchor. A good small-boat rode is a length of chain shackled to the anchor (roughly a boat length) and then nylon line. The chain keeps the pull low and resists chafe on the bottom; the nylon stretches to absorb shocks. Secure (mouse) the shackle pin with wire, tie the bitter end to the boat, and mark the rode every few metres so you know how much is out.
           </p>
           <p>
-            <strong>Scope</strong> is the ratio of rode length to the height from the seabed to your bow (water depth at high tide plus bow height). The more scope, the flatter the pull and the better the hold.
+            <strong>Chain next to the anchor</strong> earns its weight three ways: {CHAIN_ADVANTAGES.map(a => a.charAt(0).toLowerCase() + a.slice(1)).join('; ')}. The whole of the <strong>ground tackle</strong> (anchor, chain and line) has to suit the size and weight of your boat.
+          </p>
+          <p>
+            <strong>Scope</strong> is the ratio of rode length to the height from the seabed to your bow. Work the height out as the course does: <strong>charted depth + the tide (or water-level) rise + the height of the bow chock above the water</strong>, which is the deepest water you’ll see plus the bow. The more scope, the flatter the pull and the better the hold. A fluke (Danforth) anchor needs more scope than a plough or a claw.
+          </p>
+          <p>
+            <strong>The course’s worked example:</strong> {EX.charted} ft charted + {EX.tide} ft of tide + {EX.bow} ft to the chock = {EX_H} ft. {SCOPE_RULES.map(r => `${r.label}: × ${r.course} = ${EX_H * r.course} ft`).join('; ')}.
           </p>
           <p>
             <strong>Check the day’s tidal range first.</strong> The biggest difference between high and low water tells you two things: whether you’ll still be afloat at low tide, and whether the rode you let out will still give enough scope at high tide.
           </p>
           <ScopeCalculator />
-          <Callout tone="note" title="Rules of thumb">
-            <p>Lunch stop 5:1, overnight 7:1, rough weather 10:1. Always use the depth at high tide. Some instructors teach slightly different ratios; use theirs on the exam.</p>
+          <Callout tone="exam" title="Course figures">
+            <p>{scopeSummary('course').replace(/^./, c => c.toUpperCase())}. Always use the depth at high tide plus the bow height.</p>
+          </Callout>
+          <Callout tone="note" title="Many sailors use more">
+            <p>Plenty of references and skippers use more: about {SCOPE_RULES.map(r => `${ratio(r.common)} for ${r.phrase}`).join(', ')}, especially with a mostly rope rode. When in doubt and there’s room to swing, let out more. On the exam, give the course figures unless your instructor says otherwise.</p>
           </Callout>
         </>
       ),
@@ -315,22 +428,36 @@ export const anchoring: Section = {
     items: [
       ...inLesson('scope', [
         ...Array.from({ length: 3 }, () => scopeQ),
+        scopeTideQ,
         scopeRatioQ,
       ]),
-      ...inLesson('where', [
+      ...inLesson('types', [
         ...Array.from({ length: 2 }, () => anchorTypeQ),
+        anchorPictureQ,
+        anchorPictureQ,
+        holdingQ,
       ]),
       ...inLesson('scope', [
-        { kind: 'match', prompt: 'Match the situation to the usual scope.', pairs: [['Lunch stop', '5:1'], ['Overnight', '7:1'], ['Rough weather', '10:1']], explain: 'The more time and wind, the more scope: about 5:1 for a lunch stop, 7:1 overnight and 10:1 in rough weather.' },
+        { kind: 'match', prompt: 'Match the situation to the scope the course uses.', pairs: SCOPE_RULES.map(r => [r.label, ratio(r.course)] as [string, string]), explain: `The more time and wind, the more scope: ${scopeSummary('course')}. Many sailors use more (${scopeSummary('common')}).` },
         mc('Scope is measured from which height?', 'Water depth at high tide plus bow height above water', ['Water depth at low tide plus bow height above water', 'Water depth at high tide only, ignoring the bow', 'Water depth at mid-tide plus the boat’s draft'], 'Scope is rode length divided by the height from the seabed to the bow fitting, using the deepest water you’ll see (high tide).'),
       ]),
       ...inLesson('where', [
         multiFrom('Features of a secure anchorage (Select all that apply.)', ['Shelter from wind and waves', 'Good holding ground', 'Room to swing', 'Enough depth at low tide'], ['A submarine cable nearby', 'In the middle of a shipping channel', 'A lee shore close astern'], 'Shelter (including from forecast shifts), good holding, room to swing, enough depth at low tide, and no cables or channels.'),
+      ]),
+      ...inLesson('types', [
         mc('Which anchor holds very well in sand and mud but may not reset when the wind shifts?', 'Fluke (Danforth)', ['Plough (CQR, Delta)', 'Claw (Bruce)', 'Grapnel'], 'The fluke (Danforth) is light with great holding in sand and mud, but can pull out and fail to reset if the boat swings round.'),
         mc('Which anchor is used for permanent moorings in soft mud?', 'Mushroom', ['Fluke (Danforth)', 'Grapnel', 'Plough (CQR)'], 'A mushroom anchor slowly buries itself in soft mud, which suits a permanent mooring, not a cruising boat’s working anchor.'),
+        list('Name five types of anchor.', ANCHOR_TYPES.map(a => a.accept), `Course quiz: the fluke (Danforth), plough (CQR), claw (Bruce), kedge (Fisherman) and grapnel. The mushroom, for moorings, also counts here; type or brand names are both fine.`, { noun: 'type', key: 'deck7B:q2-types', pick: 5 }),
+        mc('Which anchor suits a weedy or rocky bottom?', 'Kedge (Fisherman)', ['Fluke (Danforth)', 'Plough (CQR, Delta)', 'Mushroom'], 'Course slides 8–9: the traditional kedge (Fisherman) hooks into weed and rock, where burying anchors struggle. It is heavy and awkward to stow.'),
+        mc('Which anchor holds at short scope, so it suits a crowded anchorage?', 'Claw (Bruce)', ['Fluke (Danforth)', 'Kedge (Fisherman)', 'Grapnel'], 'Course slide 7: the claw (Bruce) sets quickly, holds at short scope and resets when the boat swings.'),
+        mc('Which anchor stows flat and makes a good lunch hook, but needs more scope than the others?', 'Fluke (Danforth)', ['Plough (CQR, Delta)', 'Claw (Bruce)', 'Kedge (Fisherman)'], 'Course slide 5: the light fluke (Danforth) has high holding for its weight and stows flat, but needs more scope; use it as a lunch hook or second anchor.'),
+        mc('Roughly how much heavier is a plough than a fluke anchor for the same holding?', 'About twice as heavy', ['About the same weight', 'About half the weight', 'About ten times as heavy'], 'Course slide 6: ploughs tend to be about twice as heavy as pivoting-fluke anchors for the same holding power, but they stow neatly on a bow roller.'),
+        tf('The kedge (Fisherman) anchor can be used to warp a boat from one berth to another or to haul off when aground.', true, 'Course slide 8: that is the traditional kedge’s job, which is where “kedging off” gets its name.'),
+        fill('Name the traditional anchor with small flukes at right angles to a stock, good in weed and rock.', anchorType('kedge').accept, 'The kedge, also called the Fisherman or Yachtsman anchor (course slide 8).', 'Type the anchor'),
+        mc('Which anchor does the course recommend as a primary (working) anchor?', 'Plough (CQR, Delta)', ['Grapnel', 'Mushroom', 'Kedge (Fisherman)'], 'Course slide 6: the plough rights itself, holds in most bottoms and under big loads, and stows on the bow: a good primary anchor. The claw is another common choice.'),
       ]),
       ...inLesson('scope', [
-        mc('Why use some chain next to the anchor?', 'It keeps the pull low on the anchor and resists chafe on the bottom', ['It floats the rode up clear of rocks and weed on the bottom', 'It stretches to absorb the shock as the boat surges', 'It’s lighter to haul up than the same length of rope'], 'Chain’s weight keeps the pull on the anchor nearly horizontal, and it won’t chafe through on rocks or the anchor itself.'),
+        mc('Why use some chain next to the anchor?', 'It keeps the pull low on the anchor and resists chafe on the bottom', ['It floats the rode up clear of rocks and weed on the bottom', 'It means the rode never needs marking to show how much is out', 'It’s lighter to haul up than the same length of rope'], 'Chain’s weight keeps the pull on the anchor nearly horizontal, and it won’t chafe through on rocks or the anchor itself.'),
         mc('Why is nylon used for the rest of the rode?', 'It stretches to absorb shock loads', ['It sinks fast and lies flat on the bottom', 'It never chafes, even on rock or coral', 'It doesn’t stretch, so the boat swings less'], 'Nylon’s stretch cushions the snatch loads as the boat surges, which helps the anchor stay set.'),
       ]),
       ...inLesson('setting', [
@@ -343,7 +470,12 @@ export const anchoring: Section = {
         tf('You should throw the anchor as far as you can off the bow.', false, 'Lower it to the bottom under control, then pay out rode as the boat drifts back.'),
       ]),
       ...inLesson('scope', [
-        num('What scope do you usually use for an overnight stay? (Give the first number of the ratio, e.g. 5 for 5:1.)', 7, ':1', 'Lunch stop 5:1, overnight 7:1, rough weather 10:1. Use your instructor’s figures if they differ.', 0),
+        num('What scope does the course use for an overnight stay? (Give the first number of the ratio, e.g. 4 for 4:1.)', OVERNIGHT.course, ':1', `Course figures: ${scopeSummary('course')}. Many sailors use more (${scopeSummary('common')}); use your instructor’s figures if they differ.`, 0),
+        { ...num(`The chart shows ${EX.charted} ft, the tide will add ${EX.tide} ft, and your bow chock is ${EX.bow} ft above the water. How much rode do you let out for an overnight stay?`, EX_H * OVERNIGHT.course, 'ft', `The course’s worked example: ${EX.charted} + ${EX.tide} + ${EX.bow} = ${EX_H} ft, × ${OVERNIGHT.course} overnight = ${EX_H * OVERNIGHT.course} ft (lunch × ${scopeRule('lunch').course} = ${EX_H * scopeRule('lunch').course} ft; high wind and waves × ${scopeRule('rough').course} = ${EX_H * scopeRule('rough').course} ft).${moreScope(OVERNIGHT, EX_H)}`, 0), key: 'deck7B:slide10-example' },
+        mc('Which is one of the advantages of a chain rode the course lists?', CHAIN_ADVANTAGES[1], ['It stretches more than nylon, so the boat surges less', 'It floats clear of rocks and weed on the bottom', 'It lets you anchor at a shorter scope in any weather'], `The course lists three: ${CHAIN_ADVANTAGES.map(a => a.charAt(0).toLowerCase() + a.slice(1)).join('; ')}. Its weight sags in a curve that has to straighten before the anchor feels a jerk.`),
+        multiFrom('Advantages of a chain rode (Select all that apply.)', [...CHAIN_ADVANTAGES], ['It stretches more than nylon line', 'It floats clear of the bottom', 'It never needs a shackle to the anchor'], `The course’s three: ${CHAIN_ADVANTAGES.map(a => a.charAt(0).toLowerCase() + a.slice(1)).join('; ')}.`),
+        tf('A fluke (Danforth) anchor needs more scope than other types.', true, 'The course’s description of the pivoting twin-fluke anchor: light and high-holding in sand and mud, but it needs more scope than the others. It suits a lunch hook or second anchor.'),
+        fill('The ground tackle must be adequate for the _____ of the boat.', ['size', 'size and weight', 'weight', 'size and displacement', 'displacement', 'length'], 'Slide 10: ground tackle (anchor, chain and line) must suit the size of the boat.', 'Type one word'),
         tf('When calculating scope, use the depth at high tide.', true, 'Use the deepest water you’ll be in. If you use the low-tide depth, your scope shrinks as the tide rises.'),
       ]),
       ...inLesson('setting', [
@@ -359,8 +491,16 @@ export const anchoring: Section = {
         mc('Your anchor is dragging. What is the first action?', 'Increase scope (let out more rode)', ['Pull in some rode to tighten the pull', 'Raise the anchor and motor away at once', 'Drop a second anchor off the bow at once'], 'The handout’s first action is to increase scope. If it still drags, re-set or re-anchor, using the engine as needed.'),
       ]),
       ...inLesson('where', [
+        anchorageBestQ,
+        anchorageBestQ,
+        anchorageFailQ,
+        anchorageFailQ,
+        list('What four things should you consider when selecting an anchorage site?', [...ANCHORAGE_FOUR, ...ANCHORAGE_EXTRAS].map(c => c.accept), `Course slide 11: ${ANCHORAGE_FOUR.map(c => c.name.toLowerCase()).join(', ')}. Shelter from wind, waves and current, the tide range and how other boats are anchored (slide 12) are worth naming too.`, { noun: 'consideration', key: 'deck7B:q1-anchorage', pick: 4 }),
+        mc('Which of these is NOT one of the four considerations the course lists for picking an anchorage?', 'Distance to the nearest marina', ['Water depth', 'Bottom type', 'Swing room'], `Course slide 11: ${ANCHORAGE_FOUR.map(c => c.name.toLowerCase()).join(', ')}.`),
         fill('Name one feature of a secure anchorage.', ['shelter', 'shelter from wind', 'shelter from the wind', 'shelter from wind and waves', 'shelter from waves', 'protection from wind', 'protection from the wind and waves', 'good holding', 'good holding ground', 'holding ground', 'sand or mud bottom', 'sand', 'mud', 'room to swing', 'swinging room', 'enough room to swing', 'enough depth', 'enough depth at low tide', 'adequate depth', 'depth', 'no cables', 'no cables or pipelines', 'away from channels', 'out of the channel', 'a way out', 'an escape route', 'a clear way out', 'not too deep'], 'Shelter from wind and waves (including any forecast shift), good holding ground, enough depth at low tide but not too deep, room to swing, no cables, pipelines or channels, and a clear way out.', 'Type one feature'),
-        mc('Which bottom usually gives the best holding?', 'Sand or mud', ['Smooth rock', 'Thick weed', 'Loose shingle on rock'], 'Most anchors dig in best in sand or mud. Weed and rock make it hard for them to set.'),
+        mc('Which bottom usually gives the best holding?', 'Sand or mud', ['Smooth rock', 'Thick weed', 'Loose shingle on rock'], 'Most anchors dig in best in sand or mud. Weed and rock make it hard for them to set. The course ranks mud and clay best, sand good.'),
+        tf('When choosing an anchorage, it helps to see how the boats already there are anchored.', true, 'Course slide 12: anchor the way they have (one anchor or two, similar scope) so you all swing together.'),
+        mc('A wreck or an underwater reef inside your swing circle is an example of which consideration?', 'Obstructions', ['Bottom type', 'Water depth', 'Shelter'], 'Course slides 11–12: obstructions include underwater reefs, rocks and wrecks. Your anchor or rode can foul them, and the boat can swing onto them.'),
       ]),
       ...inLesson('setting', [
         mc('Which is a good way to check you aren’t dragging once anchored?', 'Take bearings or note transits on shore and recheck them', ['Watch whether the bow keeps pointing into the wind', 'Check that the wind instrument reading stays steady', 'Watch how the boat next to you swings with the wind'], 'Fixed bearings or a pair of objects lined up on shore (a transit) will show if the boat is moving.'),

@@ -6,6 +6,11 @@ import { BUOYS } from '../../content/buoys'
 import { ChartSymbol, SYMBOL_INFO } from '../../visuals/ChartSymbol'
 import { CurrentGraph, TideGraph } from '../../visuals/TideGraph'
 import { currentAt, CURRENT_SPAN, fmt, inCurrentTable, tideAt } from '../../visuals/tides'
+import { ChannelChart } from '../../visuals/Channel'
+import { RangeView } from '../../visuals/RangeView'
+import { rangeCaption, rangeView } from '../../visuals/range'
+import { LightCharBar } from '../../visuals/LightCharBar'
+import { describe, family, format, LIGHT_EXAMPLES, lightDark, nationalForm, parseCharacter } from '../../visuals/lightRhythm'
 
 export function BuoyGallery({ kinds }: { kinds: BuoyKind[] }) {
   const [sel, setSel] = useState<BuoyKind>(kinds[0])
@@ -121,6 +126,59 @@ export function SymbolGallery({ syms }: { syms: ChartSym[] }) {
   )
 }
 
+const FAMILY_RULE = {
+  fixed: 'Never dark: a fixed light.',
+  flashing: 'Less light than dark in each period, so it belongs to the flashing family.',
+  occulting: 'More light than dark in each period, so it is occulting: a light that is mostly on, broken by short eclipses.',
+  isophase: 'Light and dark exactly equal, so it is isophase.',
+}
+
+export function LightCharExplorer() {
+  const [sel, setSel] = useState(LIGHT_EXAMPLES[9].char)
+  const c = parseCharacter(sel)
+  const fam = family(c)
+  const { light, dark } = lightDark(c)
+  const nat = nationalForm(c)
+  const total = light + dark
+  const s1 = (x: number) => `${Math.round(x * 10) / 10} s`
+  return (
+    <div className="widget light-explorer">
+      <p className="widget-sub">Pick a light character. The bar is drawn the way Chart 1 draws it: dark band, light spells cut out, a bracket under one period.</p>
+      <div className="chips" role="group" aria-label="Light characters">
+        {LIGHT_EXAMPLES.map(e => (
+          <button key={e.char} type="button" className={`chip${sel === e.char ? ' on' : ''}`} aria-pressed={sel === e.char} onClick={() => setSel(e.char)}>
+            {e.short}
+          </button>
+        ))}
+      </div>
+      <div className="light-explorer-stage">
+        <LightCharBar key={sel} char={sel} />
+      </div>
+      <div className="light-explorer-detail" aria-live="polite">
+        <p className="light-explorer-abbr">
+          <strong>{format(c)}</strong>
+          {nat && <span> · Canadian charts may print {[nat, c.colour, c.period !== undefined ? `${c.period}s` : undefined].filter(Boolean).join(' ')}</span>}
+        </p>
+        <p>{describe(c)}.</p>
+        {fam !== 'fixed' && (
+          <div className="light-split" aria-hidden>
+            <span className="light-split-on" style={{ flexGrow: light / total }}>
+              light {s1(light)}
+            </span>
+            <span className="light-split-off" style={{ flexGrow: dark / total }}>
+              dark {s1(dark)}
+            </span>
+          </div>
+        )}
+        <p className={`light-family fam-${fam}`}>
+          {fam !== 'fixed' && <span className="sr-only">Each period has {s1(light)} of light and {s1(dark)} of dark. </span>}
+          {FAMILY_RULE[fam]}
+        </p>
+      </div>
+    </div>
+  )
+}
+
 export function TideExplorer() {
   const [time, setTime] = useState(14 * 60 + 9)
   const [dst, setDst] = useState(true)
@@ -224,6 +282,56 @@ export function CurrentExplorer() {
           </p>
         </div>
       </div>
+    </div>
+  )
+}
+
+/**
+ * Ranges (#238): move the boat across the leading line and watch the plan view and the helm's-eye view together.
+ * The steering advice comes from the geometry in range.ts, not a lookup table.
+ */
+export function RangeExplorer() {
+  const [offset, setOffset] = useState(-30)
+  const [night, setNight] = useState(false)
+  const v = rangeView(offset)
+  const where = offset === 0 ? 'on the line' : `${Math.abs(offset)} m ${offset < 0 ? 'left' : 'right'} of the line`
+  const advice =
+    v.steer === 'hold'
+      ? 'On the range: the rear mark sits directly above the front one. Hold your course.'
+      : `The rear mark appears to the ${v.gap < 0 ? 'left' : 'right'} of the front one, towards your side of the line. Steer ${v.steer}, towards the front mark, until the rear is directly above it.`
+  return (
+    <div className="widget range-explorer">
+      <div className="range-ex-views">
+        <figure>
+          <ChannelChart spec={{ bif: 'GRG', routes: [], range: { offset }, symbols: 'chart' }} size={300} />
+          <figcaption>On the chart</figcaption>
+        </figure>
+        <figure>
+          <div className="range-ex-helm">
+            <RangeView offset={offset} night={night} size={340} />
+          </div>
+          <figcaption>From the helm, looking up the range{night ? ' at night' : ''}</figcaption>
+        </figure>
+      </div>
+      <div className="range-ex-controls">
+        <label className="range">
+          <span>
+            Your boat: <strong>{where}</strong>
+          </span>
+          <input type="range" min={-60} max={60} step={5} value={offset} onChange={e => setOffset(+e.target.value)} aria-valuetext={where} />
+        </label>
+        <div className="segmented" role="group" aria-label="Time of day">
+          <button type="button" className={night ? '' : 'on'} aria-pressed={!night} onClick={() => setNight(false)}>
+            Day: boards
+          </button>
+          <button type="button" className={night ? 'on' : ''} aria-pressed={night} onClick={() => setNight(true)}>
+            Night: lights
+          </button>
+        </div>
+      </div>
+      <p className={`range-ex-caption ${v.steer}`} aria-live="polite">
+        <strong>{rangeCaption(offset)}.</strong> {advice}
+      </p>
     </div>
   )
 }

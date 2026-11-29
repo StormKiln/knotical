@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import type { ChannelRoute, ChannelSpec } from './spec'
 import { C } from './Buoy'
 
@@ -26,6 +27,52 @@ const DayTriangle = ({ x, y }: { x: number; y: number }) => (
     <path d={`M${x - 3} ${y} L${x} ${y - 6} L${x + 3} ${y} Z`} fill={C.red} />
   </g>
 )
+/** Chart magenta, for light flares and the leading line. */
+export const MAGENTA = '#b0157a'
+
+/** A paper-chart light flare: a magenta teardrop from the aid's position. */
+export const Flare = ({ x, y, angle = 35 }: { x: number; y: number; angle?: number }) => (
+  <path d="M0 -1 Q-4.5 -9 -2.6 -14 A2.8 2.8 0 0 1 2.6 -14 Q4.5 -9 0 -1 Z" transform={`translate(${x} ${y}) rotate(${angle})`} fill={MAGENTA} />
+)
+
+type ChartShape = 'can' | 'nun' | 'pillar'
+/**
+ * A paper-chart buoy symbol (CHS Chart 1, as on slides 8–11): the buoy's outline leaning to the right, standing on a
+ * small position circle. Fills are top band first.
+ */
+export const ChartBuoy = ({ x, y, shape, fills }: { x: number; y: number; shape: ChartShape; fills: string[] }) => {
+  const outline = shape === 'can' ? 'M-5 0 V-10 H5 V0 Z' : shape === 'nun' ? 'M-5 0 V-7 L0 -14 L5 -7 V0 Z' : 'M-3.5 0 L-2.5 -16 H2.5 L3.5 0 Z'
+  const top = shape === 'can' ? -10 : shape === 'nun' ? -14 : -16
+  const h = -top / fills.length
+  const id = `cb${useId().replace(/[^a-zA-Z0-9]/g, '')}`
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <clipPath id={id}>
+        <path d={outline} transform="rotate(22)" />
+      </clipPath>
+      <g clipPath={`url(#${id})`}>
+        <g transform="rotate(22)">
+          {fills.map((f, i) => (
+            <rect key={i} x="-6" y={top + i * h} width="12" height={h + 0.3} fill={f} />
+          ))}
+        </g>
+      </g>
+      <path d={outline} transform="rotate(22)" fill="none" stroke={C.ink} strokeWidth="0.9" />
+      <line x1="-6" y1="0" x2="6" y2="0" stroke={C.ink} strokeWidth="0.9" />
+      <circle r="1.5" fill="#fff" stroke={C.ink} strokeWidth="0.8" />
+    </g>
+  )
+}
+
+/** Range geometry on this chart: the leading line runs straight up the entrance to two marks on the island's tip. */
+export const RANGE_X = 131
+const RANGE_FRONT_Y = 98
+const RANGE_REAR_Y = 58
+/** the leading line is solid for the stretch you may follow (to just short of the bifurcation buoy), dashed beyond */
+const RANGE_LEAVE_Y = 196
+/** picture units per metre of sideways offset, for the boat marker */
+export const RANGE_SCALE = 0.6
+
 const Label = ({ x, y, t }: { x: number; y: number; t: string }) => (
   <text x={x} y={y} textAnchor="middle" fontSize="9" fontWeight="700" fill={C.ink} fontFamily="IBM Plex Sans Condensed">
     {t}
@@ -33,10 +80,15 @@ const Label = ({ x, y, t }: { x: number; y: number; t: string }) => (
 )
 
 /** The handout’s practice-exam sketch, simplified: a fairway buoy, lateral marks and a bifurcation buoy, with candidate routes. */
-export function ChannelChart({ spec, size = 300 }: { spec: ChannelSpec; size?: number }) {
+export function ChannelChart({ spec, size = 300, label }: { spec: ChannelSpec; size?: number; label?: string }) {
   const [top, mid, bottom] = spec.bif === 'RGR' ? [C.red, C.green, C.red] : [C.green, C.red, C.green]
+  const chart = spec.symbols === 'chart'
+  const parts = [`a ${spec.bif} bifurcation buoy`]
+  if (spec.range) parts.push(`a range leading up the entrance, with your boat ${spec.range.offset === 0 ? 'on the line' : `${Math.abs(spec.range.offset)} metres ${spec.range.offset < 0 ? 'left' : 'right'} of it`}`)
+  if (spec.routes.length) parts.push(`${spec.routes.length} routes`)
+  const aria = label ?? `${chart ? 'Paper chart' : 'Chart'} of a channel entrance with ${parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0]}`
   return (
-    <svg viewBox="0 0 240 330" width={size * 0.73} height={size} className="channel-chart" role="img" aria-label={`Chart of a channel entrance with a ${spec.bif} bifurcation buoy and ${spec.routes.length} routes`}>
+    <svg viewBox="0 0 240 330" width={size * 0.73} height={size} className="channel-chart" role="img" aria-label={aria}>
       <rect width="240" height="330" fill="#eef5fa" />
       {/* land: left shore, right shore and the island between the two branches */}
       <path d="M0 0 H52 Q30 70 24 130 Q18 200 40 250 Q30 290 0 300 Z" fill="#f1e3b8" stroke="#a88f55" />
@@ -47,12 +99,20 @@ export function ChannelChart({ spec, size = 300 }: { spec: ChannelSpec; size?: n
         ↑ N
       </text>
       {/* fairway buoy */}
-      <g>
-        <rect x="124" y="258" width="10" height="16" fill={C.white} stroke={C.ink} strokeWidth="1" />
-        <rect x="128" y="258" width="3" height="16" fill={C.red} />
-        <circle cx="129" cy="253" r="3.5" fill={C.red} />
-        <Label x={129} y={286} t="RW" />
-      </g>
+      {chart ? (
+        <g>
+          <Flare x={129} y={274} angle={-60} />
+          <ChartBuoy x={129} y={274} shape="pillar" fills={[C.red, C.white, C.red, C.white]} />
+          <Label x={129} y={286} t="RW" />
+        </g>
+      ) : (
+        <g>
+          <rect x="124" y="258" width="10" height="16" fill={C.white} stroke={C.ink} strokeWidth="1" />
+          <rect x="128" y="258" width="3" height="16" fill={C.red} />
+          <circle cx="129" cy="253" r="3.5" fill={C.red} />
+          <Label x={129} y={286} t="RW" />
+        </g>
+      )}
       {/* entrance pair (daybeacons) */}
       <DaySquare x={92} y={214} />
       <Label x={92} y={236} t="G" />
@@ -60,7 +120,9 @@ export function ChannelChart({ spec, size = 300 }: { spec: ChannelSpec; size?: n
       <Label x={168} y={236} t="R" />
       {/* bifurcation buoy */}
       {/* red on top: a nun shape like a starboard hand buoy; green on top: a can like a port hand buoy */}
-      {spec.bif === 'RGR' ? (
+      {chart ? (
+        <ChartBuoy x={130} y={168} shape={spec.bif === 'RGR' ? 'nun' : 'can'} fills={[top, mid, bottom]} />
+      ) : spec.bif === 'RGR' ? (
         <g>
           <path d="M122 168 L122 160 L130 150 L138 160 L138 168 Z" fill={bottom} stroke={C.ink} strokeWidth="1" />
           <rect x="122" y="158" width="16" height="4" fill={mid} />
@@ -76,15 +138,16 @@ export function ChannelChart({ spec, size = 300 }: { spec: ChannelSpec; size?: n
       )}
       <Label x={130} y={180} t={spec.bif} />
       {/* left branch */}
-      <Can x={42} y={108} />
+      {chart ? <ChartBuoy x={42} y={114} shape="can" fills={[C.green]} /> : <Can x={42} y={108} />}
       <Label x={42} y={126} t="G" />
-      <Nun x={104} y={96} />
+      {chart ? <ChartBuoy x={104} y={102} shape="nun" fills={[C.red]} /> : <Nun x={104} y={96} />}
       <Label x={104} y={114} t="R" />
       {/* right branch */}
-      <Can x={158} y={96} />
+      {chart ? <ChartBuoy x={158} y={102} shape="can" fills={[C.green]} /> : <Can x={158} y={96} />}
       <Label x={158} y={114} t="G" />
-      <Nun x={214} y={108} />
+      {chart ? <ChartBuoy x={214} y={114} shape="nun" fills={[C.red]} /> : <Nun x={214} y={108} />}
       <Label x={214} y={126} t="R" />
+      {spec.range && <RangeOverlay offset={spec.range.offset} />}
       {spec.routes.map((r, i) => {
         const pts = ROUTE_PATHS[r]
         const d = pts.map((p, j) => `${j ? 'L' : 'M'}${p[0]} ${p[1]}`).join(' ')
@@ -104,5 +167,28 @@ export function ChannelChart({ spec, size = 300 }: { spec: ChannelSpec; size?: n
         Returning from the sea
       </text>
     </svg>
+  )
+}
+
+/** The leading line, the two range marks (black dots with magenta flares, as on slide 17) and the boat. */
+function RangeOverlay({ offset }: { offset: number }) {
+  const bx = RANGE_X + offset * RANGE_SCALE
+  return (
+    <g className="channel-range">
+      <line x1={RANGE_X} y1="318" x2={RANGE_X} y2={RANGE_LEAVE_Y} stroke={MAGENTA} strokeWidth="1.6" />
+      <line x1={RANGE_X} y1={RANGE_LEAVE_Y} x2={RANGE_X} y2={RANGE_REAR_Y} stroke={MAGENTA} strokeWidth="1.2" strokeDasharray="3 3" />
+      {[RANGE_FRONT_Y, RANGE_REAR_Y].map(y => (
+        <g key={y}>
+          <Flare x={RANGE_X} y={y} />
+          <circle cx={RANGE_X} cy={y} r="2.6" fill={C.ink} />
+        </g>
+      ))}
+      <text x={RANGE_X - 6} y={RANGE_REAR_Y + 4} textAnchor="end" fontSize="8" fontWeight="700" fill={MAGENTA} fontFamily="IBM Plex Sans Condensed">
+        Ldg Lts
+      </text>
+      <g transform={`translate(${bx} 304)`} className="channel-boat">
+        <path d="M0 -9 Q5 -3 4 7 H-4 Q-5 -3 0 -9 Z" fill="#f4f1ea" stroke={C.ink} strokeWidth="1.2" />
+      </g>
+    </g>
   )
 }

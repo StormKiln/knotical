@@ -1,4 +1,5 @@
 import type { BuoyKind } from './spec'
+import { blinkFor } from './buoyBlink'
 
 export const C = {
   green: '#1f8a4c',
@@ -10,7 +11,7 @@ export const C = {
   ink: '#1c2733',
 }
 
-/** Light rhythm per buoy, as CSS animation names defined in styles.css */
+/** Light per buoy. The lamp blinks the rhythm in `label` (buoyBlink.ts, #242); `anim` is no longer used for that. */
 export const LIGHT: Partial<Record<BuoyKind, { color: string; anim: string; label: string }>> = {
   port: { color: '#3ee07a', anim: 'fl4', label: 'Fl G 4s (or Q G)' },
   starboard: { color: '#ff4d4d', anim: 'fl4', label: 'Fl R 4s (or Q R)' },
@@ -30,22 +31,59 @@ export const LIGHT: Partial<Record<BuoyKind, { color: string; anim: string; labe
   keepout: { color: '#ffd84a', anim: 'fl4', label: 'Fl Y 4s' },
 }
 
+/**
+ * What each aid looks like, in words: the accessible name of the picture (#250). It describes only what a sighted
+ * student sees (shape, colours, topmark), never the aid's name, so a picture question doesn't read out its answer.
+ * Typed as a string map so aids added on other branches only need an entry here (a test checks every kind has one).
+ */
+export const BUOY_LOOKS: Record<string, string> = {
+  port: 'A green buoy with a flat top',
+  starboard: 'A red buoy with a pointed, cone-shaped top',
+  'port-bif': 'A green buoy with a flat top and one broad red band around the middle',
+  'starboard-bif': 'A red buoy with a pointed top and one broad green band around the middle',
+  'port-day': 'A square sign on a post: white, with a green border and a black square in the centre',
+  'starboard-day': 'A triangular sign on a post: white, with a red border and a red triangle in the centre',
+  'port-junction-day': 'A diamond-shaped sign on a post: white, with a red border and a green square in the centre',
+  'starboard-junction-day': 'A diamond-shaped sign on a post: white, with a red border and a red triangle in the centre',
+  fairway: 'A buoy with red and white vertical stripes and a single red ball on top',
+  isolated: 'A black buoy with one broad red band and two black balls on top',
+  N: 'A buoy, black over yellow, with two black cones on top, both pointing up',
+  E: 'A black buoy with a broad yellow band in the middle and two black cones on top, pointing away from each other',
+  S: 'A buoy, yellow over black, with two black cones on top, both pointing down',
+  W: 'A yellow buoy with a broad black band in the middle and two black cones on top, pointing towards each other',
+  cautionary: 'A plain yellow buoy with a yellow X on top',
+  anchorage: 'A yellow buoy with a black anchor symbol on it',
+  swimming: 'A plain, slender white buoy',
+  mooring: 'A low, round white buoy with its top third orange and a ring on top',
+  hazard: 'A white buoy with two orange bands and an orange diamond between them',
+  keepout: 'A white buoy with two orange bands and, between them, an orange diamond with a cross inside it',
+  control: 'A white buoy with two orange bands and an orange circle between them',
+  information: 'A white buoy with two orange bands and an orange square between them',
+  diving: 'A small white buoy flying a red flag with a white diagonal stripe',
+  odas: 'A large yellow buoy carrying instruments on a mast, with a yellow X on top and the letters ODAS on it',
+}
+
+/** The picture's accessible name: what it looks like, plus its number if it carries one. */
+export const buoyLook = (kind: BuoyKind, num?: number) => `${BUOY_LOOKS[kind] ?? 'A navigation aid'}${num !== undefined ? `, numbered ${num}` : ''}`
+
 interface Props {
   kind: BuoyKind
   num?: number
   size?: number
   lit?: boolean
   className?: string
+  /** accessible name; defaults to the neutral description in BUOY_LOOKS */
+  label?: string
 }
 
 const Cone = ({ x, y, up, fill = C.black }: { x: number; y: number; up: boolean; fill?: string }) =>
   up ? <path d={`M${x - 8} ${y + 7} L${x} ${y - 7} L${x + 8} ${y + 7} Z`} fill={fill} /> : <path d={`M${x - 8} ${y - 7} L${x} ${y + 7} L${x + 8} ${y - 7} Z`} fill={fill} />
 
-export function Buoy({ kind, num, size = 120, lit = true, className }: Props) {
+export function Buoy({ kind, num, size = 120, lit = true, className, label }: Props) {
   const light = LIGHT[kind]
   const id = `b${kind}${num ?? ''}`.replace(/[^a-z0-9]/gi, '')
   return (
-    <svg viewBox="0 0 100 170" width={size * 0.6} height={size} className={className} role="img" aria-label={`${kind} buoy`}>
+    <svg viewBox="0 0 100 170" width={size * 0.6} height={size} className={className} role="img" aria-label={label ?? buoyLook(kind, num)}>
       <defs>
         <clipPath id={`${id}clip`}>
           <rect x="0" y="0" width="100" height="137" />
@@ -56,10 +94,18 @@ export function Buoy({ kind, num, size = 120, lit = true, className }: Props) {
       <ellipse cx="50" cy="141" rx="46" ry="9" fill="#7fb3d5" opacity=".6" className="buoy-water" />
       <path d="M14 141 Q24 136 34 141 T54 141 T74 141 T88 141" fill="none" stroke="#fff" strokeWidth="1.5" opacity=".85" />
       {/* can and nun shapes are the unlit buoys; lit lateral buoys are pillars or spars, so no light here */}
-      {lit && light && !UNLIT_SHAPES.includes(kind) && (
-        <circle cx="50" cy="36" r="9" fill={light.color} className={`buoy-light anim-${light.anim}`} style={{ filter: `drop-shadow(0 0 6px ${light.color})` }} />
-      )}
+      {lit && light && !UNLIT_SHAPES.includes(kind) && <Lamp color={light.color} label={light.label} />}
     </svg>
+  )
+}
+
+function Lamp({ color, label }: { color: string; label: string }) {
+  const b = blinkFor(label)
+  return (
+    <>
+      <style>{b.css}</style>
+      <circle cx="50" cy="36" r="9" fill={color} className="buoy-light" style={{ filter: `drop-shadow(0 0 6px ${color})`, animationName: b.name, animationDuration: `${b.seconds}s`, animationIterationCount: 'infinite', animationTimingFunction: 'linear' }} />
+    </>
   )
 }
 
@@ -110,6 +156,15 @@ function body(kind: BuoyKind, num?: number) {
           <rect x="47" y="70" width="6" height="72" fill="#8a6a43" stroke={C.ink} strokeWidth="1" />
           <path d="M18 74 L50 16 L82 74 Z" fill={C.white} stroke={C.red} strokeWidth="7" strokeLinejoin="round" />
           <path d="M37 64 L50 40 L63 64 Z" fill={C.red} />
+        </g>
+      )
+    case 'port-junction-day':
+    case 'starboard-junction-day':
+      return (
+        <g>
+          <rect x="47" y="72" width="6" height="70" fill="#8a6a43" stroke={C.ink} strokeWidth="1" />
+          <path d="M50 12 L84 46 L50 80 L16 46 Z" fill={C.white} stroke={C.red} strokeWidth="7" strokeLinejoin="round" />
+          {kind === 'port-junction-day' ? <rect x="40" y="36" width="20" height="20" fill={C.green} /> : <path d="M38 56 L50 34 L62 56 Z" fill={C.red} />}
         </g>
       )
     case 'fairway':
@@ -169,6 +224,46 @@ function body(kind: BuoyKind, num?: number) {
           <path d="M20 140 Q20 112 50 108 Q80 112 80 140 Z" fill={C.white} stroke={C.ink} strokeWidth="1.5" />
           <path d="M28 118 Q50 104 72 118 L70 112 Q50 98 30 112 Z" fill={C.orange} />
           <circle cx="50" cy="100" r="5" fill="none" stroke={C.ink} strokeWidth="2" />
+        </g>
+      )
+    case 'diving':
+      return (
+        <g>
+          <line x1="50" y1="106" x2="50" y2="26" stroke={C.ink} strokeWidth="2.5" strokeLinecap="round" />
+          <g className="buoy-flag">
+            <path d="M51 27 H83 V51 H51 Z" fill={C.red} stroke={C.ink} strokeWidth="1" />
+            <path d="M51 27 L57 27 L83 46 L83 51 L77 51 L51 32 Z" fill={C.white} />
+          </g>
+          <path d="M32 140 V110 Q32 104 50 104 Q68 104 68 110 V140 Z" fill={C.white} stroke={C.ink} strokeWidth="1.5" />
+          <ellipse cx="50" cy="110" rx="18" ry="4" fill="none" stroke={C.ink} strokeWidth="1" opacity=".5" />
+        </g>
+      )
+    case 'odas':
+      return (
+        <g>
+          <path d="M12 140 Q12 120 28 117 H72 Q88 120 88 140 Z" fill={C.yellow} stroke={C.ink} strokeWidth="1.5" />
+          <path d="M36 117 L41 80 H59 L64 117 Z" fill={C.yellow} stroke={C.ink} strokeWidth="1.5" strokeLinejoin="round" />
+          <text x="50" y="134" textAnchor="middle" fontSize="11" fontWeight="700" fill={C.ink} fontFamily="IBM Plex Sans Condensed">
+            ODAS
+          </text>
+          <line x1="50" y1="80" x2="50" y2="34" stroke={C.ink} strokeWidth="2" />
+          <line x1="34" y1="54" x2="66" y2="54" stroke={C.ink} strokeWidth="1.5" />
+          {/* anemometer cups and wind vane: the instruments that report wind and weather */}
+          <g className="buoy-anemo" style={{ transformOrigin: '34px 48px' }}>
+            <line x1="28" y1="48" x2="40" y2="48" stroke={C.ink} strokeWidth="1.2" />
+            <circle cx="28" cy="48" r="2.6" fill={C.ink} />
+            <circle cx="40" cy="48" r="2.6" fill={C.ink} />
+          </g>
+          <line x1="34" y1="54" x2="34" y2="48" stroke={C.ink} strokeWidth="1.2" />
+          <path d="M66 54 V46 M60 46 H72 L70 42 Z" fill={C.ink} stroke={C.ink} strokeWidth="1.2" strokeLinejoin="round" />
+          <g stroke={C.ink} strokeWidth="7" strokeLinecap="round">
+            <line x1="42" y1="12" x2="58" y2="28" />
+            <line x1="58" y1="12" x2="42" y2="28" />
+          </g>
+          <g stroke={C.yellow} strokeWidth="4.5" strokeLinecap="round">
+            <line x1="42" y1="12" x2="58" y2="28" />
+            <line x1="58" y1="12" x2="42" y2="28" />
+          </g>
         </g>
       )
     case 'hazard':

@@ -1,9 +1,9 @@
 import type { Section } from './types'
 import { meta } from './meta'
 import { BEFORE_DOCK, CHART_MARKS, COMMANDS, COMMAND_WORDS, CREW_DUTIES, INCIDENT_FACTORS, LIGHT_CHARACTERS, SKIPPER_DUTIES } from './terms'
-import { Callout, Legend, Recall, Steps } from '../components/ui'
+import { Callout, Figure, Legend, Recall, Steps } from '../components/ui'
 import { Link } from 'react-router-dom'
-import { BuoyGallery, CardinalExplorer, SymbolGallery } from '../components/widgets/Navigation'
+import { BuoyGallery, CardinalExplorer, LightCharExplorer, RangeExplorer, SymbolGallery } from '../components/widgets/Navigation'
 import { BriefingWalkthrough, ChartMeasure, DutySorter, JiffyReef } from '../components/widgets/Explainers'
 import { fill, inLesson, list, mc, multi, multiFrom, num, tf } from '../quiz/helpers'
 import { between, coin, pick, sample, shuffle } from '../lib/random'
@@ -12,14 +12,18 @@ import type { Question } from '../quiz/types'
 import { BUOYS, CARDINAL, LATERAL, SPECIAL } from './buoys'
 import type { BuoyKind, ChannelRoute, ChartSym } from '../visuals/spec'
 import { SYMBOL_INFO } from '../visuals/ChartSymbol'
+import { CompassRose } from '../visuals/ChartPieces'
+import { describe, family, parseCharacter } from '../visuals/lightRhythm'
 import { LIGHT } from '../visuals/Buoy'
+import { rangeView } from '../visuals/range'
 import { REEF_DEFINITION, REEF_TIGHTNESS } from './sails'
-import { EMERGENCIES, HEEL_COSTS, HEEL_COSTS_PROSE, LEE_SHORE, REEF_SIGNS, REEF_STEPS, WEATHER_HELM, firstActionDistractors, followUp, lower } from './seamanship'
+import { CANT_FREE_EXTRA, CANT_FREE_STEPS, EMERGENCIES, HEEL_COSTS, HEEL_COSTS_PROSE, LEE_SHORE, REEF_SIGNS, REEF_STEPS, STEERING_LAST, STEERING_METHODS, WEATHER_HELM, firstActionDistractors, followUp, lower } from './seamanship'
 import { COMPASS_WORD, SIDE_LETTER, compass, downwind, norm, sideFor } from '../visuals/leeShore'
 import { heelState, type SailPlanId } from '../visuals/heel'
 import { HeelHelm } from '../components/widgets/HeelHelm'
 import { LeeShore } from '../components/widgets/LeeShore'
 import { EmergencyDrill } from '../components/widgets/EmergencyDrill'
+import { SailSteer } from '../components/widgets/SailSteer'
 
 /* ============ 11. Skipper & crew ============ */
 
@@ -354,27 +358,54 @@ export const seamanship: Section = {
       title: 'First action in an emergency',
       body: (
         <>
-          <p>Each emergency has a first move you should be able to name instantly, then the follow-up. Drill them until they’re automatic: a miss comes back round until you’ve got all ten.</p>
+          <p>Each emergency has a first move you should be able to name instantly, then the follow-up. Drill them until they’re automatic: a miss comes back round until you’ve got all {EMERGENCIES.length}. Ten come from the handout’s answer key; the broken halyard and the broken backstay are from your Section VII slides.</p>
           <EmergencyDrill />
           <details className="emerg-all">
-            <summary>All ten at a glance</summary>
+            <summary>All {EMERGENCIES.length} at a glance</summary>
             <div className="emerg-grid">
               {EMERGENCIES.map(e => (
                 <div key={e.id} className="emerg-card">
                   <p className="emerg-what">{e.what}</p>
                   <p className="emerg-first">{e.first}</p>
                   <p>{followUp(e)}</p>
+                  {e.more && (
+                    <>
+                      <p className="emerg-more-h">More</p>
+                      <ul className="emerg-more">
+                        {e.more.map(m => (
+                          <li key={m}>{m}</li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
                 </div>
               ))}
             </div>
           </details>
           <Legend
             items={[
-              ['Kedging', 'Pulling the boat off with an anchor: row or carry the anchor out to deep water, set it, and winch the boat towards it.'],
-              ['Broken halyard', 'Get the sail down and secured, then use a spare halyard (like the spinnaker halyard). Don’t send anyone up the mast underway.'],
-              ['Standing rigging fails', 'Turn so the broken wire is on the leeward (unloaded) side, then reduce sail and rig a halyard as a temporary support.'],
+              ['Kedging', 'Pulling the boat off with an anchor: row or carry the anchor out to deep water, set it, lead the rode through a fairlead to your biggest winch, and grind the boat towards it.'],
+              ['Broken halyard', 'First ease the sheet, so the sail spills its wind and comes down under control. Then lower it completely, take the broken halyard off its head, and hoist on a spare (like the spinnaker halyard) or carry on under the engine or the other sail. Don’t send anyone up the mast underway.'],
+              ['Standing rigging fails', 'Turn to take the load off the broken wire: tack for a windward shroud, turn downwind for the forestay, harden the mainsheet and turn into the wind for the backstay. Then reduce sail, rig a halyard as a temporary support, and get to where it can be repaired.'],
             ]}
           />
+          <h3>Aground and can’t get off</h3>
+          <p>On a soft bottom, try the ways off first: motor or sail off (watch the engine temperature: stirred-up mud can block the cooling water intake), a quick gybe or tack, kedging, heeling and lightening ship, alone or together. If none works, you wait for the water to come back. Your Section VII slides’ steps:</p>
+          <Steps items={CANT_FREE_STEPS.map(x => x.text)} />
+          <p>A tow from another pleasure boat is the very last resort: few have the skills or gear, boats get damaged and a snapping line can injure the crew. If nothing works and no rising water is coming, call a commercial towing company.</p>
+          <Callout tone="local" title="On the Ottawa River">
+            <p>The slides’ “wait for the tide” assumes salt water. The Ottawa has no tide: the level changes slowly with river flow and the dams, so waiting rarely floats you off. Here the realistic next step is a commercial tow or other assistance. Learn the slide’s steps for the exam all the same.</p>
+          </Callout>
+          <h3>Steering with no steering</h3>
+          <p>When the steering fails, the first action is to devise another way to control the boat. Your Section VII slides give these:</p>
+          <Legend items={STEERING_METHODS.map(m => [m.name, m.text])} />
+          <p>{STEERING_LAST}</p>
+          <SailSteer />
+          <Callout tone="exam" title="Annoyance or emergency?">
+            <p>
+              Your slides class most of these as annoyances rather than real emergencies. Running aground, holing the boat and a major leak are the true emergencies, unless the trouble happens close to a <Link to={{ pathname: '/s/seamanship', search: '?lesson=lee' }}>lee shore</Link>: then radio for assistance. Good maintenance, careful navigation and proper anchoring prevent most of them; look for lines in the water before you start the engine.
+            </p>
+          </Callout>
         </>
       ),
     },
@@ -421,8 +452,24 @@ export const seamanship: Section = {
         tf('If a shroud breaks, you should tack so the broken side becomes the leeward side.', true, 'Tacking puts the broken shroud on the leeward (unloaded) side. Then rig a halyard as a temporary shroud and reduce sail.'),
         tf('If the forestay breaks, head up into the wind.', false, 'Turn downwind, so the load goes onto the backstay. Then use the jib halyard as a temporary forestay.'),
         mc('The handout’s sample exam asks about soft wooden plugs. What are they for, and where are they kept?', 'To plug a hole in the hull; kept tied to each through-hull', ['To plug the fuel tank vent; kept in the engine toolbox', 'To jam a riding turn on a winch; kept in the cockpit', 'To seal the anchor locker drain; kept in the bow locker'], 'Soft wooden plugs are hammered into a failed through-hull or hole to stop water coming in, so they’re kept right at the through-hulls where you’ll need them.'),
-        mc('A halyard breaks while you’re sailing. What do you do?', 'Get the sail down and secured, then use a spare halyard', ['Send a crew member up the mast at once to re-reeve it', 'Keep sailing and let the sail flog until you reach the dock', 'Tie the broken ends with a sheet bend and hoist again'], 'Control the sail first. Rig a spare halyard (such as the spinnaker halyard) rather than sending anyone up the mast underway.'),
+        mc('A halyard breaks while you’re sailing. What do you do first?', 'Ease the sheet', ['Send a crew member up the mast at once to re-reeve it', 'Harden the sheet to hold the sail up', 'Tie the broken ends with a sheet bend and hoist again'], 'Section VII Part D slide 21: first ease the sheet, so the sail spills its wind and comes down under control. Then lower it completely, take the broken halyard off its head and use a spare halyard, or carry on under the engine or the other sail. Don’t send anyone up the mast underway.'),
         mc('The steering fails. Which of these is a way to keep control?', 'Fit the emergency tiller, or balance the sails to steer', ['Shut down the engine and wait for the wind to drop', 'Raise more sail so the boat holds a straight course', 'Steer by moving the crew’s weight fore and aft'], 'The handout’s first action is to devise other control methods: an emergency tiller, sail balance, or heaving to, and anchor if you’re drifting into danger.'),
+        list('What steps should you take if you run aground and can’t free the boat?', [...CANT_FREE_STEPS.map(x => x.accept), ...CANT_FREE_EXTRA], `Section VII Part D slide 18: ${CANT_FREE_STEPS.map(x => lower(x.text).replace(/\.$/, '')).join('; ')}. Slide 17: a tow from another pleasure boat is the last resort; with no rising water coming, call a commercial tow. On the Ottawa River, with no tide, that tow is the realistic next step.`, { noun: 'step', key: 'deck7D:q3-cant-free', pick: 4 }),
+        list('Name two ways you can steer a boat if the steering fails.', STEERING_METHODS.map(m => m.accept), `Section VII Part D slides 11–12: ${STEERING_METHODS.map(m => lower(m.name)).join(', ')} (downwind only). ${STEERING_LAST}`, { noun: 'way', key: 'deck7D:q4-steering', pick: 2 }),
+        mc('The backstay breaks. What is your first action?', 'Harden the mainsheet and turn into the wind', ['Turn downwind', 'Tack', 'Ease the mainsheet and bear away'], 'Section VII Part D slide 20: sheet the main in as hard as you can and turn into the wind at the same time. The hard-sheeted main pulls the masthead aft, and heading up takes the push off the front of the mast. (Turning downwind is for a broken forestay; tacking for a windward shroud.)', { type: 'emergency', id: 'backstay' }),
+        { kind: 'match', prompt: 'Match each broken wire to the first action.', pairs: [['A windward shroud', 'Tack'], ['The forestay', 'Turn downwind'], ['The backstay', 'Harden the mainsheet and turn into the wind']], explain: 'Section VII Part D slide 20: position the boat to take the strain off the mast. Tacking puts a broken windward shroud to leeward; turning downwind loads the backstay instead of the forestay; a hard main and heading up stand in for a broken backstay. Then reduce sail and repair, or get to where it can be fixed.' },
+        mc('Your steering has failed. To make the boat bear away using only the sails, what do you do?', 'Harden the jib and ease the main', ['Ease the jib and harden the main', 'Harden both sails', 'Ease both sails'], 'Section VII Part D slide 11: harden the foresail and ease the main to create lee helm and bear away; do the opposite (ease the jib, harden the main) for weather helm to head up; balance them to go straight.'),
+        mc('Steering with the sails, you want to head up into the wind. Which helm do you create?', 'Weather helm: ease the jib and harden the main', ['Lee helm: harden the jib and ease the main', 'Weather helm: harden the jib and ease the main', 'Lee helm: ease both sails'], 'Section VII Part D slide 11: weather helm turns the boat towards the wind, so ease the foresail and harden the main. Lee helm (jib hard, main eased) turns it away.'),
+        tf('Trailing a weighted line from both stern quarters is a way to steer that works on any point of sail.', false, 'False. Section VII Part D slide 12: it only works sailing downwind. Shorten the line on the side you want to turn towards.'),
+        mc('You’ve run aground on mud and are motoring off. Why keep an eye on the engine temperature?', 'Stirred-up mud or sand can block the cooling water intake', ['A hot engine means the propeller is touching bottom', 'Reversing always overheats a diesel', 'It tells you how deep the water is under the keel'], 'Section VII Part D slide 14: overheating while motoring off can mean the stirred-up bottom is blocking the cooling water intake. Stop before you cook the engine.'),
+        mc('Another pleasure boat offers to tow you off the shoal. What do your slides say about that?', 'It should be a very last resort', ['Always accept: it’s the fastest way off', 'Accept, but only on a short towline', 'Accept only if they are bigger than you'], 'Section VII Part D slide 17: few pleasure boaters have the skills or gear to tow safely; boats get damaged and snapping lines injure crew. If nothing else works and no rising water is coming, call a commercial towing company.'),
+        mc('You’re aground and must wait for the water to come back. Which way should you heel the boat?', 'With the mast towards the shore', ['With the mast towards open water', 'Upright, held with lines both sides', 'Whichever way the wind blows it'], 'Section VII Part D slide 18: heel her with the mast towards shore, so that waves rolling in as the water returns can’t break into the cockpit. Set the anchor out to seaward too.'),
+        tf('If a leak is near the waterline, heeling the boat the other way can lift it out of the water.', true, 'Section VII Part D slide 10: heel to the opposite side to raise the leak above the water. For a bigger hole, brace cushions or blankets over it; forward of the beam, drape a sail round the bow.'),
+        mc('A leak is forward of the beam and you can’t reach it. What can you do with a sail?', 'Drape it round the bow so water pressure holds it against the hull', ['Hoist it to sail faster to port', 'Stuff it into the bilge pump intake', 'Tie it round the mast to stop the leak'], 'Section VII Part D slide 10: as the boat moves forward, the water pressure holds the sail tightly against the hull over the hole.'),
+        tf('You should abandon a leaking boat as soon as you think it might sink.', false, 'False. Section VII Part D slide 10: send a distress call and fire flares, but stay with the boat until the last possible moment, or beach it. Unsure how serious it is? Radio the Coast Guard for advice.'),
+        mc('The fire is out. What do your slides say to do next?', 'Assess the damage, radio for help if needed, and make for the nearest port', ['Restart the stove to check it works', 'Carry on with the planned passage', 'Open all the hatches and leave the extinguisher below'], 'Section VII Part D slide 23: assess the damage, radio for assistance if required and make for the nearest port. (While it’s burning: shut off the fuel, fight it at its base and call Mayday if it isn’t out quickly.)'),
+        mc('You’ve stopped the engine with a line wrapped round the propeller. Which is one of your slides’ options?', 'Sail to your destination and radio for a tow in', ['Restart the engine in reverse at full power to unwind it', 'Send a swimmer down in cold, rough water at once', 'Keep motoring slowly until it frees itself'], 'Section VII Part D slide 19: sail to your destination and radio for a tow in; or sail to a calm, warm anchorage and turn the shaft by hand to unwind it; or put a crew member over the side on a harness and line to cut it away. Never send anyone into cold or rough water (cold-water shock, Section III).'),
+        tf('Your slides say most of these mishaps only become real emergencies close to a lee shore, when you should radio for help.', true, 'Section VII Part D slide 22: apart from running aground, holing the boat or a major leak, they are annoyances, unless you are close to a lee shore: then radio for assistance.'),
         tf('If your boat capsizes, you should stay with the boat.', true, 'After confirming everyone is present and safe, stay with the boat: it floats, and it’s much easier for rescuers to see than a head in the water.'),
         mc('The boat is taking on water. What is the first thing to do?', 'Bail or pump to find out how bad it is and where it’s from', ['Call Mayday at once, before checking where it’s coming from', 'Get everyone into the life raft and abandon the boat', 'Motor at full speed for the nearest harbour and haul out'], 'The handout’s first action: bail or pump to determine the extent and source of the leak, then plug it.'),
       ]),
@@ -432,7 +479,7 @@ export const seamanship: Section = {
 
 /* ============ 13. Charts ============ */
 
-const SYMS: ChartSym[] = ['sounding', 'decimetres', 'drying', 'outofpos', 'bottom', 'dangerline', 'rock', 'awash', 'covers', 'kelp', 'cable', 'flood', 'ebb', 'wreck', 'dangerwreck', 'light']
+const SYMS: ChartSym[] = ['sounding', 'decimetres', 'drying', 'outofpos', 'bottom', 'dangerline', 'rock', 'awash', 'covers', 'kelp', 'cable', 'flood', 'ebb', 'wreck', 'dangerwreck', 'islet', 'light']
 
 /** Names that are also true of each other's drawing (a 4₁ is a sounding; the dotted ring round a rock is a danger line): never each other's distractors. */
 const SYM_OVERLAP: [ChartSym, ChartSym][] = [
@@ -442,6 +489,9 @@ const SYM_OVERLAP: [ChartSym, ChartSym][] = [
   ['dangerline', 'awash'],
   ['dangerline', 'rock'],
   ['dangerline', 'dangerwreck'],
+  // both print a figure in brackets beside the drawing
+  ['islet', 'outofpos'],
+  ['islet', 'covers'],
 ]
 const overlaps = (a: ChartSym, b: ChartSym) => SYM_OVERLAP.some(([x, y]) => (x === a && y === b) || (x === b && y === a))
 
@@ -451,33 +501,98 @@ const symQ = (): Question => {
 }
 
 /** Light characteristics, as printed beside the magenta flare: rhythm, colour, period. */
-type Rhythm = 'F' | 'Fl' | 'Q' | 'Fl(2)' | 'Fl(3)'
+type Rhythm = 'F' | 'Fl' | 'Q' | 'Fl(2)' | 'Fl(3)' | 'Fl(2+1)' | 'LFl' | 'Q(3)' | 'IQ' | 'Oc' | 'Oc(2)' | 'Iso'
+const RHYTHMS: Rhythm[] = ['F', 'Fl', 'Q', 'Fl(2)', 'Fl(3)', 'Fl(2+1)', 'LFl', 'Q(3)', 'IQ', 'Oc', 'Oc(2)', 'Iso']
 const COLOUR_WORD: Record<string, string> = { R: 'red', G: 'green', W: 'white', Y: 'yellow' }
-const lightAbbr = (r: Rhythm, c: string, p: number) => (r === 'F' || r === 'Q' ? `${r} ${c}` : `${r} ${c} ${p}s`)
+/** Rhythms printed without a period: their pattern alone says how often they flash. */
+const NO_PERIOD: Rhythm[] = ['F', 'Q', 'IQ']
+/** Periods each rhythm is drawn with (a 4-second long flash would be nearly isophase). */
+const PERIODS: Partial<Record<Rhythm, number[]>> = { LFl: [8, 10, 12], 'Fl(2+1)': [6, 10], 'Q(3)': [10, 15], 'Oc(2)': [6, 8, 10] }
+const periodsOf = (r: Rhythm) => PERIODS[r] ?? [4, 6, 10]
+const lightAbbr = (r: Rhythm, c: string, p: number) => (NO_PERIOD.includes(r) ? `${r} ${c}` : `${r} ${c} ${p}s`)
 const lightDesc = (r: Rhythm, c: string, p: number) => {
   const col = COLOUR_WORD[c]
-  if (r === 'F') return `A steady ${col} light that doesn’t flash`
-  if (r === 'Q') return `A ${col} light flashing quickly, about once a second`
-  if (r === 'Fl') return `One ${col} flash every ${p} seconds`
-  return `A group of ${r === 'Fl(2)' ? 2 : 3} ${col} flashes every ${p} seconds`
+  switch (r) {
+    case 'F':
+      return `A steady ${col} light that doesn’t flash`
+    case 'Q':
+      return `A ${col} light flashing quickly, about once a second`
+    case 'IQ':
+      return `Quick ${col} flashes broken by a regular long dark spell`
+    case 'Fl':
+      return `One ${col} flash every ${p} seconds`
+    case 'LFl':
+      return `One long ${col} flash (2 seconds or more) every ${p} seconds`
+    case 'Fl(2+1)':
+      return `Two ${col} flashes, a pause, then one more, every ${p} seconds`
+    case 'Q(3)':
+      return `A group of 3 quick ${col} flashes every ${p} seconds`
+    case 'Oc':
+      return `A ${col} light that is on longer than off, with one short eclipse every ${p} seconds`
+    case 'Oc(2)':
+      return `A ${col} light that is on longer than off, with two short eclipses every ${p} seconds`
+    case 'Iso':
+      return `A ${col} light on and off for equal times, a full cycle every ${p} seconds`
+    default:
+      return `A group of ${r === 'Fl(2)' ? 2 : 3} ${col} flashes every ${p} seconds`
+  }
+}
+const RHYTHM_WORD: Record<Rhythm, string> = {
+  F: 'F is fixed (steady)',
+  Q: 'Q is quick flashing (50 to 79 a minute, usually 60)',
+  IQ: 'IQ is interrupted quick: quick flashes with a regular long dark spell',
+  Fl: 'Fl is flashing (less light than dark)',
+  LFl: 'LFl is long flashing, a flash of 2 seconds or more',
+  'Fl(2)': 'Fl(2) is group flashing, 2 flashes then a pause (also written GpFl(2))',
+  'Fl(3)': 'Fl(3) is group flashing, 3 flashes then a pause (also written GpFl(3))',
+  'Fl(2+1)': 'Fl(2+1) is composite group flashing: 2 flashes, then 1',
+  'Q(3)': 'Q(3) is group quick: 3 quick flashes then a pause',
+  Oc: 'Oc is occulting: more light than dark, broken by an eclipse (also written Occ)',
+  'Oc(2)': 'Oc(2) is group occulting: two eclipses close together (also written GpOcc(2))',
+  Iso: 'Iso is isophase: light and dark equal (also written E Int)',
 }
 
 const lightCharQ = (): Question => {
-  const rhythms: Rhythm[] = ['F', 'Fl', 'Q', 'Fl(2)', 'Fl(3)']
-  const r = pick(rhythms)
+  const r = pick(RHYTHMS)
   const c = pick(['R', 'G', 'W', 'Y'])
-  const p = pick([4, 6, 10])
+  const p = pick(periodsOf(r))
   const right = lightDesc(r, c, p)
   // distractors change one thing at a time: the rhythm, the colour or the period
   const wrong = new Set<string>()
-  for (const r2 of rhythms) if (r2 !== r) wrong.add(lightDesc(r2, c, p))
+  for (const r2 of RHYTHMS) if (r2 !== r) wrong.add(lightDesc(r2, c, p))
   for (const c2 of ['R', 'G', 'W', 'Y']) if (c2 !== c) wrong.add(lightDesc(r, c2, p))
-  if (r !== 'F' && r !== 'Q') for (const p2 of [4, 6, 10]) if (p2 !== p) wrong.add(lightDesc(r, c, p2))
+  if (!NO_PERIOD.includes(r)) for (const p2 of [4, 6, 8, 10, 12, 15]) if (p2 !== p) wrong.add(lightDesc(r, c, p2))
   wrong.delete(right)
   const abbr = lightAbbr(r, c, p)
-  const n = r === 'Fl(2)' ? 2 : 3
-  const rhythmWord = r === 'F' ? 'F is fixed (steady)' : r === 'Q' ? 'Q is quick flashing (about 60 a minute)' : r === 'Fl' ? 'Fl is flashing' : `${r} is group flashing, ${n} flashes then a pause (also written GpFl(${n}))`
-  return mc(`A light on the chart is labelled “${abbr}”. What does it show?`, right, sample([...wrong], 3), `Read it as rhythm, colour, period: ${rhythmWord}, ${c} is ${COLOUR_WORD[c]}${r === 'F' || r === 'Q' ? '' : `, and ${p}s is how long one full cycle takes`}.`)
+  return mc(`A light on the chart is labelled “${abbr}”. What does it show?`, right, sample([...wrong], 3), `Read it as rhythm, colour, period: ${RHYTHM_WORD[r]}, ${c} is ${COLOUR_WORD[c]}${NO_PERIOD.includes(r) ? '' : `, and ${p}s is how long one full cycle takes`}.`)
+}
+
+/** Chart 1 period bars (the deck's slides 13–14): show the bar, name the character. */
+const BAR_PATTERNS = ['F', 'Fl', 'Fl(2)', 'Fl(3)', 'Fl(2+1)', 'LFl', 'Q', 'Q(3)', 'IQ', 'Oc', 'Oc(2)', 'Oc(2+3)', 'Iso'] as const
+type BarPattern = (typeof BAR_PATTERNS)[number]
+/** Pairs too alike in a small drawing to be fair distractors for each other. */
+const BAR_CLOSE: [BarPattern, BarPattern][] = [['Fl(3)', 'Q(3)'], ['Fl(2)', 'Fl(2+1)']]
+const BAR_PERIODS: Record<BarPattern, number[]> = { F: [], Q: [], IQ: [], Fl: [4, 5, 6], 'Fl(2)': [6, 8, 10], 'Fl(3)': [10, 12, 15], 'Fl(2+1)': [10, 12], LFl: [8, 10, 12], 'Q(3)': [10, 15], Oc: [4, 5, 6], 'Oc(2)': [8, 10, 12], 'Oc(2+3)': [15, 20], Iso: [4, 6, 8] }
+const barText = (pat: BarPattern, col: string, p?: number) => (BAR_PERIODS[pat].length && p !== undefined ? `${pat} ${col} ${p}s` : `${pat} ${col}`)
+
+const lightBarQ = (): Question => {
+  const pat = pick(BAR_PATTERNS.filter(x => x !== 'F'))
+  const col = pick(['R', 'G', 'W', 'Y'])
+  const p = BAR_PERIODS[pat].length ? pick(BAR_PERIODS[pat]) : undefined
+  const right = barText(pat, col, p)
+  const close = (a: BarPattern, b: BarPattern) => BAR_CLOSE.some(([x, y]) => (x === a && y === b) || (x === b && y === a))
+  // one thing changed: a different class or group with the same colour (and period where it takes one) …
+  const others = BAR_PATTERNS.filter(x => x !== pat && !close(x, pat)).map(x => barText(x, col, BAR_PERIODS[x].includes(p ?? -1) ? p : BAR_PERIODS[x][0]))
+  // … or the same pattern with another period
+  const periods = BAR_PERIODS[pat].filter(x => x !== p).map(x => barText(pat, col, x))
+  const wrong = [...sample(others, periods.length ? 2 : 3), ...sample(periods, periods.length ? 1 : 0)]
+  const ch = parseCharacter(right)
+  const fam = family(ch)
+  const why = fam === 'flashing' ? 'the light spells are shorter than the dark ones, so it’s in the flashing family' : fam === 'occulting' ? 'the light spells are longer than the dark ones, so it’s occulting' : 'light and dark are equal, so it’s isophase'
+  return {
+    ...mc('Chart 1 draws a light’s rhythm as a bar: dark band, light spells cut out, a bracket under one period. Which light is this?', right, wrong, `${describe(ch)}. Over one period ${why}.${p !== undefined ? ` The bracket marks the ${p}-second period.` : ''}`, { type: 'lightchar', char: right }),
+    key: 'light-char-bar',
+  }
 }
 
 const BOTTOMS: [string, string[]][] = [
@@ -517,9 +632,13 @@ export const charts: Section = {
       body: (
         <>
           <p>A nautical chart is a map of the water: depths, hazards, aids to navigation and the shoreline. In Canada they’re published by the Canadian Hydrographic Service. Charts answer three questions: how deep is it, what’s on the bottom, and what on earth is that?</p>
+          <p>
+            Your course’s definition, worth knowing word for word: a chart shows the <strong>depth</strong> of the water, the aids to <strong>navigation</strong>, underwater <strong>hazards</strong>, the type of bottom, and any other information you need to navigate safely.
+          </p>
           <Legend
             items={[
               ['Title block', 'Chart name and number, scale, projection, and the units used for depths, heights and clearances (feet, fathoms or metres). Metric charts also say “Metric” in magenta on the border.'],
+              ['Scale', 'A ratio such as 1:40 000: one unit on the chart is 40 000 of the same unit on the water (1 cm is 400 m; 1 ft is 40 000 ft). The bigger the second number, the smaller the scale: more area, less detail. A large-scale chart (1:20 000) shows a small area in detail; a small-scale one (1:500 000) shows a long coast with little detail. Use the largest-scale chart you have for close work near hazards and harbours.'],
               ['Chart datum', 'The reference level for depths: a low water level that the water seldom falls below. Depths are measured down from it. In tidal waters Canadian charts use Lower Low Water, Large Tide (LLWLT); older charts may call it Lowest Normal Tide (LNT). On the Ottawa River and the Great Lakes it’s a low-water level the water stays above most of the time. The handout’s diagram labels datum “LAT” (Lowest Astronomical Tide), an international datum Canada doesn’t use for its charts. For the exam, give the answer key’s wording: a level the water seldom falls below, LLWLT on Canadian coastal charts.'],
               ['Colours', 'Buff/yellow is land. Blue is shallow water. White is deeper water. Green is the drying area between high and low water that covers and uncovers.'],
               ['Aids to navigation', 'Buoys, beacons, lights and other marks that help you find your way. Beacons (including daybeacons) are fixed to the bottom or shore; buoys float and are moored in place.'],
@@ -528,6 +647,9 @@ export const charts: Section = {
           <p>
             <strong>Feet, fathoms or metres?</strong> The title block tells you. On an older imperial chart, a sounding that seems to show a fraction is really <strong>fathoms and feet</strong>: 3₄ means 3 fathoms 4 feet, which is 22 ft (1 fathom = 6 ft). As the handout puts it, a chart never shows fractions of a foot. On a metric chart the small figure is decimetres: 4₁ is 4.1 m.
           </p>
+          <Callout tone="note" title="Your course slide on scale">
+            <p>The deck’s title-block slide calls 1:40 000 a “fairly small scale”. By the usual classification it’s a fairly <em>large</em> scale: harbour and approach charts run about 1:5 000 to 1:50 000, coastal charts around 1:150 000, and general charts smaller still. Large and small are comparisons, so learn the rule: the bigger the number after the colon, the smaller the scale and the less detail.</p>
+          </Callout>
           <Callout tone="local" title="On the Ottawa River">
             <p>Fresh water has no tide, but levels change through the year. Inland charts refer depths to a low-water chart datum, so you’ll usually have more water than charted, especially during spring high water. Low-water years can still catch you out.</p>
           </Callout>
@@ -544,9 +666,18 @@ export const charts: Section = {
           <p>
             <strong>Lights.</strong> A magenta teardrop (flare) marks a lit aid. The abbreviation beside it gives the light’s character: rhythm, then colour, then period.
           </p>
+          <Callout tone="exam" title="Flashing, occulting or isophase?">
+            <p>
+              Compare the light with the dark over one period. <strong>Flashing</strong>: less light than dark. <strong>Occulting</strong>: more light than dark (a steady light broken by short eclipses). <strong>Isophase</strong>: exactly equal. A <strong>long flash</strong> lasts 2 seconds or more; <strong>quick</strong> is 50 to 79 flashes a minute, usually 50 or 60.
+            </p>
+          </Callout>
+          <LightCharExplorer />
           <Legend items={LIGHT_CHARACTERS} />
           <p>
-            <strong>Leading lights</strong> (lights in line, or range lights) are two lights, one behind and above the other. Steer so they stay lined up, one directly above the other, and you’re on the safe course into a channel or harbour.
+            Chart 1 lists two abbreviations for each: the international one and a national one. Newer Canadian charts print the international form, but older ones (and some light lists) still use the national: GpFl(3) for Fl(3), Occ for Oc, E Int for Iso, QkFl for Q, Int Qk Fl for IQ. They mean the same light.
+          </p>
+          <p>
+            <strong>Leading lights</strong> (lights in line, or range lights) are two lights, one behind and above the other. Steer so they stay lined up, one directly above the other, and you’re on the safe course into a channel or harbour. How to steer back onto one: <Link to={{ pathname: '/s/buoys', search: '?lesson=ranges' }}>ranges and leading lights</Link>.
           </p>
         </>
       ),
@@ -567,6 +698,12 @@ export const charts: Section = {
           </p>
           <ChartMeasure />
           <p>
+            <strong>The compass rose.</strong> Charts print one or more compass roses in magenta. The <strong>outer ring</strong> is in degrees <strong>true</strong>, with 000 pointing to true north. The <strong>inner ring</strong> is in degrees <strong>magnetic</strong>, turned by the local <strong>variation</strong>, which is printed in the middle with the year and its yearly change. To lay off a course, line parallel rules up on the rose through its centre and the bearing you want, then walk them across the chart to your position and draw the line. Reading a line works the same way in reverse.
+          </p>
+          <Figure caption="An example rose with 13° west variation: magnetic north (the inner ring’s 0) sits 13° west of true north. Variation changes from place to place and slowly year to year, so use the rose nearest your position.">
+            <CompassRose variation={-13} />
+          </Figure>
+          <p>
             <strong>On an electronic chart</strong> (a chartplotter or an app) your GNSS position is drawn for you as a boat symbol, and you can read the latitude and longitude off the screen. Treat it as one source, not the truth: cross-check it against the buoys and landmarks you can see and the depth on the sounder, zoom in before trusting it near hazards (detail can disappear when zoomed out), and keep a paper chart in case the power or the signal fails.
           </p>
           <Callout tone="exam" title="Sample exam">
@@ -584,6 +721,15 @@ export const charts: Section = {
         mc('What does this chart symbol show?', 'Dangerous underwater rock', ['Rock awash at chart datum', 'Rock that covers and uncovers', 'Dangerous wreck, depth unknown'], 'A plain cross inside the dotted danger line is a dangerous underwater rock of unknown depth (the handout’s symbol 10). Add a dot in each corner of the cross and it’s a rock awash (symbol 7). On some charts the dangerous rock is a plain cross without the circle.', { type: 'symbol', sym: 'rock' }),
         mc('What does this chart symbol show?', 'Rock awash at chart datum', ['Dangerous underwater rock', 'Rock that covers and uncovers', 'Dangerous wreck, depth unknown'], 'The dots in the four corners of the cross make it a rock awash (the handout’s symbol 7): its top is about level with chart datum. Without the dots it’s a dangerous underwater rock (symbol 10).', { type: 'symbol', sym: 'awash' }),
         ...Array.from({ length: 2 }, () => lightCharQ),
+        ...Array.from({ length: 3 }, () => lightBarQ),
+        mc('Over one period, a light is on for longer than it is off: a steady light broken by short eclipses. What class of light is it?', 'Occulting (Oc)', ['Flashing (Fl)', 'Isophase (Iso)', 'Quick flashing (Q)'], 'Chart 1’s rule: occulting means the total light is longer than the total dark. Flashing is the reverse (less light than dark), and isophase is exactly equal.'),
+        mc('A light whose light and dark spells are exactly equal is called…', 'Isophase (Iso)', ['Occulting (Oc)', 'Long flashing (LFl)', 'Fixed (F)'], 'Isophase: equal light and dark. Older Canadian charts may print it as E Int (equal interval).'),
+        mc('What makes a light “flashing” rather than occulting, by Chart 1’s definition?', 'Its total light is shorter than its total dark', ['Its total light is longer than its total dark', 'It shows a colour other than white', 'It repeats more than 50 times a minute'], 'Flashing: light shorter than dark. Occulting: light longer than dark. Isophase: equal. Quick (50 to 79 a minute) is one kind of flashing.'),
+        fill('A long flash (LFl) lasts at least how many seconds?', ['2', 'two', '2 s', '2 seconds', 'two seconds', '2 sec', '2s'], 'Chart 1: a long flash is one of 2 seconds or longer, as on a fairway buoy’s LFl W 10s.', 'Seconds'),
+        mc('A quick-flashing light (Q) repeats how often?', '50 to 79 flashes a minute, usually 50 or 60', ['About 20 to 30 flashes a minute', 'Once every 4 seconds', 'Exactly 120 flashes a minute'], 'Quick: 50 to 79 a minute, usually 50 or 60, so about one a second. Very quick (VQ) is faster, usually 100 or 120.'),
+        mc('A light is labelled “IQ G”. What will you see?', 'Quick green flashes, broken by a regular long dark spell', ['A green light that is on longer than off', 'Green flashes in groups of 1 and 2', 'A steady green light'], 'IQ is interrupted quick (national form Int Qk Fl): quick flashes with a regular eclipse breaking the run.'),
+        mc('A light is labelled “Oc(2+3) W 15s”. What is it?', 'Composite group occulting: 2 eclipses, then 3, every 15 seconds', ['Composite group flashing: 2 flashes, then 3, every 15 seconds', 'Group quick: 5 quick flashes every 15 seconds', 'Isophase: on and off for 2 to 3 seconds at a time'], 'Oc means the light is mostly on and the groups count eclipses: here a group of 2, then a group of 3, in each 15-second period.'),
+        { kind: 'match', prompt: 'Older Canadian charts may print the national abbreviation. Match each to the international one.', pairs: [['GpFl(3)', 'Fl(3)'], ['Occ', 'Oc'], ['E Int', 'Iso'], ['QkFl', 'Q'], ['Int Qk Fl', 'IQ']], explain: 'Chart 1 lists both forms: group flashing, occulting, isophase (equal interval), quick flashing and interrupted quick. They describe the same light.' },
         { kind: 'match', prompt: 'Match each light abbreviation to what you see.', pairs: [['F R', 'A steady red light'], ['Fl G 4s', 'One green flash every 4 seconds'], ['Q W', 'Quick white flashes, about one a second'], ['Fl(3) R 10s', 'Three red flashes, then a pause, every 10 seconds']], explain: 'F fixed, Fl flashing, Q quick flashing, Fl(3) (or GpFl(3)) a group of three. The letter is the colour and the figure with “s” is the period of one full cycle.' },
         fill('Two lights, one behind and above the other, that you keep lined up to stay on a safe course are called _____.', ['leading lights', 'lights in line', 'range lights', 'leading light', 'range', 'a range', 'leads', 'leading line', 'transit lights'], 'The handout calls them leading lights, or lights in line. Keep one directly above the other and you’re on the leading line.', 'Type the name'),
         num('On an older imperial chart, a sounding is printed 3₄ (a small 4). How deep is that, in feet?', 22, 'ft', 'It’s fathoms and feet, not a fraction: 3 fathoms 4 feet = 3 × 6 + 4 = 22 ft. A chart never shows fractions of a foot.', 0),
@@ -593,6 +739,16 @@ export const charts: Section = {
       ]),
       ...inLesson('chart', [
         mc('What does chart datum mean?', 'The reference level for soundings, one the water seldom falls below', ['Mean sea level, the average height of the water surface over a year', 'The highest water level ever recorded at the nearest reference port', 'The water level on the day the hydrographers surveyed the area'], 'The handout’s answer: chart datum is the plane of reference for soundings, set at a level the water will seldom fall below. Depths are measured down from it and tide heights up from it.'),
+        list('Your course quiz: fill in the blanks. A navigation chart shows the _____ of the water, aids to _____, and underwater _____, as well as the type of bottom and other information for safe navigation.', [
+          ['depth', 'depths', 'soundings', 'water depth', 'depth of water', 'the depth'],
+          ['navigation', 'navigate', 'navigating'],
+          ['hazards', 'hazard', 'dangers', 'danger', 'obstructions', 'rocks', 'obstacles', 'underwater hazards'],
+        ], 'The deck’s definition: a chart shows the depth of water, aids to navigation, underwater hazards, the type of bottom and other information for safe navigation.', { noun: 'blank', key: 'deck7a:q2-chart-shows' }),
+        multiFrom('What does a nautical chart show? (Select all that apply.)', ['The depth of the water', 'Aids to navigation', 'Underwater hazards', 'The type of bottom'], ['Today’s tide heights and times', 'The marine weather forecast', 'Where other boats are right now', 'The water temperature'], 'A chart shows depths, aids to navigation, underwater hazards, the type of bottom and other information for safe navigation. Tide times are in the tide tables, and the forecast comes from Environment Canada.'),
+        mc('A chart’s title block gives its scale as 1:40 000. What does that mean?', 'One unit on the chart is 40 000 of the same unit on the water', ['1 cm on the chart is 40 000 m on the water', '1 inch on the chart is 40 000 nautical miles', 'The chart covers 40 000 square kilometres'], 'A scale ratio has no units of its own: 1 cm is 40 000 cm (400 m), 1 ft is 40 000 ft. Your course slide gives it in feet.'),
+        mc('Which of these charts is the largest scale, showing the most detail?', '1:20 000', ['1:80 000', '1:350 000', '1:1 000 000'], 'The smaller the number after the colon, the larger the scale: a small area drawn in detail. Use the largest-scale chart you have for harbours and close work.'),
+        num('On a 1:40 000 chart, 1 cm on the chart is how many metres on the water?', 400, 'm', '1 cm × 40 000 = 40 000 cm = 400 m.', 0),
+        tf('A small-scale chart covers a large area but shows less detail.', true, 'Small scale (a big number after the colon, like 1:500 000): lots of area, little detail. Large scale: small area, lots of detail.'),
         mc('What does the green tint on a chart show?', 'Drying areas that cover and uncover with the tide', ['Deep water, safe for any boat to cross at any tide', 'Parks, reserves and protected land along the shore', 'Designated anchorages and private mooring fields'], 'Green is the foreshore between the high and low water lines, which covers and uncovers. Buff is land, blue is shallow water, white is deeper water.'),
       ]),
       ...inLesson('position', [
@@ -608,7 +764,19 @@ export const charts: Section = {
         multiFrom('What can you find in a chart’s title block? (Select all that apply.)', ['Scale', 'Projection', 'Units for depths, heights and clearances'], ['Today’s tide times', 'Buoy light rhythms', 'Magnetic variation for next year', 'The VHF working channel'], 'The handout’s three: scale, projection, and the units of measurement for depths, elevations and clearances.'),
       ]),
       ...inLesson('symbols', [
-        mc('A sounding is shown as 4₁ on a metric chart. How deep is it?', '4.1 m below chart datum', ['41 m', '4 fathoms 1 foot', '4.1 m above chart datum'], 'On metric charts the small subscript figure is decimetres: 4₁ is 4.1 m below chart datum.'),
+        mc('A sounding is shown as 4₁ on a metric chart. How deep is it?', '4.1 m below chart datum', ['41 m', '4 fathoms 1 foot', '4.1 m above chart datum'], 'On metric charts the small subscript figure is decimetres: 4₁ is 4.1 m below chart datum.', { type: 'symbol', sym: 'decimetres' }),
+        {
+          kind: 'match',
+          prompt: 'Your course quiz: identify these chart symbols. Match each to what it shows.',
+          pairs: [
+            ['4₁ on a metric chart', 'A depth of 4.1 m at chart datum'],
+            ['A cross with a dot in each corner, inside a dotted ring', 'Rock awash at chart datum'],
+            ['A wavy magenta line', 'Submarine cable'],
+          ],
+          explain: 'The three symbols on the deck’s quiz slide: a metric sounding (the small figure is decimetres), a rock awash (without the corner dots it’s a dangerous underwater rock) and a submarine cable (never anchor on it).',
+          key: 'deck7a:q1-symbols',
+        },
+        mc('What does this chart symbol show?', 'Rock which does not cover', ['Rock that covers and uncovers', 'Rock awash at chart datum', 'Drying height'], 'A small patch of land with a height in brackets is an islet: a rock that never covers. The figure is its height above high water (1.7 m). A rock that covers and uncovers is a star-shaped cross with an underlined drying height.', { type: 'symbol', sym: 'islet' }),
         mc('A number on a chart is underlined. What does that mean?', 'It’s a height above chart datum (a drying height)', ['It’s a depth shallower than most boats’ draft', 'It’s out of position, printed beside its spot', 'It’s in feet, even though the chart is metric'], 'Think of the underline as the waterline: the figure is how far something stands above chart datum, like a rock that covers and uncovers.'),
         mc('What do the letters “Cy” mean in the water area of a chart?', 'Clay bottom', ['Cyan-coloured buoy', 'Current, yearly', 'Cable'], 'Cy is clay. Canadian charts may also print it as Cl or cl.'),
         mc('How do you tell a flood current arrow from an ebb arrow?', 'The flood arrow has feathers', ['The ebb arrow is red', 'The flood arrow is dotted', 'They look the same'], 'Feathers mean flood; a plain arrow is the ebb. The figure beside it is the rate in knots.'),
@@ -629,6 +797,9 @@ export const charts: Section = {
         mc('You are measuring a long distance on a chart that covers several degrees of latitude. Where on the latitude scale do you read the dividers?', 'Level with the middle of the line you are measuring', ['At the bottom of the chart, where the scale starts', 'At the top of the chart, where the degree is printed', 'Anywhere: every minute on the scale is the same size'], 'On a Mercator chart the minutes of latitude grow towards the poles, so read the scale beside (level with) the stretch you are measuring.'),
       ]),
       ...inLesson('position', [
+        mc('On a chart’s compass rose, what does the outer ring show?', 'Directions in degrees true', ['Directions in degrees magnetic', 'The deviation of your own compass', 'The usual wind directions for the area'], 'Outer ring true, inner ring magnetic. The two differ by the local variation, printed in the middle of the rose.', { type: 'compassrose', variation: -13 }),
+        mc('The inner ring of a compass rose is turned a few degrees from the outer ring. What is that difference?', 'The magnetic variation for that area', ['Your compass’s deviation on that heading', 'The set of the tidal current', 'An error in the chart’s projection'], 'The inner ring is magnetic, the outer true; the difference is the variation, printed in the rose with its year and yearly change. Deviation is your own boat’s compass error and isn’t on the chart.'),
+        mc('How do you carry a direction from the compass rose to your course line?', 'Walk parallel rules from the rose across the chart', ['Measure it on the latitude scale with dividers', 'Read it off the longitude scale at the top', 'Sight it with the hand-bearing compass'], 'Line the parallel rules up through the rose’s centre on the bearing, then walk them across to your position. Dividers and the latitude scale are for distance.'),
         mc('You have a GNSS latitude and longitude. How do you plot it on a paper chart?', 'Latitude on the side scale, longitude on the top or bottom; mark where they cross', ['Latitude on the top or bottom scale, longitude on the side; mark where they cross', 'Convert both to a bearing and distance from the nearest compass rose', 'Find the nearest sounding with the same figures and mark it there'], 'Latitude is read on the side (vertical) scales, longitude on the top and bottom. Where the two lines meet is your position.'),
       ]),
       ...inLesson('chart', [
@@ -646,11 +817,32 @@ const buoyQ = (pool: BuoyKind[]) => (): Question => {
 }
 
 const sideQ = (): Question => {
+  if (Math.random() < 0.3) return junctionQ()
   const k = pick(['port', 'starboard', 'port-day', 'starboard-day'] as const)
   const up = Math.random() < 0.6
   const keep = k.startsWith('starboard') === up ? 'starboard' : 'port'
   const what = k.endsWith('-day') ? 'daybeacon' : 'buoy'
   return mc(`You are heading ${up ? 'upstream (returning from sea)' : 'downstream (towards the sea)'}. Which side do you leave this ${what} on?`, `On your ${keep} side`, [`On your ${keep === 'port' ? 'starboard' : 'port'} side`, 'On either side'], up ? 'Upstream: red right returning. Green port-hand buoys on your left, red on your right.' : 'Downstream everything flips: red buoys on your left, green on your right.', { type: 'buoy', buoy: k, num: k === 'port' ? 5 : k === 'starboard' ? 6 : undefined })
+}
+
+/** A junction daybeacon: which side to leave it on, going upstream, to stay in the preferred channel. */
+const junctionQ = (): Question => {
+  const k = pick(['port-junction-day', 'starboard-junction-day'] as const)
+  const keep = k === 'port-junction-day' ? 'port' : 'starboard'
+  return mc(
+    'Heading upstream, you reach this daybeacon where the channel divides. You want the preferred channel. Which side do you leave it on?',
+    `On your ${keep} side`,
+    [`On your ${keep === 'port' ? 'starboard' : 'port'} side`, 'On either side: both channels are equally good'],
+    `${BUOYS[k].desc} ${BUOYS[k].pass}`,
+    { type: 'buoy', buoy: k },
+  )
+}
+
+/** Picture → what to do. Every aid in BUOYS has a course of action; distractors come from other aids in the same pool. */
+const buoyActionQ = (pool: BuoyKind[]) => (): Question => {
+  const k = pick(pool)
+  const others = [...new Set(pool.filter(x => x !== k).map(x => BUOYS[x].pass))].filter(p => p !== BUOYS[k].pass)
+  return mc(`What should you do when you see this ${k.endsWith('-day') ? 'daybeacon' : 'buoy'}?`, BUOYS[k].pass, sample(others, 3), `It’s a ${BUOYS[k].name.toLowerCase()}. ${BUOYS[k].desc}`, { type: 'buoy', buoy: k })
 }
 
 /** One light question per lesson, so a missed question links to the lesson that teaches that buoy. */
@@ -659,6 +851,42 @@ const lightQ = (pool: BuoyKind[], picture: boolean) => (): Question => {
   const label = (b: BuoyKind) => LIGHT[b]!.label
   return mc(`Which light would you expect on a lit ${BUOYS[k].name.toLowerCase()}?`, label(k), sample(pool.filter(x => x !== k), 3).map(label), BUOYS[k].desc, picture ? { type: 'buoy', buoy: k } : undefined)
 }
+
+/** Section VII Part C slide 21: identify each aid, then say what it means and the course of action. One blank each. */
+export const DECK7C_Q21: { key: string; buoy: BuoyKind; prompt: string; name: string[]; action: string[]; explain: string }[] = [
+  {
+    key: 'deck7c:q21-diving',
+    buoy: 'diving',
+    prompt: 'Identify this white buoy flying a flag, then say what it means or what you should do.',
+    name: ['diving buoy', 'diver buoy', 'dive buoy', 'divers buoy', 'diver down buoy', 'diver-down buoy', 'dive flag buoy', 'diver flag buoy', 'diving flag buoy', 'diver down flag', 'diver-down flag', 'diving flag', 'dive flag', 'scuba buoy'],
+    action: ['divers below', 'divers down', 'diver down', 'diver below', 'divers in the water', 'diver in the water', 'divers nearby', 'divers in the area', 'diving in progress', 'keep clear', 'keep well clear', 'stay clear', 'stay well clear', 'keep away', 'stay away', 'avoid', 'avoid it', 'avoid the area', 'give it a wide berth', 'wide berth', 'slow down', 'go slow', 'slow down and keep clear', 'keep clear and slow down', 'slow down and keep well clear', 'slow down and stay clear', 'watch for divers', 'look out for divers', 'look for bubbles', 'watch for bubbles'],
+    explain: 'A diving buoy: white, flying the red diver-down flag with a white diagonal stripe (the flag in common use in North America). Divers are below, so slow down, keep well clear and watch for bubbles and divers surfacing.',
+  },
+  {
+    key: 'deck7c:q21-mooring',
+    buoy: 'mooring',
+    prompt: 'Identify this white buoy with an orange top, then say what it means or what you may do.',
+    name: ['mooring buoy', 'mooring ball', 'mooring', 'mooring can', 'mooring float', 'mooring buoys'],
+    action: ['tie up to it', 'you can tie up to it', 'tie up', 'tie to it', 'tie your boat to it', 'secure to it', 'secure your boat to it', 'secure the boat to it', 'moor to it', 'you can moor to it', 'moor', 'pick it up', 'pick up the mooring', 'for mooring', 'for mooring boats', 'for mooring vessels', 'for tying up', 'for securing vessels', 'for securing boats', 'boats can tie up to it', 'not a navigation mark', 'not a channel mark', 'for large vessels', 'large vessels moor to it'],
+    explain: 'A mooring buoy: white with the top third orange. Boats may secure (tie up) to it; your slides add that they are usually large and meant for large vessels. It isn’t a navigation mark.',
+  },
+  {
+    key: 'deck7c:q21-hazard',
+    buoy: 'hazard',
+    prompt: 'Identify this white buoy with an orange diamond, then say what it means or what you should do.',
+    name: ['hazard buoy', 'hazard', 'hazard marker', 'hazard marker buoy', 'hazard mark', 'danger buoy', 'white hazard buoy'],
+    action: ['keep clear', 'keep well clear', 'stay clear', 'stay away', 'keep away', 'avoid', 'avoid it', 'avoid the hazard', 'keep clear of the hazard', 'stay clear of the hazard', 'marks a hazard', 'marks hazards', 'marks random hazards', 'random hazard', 'random hazards', 'hazard nearby', 'danger', 'danger nearby', 'rocks', 'shoal', 'shoals', 'rocks or shoal', 'rocks or shoals', 'shoal or rocks', 'rocks and shoals', 'hazard such as rocks', 'hazard such as rocks or shoal', 'hazard such as rocks or a shoal', 'underwater hazard', 'give it a wide berth', 'wide berth', 'read the symbol', 'check the symbol', 'read the symbol in the diamond'],
+    explain: 'A hazard buoy: white with an orange diamond between two orange bands. It marks a random hazard such as rocks or a shoal, shown inside the diamond: keep clear of it.',
+  },
+  {
+    key: 'deck7c:q21-isolated',
+    buoy: 'isolated',
+    prompt: 'Identify this black buoy with a red band and two black balls on top, then say what it means or what you should do.',
+    name: ['isolated danger buoy', 'isolated danger', 'isolated danger mark', 'isolated danger marker', 'isolated hazard buoy', 'isolated danger beacon'],
+    action: ['danger beneath it', 'danger underneath', 'danger underneath it', 'danger under it', 'danger below', 'danger below it', 'isolated danger underneath', 'danger underneath the buoy', 'small danger', 'small danger underneath', 'navigable water all round', 'navigable water all around', 'safe water all round', 'safe water all around', 'pass on either side', 'pass either side', 'either side', 'can be passed on either side', 'give it a wide berth', 'give it a good berth', 'wide berth', 'keep clear', 'stay clear', 'keep well clear', 'avoid', 'avoid it', 'check the chart', 'check the chart and give it a wide berth', 'give it a wide berth and check the chart'],
+    explain: 'An isolated danger buoy: black with a red band, two black balls on top and, if lit, a white Fl(2) light. It sits on or above a small danger with navigable water all round, so you may pass either side, upstream or down: check the chart and give it a good berth.',
+  },
+]
 
 /** The handout's practice-exam question D4: trace the preferred channel, returning from sea, past a bifurcation buoy. */
 const channelQ = (): Question => {
@@ -674,6 +902,31 @@ const channelQ = (): Question => {
     `The bifurcation buoy is ${bif === 'RGR' ? 'red on top (RGR), so treat it as a starboard hand buoy: keep it on your starboard side and pass west of it, up the left-hand channel' : 'green on top (GRG), so treat it as a port hand buoy: keep it on your port side and pass east of it, up the right-hand channel'}. On the way in, keep the fairway buoy (RW) to port and the marks red right returning. ${letter(other)} takes the secondary channel; ${letter('outside')} passes the wrong side of the fairway buoy and the green daybeacon.`,
     { type: 'channel', channel: { bif, routes } },
   )
+}
+
+const STEER_OPTS = { left: 'Steer left', right: 'Steer right', hold: 'Hold your course' } as const
+
+/** Helm's-eye view of a range at a random offset: which way do you steer? The answer comes from the geometry (range.ts). */
+const rangeQ = (): Question => {
+  const offset = pick([0, -10, 10, -25, 25, -50, 50])
+  const night = coin()
+  const v = rangeView(offset)
+  const why =
+    v.steer === 'hold'
+      ? 'The rear mark is directly above the front one, so you are on the leading line: hold your course.'
+      : `The rear (higher) ${night ? 'light' : 'board'} appears to the ${v.gap < 0 ? 'left' : 'right'} of the front one. The rear always looks displaced towards your own side of the line, so you are ${v.gap < 0 ? 'left' : 'right'} of the range: steer ${v.steer}, towards the front mark, until the rear sits directly above it.`
+  return { ...mc(`You are heading in towards this range${night ? ' at night' : ''}. Which way do you steer?`, STEER_OPTS[v.steer], Object.values(STEER_OPTS).filter(o => o !== STEER_OPTS[v.steer]), why, { type: 'range', offset, night }), key: 'range-steer' }
+}
+
+/** Plan view: the boat is off (or on) the leading line on the chart. Which way back? */
+const rangeChartQ = (): Question => {
+  const offset = pick([0, -20, 20, -40, 40])
+  const v = rangeView(offset)
+  const why =
+    v.steer === 'hold'
+      ? 'The boat is on the magenta leading line, so the two range marks are lined up: hold your course.'
+      : `The boat is ${v.side} of the leading line, so steer ${v.steer} to get back onto it. From the helm you would see the rear mark displaced ${v.side} of the front one. Steer towards the front mark until they line up.`
+  return { ...mc('On the chart, where is the boat, and what should it do?', offset === 0 ? 'On the range: hold your course' : `${v.side === 'left' ? 'Left' : 'Right'} of the range: steer ${v.steer}`, offset === 0 ? ['Left of the range: steer right', 'Right of the range: steer left'] : [`${v.side === 'left' ? 'Left' : 'Right'} of the range: steer ${v.steer === 'left' ? 'right' : 'left'}`, 'On the range: hold your course'], why, { type: 'channel', channel: { bif: 'GRG', routes: [], range: { offset }, symbols: 'chart' } }), key: 'range-chart' }
 }
 
 export const buoys: Section = {
@@ -696,9 +949,12 @@ export const buoys: Section = {
               ['Shapes', 'Unlit starboard hand buoys have a pointed (conical) top; unlit port hand buoys have a flat top. Lit lateral buoys are pillar or spar shapes, so go by colour, number and light.'],
               ['Numbers', 'Port buoys are odd, starboard buoys are even, increasing as you go upstream.'],
               ['Bifurcation', 'Where a channel splits, you may pass on either side going upstream. The colour of the top band tells you how to treat it to stay in the main (preferred) channel.'],
-              ['Daybeacons', 'Fixed signs on posts or structures, passed like the matching buoy. A port hand daybeacon is a square: white with a green border and a black square centre. A starboard hand daybeacon is a triangle: white with a red border and a red triangle centre. A bifurcation daybeacon is diamond-shaped; the handout’s answer for the port one is a green square in the middle.'],
+              ['Daybeacons', 'Fixed signs on posts or structures, passed like the matching buoy. A port hand daybeacon is a square: white with a green border and a black square centre. A starboard hand daybeacon is a triangle: white with a red border and a red triangle centre. A junction daybeacon (older name: bifurcation daybeacon) is a white diamond with a red border, where the channel divides: a green square centre means treat it as green and keep it to port for the preferred channel (to the right); a red triangle centre means treat it as red and keep it to starboard (preferred channel to the left).'],
             ]}
           />
+          <Callout tone="note" title="Junction, bifurcation, green or black">
+            <p>Transport Canada’s current standard (TP 14541) calls the diamond-shaped marks <strong>junction daybeacons</strong>; the handout calls the port one a bifurcation daybeacon. Both names are accepted here. Your Section VII slides say the centre of a port hand daybeacon is “green or black”; the current standard is black, so that is what this app shows, though you may still meet older boards with a green centre.</p>
+          </Callout>
         </>
       ),
     },
@@ -721,10 +977,31 @@ export const buoys: Section = {
       body: (
         <>
           <p>Special buoys don’t mark a channel. They tell you about an area. Their shape has no meaning, they carry letters rather than numbers, and if lit they all show a yellow light (Fl 4s). The white buoys with an orange symbol (information, control, hazard, keep out) carry it between two orange bands.</p>
+          <p>
+            Two more you may meet: a <strong>diving buoy</strong>, a white buoy flying the red diver-down flag with its white diagonal stripe, means divers are below, so slow down and keep well clear; and a yellow <strong>scientific (ODAS) buoy</strong> collects weather and wave data (Lake Simcoe has one mid-lake), so keep clear and never moor to it. For every buoy, know what it means and what to do: tap one below to see both.
+          </p>
           <Callout tone="note" title="Names differ">
             <p>The handout puts every buoy on this page under “special buoys”. In the Canadian Aids to Navigation System the white ones with orange symbols (information, control, hazard, keep out) are grouped separately as information and regulatory buoys, often laid privately. The meanings are the same either way.</p>
           </Callout>
           <BuoyGallery kinds={SPECIAL} />
+        </>
+      ),
+    },
+    {
+      id: 'ranges',
+      title: 'Ranges and leading lights',
+      body: (
+        <>
+          <p>
+            A <strong>range</strong> is two fixed marks, one behind the other, set up so that when you line them up you are on a safe track, usually into a harbour or along a dredged channel. The <strong>rear mark is higher and farther away</strong> than the front one. By day they are boards (often red or orange with a vertical stripe); at night they are lights, called <strong>leading lights</strong>, range lights or lights in line. Keep the rear one directly above the front one and you are on the line.
+          </p>
+          <RangeExplorer />
+          <Callout tone="exam" title="Off the range: which way?">
+            <p>The rear mark appears displaced towards <strong>your</strong> side of the line. If it looks left of the front mark, you are left of the line: steer right, towards the front mark, until the rear sits directly above it again. Rear to the right: you are right of the line, so steer left.</p>
+          </Callout>
+          <Callout tone="note" title="Only as far as the chart says">
+            <p>A range is safe only for the stretch shown on the chart, drawn as a solid magenta leading line; where it turns dashed, or at a buoy or turning mark, you leave it. Follow it too far and it can lead you aground. Check the chart for where to turn off, and for the bearing of the line.</p>
+          </Callout>
         </>
       ),
     },
@@ -737,9 +1014,21 @@ export const buoys: Section = {
       ...inLesson('cardinal', [
         ...Array.from({ length: 2 }, () => buoyQ(CARDINAL)),
       ]),
+      ...inLesson('ranges', [
+        ...Array.from({ length: 3 }, () => rangeQ),
+        ...Array.from({ length: 2 }, () => rangeChartQ),
+        mc('What is a range (two leading marks) for?', 'Lining them up keeps you on a safe track into a harbour or channel', ['They mark the two ends of a measured mile for checking your speed', 'They show the edges of a channel: keep between them', 'They mark an area you must stay out of'], 'A range is two fixed marks, the rear higher and farther away. Keep the rear directly above the front and you are on the leading line, the safe track shown on the chart.'),
+        mc('Of the two marks in a range, which one is higher?', 'The rear (farther) one', ['The front (nearer) one', 'They are always the same height', 'Whichever is lit'], 'The rear mark stands higher and farther back, so you can see it above the front one when they are lined up.'),
+        fill('Approaching a range, you see the rear board to the LEFT of the front board. Which way do you steer: left or right?', ['right', 'steer right', 'to the right', 'starboard', 'to starboard', 'turn right', 'go right'], 'Right. The rear mark appears on your own side of the line, so with the rear to the left you are left of the line. Steer right, towards the front mark, until the rear sits directly above it.', 'Left or right'),
+        tf('A range is safe to follow all the way to the shore marks.', false, 'Only for the stretch shown on the chart (the solid leading line). Check where to turn off; past that point the line can lead you into danger.'),
+        fill('At night, the two lights of a range are called _____ lights.', ['leading', 'range', 'leading lights', 'range lights', 'lights in line', 'in line'], 'Leading lights, also called range lights or lights in line. Keep one directly above the other.', 'Type the word'),
+      ]),
       ...inLesson('special', [
         ...Array.from({ length: 3 }, () => buoyQ(SPECIAL)),
+        ...Array.from({ length: 2 }, () => buoyActionQ(SPECIAL)),
+        ...DECK7C_Q21.map(q => list(q.prompt, [q.name, q.action], q.explain, { noun: 'answer', key: q.key, visual: { type: 'buoy', buoy: q.buoy } })),
       ]),
+      ...inLesson('lateral', [buoyActionQ(LATERAL)]),
       ...inLesson('lateral', [
         ...Array.from({ length: 3 }, () => sideQ),
       ]),
@@ -772,7 +1061,9 @@ export const buoys: Section = {
         fill('Cardinal buoys are placed so that the safest, deepest water is where?', ['on the named side', 'the named side', 'named side', 'on the named side of the buoy', 'the named side of the buoy', 'on the side it is named for', 'the side it is named after', 'the side named', 'on the side named', 'side it is named for', 'in the direction it is named', 'in the named direction'], 'The handout’s answer: to the named side of the buoy. A north cardinal has safe water to its north, an east cardinal to its east, and so on.'),
       ]),
       ...inLesson('lateral', [
-        fill('What colour and shape is in the middle of a port bifurcation daybeacon’s diamond?', ['green square', 'a green square', 'square green', 'green squares'], 'The handout’s answer is a green square, the port-hand shape and colour, because you treat it as a port mark for the main channel.'),
+        fill('What colour and shape is in the middle of a port bifurcation (junction) daybeacon’s diamond?', ['green square', 'a green square', 'square green', 'green squares'], 'The handout’s answer is a green square, the port-hand shape and colour, because you treat it as a port mark for the main channel. Transport Canada now calls it a junction daybeacon.'),
+        fill('A white diamond with a red border, on a post where the channel divides: what is this daybeacon called?', ['junction daybeacon', 'junction day beacon', 'junction', 'junction beacon', 'bifurcation daybeacon', 'bifurcation day beacon', 'bifurcation beacon', 'bifurcation', 'port junction daybeacon', 'starboard junction daybeacon', 'port bifurcation daybeacon', 'starboard bifurcation daybeacon'], 'A junction daybeacon (TP 14541’s name; the handout says bifurcation daybeacon). A green square centre: keep it to port for the preferred channel. A red triangle centre: keep it to starboard.', 'Name the daybeacon'),
+        mc('What is in the centre of the junction daybeacon you keep on your STARBOARD side, going upstream, to stay in the preferred channel?', 'A red triangle', ['A green square', 'A black square', 'A red and white vertical stripe'], 'Red triangle: treat it like a red starboard hand mark, so keep it to starboard and the preferred channel lies to the left. A green square centre is the other way round.'),
       ]),
       ...inLesson('cardinal', [
         { kind: 'match', prompt: 'Match each cardinal buoy to its topmark.', pairs: [['North', 'Both cones point up'], ['South', 'Both cones point down'], ['East', 'Cones point apart'], ['West', 'Cones point together']], explain: 'The cones point to where the black is: up (north, black on top), down (south, black below), apart (east, black top and bottom), together (west, black band in the middle).' },

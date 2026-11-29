@@ -402,21 +402,162 @@ export const CHART_MARKS: [string, string][] = [
 /** sectionsD lesson “symbols” */
 export const LIGHT_CHARACTERS: [string, string][] = [
         ['F', 'Fixed: a steady light that doesn’t flash.'],
-        ['Fl', 'Flashing: one flash, then a longer dark period.'],
-        ['Q (and VQ)', 'Quick flashing, about 60 flashes a minute (very quick: about 120).'],
+        ['Fl', 'Flashing: one flash, then a longer dark period. In every flashing light the total light is shorter than the total dark.'],
         ['Fl(3) or GpFl(3)', 'Group flashing: a group of 3 flashes, then a pause.'],
-        ['LFl, Mo(A)', 'A long flash; Morse code “A” (short-long), used on fairway buoys.'],
+        ['Fl(2+1)', 'Composite group flashing: a group of 2 flashes, a pause, 1 flash, then the long dark. Used on junction (bifurcation) buoys.'],
+        ['LFl, Mo(A)', 'Long flashing: one flash lasting 2 seconds or longer. Mo(A) is Morse code “A” (short-long), used on fairway buoys.'],
+        ['Q (and VQ)', 'Quick flashing, 50 to 79 flashes a minute, usually 50 or 60 (very quick: about 120). Canadian charts may print QkFl.'],
+        ['Q(3)', 'Group quick: a group of 3 quick flashes, then a pause. The east cardinal buoy’s light.'],
+        ['IQ or Int Qk Fl', 'Interrupted quick: quick flashes broken by a regular long dark spell.'],
+        ['Oc or Occ', 'Occulting: the light is on for longer than it is off. A steady light broken by short eclipses.'],
+        ['Oc(2) or GpOcc(2)', 'Group occulting: two short eclipses close together, then a long spell of light.'],
+        ['Oc(2+3)', 'Composite group occulting: a group of 2 eclipses, then a group of 3, then the long spell of light.'],
+        ['Iso or E Int', 'Isophase: light and dark last exactly as long as each other.'],
         ['R, G, W, Y', 'Colour: red, green, white, yellow. No letter usually means white.'],
         ['4s', 'Period: one complete cycle of the pattern takes 4 seconds. “Fl G 4s” is one green flash every 4 seconds.'],
 ]
 
-export const ANCHORS: [string, string][] = [
-  ['Fluke (Danforth)', 'Light, with great holding in sand and mud. Can struggle to dig into weed or rock and may not reset when the wind shifts.'],
-  ['Plough (CQR, Delta)', 'Plough-shaped blade on a hinged or fixed shank. Good general-purpose holding in sand, mud and weed, and it buries deeper as the load builds.'],
-  ['Claw (Bruce)', 'Sets quickly in many bottoms including some rock and resets well; less holding for its weight in soft mud.'],
-  ['Mushroom', 'For permanent moorings in soft mud, where it gradually buries itself.'],
-  ['Grapnel', 'Small folding anchor for dinghies and rocky bottoms.'],
+/* ---------- Anchor types (Section VII Part B, slides 5–9; #232) ---------- */
+
+export type AnchorId = 'fluke' | 'plough' | 'claw' | 'kedge' | 'grapnel' | 'mushroom'
+export type AnchorBottom = 'mud' | 'sand' | 'weed' | 'rock'
+/** slide 9's table: yes, fair, or blank (–) */
+export type Holding = 'yes' | 'fair' | 'no'
+
+export interface AnchorType {
+  id: AnchorId
+  /** the card and flashcard name (stable: flashcard history ids hash it) */
+  name: string
+  /** one-line description, the flashcard back */
+  desc: string
+  /** strengths, weaknesses and typical use, for the lesson cards */
+  good: string
+  poor: string
+  use: string
+  /** slide 9's bottom-by-bottom holding; the grapnel is "mainly dinghy use" */
+  bottoms: Record<AnchorBottom, Holding>
+  /** typed-answer spellings: type and brand names */
+  accept: string[]
+  /** one of the deck's five types (the mushroom is the app's extra, for moorings) */
+  deck: boolean
+}
+
+export const ANCHOR_TYPES: AnchorType[] = [
+  {
+    id: 'fluke',
+    name: 'Fluke (Danforth)',
+    desc: 'Light, with great holding in sand and mud. Can struggle to dig into weed or rock and may not reset when the wind shifts.',
+    good: 'High holding for its weight; easy to lift and stows flat on deck. The pivoting flukes bury in sand, mud and clay.',
+    poor: 'Poor in rock and weed, and picks up debris. Needs more scope than other types; may not reset if the boat swings round.',
+    use: 'A lunch hook or second (kedging) anchor.',
+    bottoms: { mud: 'yes', sand: 'yes', weed: 'no', rock: 'no' },
+    accept: ['fluke', 'flukes', 'danforth', 'fortress', 'pivoting fluke', 'twin fluke', 'pivoting twin fluke', 'lightweight', 'lightweight anchor', 'fluke anchor', 'danforth anchor', 'fluke danforth', 'danforth fluke', 'hooker'],
+    deck: true,
+  },
+  {
+    id: 'plough',
+    name: 'Plough (CQR, Delta)',
+    desc: 'Plough-shaped blade on a hinged or fixed shank. Good general-purpose holding in sand, mud and weed, and it buries deeper as the load builds.',
+    good: 'Rights itself and ploughs in; holds under heavy loads in most bottoms. Stows on the bow roller.',
+    poor: 'About twice the weight of a fluke anchor for the same holding. May be slow to set in thick weed, and poor on large rocks.',
+    use: 'A primary (working) anchor for cruising boats.',
+    bottoms: { mud: 'yes', sand: 'yes', weed: 'yes', rock: 'no' },
+    accept: ['plough', 'plow', 'cqr', 'delta', 'spade', 'plough anchor', 'plow anchor', 'cqr anchor', 'delta anchor', 'plough cqr', 'plow cqr', 'cqr plough', 'cqr plow'],
+    deck: true,
+  },
+  {
+    id: 'claw',
+    name: 'Claw (Bruce)',
+    desc: 'Sets quickly in many bottoms including some rock and resets well; less holding for its weight in soft mud.',
+    good: 'No moving parts. Sets quickly, holds at short scope, and resets when the wind or tide turns the boat.',
+    poor: 'Can grab a loose rock and fail to set, and can drag under very high loads.',
+    use: 'A primary anchor; good in crowded anchorages where you can’t let out much rode.',
+    bottoms: { mud: 'yes', sand: 'yes', weed: 'yes', rock: 'fair' },
+    accept: ['claw', 'bruce', 'tri point', 'tripoint', 'tri-point', 'claw anchor', 'bruce anchor', 'claw bruce', 'bruce claw'],
+    deck: true,
+  },
+  {
+    id: 'kedge',
+    name: 'Kedge (Fisherman)',
+    desc: 'The traditional anchor: small flukes at right angles to a stock. Heavy and awkward to stow, but it bites in weed and rock.',
+    good: 'Grips weedy and rocky bottoms where burying anchors can’t dig in.',
+    poor: 'Heavy and bulky for the holding it gives, and hard to stow; the upturned arm can foul the rode.',
+    use: 'Weed or rock; warping (kedging) a boat from one berth to another, or hauling off when aground.',
+    bottoms: { mud: 'no', sand: 'no', weed: 'yes', rock: 'yes' },
+    accept: ['kedge', 'fisherman', 'fishermans', 'fisherman anchor', 'fishermans anchor', 'yachtsman', 'yachtsmans', 'yachtsman anchor', 'admiralty', 'admiralty anchor', 'kedge anchor', 'luke', 'kedge fisherman', 'fisherman kedge', 'traditional', 'traditional anchor', 'stock anchor'],
+    deck: true,
+  },
+  {
+    id: 'grapnel',
+    name: 'Grapnel',
+    desc: 'Small folding anchor for dinghies and rocky bottoms.',
+    good: 'Folds small; its tines hook into rock.',
+    poor: 'Little holding in sand or mud; mainly for small boats.',
+    use: 'Dinghies and small boats; a rocky bottom.',
+    bottoms: { mud: 'no', sand: 'no', weed: 'no', rock: 'yes' },
+    accept: ['grapnel', 'grapnell', 'grappling', 'grappling hook', 'grapple', 'folding grapnel', 'grapnel anchor', 'folding anchor', 'dinghy anchor'],
+    deck: true,
+  },
+  {
+    id: 'mushroom',
+    name: 'Mushroom',
+    desc: 'For permanent moorings in soft mud, where it gradually buries itself.',
+    good: 'Sinks deep into soft mud over time and holds a mooring for years.',
+    poor: 'Useless as a boat’s working anchor: it needs time and soft mud to bury.',
+    use: 'Permanent moorings.',
+    bottoms: { mud: 'yes', sand: 'no', weed: 'no', rock: 'no' },
+    accept: ['mushroom', 'mushroom anchor', 'mooring anchor'],
+    deck: false,
+  },
 ]
+export const anchorType = (id: AnchorId) => ANCHOR_TYPES.find(a => a.id === id)!
+/** name / description pairs for the Legend and the flashcards */
+export const ANCHORS: [string, string][] = ANCHOR_TYPES.map(a => [a.name, a.desc])
+export const BOTTOM_LABEL: Record<AnchorBottom, string> = { mud: 'Mud or clay', sand: 'Sand', weed: 'Weed', rock: 'Rock' }
+
+/** The deck's four considerations (slide 11), with the wordings a student might type; then the extras (slide 12). */
+export const ANCHORAGE_FOUR: { name: string; accept: string[] }[] = [
+  { name: 'Water depth', accept: ['depth', 'water depth', 'depth of water', 'depth of the water', 'sufficient depth', 'sufficient water depth', 'enough depth', 'enough water', 'adequate depth', 'the depth', 'deep enough', 'depth at low tide', 'enough depth at low tide'] },
+  { name: 'Bottom type', accept: ['bottom', 'bottom type', 'type of bottom', 'bottom types', 'the bottom', 'holding', 'holding ground', 'good holding', 'good holding ground', 'bottom composition', 'seabed', 'sea bed', 'nature of the bottom', 'bottom quality', 'bottom condition', 'bottom conditions'] },
+  { name: 'Obstructions', accept: ['obstructions', 'obstruction', 'obstacles', 'obstacle', 'hazards', 'underwater hazards', 'underwater obstructions', 'rocks', 'wrecks', 'reefs', 'no obstructions', 'rocks and wrecks', 'cables', 'no cables'] },
+  { name: 'Swing room', accept: ['swing room', 'swinging room', 'room to swing', 'swing radius', 'swing circle', 'space to swing', 'enough room to swing', 'room', 'swing', 'swinging circle', 'swing space', 'scope and swing room'] },
+]
+export const ANCHORAGE_EXTRAS: { name: string; accept: string[] }[] = [
+  { name: 'Shelter from wind, waves and current', accept: ['shelter', 'protection', 'shelter from wind', 'shelter from the wind', 'protection from wind', 'protection from the wind', 'shelter from wind and waves', 'protection from wind and waves', 'protection from wind waves and current', 'protection from wind waves and currents', 'wind', 'wind direction', 'weather', 'exposure', 'current', 'currents'] },
+  { name: 'Tide (water-level) range', accept: ['tide', 'tides', 'tide range', 'tidal range', 'range of tide', 'tide height', 'water level'] },
+  { name: 'How other boats are anchored', accept: ['other boats', 'other boats anchored', 'how other boats are anchored', 'other vessels', 'boats already anchored', 'traffic'] },
+]
+
+/**
+ * Scope ratios: the one place they live (#233). `course` is the Section VII Part B deck's figure (slide 10) and the
+ * exam answer; `common` is the more conservative rule of thumb many sailors use, kept as a note. If the instructor
+ * keys different figures (#240, item B1), change them here.
+ */
+export interface ScopeRule {
+  id: 'lunch' | 'overnight' | 'rough'
+  /** short label, e.g. for a button */
+  label: string
+  /** for a sentence: “anchoring for …” */
+  phrase: string
+  course: number
+  common: number
+}
+export const SCOPE_RULES: ScopeRule[] = [
+  { id: 'lunch', label: 'Lunch stop', phrase: 'a lunch stop', course: 3, common: 5 },
+  { id: 'overnight', label: 'Overnight', phrase: 'an overnight stay', course: 5, common: 7 },
+  { id: 'rough', label: 'High wind and waves', phrase: 'high wind and waves', course: 7, common: 10 },
+]
+export const scopeRule = (id: ScopeRule['id']) => SCOPE_RULES.find(r => r.id === id)!
+/** “3:1” */
+export const ratio = (r: number) => `${r}:1`
+/** “lunch stop 3:1, overnight 5:1, high wind and waves 7:1” (or the conservative figures) */
+export const scopeSummary = (which: 'course' | 'common' = 'course') => SCOPE_RULES.map(r => `${r.label.toLowerCase()} ${ratio(r[which])}`).join(', ')
+/** The deck's worked example (slide 10): 20 ft charted + 5 ft tide + 5 ft to the bow chock = 30 ft. */
+export const SCOPE_EXAMPLE = { charted: 20, tide: 5, bow: 5 } as const
+/** Rode needed: (charted depth + tide or water-level rise + bow height) × ratio. */
+export const rodeNeeded = (charted: number, tide: number, bow: number, r: number) => (charted + tide + bow) * r
+/** The advantages of a chain rode (slide 10). */
+export const CHAIN_ADVANTAGES = ['It makes the pull on the anchor more horizontal', 'It acts as a snubber, damping the boat’s surges', 'It resists abrasion on the bottom'] as const
 
 /** sectionsE lesson “tides” */
 export const TIDE_TERMS: [string, string][] = [
@@ -430,6 +571,7 @@ export const CURRENT_TERMS: [string, string][] = [
         ['Flood current', 'As the tide rises, water moves towards the shore. Shown with a + sign.'],
         ['Ebb current', 'As the tide falls, water moves away from the shore. Shown with a − sign.'],
         ['Slack water (turn)', 'The moment the current stops and reverses. The safe time to go through a narrow pass.'],
+        ['Maximum', 'The strongest current between two turns, usually about midway between them. The table gives its time and rate in knots.'],
 ]
 
 /** sectionsE lesson “lines” */

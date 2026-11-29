@@ -45,3 +45,5 @@ export const FogFormation = deferred(() => import('./Fog'), 820, 'the fog format
 export const DutySorter = deferred(() => import('./DutySorter'), 520, 'the skipper-or-crew sorter')
 /* knot step-through and timer (#237) */
 export const KnotPractice = deferred(() => import('./KnotTying'), 1100, 'the knot step-through')
+/* pick the anchorage (#241) */
+export const AnchoragePicker = deferred(() => import('./AnchoragePicker'), 900, 'the anchorage picker')

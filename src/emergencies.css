@@ -1,0 +1,92 @@
+/* ---- Section VII Part D emergencies (#235): drill "More", new scenes, steering with the sails ---- */
+.em-whip {
+  transform-box: fill-box;
+  transform-origin: 100% 0%;
+  animation: em-whip 0.9s ease-in-out infinite alternate;
+}
+@keyframes em-whip {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(10deg);
+  }
+}
+.em-slide {
+  animation: em-slide 2.4s ease-in-out infinite;
+}
+@keyframes em-slide {
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+.drill-more,
+.emerg-more {
+  margin: 4px 0 12px;
+  padding-left: 20px;
+  font-size: 0.93rem;
+  color: var(--ink-2);
+}
+.drill-more li,
+.emerg-more li {
+  margin-bottom: 3px;
+}
+.drill-more-h,
+.emerg-more-h {
+  margin: 8px 0 0;
+  font-family: var(--ui);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--navy);
+}
+
+.sail-steer .segmented {
+  margin-bottom: 10px;
+}
+.sail-steer-views {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.sail-steer-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sail-steer-say {
+  margin: 10px 0 4px;
+  min-height: 3em;
+}
+.ss-turn {
+  transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.ss-slow {
+  transition-duration: 1.2s;
+}
+.ss-wind {
+  animation: ss-wind 2.2s ease-in-out infinite;
+}
+@keyframes ss-wind {
+  50% {
+    transform: translateX(6px);
+    opacity: 0.55;
+  }
+}
+@media (max-width: 560px) {
+  .sail-steer-views {
+    grid-template-columns: 1fr;
+  }
+}
+.drill-more-box summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.emerg-card .emerg-more {
+  margin-bottom: 0;
+}
+/* ---- end Section VII Part D emergencies ---- */

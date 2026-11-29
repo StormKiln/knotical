@@ -1486,7 +1486,7 @@ strong.starboard {
 }
 .scope-controls {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 16px;
 }
 .scope-result {
@@ -6140,3 +6140,70 @@ strong.starboard {
   }
 }
 /* ---------- end speed near shore ---------- */
+
+/* ---- scope calculator: slide 10 inputs and comparison (#233) ---- */
+.scope-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.scope-note {
+  font-family: var(--ui);
+  font-size: 12px;
+  fill: var(--ink-2);
+}
+.scope-tag {
+  font-family: var(--ui);
+  font-size: 13px;
+  font-weight: 600;
+}
+.scope-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin: 4px 0 8px;
+}
+.scope-result p {
+  margin: 2px 0;
+}
+.scope-result .scope-aside {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+/* ---- end scope calculator ---- */
+/* ---------- special buoys: diving flag and ODAS instruments (#239) ---------- */
+.buoy-flag {
+  transform-box: view-box;
+  transform-origin: 51px 39px;
+  animation: buoy-flag-flutter 2.6s ease-in-out infinite;
+}
+.buoy-anemo {
+  transform-box: view-box;
+  animation: buoy-anemo-spin 1.4s linear infinite;
+}
+@keyframes buoy-flag-flutter {
+  0%,
+  100% {
+    transform: skewY(0deg) scaleX(1);
+  }
+  50% {
+    transform: skewY(-4deg) scaleX(0.94);
+  }
+}
+@keyframes buoy-anemo-spin {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(-1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .buoy-flag,
+  .buoy-anemo {
+    animation: none;
+  }
+}
+/* ---------- end special buoys ---------- */

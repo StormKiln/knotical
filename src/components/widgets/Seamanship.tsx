@@ -3,69 +3,142 @@ import { AnimatePresence, animate, motion, useReducedMotion } from 'framer-motio
 import { DockLines, FENDER_DEF, FENDERS, linesOf, type DockLayout, type DockMove } from '../../visuals/DockLines'
 import { ALL_PARTS, MOVE_TEXT, boatTransform, freedMoves, scrapedAt } from '../../visuals/dockMoves'
 import { Segmented } from '../ui'
+import { SCOPE_EXAMPLE, SCOPE_RULES, ratio, rodeNeeded, scopeRule, scopeSummary, type ScopeRule } from '../../content/terms'
 import { TopBoat, WindArrow } from '../../visuals/TopBoat'
 import { KNOTS } from '../../content/knots'
 
 /* ---------- Anchoring scope ---------- */
 
-const SCOPES = { lunch: { r: 5, label: 'Lunch stop' }, overnight: { r: 7, label: 'Overnight' }, rough: { r: 10, label: 'Rough weather' } } as const
+type ScopeFigures = 'course' | 'common'
+const RODE_COLOURS = ['#1f8a4c', '#b0157a', '#0f3a5c']
 
+/**
+ * Scope from the Part B deck's slide 10 (#233): height = charted depth + tide (or water-level) rise + bow chock height,
+ * rode = height × ratio. Ratios come from SCOPE_RULES; "Compare" draws all three rodes as the slide does.
+ */
 export function ScopeCalculator() {
-  const [depth, setDepth] = useState(12)
+  const reduce = useReducedMotion()
+  const [charted, setCharted] = useState(12)
+  const [tide, setTide] = useState(2)
   const [bow, setBow] = useState(3)
-  const [kind, setKind] = useState<keyof typeof SCOPES>('overnight')
-  const ratio = SCOPES[kind].r
-  const total = depth + bow
-  const rode = total * ratio
-  // drawing
+  const [kind, setKind] = useState<ScopeRule['id']>('overnight')
+  const [figures, setFigures] = useState<ScopeFigures>('course')
+  const [compare, setCompare] = useState(false)
+  const height = charted + tide + bow
+  const shown = compare ? SCOPE_RULES : [scopeRule(kind)]
+  const rodes = shown.map(r => ({ rule: r, ratio: r[figures], rode: rodeNeeded(charted, tide, bow, r[figures]) }))
+  const isExample = charted === SCOPE_EXAMPLE.charted && tide === SCOPE_EXAMPLE.tide && bow === SCOPE_EXAMPLE.bow
+  // drawing: horizontal to scale with the longest rode; the vertical is exaggerated so shallow water stays readable
   const W = 600
-  const s = Math.min(3.2, 520 / rode)
-  const seaY = 40
-  const bottomY = seaY + depth * s * 1.6 + 10
-  const boatX = 70
-  const horiz = Math.sqrt(Math.max(rode * rode - total * total, 1)) * s
-  const anchorX = Math.min(W - 30, boatX + horiz)
-  const chainSag = Math.min(60, (ratio - 3) * 10)
+  const boatX = 150
+  const bowX = boatX + 38
+  const longest = Math.max(...rodes.map(r => r.rode))
+  const hs = (W - 40 - bowX) / Math.sqrt(Math.max(longest * longest - height * height, 1))
+  const vs = (110 + (charted + tide) * 2.5) / (charted + tide)
+  const highY = 44
+  const datumY = highY + tide * vs
+  const bedY = highY + (charted + tide) * vs
+  const chockY = highY - Math.min(bow * vs, 20)
+  const H = bedY + 34
+  const t = { duration: reduce ? 0 : 0.5 }
+  const pathFor = (rode: number, ratio: number) => {
+    const ax = bowX + Math.sqrt(Math.max(rode * rode - height * height, 1)) * hs
+    const sag = Math.min(bedY - chockY - 8, Math.max(0, ratio - 2) * 9)
+    return { ax, d: `M${bowX} ${chockY} Q${(bowX + ax) / 2} ${bedY - sag} ${ax - 12} ${bedY - 4} L${ax} ${bedY - 4}` }
+  }
+  const example = () => {
+    setCharted(SCOPE_EXAMPLE.charted)
+    setTide(SCOPE_EXAMPLE.tide)
+    setBow(SCOPE_EXAMPLE.bow)
+    setFigures('course')
+    setCompare(true)
+  }
+  const sum = `${charted} + ${tide} + ${bow} = ${height} ft`
   return (
     <div className="widget scope">
-      <Segmented label="Situation" value={kind} onChange={setKind} options={Object.entries(SCOPES).map(([k, v]) => ({ value: k as keyof typeof SCOPES, label: `${v.label} ${v.r}:1` }))} />
-      <svg viewBox={`0 0 ${W} ${bottomY + 30}`} className="scope-svg" role="img" aria-label="Anchor rode from bow to seabed">
-        <rect width={W} height={seaY} fill="#f7fafb" />
-        <rect y={seaY} width={W} height={bottomY - seaY} fill="#7fb3d5" opacity=".5" />
-        <path d={`M0 ${bottomY} Q300 ${bottomY - 8} ${W} ${bottomY + 4} V${bottomY + 30} H0 Z`} fill="#c9a96b" />
-        <g transform={`translate(${boatX} ${seaY})`}>
+      <div className="scope-modes">
+        <Segmented label="Situation" value={kind} onChange={k => { setKind(k); setCompare(false) }} options={SCOPE_RULES.map(r => ({ value: r.id, label: `${r.label} ${ratio(r[figures])}` }))} />
+        <Segmented label="Ratios" value={figures} onChange={setFigures} options={[{ value: 'course', label: 'Course figures' }, { value: 'common', label: 'More conservative' }]} />
+      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} className="scope-svg" role="img" aria-label={`Side view, vertical scale exaggerated. Height from the seabed to the bow chock: ${sum}. ${rodes.map(r => `${r.rule.label} ${ratio(r.ratio)}: ${r.rode} feet of rode`).join('; ')}.`}>
+        <rect width={W} height={highY} fill="#f7fafb" />
+        <rect y={highY} width={W} height={bedY - highY} fill="#7fb3d5" opacity=".5" />
+        <rect y={highY} width={W} height={datumY - highY} fill="#9fcbe6" opacity=".55" />
+        <line x1="0" x2={W} y1={datumY} y2={datumY} stroke="#0f3a5c" strokeDasharray="5 5" opacity=".7" />
+        <text x={W - 8} y={datumY - 4} textAnchor="end" className="scope-note">
+          chart datum (low water)
+        </text>
+        <path d={`M0 ${bedY} Q300 ${bedY - 8} ${W} ${bedY + 4} V${H} H0 Z`} fill="#c9a96b" />
+        <g transform={`translate(${boatX} ${highY})`}>
           <path d="M-50 -16 L40 -16 L30 6 L-40 6 Z" fill="#fff" stroke="#1c2733" strokeWidth="1.5" />
           <line x1="-6" y1="-16" x2="-6" y2="-40" stroke="#1c2733" strokeWidth="2" />
         </g>
-        <motion.path
-          d={`M${boatX + 38} ${seaY - 14} Q${(boatX + anchorX) / 2} ${bottomY - chainSag} ${anchorX - 10} ${bottomY - 4} L${anchorX} ${bottomY - 4}`}
-          fill="none"
-          stroke="#b0157a"
-          strokeWidth="2.5"
-          initial={false}
-          animate={{ d: `M${boatX + 38} ${seaY - 14} Q${(boatX + anchorX) / 2} ${bottomY - chainSag} ${anchorX - 10} ${bottomY - 4} L${anchorX} ${bottomY - 4}` }}
-        />
-        <g transform={`translate(${anchorX} ${bottomY - 6})`}>
-          <path d="M0 0 L14 -6 M0 0 L14 6 M0 0 L-6 0" stroke="#1c2733" strokeWidth="3" strokeLinecap="round" />
+        {rodes.map((r, i) => {
+          const { ax, d } = pathFor(r.rode, r.ratio)
+          const c = compare ? RODE_COLOURS[i] : '#b0157a'
+          return (
+            <g key={r.rule.id}>
+              <motion.path d={d} fill="none" stroke={c} strokeWidth="2.5" initial={false} animate={{ d }} transition={t} />
+              <motion.g initial={false} animate={{ x: ax, y: bedY - 6 }} transition={t}>
+                <path d="M0 0 L14 -6 M0 0 L14 6 M0 0 L-6 0" stroke="#1c2733" strokeWidth="3" strokeLinecap="round" />
+              </motion.g>
+              {compare && (
+                <motion.text initial={false} animate={{ x: ax }} transition={t} y={bedY + 22} textAnchor="middle" className="scope-tag" fill={c}>
+                  {ratio(r.ratio)} · {r.rode} ft
+                </motion.text>
+              )}
+            </g>
+          )
+        })}
+        {/* height brace: tide rise above datum, charted depth below it, bow height above the water */}
+        <g className="scope-brace">
+          <line x1="14" x2="14" y1={chockY} y2={bedY} stroke="#0f3a5c" strokeWidth="1.5" />
+          {[chockY, highY, datumY, bedY].map(y => (
+            <line key={y} x1="9" x2="19" y1={y} y2={y} stroke="#0f3a5c" strokeWidth="1.5" />
+          ))}
+          <text x="24" y={(datumY + bedY) / 2 + 4} className="axis-label">
+            {charted} ft charted
+          </text>
+          {tide > 0 && (
+            <text x="24" y={(highY + datumY) / 2 + 4} className="scope-note">
+              + {tide} ft tide
+            </text>
+          )}
         </g>
-        <line x1={boatX - 60} x2={boatX - 60} y1={seaY} y2={bottomY} stroke="#0f3a5c" strokeWidth="1.5" />
-        <text x={boatX - 56} y={(seaY + bottomY) / 2} className="axis-label">
-          {depth} ft
-        </text>
       </svg>
       <div className="scope-controls">
         <label className="range">
-          <span>Depth at high water: {depth} ft</span>
-          <input type="range" min={6} max={40} value={depth} onChange={e => setDepth(+e.target.value)} aria-valuetext={`${depth} feet`} />
+          <span>Charted depth: {charted} ft</span>
+          <input type="range" min={4} max={40} value={charted} onChange={e => setCharted(+e.target.value)} aria-valuetext={`${charted} feet`} />
         </label>
         <label className="range">
-          <span>Bow height above water: {bow} ft</span>
-          <input type="range" min={1} max={6} value={bow} onChange={e => setBow(+e.target.value)} aria-valuetext={`${bow} feet`} />
+          <span>Tide or water-level rise: {tide} ft</span>
+          <input type="range" min={0} max={15} value={tide} onChange={e => setTide(+e.target.value)} aria-valuetext={`${tide} feet`} />
+        </label>
+        <label className="range">
+          <span>Bow (chock) height above water: {bow} ft</span>
+          <input type="range" min={1} max={8} value={bow} onChange={e => setBow(+e.target.value)} aria-valuetext={`${bow} feet`} />
         </label>
       </div>
-      <p className="scope-result" aria-live="polite">
-        Rode needed = ({depth} + {bow}) × {ratio} = <strong>{rode} ft</strong>
-      </p>
+      <div className="scope-actions">
+        <button type="button" className="btn-ghost" onClick={example} aria-pressed={isExample && compare && figures === 'course'}>
+          Course example (20 + 5 + 5 ft)
+        </button>
+        <label className="toggle">
+          <input type="checkbox" checked={compare} onChange={e => setCompare(e.target.checked)} /> Compare all three
+        </label>
+      </div>
+      <div className="scope-result" aria-live="polite">
+        <p>
+          Height = {sum}
+        </p>
+        {rodes.map(r => (
+          <p key={r.rule.id}>
+            {r.rule.label}: {height} × {r.ratio} = <strong>{r.rode} ft</strong>
+          </p>
+        ))}
+        {figures === 'common' && <p className="scope-aside">These are the more conservative figures many sailors use. The course (and exam) figures are {scopeSummary('course')}.</p>}
+      </div>
     </div>
   )
 }

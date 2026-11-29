@@ -23,6 +23,8 @@ export interface MCQ extends Base {
   kind: 'mcq'
   options: string[]
   answer: number
+  /** leave the options as authored: not shuffled, and not sorted even if they are numbers */
+  keepOrder?: boolean
 }
 export interface TrueFalse extends Base {
   kind: 'tf'

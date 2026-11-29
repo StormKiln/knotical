@@ -187,7 +187,7 @@ export const crew: Section = {
         fill('What does the crew reply to “Ready to gybe” when prepared?', ['ready'], 'Same as for a tack: the crew answers “Ready” once they are in position, then the helm alerts “Gybe-ho”.'),
       ]),
       ...inLesson('duties', [
-        tf('You must help someone in danger at sea as far as you can without seriously endangering your own boat.', true, 'Under the Canada Shipping Act, 2001 you must render assistance to anyone in danger, as long as doing so doesn’t put your own boat and crew in serious danger.'),
+        tf('You must help someone in danger at sea even if it seriously endangers your own boat and crew.', false, 'False. Under the Canada Shipping Act, 2001 you must render assistance to anyone in danger, as long as doing so doesn’t put your own boat and crew in serious danger.'),
       ]),
       ...inLesson('briefing', [
         mc('When should the skipper brief the crew on the location and use of safety gear?', 'Before getting underway', ['Once you’re out of the harbour', 'Only if there’s an emergency', 'At the end of the day'], 'The standard says the briefing on lifesaving and safety equipment happens prior to getting underway, while there is time to show everyone.'),
@@ -227,7 +227,7 @@ export const crew: Section = {
         ),
         whoseDuties('crew'),
         whoseDuties('skipper'),
-        { ...tf('On your Section VI slides, helping with the navigation is one of the ways the crew can assist the skipper.', true, 'Slide 10 lists it. The crew help with navigation; navigating the boat, and knowing the hazards, is the skipper’s responsibility (slide 7).'), key: 'deck6:crew-nav' },
+        { ...tf('On your Section VI slides, navigating the boat and knowing the hazards is the crew’s responsibility, not the skipper’s.', false, 'False. Navigating the boat, and knowing the hazards, is the skipper’s responsibility (slide 7). The crew can help with the navigation (slide 10).'), key: 'deck6:crew-nav' },
         { ...mc('According to your Section VI slides, what does a skipper need in order to communicate with the crew and give them orders?', 'Leadership and people skills', ['A licence endorsement for each crew member', 'A loud hailer and a set of hand signals', 'More sea miles than anyone else aboard'], 'Slide 5: a good skipper has leadership and interpersonal skills to talk with the crew and give orders.'), key: 'deck6:leadership' },
         { ...mc('Which of these is part of the skipper’s “standard of care” on your Section VI slides?', 'Warning the crew about the dangers aboard', ['Taking every turn at the helm personally', 'Tending the sheets on every tack', 'Deciding nothing without a crew vote'], 'Slide 7: a good standard of care for everyone aboard, including making the crew aware of anything aboard that could hurt them.'), key: 'deck6:care' },
       ]),
@@ -297,11 +297,11 @@ const reefSignsQ = (): Question => {
   const sail: SailPlanId = over ? pick(['full', 'depower'] as const) : 'full'
   const s = heelState(kn, sail)
   return tf(
-    'The picture shows a boat close-hauled, from astern and from above. Does it show the two signs that it’s time to reduce sail?',
+    'The picture shows a boat close-hauled, from astern and from above. It shows both signs that it’s time to reduce sail.',
     over,
     over
-      ? `Yes: it’s heeled ${Math.round(s.heel)}° (excessive heel) and the tiller is held ${Math.round(s.helm)}° to windward (strong weather helm). Those are the handout’s two signs: depower, then reef.`
-      : `No: at ${Math.round(s.heel)}° of heel with the tiller only ${Math.round(s.helm)}° to windward the boat is comfortable. Reduce sail when you see excessive heel and strong weather helm.`,
+      ? `True: it’s heeled ${Math.round(s.heel)}° (excessive heel) and the tiller is held ${Math.round(s.helm)}° to windward (strong weather helm). Those are the handout’s two signs: depower, then reef.`
+      : `False: at ${Math.round(s.heel)}° of heel with the tiller only ${Math.round(s.helm)}° to windward the boat is comfortable. Reduce sail when you see excessive heel and strong weather helm.`,
     { type: 'heel', kn, sail },
   )
 }
@@ -449,7 +449,7 @@ export const seamanship: Section = {
         multiFrom('Why is it inefficient to sail heeled too far? (Select all that apply.)', [...HEEL_COSTS], ['The sails catch more wind', 'The keel grips the water better', 'The boat gains waterline speed'], 'Heeled too far, the boat slides sideways (leeway) and the dragging rudder acts as a brake.'),
       ]),
       ...inLesson('lee', [
-        multiFrom('Which of these can be a lee shore? (Select all)', ['A rocky shoreline downwind of you', 'A boat moored downwind of you', 'A dock downwind of you', 'A large steel buoy downwind of you'], ['A shore upwind of you', 'An island to windward of you', 'Sheltered water in the lee of an island'], 'A lee shore is anything downwind that you could be blown onto: land, but also another boat, a dock or a large buoy, or the path of a ship (Section I Part D). Things upwind of you are to windward; in the lee of an island you are sheltered.'),
+        multiFrom('Which of these can be a lee shore? (Select all that apply.)', ['A rocky shoreline downwind of you', 'A boat moored downwind of you', 'A dock downwind of you', 'A large steel buoy downwind of you'], ['A shore upwind of you', 'An island to windward of you', 'Sheltered water in the lee of an island'], 'A lee shore is anything downwind that you could be blown onto: land, but also another boat, a dock or a large buoy, or the path of a ship (Section I Part D). Things upwind of you are to windward; in the lee of an island you are sheltered.'),
         fill('In a word or two: what is the main danger of a lee shore?', ['shipwreck', 'being shipwrecked', 'shipwrecked', 'running aground', 'going aground', 'aground', 'grounding', 'being blown ashore', 'blown ashore', 'being blown onto it', 'wreck', 'being wrecked', 'wrecked'], 'Shipwreck: leeway and the waves, which steepen and break near land, carry you onto it if anything fails (Section I Part D quiz).', 'Type the danger'),
         ...Array.from({ length: 2 }, () => leeShoreQ),
         leeTypedQ,
@@ -477,7 +477,6 @@ export const seamanship: Section = {
         tf('If the forestay breaks, head up into the wind.', false, 'Turn downwind, so the load goes onto the backstay. Then use the jib halyard as a temporary forestay.'),
         mc('The handout’s sample exam asks about soft wooden plugs. What are they for, and where are they kept?', 'To plug a hole in the hull; kept tied to each through-hull', ['To plug the fuel tank vent; kept in the engine toolbox', 'To jam a riding turn on a winch; kept in the cockpit', 'To seal the anchor locker drain; kept in the bow locker'], 'Soft wooden plugs are hammered into a failed through-hull or hole to stop water coming in, so they’re kept right at the through-hulls where you’ll need them.'),
         mc('A halyard breaks while you’re sailing. What do you do first?', 'Ease the sheet', ['Send a crew member up the mast at once to re-reeve it', 'Harden the sheet to hold the sail up', 'Tie the broken ends with a sheet bend and hoist again'], 'Section VII Part D slide 21: first ease the sheet, so the sail spills its wind and comes down under control. Then lower it completely, take the broken halyard off its head and use a spare halyard, or carry on under the engine or the other sail. Don’t send anyone up the mast underway.'),
-        mc('The backstay breaks. What is your first action?', 'Harden the mainsheet and turn into the wind', ['Turn downwind', 'Tack', 'Ease the mainsheet and bear away'], 'Section VII Part D slide 20: sheet the main in as hard as you can and turn into the wind at the same time. The hard-sheeted main pulls the masthead aft, and heading up takes the push off the front of the mast. (Turning downwind is for a broken forestay; tacking for a windward shroud.)', { type: 'emergency', id: 'backstay' }),
         { kind: 'match', prompt: 'Match each broken wire to the first action.', pairs: [['A windward shroud', 'Tack'], ['The forestay', 'Turn downwind'], ['The backstay', 'Harden the mainsheet and turn into the wind']], explain: 'Section VII Part D slide 20: position the boat to take the strain off the mast. Tacking puts a broken windward shroud to leeward; turning downwind loads the backstay instead of the forestay; a hard main and heading up stand in for a broken backstay. Then reduce sail and repair, or get to where it can be fixed.' },
         tf('If a leak is near the waterline, heeling the boat the other way can lift it out of the water.', true, 'Section VII Part D slide 10: heel to the opposite side to raise the leak above the water. For a bigger hole, brace cushions or blankets over it; forward of the beam, drape a sail round the bow.'),
         mc('A leak is forward of the beam and you can’t reach it. What can you do with a sail?', 'Drape it round the bow so water pressure holds it against the hull', ['Hoist it to sail faster to port', 'Stuff it into the bilge pump intake', 'Tie it round the mast to stop the leak'], 'Section VII Part D slide 10: as the boat moves forward, the water pressure holds the sail tightly against the hull over the hole.'),
@@ -554,7 +553,7 @@ const lightDesc = (r: Rhythm, c: string, p: number) => {
 }
 const RHYTHM_WORD: Record<Rhythm, string> = {
   F: 'F is fixed (steady)',
-  Q: 'Q is quick flashing (50 to 79 a minute, usually 60)',
+  Q: 'Q is quick flashing (50 to 79 a minute, usually 50 or 60; VQ is very quick, 80 to 159, usually 100 or 120)',
   IQ: 'IQ is interrupted quick: quick flashes with a regular long dark spell',
   Fl: 'Fl is flashing (less light than dark)',
   LFl: 'LFl is long flashing, a flash of 2 seconds or more',
@@ -747,7 +746,7 @@ export const charts: Section = {
         mc('A light whose light and dark spells are exactly equal is called…', 'Isophase (Iso)', ['Occulting (Oc)', 'Long flashing (LFl)', 'Fixed (F)'], 'Isophase: equal light and dark. Older Canadian charts may print it as E Int (equal interval).'),
         mc('What makes a light “flashing” rather than occulting, by Chart 1’s definition?', 'Its total light is shorter than its total dark', ['Its total light is longer than its total dark', 'It shows a colour other than white', 'It repeats more than 50 times a minute'], 'Flashing: light shorter than dark. Occulting: light longer than dark. Isophase: equal. Quick (50 to 79 a minute) is one kind of flashing.'),
         fill('A long flash (LFl) lasts at least how many seconds?', ['2', 'two', '2 s', '2 seconds', 'two seconds', '2 sec', '2s'], 'Chart 1: a long flash is one of 2 seconds or longer, as on a fairway buoy’s LFl W 10s.', 'Seconds'),
-        mc('A quick-flashing light (Q) repeats how often?', '50 to 79 flashes a minute, usually 50 or 60', ['About 20 to 30 flashes a minute', 'Once every 4 seconds', 'Exactly 120 flashes a minute'], 'Quick: 50 to 79 a minute, usually 50 or 60, so about one a second. Very quick (VQ) is faster, usually 100 or 120.'),
+        mc('A quick-flashing light (Q) repeats how often?', '50 to 79 flashes a minute, usually 50 or 60', ['About 20 to 30 flashes a minute', 'Once every 4 seconds', 'Exactly 120 flashes a minute'], 'Quick: 50 to 79 a minute, usually 50 or 60, so about one a second. Very quick (VQ) is 80 to 159 a minute, usually 100 or 120.'),
         mc('A light is labelled “IQ G”. What will you see?', 'Quick green flashes, broken by a regular long dark spell', ['A green light that is on longer than off', 'Green flashes in groups of 1 and 2', 'A steady green light'], 'IQ is interrupted quick (national form Int Qk Fl): quick flashes with a regular eclipse breaking the run.'),
         mc('A light is labelled “Oc(2+3) W 15s”. What is it?', 'Composite group occulting: 2 eclipses, then 3, every 15 seconds', ['Composite group flashing: 2 flashes, then 3, every 15 seconds', 'Group quick: 5 quick flashes every 15 seconds', 'Isophase: on and off for 2 to 3 seconds at a time'], 'Oc means the light is mostly on and the groups count eclipses: here a group of 2, then a group of 3, in each 15-second period.'),
         { kind: 'match', prompt: 'Older Canadian charts may print the national abbreviation. Match each to the international one.', pairs: [['GpFl(3)', 'Fl(3)'], ['Occ', 'Oc'], ['E Int', 'Iso'], ['QkFl', 'Q'], ['Int Qk Fl', 'IQ']], explain: 'Chart 1 lists both forms: group flashing, occulting, isophase (equal interval), quick flashing and interrupted quick. They describe the same light.' },

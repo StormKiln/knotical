@@ -352,7 +352,7 @@ const SIGNALS: { name: string; when: string; pattern: Blast[]; bell?: boolean }[
   { name: 'Two short', when: 'I am altering my course to port (power-driven, in sight of another vessel).', pattern: ['s', 's'] },
   { name: 'Three short', when: 'I am operating astern propulsion (power-driven, in sight of another vessel).', pattern: ['s', 's', 's'] },
   { name: 'Five or more short', when: 'Danger or doubt: I don’t understand your intentions.', pattern: ['s', 's', 's', 's', 's'] },
-  { name: 'One prolonged', when: 'In fog: power-driven vessel making way. Repeat at least every 2 minutes. Also used approaching a blind bend.', pattern: ['p'] },
+  { name: 'One prolonged', when: 'In fog: power-driven vessel making way. Repeat at intervals of not more than 2 minutes. Also used approaching a blind bend.', pattern: ['p'] },
   { name: 'Two prolonged', when: 'In fog: power-driven vessel underway but stopped.', pattern: ['p', 'p'] },
   { name: 'One prolonged, two short', when: 'In fog: sailing vessel (also vessels restricted, constrained, fishing or towing). Every 2 minutes.', pattern: ['p', 's', 's'] },
   { name: 'Rapid bell for 5 seconds', when: 'In fog: vessel at anchor, every minute.', pattern: [], bell: true },

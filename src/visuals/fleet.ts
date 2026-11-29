@@ -1,6 +1,6 @@
 import type { FleetBoat, FleetScenario } from './spec'
 import { between, shuffle } from '../lib/random'
-import { norm, pointOfSail, tackOf } from './sailing'
+import { NO_GO, norm, pointOfSail, tackOf, twa } from './sailing'
 
 /**
  * Several boats converging on one point (the handout's "scientific balloon", Section B Q1), wind from the top.
@@ -162,8 +162,8 @@ export function randomFleet(): FleetScenario {
   for (;;) {
     const n = Math.random() < 0.5 ? 4 : 5
     const power = Math.random() < 0.6 ? 1 : 0
-    // sailing slots: bearings from which heading to the centre is between 45° and 165° off the wind
-    const sailSlots = shuffle([20, 55, 95, 130, -20, -55, -95, -130]).map(b => b + between(-6, 6))
+    // sailing slots: bearings from which heading to the centre is between 45° and 165° off the wind (slots at ±128° with ±5° of jitter keep the closest boat at 47°)
+    const sailSlots = shuffle([20, 55, 95, 128, -20, -55, -95, -128]).map(b => b + between(-5, 5))
     const bearings: number[] = []
     for (const b of sailSlots) {
       if (bearings.length === n - power) break
@@ -183,7 +183,9 @@ export function randomFleet(): FleetScenario {
     // same-tack boats must be clearly apart vertically, so "windward" is obvious from the picture
     const sails = boats.filter(underSail)
     const clear = sails.every(a => sails.every(b => a === b || tackOf(a.heading) !== tackOf(b.heading) || Math.abs(a.y - b.y) >= 24))
-    if (!clear || !standOnOverAll(boats)) continue
+    // a sailboat can't hold a course inside the no-go zone, so such a scene is never drawn
+    const sailable = sails.every(b => twa(b.heading) >= NO_GO)
+    if (!clear || !sailable || !standOnOverAll(boats)) continue
     return { boats }
   }
 }

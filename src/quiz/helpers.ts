@@ -1,6 +1,7 @@
 import { sample, shuffle, coin, pick } from '../lib/random'
 import type { Bank, BankItem, ListQ, MCQ, Multi, Question, Fill } from './types'
 import { normalize } from './grade'
+import { ascendingOrder } from './ordered'
 import { PARTS, type Part } from '../content/parts'
 import type { VisualSpec } from '../visuals/spec'
 
@@ -225,7 +226,8 @@ function aliases(term: string): string[] {
 
 function shuffleOptions(q: Question): Question {
   if (q.kind === 'mcq') {
-    const order = shuffle(q.options.map((_, i) => i))
+    if (q.keepOrder) return q
+    const order = ascendingOrder(q.options) ?? shuffle(q.options.map((_, i) => i))
     return { ...q, options: order.map(i => q.options[i]), answer: order.indexOf(q.answer) }
   }
   if (q.kind === 'multi') {

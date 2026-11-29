@@ -3,6 +3,7 @@ import { animate, useReducedMotion } from 'framer-motion'
 import { LeeShoreChart, KIND_COLOUR } from '../../visuals/LeeShoreChart'
 import { COMPASS_WORD, NM, compass, downwind, driftHit, norm, upwindHit, type Hit, type Pt } from '../../visuals/leeShore'
 import { usePhase } from '../../lib/motion'
+import { LiveReadout } from '../LiveReadout'
 
 /** Assumed drift speed of a disabled boat, for turning room into time. */
 const DRIFT_KN = 2
@@ -163,7 +164,7 @@ export function LeeShore() {
           <i style={{ background: KIND_COLOUR.along }} /> Wind along the shore
         </li>
       </ul>
-      <div className={`ws-readout ${aground ? 'bad' : 'ok'}`} aria-live="polite">
+      <LiveReadout className={`ws-readout ${aground ? 'bad' : 'ok'}`}>
         {aground ? (
           <>
             <p className="ws-cat">Aground on the lee shore.</p>
@@ -179,7 +180,7 @@ export function LeeShore() {
             </p>
           </>
         )}
-      </div>
+      </LiveReadout>
     </div>
   )
 }

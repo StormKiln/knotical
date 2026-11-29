@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BOAT_LENGTH, COB_STEPS, gradeCall, relBearing, range, simulate, type Sim } from './cobManoeuvre'
+import { BOAT_LENGTH, cobSteps, gradeCall, relBearing, range, simulate, type Sim } from './cobManoeuvre'
 import { NO_GO, norm, pointOfSail, tackOf, twa } from './sailing'
 
 const tri = simulate('triangle')
@@ -93,7 +93,7 @@ describe('both methods', () => {
   })
 
   it('the triangle keeps the handout’s six calls in order', () => {
-    const calls = COB_STEPS.triangle.flatMap(s => s.calls.map(c => c.text))
+    const calls = cobSteps('triangle').flatMap(s => s.calls.map(c => c.text))
     const six = [/Crew overboard/, /Are you OK/, /beam reach/, /Ready about/, /broad reach/, /close reach/]
     let k = -1
     for (const re of six) {
@@ -104,11 +104,26 @@ describe('both methods', () => {
   })
 
   it('every drill call accepts its own wording and the usual alternatives', () => {
-    for (const s of [...COB_STEPS.triangle, ...COB_STEPS.power]) for (const c of s.calls) if (c.accept) expect(gradeCall(c, c.text), c.text).toBe(true)
-    const tack = COB_STEPS.triangle.find(s => s.id === 'tack')!.calls[0]
+    for (const s of [...cobSteps('triangle'), ...cobSteps('power')]) for (const c of s.calls) if (c.accept) expect(gradeCall(c, c.text), c.text).toBe(true)
+    const tack = cobSteps('triangle').find(s => s.id === 'tack')!.calls[0]
     for (const t of ['Ready about', 'ready about, helms a lee', 'Ready about. Harden sheets. Helm’s a-lee!']) expect(gradeCall(tack, t), t).toBe(true)
     expect(gradeCall(tack, 'Gybe-ho')).toBe(false)
-    const alarm = COB_STEPS.triangle[0].calls[0]
+    const alarm = cobSteps('triangle')[0].calls[0]
     for (const t of ['man overboard!', 'Crew overboard']) expect(gradeCall(alarm, t), t).toBe(true)
+  })
+})
+
+describe('solving the approach (#293)', () => {
+  it('solves each method once and reuses it', () => {
+    expect(cobSteps('triangle')).toBe(cobSteps('triangle'))
+    expect(cobSteps('power')).toBe(cobSteps('power'))
+  })
+
+  it('keeps the solved leg lengths the full dead-reckoning search found', () => {
+    const dur = (m: 'triangle' | 'power', id: string) => cobSteps(m).find(s => s.id === id)!.segs.map(g => +g.dur.toFixed(4))
+    // the broad reach (29.25 s) is split 60/40 into "broad" and "heaving line ready"
+    expect(dur('triangle', 'broad')).toEqual([4, 17.55])
+    expect(dur('triangle', 'ready')).toEqual([11.7])
+    expect(dur('power', 'round')).toEqual([12, 38.75])
   })
 })

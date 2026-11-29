@@ -41,6 +41,14 @@ describe('crew page', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Add to my crew board' }))
     expect(getBoard().members.map(m => m.name)).toEqual(['Sam'])
     expect(screen.getByRole('heading', { name: 'Sam', level: 3 })).toBeTruthy()
+    // the incoming card is gone with its button: focus lands on the new board entry, not <body>
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Sam', level: 3 }))
+  })
+
+  it('"Not now" returns focus to the page heading', async () => {
+    at(`?p=${encodeSummary({ name: 'Sam', best: {}, ready: 0, day: '2026-11-28' })}`)
+    await userEvent.click(screen.getByRole('button', { name: 'Not now' }))
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Crew', level: 1 }))
   })
 
   it('a corrupt move link never touches progress', async () => {

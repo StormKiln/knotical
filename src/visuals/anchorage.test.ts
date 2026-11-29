@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BEST_CASES, BOAT, CASES, FT, ROCK, SINGLE_FAIL_CASES, SPOTS, WRECK, bottomAt, checkSpot, depthAt, onLand, spotById, swingRadius, type Conditions } from './anchorage'
+import { BOAT, FT, ROCK, SPOTS, bestCases, cases, singleFailCases, WRECK, bottomAt, checkSpot, depthAt, onLand, spotById, swingRadius, type Conditions } from './anchorage'
 import { scopeRule } from '../content/terms'
 import { anchorageBestQ, anchorageFailQ } from '../content/sectionsE'
 
@@ -63,10 +63,10 @@ describe('pick the anchorage: checkSpot (#241)', () => {
 
 describe('pick the anchorage: questions (#241)', () => {
   it('has cases for both question types', () => {
-    expect(CASES).toHaveLength(3 * 2 * 4 * 8)
-    expect(BEST_CASES.length).toBeGreaterThan(20)
-    expect(SINGLE_FAIL_CASES.length).toBeGreaterThan(20)
-    expect(new Set(SINGLE_FAIL_CASES.map(k => k.spot.fails[0])).size).toBeGreaterThanOrEqual(3)
+    expect(cases()).toHaveLength(3 * 2 * 4 * 8)
+    expect(bestCases().length).toBeGreaterThan(20)
+    expect(singleFailCases().length).toBeGreaterThan(20)
+    expect(new Set(singleFailCases().map(k => k.spot.fails[0])).size).toBeGreaterThanOrEqual(3)
   })
 
   it('“which spot is best” has exactly one spot that passes every check', () => {
@@ -77,7 +77,7 @@ describe('pick the anchorage: questions (#241)', () => {
       expect(new Set(q.options).size).toBe(4)
       expect(q.key).toBe('anchorage:best')
     }
-    for (const k of BEST_CASES) {
+    for (const k of bestCases()) {
       expect(k.best.check.ok).toBe(true)
       for (const b of k.bad) expect(b.check.ok).toBe(false)
     }
@@ -90,6 +90,12 @@ describe('pick the anchorage: questions (#241)', () => {
       expect(q.visual.circle).toBeDefined()
       expect(new Set(q.options).size).toBe(4)
     }
-    for (const k of SINGLE_FAIL_CASES) expect(k.spot.check.verdicts.filter(v => v.status !== 'pass')).toHaveLength(1)
+    for (const k of singleFailCases()) expect(k.spot.check.verdicts.filter(v => v.status !== 'pass')).toHaveLength(1)
   })
+})
+
+it('builds the question cases once, on first use (#293)', () => {
+  expect(cases()).toBe(cases())
+  expect(bestCases()).toBe(bestCases())
+  expect(singleFailCases()).toBe(singleFailCases())
 })

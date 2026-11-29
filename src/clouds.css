@@ -4,21 +4,21 @@
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 14px;
+  border-radius: var(--r-md);
 }
 .ca-picture {
   display: block;
   width: 100%;
   height: auto;
   max-height: 300px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
 }
 .q-visual .ca-picture {
   max-width: 420px;
   margin: 0 auto;
 }
 .ca-frame {
-  border-radius: 14px;
+  border-radius: var(--r-md);
   box-shadow: 0 1px 0 rgba(15, 58, 92, 0.06), 0 8px 24px -12px rgba(15, 58, 92, 0.35);
 }
 .ca-height,
@@ -29,9 +29,9 @@
   pointer-events: none;
 }
 .ca-height {
-  font-size: 15px;
+  font-size: var(--fs-ui);
   font-weight: 600;
-  fill: #ffffff;
+  fill: var(--white);
   paint-order: stroke;
   stroke: rgba(15, 58, 92, 0.35);
   stroke-width: 3px;
@@ -41,16 +41,16 @@
   opacity: 0.9;
 }
 .ca-band {
-  font-size: 14px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   letter-spacing: 0.12em;
-  fill: #0f3a5c;
+  fill: var(--navy);
   opacity: 0.7;
 }
 .ca-name {
-  font-size: 15px;
+  font-size: var(--fs-ui);
   font-weight: 600;
-  fill: #0f3a5c;
+  fill: var(--navy);
   paint-order: stroke;
   stroke: rgba(255, 255, 255, 0.85);
   stroke-width: 4px;
@@ -80,7 +80,7 @@
 }
 .ca-glow {
   fill: rgba(255, 255, 255, 0.28);
-  stroke: #ffffff;
+  stroke: var(--white);
   stroke-width: 2;
   stroke-dasharray: 6 6;
   animation: ca-glow 2.6s ease-in-out infinite;
@@ -153,14 +153,14 @@
 .ca-pick-h {
   margin: 0;
   font-family: var(--ui);
-  font-size: 15px;
+  font-size: var(--fs-ui);
   font-weight: 700;
   color: var(--navy);
 }
 .ca-pick-h span {
   display: block;
   font-weight: 500;
-  font-size: 14px;
+  font-size: var(--fs-sm);
   color: var(--ink-2);
 }
 .ca-card {
@@ -180,34 +180,34 @@
 }
 .ca-card-band {
   font-family: var(--ui);
-  font-size: 15px;
+  font-size: var(--fs-ui);
   color: var(--ink-2);
 }
 .ca-badge {
   font-family: var(--ui);
   font-style: normal;
-  font-size: 13px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   padding: 2px 10px;
-  border-radius: 999px;
-  color: #fff;
+  border-radius: var(--r-pill);
+  color: var(--white);
   background: var(--port-text);
 }
 .ca-badge-change {
-  background: #8a5a00;
+  background: var(--amber-ink);
 }
 .ca-badge-rain {
   background: #3d5a78;
 }
 .ca-badge-storm {
-  background: #b01c22;
+  background: var(--warn-ink);
 }
 .ws-readout.rain {
-  background: #eef3f8;
+  background: var(--sky-bg);
   border-left-color: #3d5a78;
 }
 .ca-note {
-  font-size: 15px;
+  font-size: var(--fs-ui);
   color: var(--ink-2);
   font-style: italic;
 }
@@ -215,9 +215,9 @@
   margin: 12px 0 4px;
 }
 .ca-life-time {
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   font-weight: 700;
-  fill: #ffffff;
+  fill: var(--white);
   paint-order: stroke;
   stroke: rgba(15, 58, 92, 0.4);
   stroke-width: 3px;
@@ -241,7 +241,7 @@
     font-size: 26px;
   }
   .ca-band {
-    font-size: 22px;
+    font-size: var(--fs-3xl);
   }
   .ca-life-time {
     font-size: 30px;

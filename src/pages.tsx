@@ -89,7 +89,7 @@ export function Home() {
 
 export function NotFound() {
   return (
-    <div className="quiz-page">
+    <div className="page-narrow quiz-page">
       <div className="q-card">
         <h1>Off the chart</h1>
         <p>That page doesn’t exist.</p>

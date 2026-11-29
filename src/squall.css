@@ -3,7 +3,7 @@
   width: 100%;
   height: auto;
   display: block;
-  border-radius: 12px;
+  border-radius: var(--r-md);
 }
 .sq-stage {
   margin: 12px 0 14px;
@@ -13,20 +13,20 @@
 }
 .sq-dir {
   font-family: var(--ui);
-  font-size: 16px;
+  font-size: var(--fs-md);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  fill: #fff;
+  fill: var(--white);
   paint-order: stroke;
   stroke: rgba(15, 58, 92, 0.55);
   stroke-width: 3px;
 }
 .sq-tag {
   font-family: var(--ui);
-  font-size: 17px;
+  font-size: var(--fs-lg);
   font-weight: 700;
-  fill: #fff;
+  fill: var(--white);
   paint-order: stroke;
   stroke: rgba(15, 58, 92, 0.7);
   stroke-width: 3px;
@@ -69,12 +69,12 @@
 .sq-choice.on {
   background: var(--navy);
   border-color: var(--navy);
-  color: #fff;
+  color: var(--white);
 }
 .sq-chosen {
   width: 100%;
   margin: 4px 0 0;
-  font-size: 15.5px;
+  font-size: var(--fs-md);
   color: var(--ink-2);
 }
 .sq-nav {

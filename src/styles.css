@@ -2142,6 +2142,9 @@ strong.starboard {
 }
 .review-title {
   font-family: var(--ui);
+  font-style: normal;
+  font-size: 1rem;
+  line-height: inherit;
   font-weight: 600;
   color: var(--navy);
   margin: 0;

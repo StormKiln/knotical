@@ -6,6 +6,7 @@ import KnotPractice, { DRAWN } from './KnotTying'
 import { KNOT_DRAWINGS } from '../../visuals/knotShapes'
 import { findCrossings, insideProp, sampleStrand } from '../../visuals/knotRope'
 import { knot } from '../../content/knots'
+import { Visual } from '../../visuals/Visual'
 
 afterEach(cleanup)
 
@@ -75,5 +76,13 @@ describe('KnotPractice', () => {
   it('offers every drawn knot', () => {
     render(<KnotPractice />)
     for (const k of DRAWN) expect(screen.getByRole('button', { name: k.name })).toBeTruthy()
+  })
+})
+
+describe('knot quiz pictures', () => {
+  it('render without naming the knot', () => {
+    render(<Visual spec={{ type: 'knot', id: 'bowline' }} />)
+    const img = screen.getByRole('img', { name: /finished knot/ })
+    expect(img.getAttribute('aria-label')).not.toMatch(/bowline/i)
   })
 })

@@ -117,7 +117,7 @@ export const EMERGENCIES: Emergency[] = [
     steps: ['Easing the sheet spills the wind, so the sail comes down under control, not flogging.', 'Lower it fully and take the broken halyard off its head; hoist on a spare halyard, or carry on under the engine or the other sail.'],
     more: ['A spare halyard (the spinnaker or topping-lift halyard, say) may already be rigged, ready to use.', 'Don’t send anyone up the mast underway to re-reeve it.'],
     typed: ['ease the sheet', 'ease the sheets', 'ease sheet', 'ease sheets', 'let the sheet out', 'let out the sheet', 'let the sheets out', 'let out the sheets', 'ease out the sheet', 'ease the mainsheet', 'ease the jib sheet', 'release the sheet', 'let the sheet go', 'let go the sheet', 'let fly the sheet'],
-    typedWhy: 'Ease the sheet, so the sail spills its wind and comes down under control; then lower it and use a spare halyard (Section VII Part D slide 21).',
+    typedWhy: 'Ease the sheet, so the sail spills its wind and comes down under control; then lower it and use a spare halyard (Course slides, Section VII Part D, slide 21).',
     scenes: ['Close-hauled at 1000, there’s a crack aloft and the mainsail slides halfway down the mast, flogging.', 'Reaching across the bay, the jib halyard parts at the shackle and the jib crumples down the forestay into the water.'],
   },
   {

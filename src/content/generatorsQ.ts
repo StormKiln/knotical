@@ -138,7 +138,8 @@ export const soundingQ = (): Question => {
     return { ...num(`On a metric chart a sounding is printed ${m}${sub(dm)}. How deep is that, in metres below chart datum?`, +(m + dm / 10).toFixed(1), 'm', `On metric charts the small figure is decimetres (tenths of a metre): ${m}${sub(dm)} is ${m}.${dm} m below chart datum.`, 0.05), key: 'sounding:metric' }
   }
   const m = between(1, 9)
-  const dm = between(1, 9)
+  let dm = between(1, 9)
+  while (dm === m) dm = between(1, 9)
   const right = `${m}${sub(dm)}`
   return { ...mc(`A metric chart shows ${m}.${dm} m of water at a spot. How is the sounding printed?`, right, [`${m}${dm}`, `${m}.${dm}`, `${dm}${sub(m)}`], `Metres in full size and decimetres as a small subscript: ${m}.${dm} m is printed ${right}. (${dm}${sub(m)} would be ${dm}.${m} m.)`), key: 'sounding:read' }
 }

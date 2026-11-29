@@ -8,6 +8,8 @@ import { visible } from '../visuals/NavLights'
 import { norm, tackOf, twa } from '../visuals/sailing'
 import { VARIANT_KINDS, nightCase, rotateScenario, variantCase, windyCase, type WindSide } from '../visuals/rowVariants'
 import { chartScaleQ, coldPhaseQ, dockLineQ, flareQ, fogSignalQ, lengthBandQ, lightArcQ, propWalkQ, runTackQ, soundingQ, telltaleFollowQ, telltaleQ, tideChangeQ } from './generatorsQ'
+import { afloatQ, fireClassQ, pointActionQ } from './extraDepth'
+import { byTheLeeQ, cardinalQ, forecastPlanQ, incidentFactorQ, maydayNextQ, prelimNextQ, radioCallQ, reboardQ, safetyRuleQ, winchFaultQ } from './extraThin'
 import { rowNightQ, rowRuleQ, rowTypesQ, rowWhoQ } from './rowQ'
 
 /** what a student sees of one draw: the prompt, the keyed answer and the picture (not the option order) */
@@ -46,6 +48,19 @@ describe('generators give a student more than a coin flip (#366)', () => {
     ['rowRuleQ', rowRuleQ, 40],
     ['rowTypesQ', rowTypesQ, 40],
     ['rowNightQ', rowNightQ, 8],
+    ['incidentFactorQ', incidentFactorQ, 10],
+    ['prelimNextQ', prelimNextQ, 8],
+    ['winchFaultQ', winchFaultQ, 5],
+    ['reboardQ', reboardQ, 4],
+    ['byTheLeeQ', byTheLeeQ, 6],
+    ['cardinalQ', cardinalQ, 12],
+    ['radioCallQ', radioCallQ, 8],
+    ['maydayNextQ', maydayNextQ, 8],
+    ['safetyRuleQ', safetyRuleQ, 10],
+    ['forecastPlanQ', forecastPlanQ, 6],
+    ['afloatQ', afloatQ, 12],
+    ['pointActionQ', pointActionQ, 8],
+    ['fireClassQ', fireClassQ, 8],
     ['head-on', rowWhoQ('headonMix', 'named'), 40],
     ...DOCK_LINES.map((l): [string, () => Question, number] => [`dock line ${l.id}`, dockLineQ(l.id), 3]),
   ]

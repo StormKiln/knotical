@@ -1,4 +1,5 @@
 import type { Section } from './types'
+import { extend } from './extras'
 import { runTackQ } from './generatorsQ'
 import { meta } from './meta'
 import { BY_THE_LEE, DIRS, PFD_CARE, PFD_IN_WATER, RECOMMENDED_GEAR, SAIL_ALIASES, SAIL_TERMS } from './terms'
@@ -1113,3 +1114,5 @@ export const gear: Section = {
     ],
   },
 }
+
+extend({ parts, sailing, gear })

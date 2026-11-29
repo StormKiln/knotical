@@ -7,6 +7,7 @@ import { TopBoat, WindArrow } from './TopBoat'
 
 const STEP_MS = 45
 /** where the wind arrow sits for each side the wind blows from: it starts on that edge and points across the picture (#372) */
+const SIDE = { 90: 'right', 180: 'bottom', 270: 'left' } as const
 const WIND_PLACE = { 0: 'translate(30 14)', 90: 'translate(384 30) rotate(90)', 180: 'translate(370 296) rotate(180)', 270: 'translate(16 280) rotate(270)' } as const
 
 /**
@@ -36,8 +37,9 @@ export function RowView({ scenario, animate = true, avoid, label }: { scenario: 
   }, [avoid, reduce, steps])
 
   const base = avoid ? `Two boats seen from above, showing the avoiding action: ${avoid.movers.length > 1 ? 'both boats alter course to starboard' : `Boat ${avoid.movers[0]} alters course and keeps clear while the other holds its course`}` : 'Two boats converging, seen from above'
+  const windNote = hasSail && scenario.wind ? ` The wind blows from the ${SIDE[scenario.wind]} of the picture.` : ''
   const extra = [scenario.you && `You are at the helm of Boat ${scenario.you}`, scenario.unsure && `you can’t see which tack Boat ${scenario.unsure} is on`].filter(Boolean).join('; ')
-  const aria = label ?? (extra ? `${base}. ${extra[0].toUpperCase()}${extra.slice(1)}.` : base)
+  const aria = label ?? ((extra ? `${base}. ${extra[0].toUpperCase()}${extra.slice(1)}.` : base) + windNote)
   return (
     <svg ref={onScreenRef} viewBox="0 0 400 310" className="row-view" role="img" aria-label={aria}>
       <rect width="400" height="310" rx="12" fill="#cfe6f3" />

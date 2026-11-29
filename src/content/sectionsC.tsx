@@ -1,4 +1,5 @@
 import type { Section } from './types'
+import { extend } from './extras'
 import { rowNightQ, rowRuleQ, rowTypesQ, rowWhoQ } from './rowQ'
 import { Link } from 'react-router-dom'
 import { meta } from './meta'
@@ -1219,3 +1220,5 @@ export const weather: Section = {
     ],
   },
 }
+
+extend({ lights, rules, regs, weather })

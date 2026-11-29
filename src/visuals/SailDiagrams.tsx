@@ -488,6 +488,7 @@ export function SailDiagram({ id, active, onPick, hotspots, children, label, ...
         >
           <circle r="32" className="hs-hit" />
           <circle r="8" className="hs-dot" />
+          <circle r="19" className="hs-focus" />
           {active === p.id && <circle r="13" className="hs-ring" />}
         </g>
       ))}

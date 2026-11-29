@@ -281,7 +281,7 @@ function DistanceTool() {
                   }
                 }}
               >
-                <circle cx={p.x} cy={p.y} r="20" fill="transparent" />
+                <circle cx={p.x} cy={p.y} r="28" fill="transparent" />
                 <circle cx={p.x} cy={p.y} r="9" fill="none" stroke="#b0157a" strokeWidth="2" className="cm-ring" />
                 <text x={p.x} y={p.y + 24} textAnchor="middle" fontSize="11" fontWeight="700" fill="#b0157a" fontFamily="IBM Plex Sans Condensed">
                   {k.toUpperCase()}
@@ -389,7 +389,7 @@ function PositionTool() {
             }
           }}
         >
-          <circle cx={px} cy={py} r="20" fill="transparent" />
+          <circle cx={px} cy={py} r="28" fill="transparent" />
           <circle cx={px} cy={py} r="10" fill="none" stroke={hit ? '#1f8a4c' : '#b0157a'} strokeWidth="2.2" />
           <path d={`M${px - 16} ${py} H${px + 16} M${px} ${py - 16} V${py + 16}`} stroke={hit ? '#1f8a4c' : '#b0157a'} strokeWidth="1.6" />
         </g>

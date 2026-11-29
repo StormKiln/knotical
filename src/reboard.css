@@ -114,35 +114,6 @@
     transform: translateY(2.5px);
   }
 }
-.rb-dots {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 0;
-  margin: 10px 0;
-}
-.rb-dots button {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 2px solid var(--line);
-  background: var(--white);
-  font-family: var(--ui);
-  font-weight: 700;
-  font-size: var(--fs-ui);
-  color: var(--navy);
-  cursor: pointer;
-}
-.rb-dots button.past {
-  border-color: var(--magenta);
-  color: var(--magenta-deep);
-}
-.rb-dots button.on {
-  background: var(--magenta);
-  border-color: var(--magenta);
-  color: var(--white);
-}
 .rb-caption {
   font-family: var(--ui);
   font-size: var(--fs-md);

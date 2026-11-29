@@ -38,9 +38,6 @@
   box-shadow: 0 1px 3px rgba(15, 58, 92, 0.3);
   transition: transform 0.25s;
 }
-.engine-switch.on .engine-track {
-  background: var(--magenta);
-}
 .engine-switch.on .engine-knob {
   transform: translateX(18px);
 }
@@ -130,11 +127,6 @@
   outline: 2px solid var(--magenta);
   outline-offset: 2px;
 }
-.light-switch.on {
-  background: var(--navy-deep);
-  border-color: var(--navy-deep);
-  color: var(--white);
-}
 .light-dot {
   flex: none;
   width: 14px;
@@ -179,15 +171,6 @@
   .light-dot {
     transition: none;
   }
-}
-.drill-opts .opt {
-  grid-template-columns: 1fr;
-  text-align: center;
-  font-family: var(--ui);
-  font-weight: 600;
-  font-size: var(--fs-ui);
-  min-height: 44px;
-  padding: 8px 10px;
 }
 
 /* ---- label:lights (#171) ---- */

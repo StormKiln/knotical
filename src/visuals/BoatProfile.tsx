@@ -192,6 +192,7 @@ export function BoatProfile({ active, onPick, anonymous, reveal, show, children,
           >
             <circle r="36" className="hs-hit" />
             <circle r="8" className="hs-dot" />
+            <circle r="19" className="hs-focus" />
             {(isActive || isCorrect) && !anonymous && <circle r="13" className="hs-ring" />}
             {isCorrect && anonymous && <circle r="13" className="hs-ring" />}
           </g>

@@ -7,6 +7,7 @@ import { BURNING, CLASSES, DECK_REFUEL_ORDER, GASES, REFUEL_GROUPS, REFUEL_STEPS
 import { QuestionView } from '../../quiz/QuestionView'
 import type { Order } from '../../quiz/types'
 import '../../fuelDivers.css'
+import { StepDots } from '../StepDots'
 
 /* ---------- fire triangle ---------- */
 
@@ -234,17 +235,12 @@ function RefuelSteps() {
             <p className="refuel-group-name" id={`refuel-${gr}`}>
               {REFUEL_GROUPS[gr]}
             </p>
-            <ol className="refuel-dots" aria-labelledby={`refuel-${gr}`}>
-              {REFUEL_STEPS.map((r, i) =>
-                r.group !== gr ? null : (
-                  <li key={r.title}>
-                    <button className={`${i === step ? 'on' : i < step ? 'done' : ''}${r.n ? '' : ' extra'}`} aria-current={i === step ? 'step' : undefined} aria-label={label(r)} onClick={() => setStep(i)}>
-                      {r.n ?? '+'}
-                    </button>
-                  </li>
-                ),
-              )}
-            </ol>
+            <StepDots
+              labelledBy={`refuel-${gr}`}
+              current={step}
+              onPick={setStep}
+              items={REFUEL_STEPS.flatMap((r, i) => (r.group !== gr ? [] : [{ key: r.title, n: r.n ?? '+', label: label(r), at: i, extra: !r.n }]))}
+            />
           </div>
         ))}
       </div>

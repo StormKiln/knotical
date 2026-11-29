@@ -7,6 +7,7 @@ import { fit } from '../../visuals/tackGybe'
 import { norm, pointOfSail } from '../../visuals/sailing'
 import '../../tackGybe.css'
 import '../../cob.css'
+import { useFocusRescue } from '../../lib/useFocusRescue'
 
 const W = 420
 const H = 330
@@ -69,6 +70,8 @@ export function COBManoeuvre() {
   const [typed, setTyped] = useState('')
   const [verdict, setVerdict] = useState<null | 'ok' | 'no' | 'shown'>(null)
   const inputId = useId()
+  const root = useRef<HTMLDivElement>(null)
+  useFocusRescue(root, '.tg-controls .btn-text, .tg-controls .btn')
   const sim = useMemo(() => simulate(method), [method])
   const dt = sim.samples[1].t - sim.samples[0].t
   const idx = useIndex(sim.ends[step], reduce, dt)
@@ -134,7 +137,7 @@ export function COBManoeuvre() {
   const asked = sim.steps[step].calls.find(c => c.accept)
 
   return (
-    <div className="widget cobm">
+    <div ref={root} className="widget cobm">
       <div className="tg-top">
         <Segmented label="Method" value={method} onChange={pick} options={METHODS} />
         <button

@@ -6,6 +6,7 @@ import { HeelScene, heelTone } from '../../visuals/HeelScene'
 import { EXCESSIVE_HEEL, SAIL_PLANS, STRONG_HELM, bestPlan, heelState, plan, type SailPlanId } from '../../visuals/heel'
 import { windCategory } from './Safety'
 import { usePhase, useTween } from '../../lib/motion'
+import { LiveReadout } from '../LiveReadout'
 
 const GUST = 7
 
@@ -89,13 +90,13 @@ export function HeelHelm() {
         <Meter label="Leeway" value={s.leeway} unit="°" max={14} tone="#b0157a" />
         <Meter label="Speed" value={s.speed} unit="kn" max={6.5} tone="#0f3a5c" />
       </div>
-      <div className={`ws-readout ${tone}`} aria-live="polite">
+      <LiveReadout className={`ws-readout ${tone}`}>
         <p className="ws-cat">{verdict}</p>
         {advice && <p>{advice}</p>}
         {s.heel > 18 && <p>Heeled this far the boat slides sideways (leeway) and the rudder, dragged across to hold a straight course, acts as a brake.</p>}
         {gust && <p>In a gust, ease the main to spill wind until it passes.</p>}
         {kn >= 15 && <p className="hh-scope">{kn} knots is beyond the Basic Cruising scope of under 15 knots.</p>}
-      </div>
+      </LiveReadout>
       <p className="widget-note">An illustrative model of a 6–10 m sloop, not performance figures for a real boat. Note how a reefed boat is often faster than one carrying too much sail. For which sails to set by wind speed, see the Section V course table in <Link to={{ pathname: '/s/weather', search: '?lesson=wind' }}>Wind categories and warnings</Link>.</p>
     </div>
   )

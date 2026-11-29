@@ -11,6 +11,7 @@ import { RangeView } from '../../visuals/RangeView'
 import { rangeCaption, rangeView } from '../../visuals/range'
 import { LightCharBar } from '../../visuals/LightCharBar'
 import { describe, family, format, LIGHT_EXAMPLES, lightDark, nationalForm, parseCharacter } from '../../visuals/lightRhythm'
+import { LiveReadout } from '../LiveReadout'
 
 export function BuoyGallery({ kinds }: { kinds: BuoyKind[] }) {
   const [sel, setSel] = useState<BuoyKind>(kinds[0])
@@ -222,7 +223,7 @@ export function TideExplorer() {
             </text>
           </g>
         </svg>
-        <div className="tide-read" aria-live="polite">
+        <LiveReadout className="tide-read">
           <p className="big">{fmt(time + (dst ? 60 : 0))} {dst ? 'DST' : 'PST'}</p>
           <p>
             Tide height: <strong>{h.toFixed(1)} ft</strong> above chart datum
@@ -231,7 +232,7 @@ export function TideExplorer() {
             Actual depth = charted depth + tide height = {charted} + {h.toFixed(1)} = <strong>{depth.toFixed(1)} ft</strong>
           </p>
           {depth < keel + 1 && <p className="warn-text">Too shallow for a 5.5 ft keel!</p>}
-        </div>
+        </LiveReadout>
       </div>
     </div>
   )
@@ -271,7 +272,7 @@ export function CurrentExplorer() {
               />
             ))}
         </svg>
-        <div aria-live="polite">
+        <LiveReadout>
           <p className="big">{fmt(time + (dst ? 60 : 0))} {dst ? 'DST' : 'PST'}</p>
           <p>
             {!known
@@ -280,7 +281,7 @@ export function CurrentExplorer() {
                 ? 'Slack water: the current is turning.'
                 : `${r > 0 ? 'Flood' : 'Ebb'} current, about ${Math.abs(r).toFixed(1)} knots, setting ${r > 0 ? '090° true' : '270° true'}.`}
           </p>
-        </div>
+        </LiveReadout>
       </div>
     </div>
   )
@@ -329,9 +330,9 @@ export function RangeExplorer() {
           </button>
         </div>
       </div>
-      <p className={`range-ex-caption ${v.steer}`} aria-live="polite">
+      <LiveReadout as="p" className={`range-ex-caption ${v.steer}`}>
         <strong>{rangeCaption(offset)}.</strong> {advice}
-      </p>
+      </LiveReadout>
     </div>
   )
 }

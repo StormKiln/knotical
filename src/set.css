@@ -110,12 +110,76 @@
   max-width: 600px;
   height: auto;
 }
-.rode-sum {
+.rode-fig text {
   font-family: var(--ui);
-  font-size: 15px;
+  font-size: 18px;
+  fill: var(--ink);
+}
+.rode-fig .rode-sum {
   font-weight: 600;
   fill: var(--port-text);
 }
 .set-trim {
   width: 100%;
+}
+
+/* ---- Rule 7 by eye (#386) ---- */
+.bearing-watch {
+  margin: 0;
+  width: 100%;
+  max-width: 460px;
+}
+.bearing-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.bearing-stills {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+.bearing-still figcaption {
+  display: grid;
+  gap: 0;
+  padding: 4px 2px 0;
+  font-family: var(--ui);
+  font-size: var(--fs-sm);
+  color: var(--navy);
+  text-align: center;
+}
+.bearing-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+/* ---- night watch (#388) ---- */
+.night-watch {
+  margin: 0;
+  width: 100%;
+  max-width: 460px;
+}
+.night-watch .night-view {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.night-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+.night-panel {
+  margin: 0;
+}
+.night-panel figcaption {
+  padding-top: 4px;
+  font-family: var(--ui);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--navy);
+  text-align: center;
 }

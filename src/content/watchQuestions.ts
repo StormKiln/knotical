@@ -1,0 +1,146 @@
+import type { Question } from '../quiz/types'
+import { mc } from '../quiz/helpers'
+import { between, coin, pick } from '../lib/random'
+import type { LightVessel } from '../visuals/spec'
+import { changes } from '../visuals/nightScene'
+import { bearingTrend, type WatchSpec } from '../visuals/bearingScene'
+
+/* ---------- Rule 7 by eye (#386) ---------- */
+
+const STEADY = 'Risk of collision: its bearing is steady as the range closes'
+const AHEAD = 'Its bearing is drawing ahead, so it should cross ahead of you'
+const AFT = 'Its bearing is drawing aft, so it should pass astern of you'
+const UNSURE = 'You can’t tell until it is closer'
+
+const SAFE = ' Even so, Rule 7(d)(ii): a changing bearing does not rule out risk with a very large vessel, a tow, or at close range, and if there is any doubt, risk is deemed to exist (Rule 7(a)).'
+
+const watchSpec = (drift: number): WatchSpec => ({ side: coin() ? 'starboard' : 'port', start: between(36, 58), drift })
+
+/**
+ * "Watch B for a few seconds": half the draws keep a steady bearing while the range closes, the rest draw ahead or
+ * aft. The student has to judge the bearing, which the older items state in the prompt.
+ */
+export const bearingWatchQ = (): Question => {
+  const drift = pick([0, 0, -8, 8, 0])
+  const spec = watchSpec(drift)
+  const trend = bearingTrend(spec)
+  const right = { steady: STEADY, ahead: AHEAD, aft: AFT }[trend]
+  const wrong = [STEADY, AHEAD, AFT].filter(o => o !== right)
+  return {
+    ...mc(
+      'You are at the helm of Boat A. Watch Boat B for a few seconds. What does its bearing tell you?',
+      right,
+      [...wrong, UNSURE],
+      trend === 'steady'
+        ? 'Rule 7(d)(i): if the compass bearing of an approaching vessel does not appreciably change, risk of collision is deemed to exist. The bearing lines from A to B stay parallel (B stays lined up against the same spot) while the range shrinks.'
+        : `The bearing lines from A to B swing ${trend === 'ahead' ? 'towards your bow' : 'towards your stern'}: B is drawing ${trend}, so it should pass ${trend === 'ahead' ? 'ahead of' : 'astern of'} you.${SAFE}`,
+      { type: 'bearing', ...spec },
+    ),
+    key: 'rule7-watch-bearing',
+  }
+}
+
+const GIVE = 'Give way: alter to starboard in good time and pass astern of B'
+const GIVE_PORT = 'Give way: alter to port and cross ahead of B'
+const STAND = 'Stand on: hold your course and speed, and keep watching B'
+
+/**
+ * The two-step version: the bearing is steady (risk exists), both boats are power-driven and crossing, so who acts
+ * depends on which side B is on (Rules 7, 15, 16 and 17).
+ */
+export const bearingActQ = (): Question => {
+  const spec = watchSpec(0)
+  const giveWay = spec.side === 'starboard'
+  const right = giveWay ? GIVE : STAND
+  const wrong = giveWay ? [STAND, GIVE_PORT, 'Stand on: speed up and pass ahead of B'] : [GIVE, GIVE_PORT, 'Stand on: alter to port to open the distance']
+  return {
+    ...mc(
+      `Boats A and B are both power-driven, and you are at the helm of A. Watch B for a few seconds. Are you the give-way or the stand-on vessel, and what do you do?`,
+      right,
+      wrong,
+      giveWay
+        ? 'B is on your starboard bow and its bearing is steady, so there is risk of collision (Rule 7(d)(i)). Two power-driven vessels crossing: the one that has the other on her starboard side keeps out of the way (Rule 15) and takes early, substantial action (Rule 16), avoiding crossing ahead of the other. Turn to starboard and pass astern.'
+        : 'B is on your port bow and its bearing is steady, so there is risk of collision (Rule 7(d)(i)). B has you on its starboard side, so B keeps out of the way (Rule 15). You are the stand-on vessel: keep your course and speed (Rule 17(a)(i)), and watch B in case it does not act.',
+      { type: 'bearing', ...spec },
+    ),
+    key: 'rule7-watch-act',
+  }
+}
+
+/* ---------- night watch (#388) ---------- */
+
+type Dir = 'port' | 'starboard'
+/** A turn seen from a boat at anchor: the vessel's aspect to you goes up when it turns to port, down when it turns to starboard. */
+const TURNS: { from: () => number; to: () => number; dir: Dir; now: string }[] = [
+  { from: () => 0, to: () => between(70, 100), dir: 'port', now: 'now crossing from your left to your right' },
+  { from: () => 0, to: () => between(260, 290), dir: 'starboard', now: 'now crossing from your right to your left' },
+  { from: () => between(70, 100), to: () => 0, dir: 'starboard', now: 'now heading straight at you' },
+  { from: () => between(260, 290), to: () => 0, dir: 'port', now: 'now heading straight at you' },
+  { from: () => between(70, 100), to: () => between(150, 210), dir: 'port', now: 'now heading away from you' },
+  { from: () => between(260, 290), to: () => between(150, 210), dir: 'starboard', now: 'now heading away from you' },
+  { from: () => between(150, 210), to: () => between(70, 100), dir: 'starboard', now: 'now crossing from your left to your right' },
+  { from: () => between(150, 210), to: () => between(260, 290), dir: 'port', now: 'now crossing from your right to your left' },
+]
+const TURN_VESSELS: LightVessel[] = ['sail', 'power', 'tricolour']
+const other = (d: Dir): Dir => (d === 'port' ? 'starboard' : 'port')
+const turnWhy = (v: LightVessel, from: number, to: number) => {
+  const sees = (a: number) => (a === 0 ? 'both sidelights' : a < 120 ? 'its green (starboard) side' : a > 240 ? 'its red (port) side' : 'its sternlight')
+  return `You went from seeing ${sees(from)} to ${sees(to)}. Green is visible only from the vessel’s starboard side and red only from its port side (each sidelight shows 112.5° from dead ahead, Rule 21), and both only dead ahead. ${v === 'power' ? 'The masthead light is on throughout (Rule 23), so it is a power-driven vessel the whole time. ' : v === 'tricolour' ? 'The tricolour shows the same arcs from the top of the mast (Rule 25(b)). ' : ''}Its aspect to you is growing when it turns to port and shrinking when it turns to starboard, so this vessel has turned to`
+}
+
+/** "Watch the lights for a few seconds. What did the vessel do?": the aspect changes smoothly and the visible lamps change with it. */
+export const nightTurnQ = (): Question => {
+  const vessel = pick(TURN_VESSELS)
+  let t = pick(TURNS)
+  let from = t.from()
+  let to = t.to()
+  for (let i = 0; i < 20 && !changes(vessel, from, { aspect: to }); i++) {
+    t = pick(TURNS)
+    from = t.from()
+    to = t.to()
+  }
+  const right = `Turned to ${t.dir}: ${t.now}`
+  const wrongs = [`Turned to ${other(t.dir)}: ${t.now}`, `Turned to ${t.dir}: ${pick(TURNS.filter(x => x.now !== t.now)).now}`, 'Held its course, and started its engine']
+  return {
+    ...mc('You are at anchor, watching a vessel some way off. Watch its lights for a few seconds. What did the vessel do?', right, wrongs, `${turnWhy(vessel, from, to)} ${t.dir}, ${t.now.replace('now ', 'and is now ')}.`, { type: 'nightwatch', vessel, aspect: from, to: { aspect: to } }),
+    key: 'night-turn',
+  }
+}
+
+interface Switch {
+  from: LightVessel
+  to: LightVessel
+  group: 'engine on' | 'engine off' | 'anchored' | 'rearranged'
+  did: string
+  why: string
+}
+const SWITCHES: Switch[] = [
+  { from: 'sail', to: 'power', group: 'engine on', did: 'It started its engine: it is now a power-driven vessel', why: 'A white masthead light has come on above the sidelights. A sailing vessel shows only sidelights and a sternlight (Rule 25); once the engine is in use it is a power-driven vessel (Rule 3(c)) and shows the masthead light as well (Rule 23).' },
+  { from: 'tricolour', to: 'power', group: 'engine on', did: 'It started its engine: it is now a power-driven vessel', why: 'The tricolour at the top of the mast has gone off and the white masthead light, with sidelights and a sternlight low down, has come on. The tricolour is for sailing only (Rule 25(b)); once the engine is in use the vessel is power-driven and shows the Rule 23 lights.' },
+  { from: 'redgreen', to: 'power', group: 'engine on', did: 'It started its engine: it is now a power-driven vessel', why: 'The all-round red over green has gone off and the white masthead light has come on. Red over green says “I am sailing” (Rule 25(c)); once the engine is in use the vessel is power-driven (Rule 3(c)) and shows the masthead light.' },
+  { from: 'power', to: 'sail', group: 'engine off', did: 'It stopped its engine and is now under sail alone', why: 'The white masthead light has gone out and only the sidelights and sternlight remain. With the engine no longer in use it is a sailing vessel (Rule 3(c)), which shows no masthead light (Rule 25).' },
+  { from: 'power', to: 'anchor', group: 'anchored', did: 'It stopped and anchored', why: 'The red, green and masthead lights have all gone out and one all-round white light shows instead. A vessel at anchor shows an all-round white light where it can best be seen (Rule 30).' },
+  { from: 'sail', to: 'tricolour', group: 'rearranged', did: 'It switched its sailing lights to the masthead tricolour', why: 'The red and green are now at the top of the mast, with no lights below, and the hull sidelights and sternlight are off. A sailing vessel under 20 m may combine them in one tricolour at the masthead (Rule 25(b)); it is a different arrangement of the same arcs, not a change from sail to power.' },
+]
+
+/** "The lights change. What changed aboard?": the vessel keeps its heading and its lights are switched. */
+export const nightSwitchQ = (): Question => {
+  let s = pick(SWITCHES)
+  let aspect = 0
+  for (let i = 0; i < 30; i++) {
+    s = pick(SWITCHES)
+    aspect = pick([0, between(20, 100), between(260, 340), between(120, 240)])
+    if (changes(s.from, aspect, { vessel: s.to })) break
+  }
+  // a wrong answer must not also be true of what was seen, so each comes from a different group
+  const groups = [...new Set(SWITCHES.map(x => x.group))].filter(g => g !== s.group)
+  const picked = groups.map(g => pick(SWITCHES.filter(x => x.group === g)))
+  return {
+    ...mc('You are watching a vessel at night. It holds the same heading, but its lights change. What changed aboard?', s.did, picked.map(x => x.did), s.why, { type: 'nightwatch', vessel: s.from, aspect, to: { vessel: s.to } }),
+    key: 'night-switch',
+  }
+}
+
+/** For the quiz banks: the Rule 7 items (lesson "risk") and the lights items. */
+export const bearingWatchItems = [bearingWatchQ, bearingWatchQ, bearingActQ]
+export const nightWatchItems = [nightTurnQ, nightSwitchQ]

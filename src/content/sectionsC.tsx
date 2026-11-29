@@ -27,6 +27,7 @@ import { DECK4B_CASES, DECK4B_SLIDE13A, HELM_CASES, rowCase, type HelmCase, type
 import { BALLOON, explainBoat, FOUR_POWER, giveWayList, randomFleet, standOnOverAll } from '../visuals/fleet'
 import type { FleetScenario } from '../visuals/spec'
 import { hornListenQ, hornReverseQ } from './soundQuestions'
+import { bearingActQ, bearingWatchQ, nightWatchItems } from './watchQuestions'
 
 /* ============ 7. Navigation lights ============ */
 
@@ -176,6 +177,7 @@ export const lights: Section = {
       ]),
       ...inLesson('reading', [
         ...Array.from({ length: 8 }, () => lightQ),
+        ...nightWatchItems,
         mc('You’re motoring at night. Off your starboard bow you see a red sidelight with a white light above it, and the bearing isn’t changing. What should you do?', 'Keep clear: you’re the give-way vessel', ['Hold course and speed: you’re stand-on', 'Turn to port across its bow', 'Speed up to pass ahead'], 'Red with a white masthead light is a power-driven vessel showing you its port side, and it’s on your starboard side on a steady bearing: risk of collision. Two power-driven vessels crossing: the one with the other on its starboard side gives way. Turn to starboard and pass astern of it.'),
         mc('At night you see red and green lights together at the very top of a mast, with no lights below them. What is it?', 'A sailboat under sail with a tricolour, heading towards you', ['A power-driven vessel heading towards you', 'A sailboat motoring, seen from astern', 'A vessel at anchor'], 'Coloured light at the masthead with nothing on the hull is a tricolour: a sailing vessel under 20 m, under sail. Seeing both red and green means it’s pointing at you.', { type: 'lights', vessel: 'tricolour', aspect: 0 }),
         mc('High on a mast you see an all-round red light above an all-round green light, and low down a single red sidelight. What is it?', 'A sailboat under sail showing its port side', ['A power-driven vessel showing its starboard side', 'A sailboat motoring, heading straight at you', 'A vessel at anchor in a channel'], 'Red over green at the masthead are the optional all-round lights of a sailing vessel (Rule 25(c)), shown with its sidelights and sternlight. The low red sidelight means you see its port side.', { type: 'lights', vessel: 'redgreen', aspect: 280 }),
@@ -364,6 +366,8 @@ export const rules: Section = {
   bank: {
     items: [
       ...inLesson('conduct', [
+        bearingWatchQ,
+        bearingWatchQ,
         ...glossary(RULE_TERMS, { noun: 'rule', fillable: false }),
         mc('How can you tell if risk of collision exists?', 'Its compass bearing stays steady as the range closes', ['Its compass bearing changes steadily as it closes', 'It sounds one short blast as it approaches', 'It is moving faster than you through the water'], 'Rule 7: a steady bearing with decreasing range means risk of collision. Even a changing bearing can be risky with a big ship, a tow, or at close range.'),
         mc('Action to avoid collision should be…', 'Early, large and obvious to the other vessel', ['Small and gradual, so as not to confuse anyone', 'Taken by the stand-on vessel at the last moment', 'Announced on VHF channel 16 before you turn'], 'Rule 8: positive, made in ample time and large enough to be readily apparent to the other vessel. Small, late changes of course are hard to see and confuse the other skipper.'),
@@ -397,6 +401,7 @@ export const rules: Section = {
         multiFrom('Which are factors in deciding safe speed? (Select all that apply.)', ['Visibility', 'Traffic density', 'Your boat’s stopping distance and turning ability', 'Wind, waves and current', 'Background lights at night', 'Draft compared with available depth'], ['The colour of your hull', 'How many people are aboard', 'The age of your boat'], 'Rule 6: visibility, traffic, how your boat stops and turns, background lights, wind, sea, current and hazards, and draft versus depth.'),
       ]),
       ...inLesson('giveway', [
+        bearingActQ,
         ...Array.from({ length: 3 }, () => rowQ('opposite')),
         ...Array.from({ length: 2 }, () => rowQ('same')),
         rowQ('overtaking'),

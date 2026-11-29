@@ -2,7 +2,7 @@ import { useState, type KeyboardEvent } from 'react'
 import type { SetQ } from './types'
 import type { Answer } from './QuestionView'
 import { gradeSet, setCentre, setCircular, setMiss } from './grade'
-import { bandText, clampSet, describeSet, readoutText, setControl } from './set'
+import { bandText, clampSet, describeSet, minutesText, readoutText, setControl } from './set'
 import { Dial, ScopeFigure, TideFigure, TrimFigure, type FigureProps } from './SetFigures'
 import { useReducedMotion, useTween } from '../lib/motion'
 import { norm, tackOf } from '../visuals/sailing'
@@ -66,6 +66,8 @@ export function SetView({ q, locked, reveal, onAnswer }: Props) {
   const pct = (v: number) => `${(((v - c.min) / (c.max - c.min)) * 100).toFixed(1)}%`
   const ok = gradeSet(q, value)
   const miss = setMiss(q, value)
+  const away = Math.abs(Math.round(miss))
+  const missText = q.figure === 'tide' ? minutesText(away) : c.unit.trim() === 'ft' ? `${away} ft` : `${away}°`
   const otherTack = q.figure === 'pos' && !ok && q.target.side && tackOf(norm(value - (q.scene?.wind ?? 0))) !== 'none' && tackOf(norm(value - (q.scene?.wind ?? 0))) !== q.target.side
   return (
     <div className="set-q">
@@ -110,7 +112,7 @@ export function SetView({ q, locked, reveal, onAnswer }: Props) {
       </p>
       {revealed && (
         <p className="set-reveal" role="status">
-          You set: {describeSet(q, value)}. {ok ? 'That is inside the accepted band' : `That is ${Math.abs(Math.round(miss))}${c.unit.trim() === 'min' ? ' minutes' : c.unit.trim() === 'ft' ? ' ft' : '°'} outside it`} ({bandText(q)}).{otherTack ? ' You ended on the other tack: the wind is over the other side of the boat.' : ''}
+          You set: {describeSet(q, value)}. {ok ? 'That is inside the accepted band' : `That is ${missText} outside it`} ({bandText(q)}).{otherTack ? ' You ended on the other tack: the wind is over the other side of the boat.' : ''}
         </p>
       )}
       {!locked && (

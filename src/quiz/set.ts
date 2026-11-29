@@ -111,15 +111,19 @@ export function setValueText(q: SetQ, v: number): string {
   }
 }
 
+/** Minutes as the student would say them: "7 h 1 min". */
+export const minutesText = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`)
+
 /** The target in words, for the caption once the answer is shown ("Accepted: 100 to 160 degrees..."). */
 export function bandText(q: SetQ): string {
   const { min, max } = q.target
   switch (q.figure) {
     case 'pos': {
       const w = q.scene?.wind ?? 0
-      const a = Math.round(twa(norm(min - w)))
-      const b = Math.round(twa(norm(max - w)))
-      return `the wind ${Math.min(a, b)}° to ${Math.max(a, b)}° off the bow`
+      // the wind angle at every degree of the band (a run spans both sides of dead astern)
+      const angles: number[] = []
+      for (let h = min, n = norm(max - min); n >= 0; h = norm(h + 1), n--) angles.push(Math.round(twa(norm(h - w))))
+      return `the wind ${Math.min(...angles)}° to ${Math.max(...angles)}° off the bow`
     }
     case 'wind':
       return `the arrow within ${Math.round(norm(max - min) / 2)}° of ${Math.round(norm(min + norm(max - min) / 2))}°`

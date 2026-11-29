@@ -18,6 +18,8 @@ import { BodyView, PostureScene } from './Body'
 import { BurningItem, FireTriangle, GasCutaway, RefuelScene } from './Fire'
 import { CompassRose, LatScaleReading } from './ChartPieces'
 import { LuffSection } from './LuffSection'
+import { BearingWatch } from './BearingWatch'
+import { NightWatch } from './NightWatch'
 import { TurnView, WindFromView } from './WindFigures'
 import { SpeedZoneQuizView } from './SpeedZone'
 import { CloudPicture } from './CloudAtlas'
@@ -106,6 +108,10 @@ export function Visual({ spec }: { spec: VisualSpec }) {
       return <TurnView heading={spec.heading} up={spec.up} />
     case 'windfrom':
       return <WindFromView from={spec.from} />
+    case 'bearing':
+      return <BearingWatch spec={spec} />
+    case 'nightwatch':
+      return <NightWatch vessel={spec.vessel} aspect={spec.aspect} to={spec.to} />
     case 'speedzone':
       return <SpeedZoneQuizView dist={spec.dist} kmh={spec.kmh} />
     case 'cloud':

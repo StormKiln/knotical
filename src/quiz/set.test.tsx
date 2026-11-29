@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { SetView } from './SetView'
 import { answerText, gradeSet, setCentre, setMiss } from './grade'
-import { describeSet, setControl, setValueText } from './set'
+import { bandText, describeSet, minutesText, setControl, setValueText } from './set'
 import { resolve } from './helpers'
 import { problems } from '../test/validate'
 import { headingBand, scopeSetItems, sailSetItems, tideSetItems, trimSetItems } from '../content/setQuestions'
@@ -208,5 +208,25 @@ describe('SetView', () => {
       fireEvent.pointerDown(dial, { pointerType: 'mouse', clientX: 200, clientY: 100, buttons: 1 })
     })
     expect(dial.getAttribute('aria-valuenow')).toBe('90')
+  })
+})
+
+describe('words for the answer', () => {
+  it('names the wind band of a run on both sides of dead astern', () => {
+    const run = headingBand('Running', 'port')
+    expect(bandText({ kind: 'set', prompt: '', figure: 'pos', start: 0, target: run, answer: '' })).toBe('the wind 160° to 180° off the bow')
+    const bt = headingBand('Broad reach', 'starboard', 90)
+    expect(bandText({ kind: 'set', prompt: '', figure: 'pos', start: 0, target: bt, answer: '', scene: { wind: 90 } })).toBe('the wind 101° to 159° off the bow')
+  })
+  it('says minutes as a person would', () => {
+    expect(minutesText(45)).toBe('45 min')
+    expect(minutesText(60)).toBe('1 h')
+    expect(minutesText(421)).toBe('7 h 1 min')
+  })
+  it('the tide figure gives a screen reader the table rows the exam uses', () => {
+    render(<SetView q={{ kind: 'set', prompt: 'p', figure: 'tide', start: 360, target: { min: 600, max: 630 }, answer: 'x', scene: { charted: 6 } }} locked={false} reveal={false} onAnswer={() => {}} />)
+    const rows = [...document.querySelectorAll('ul.sr-only li')].map(li => li.textContent)
+    expect(rows).toHaveLength(4)
+    expect(rows[3]).toContain('High water 2127 PST (2227 DST), 15.1 feet')
   })
 })

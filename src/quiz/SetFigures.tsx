@@ -8,7 +8,7 @@ import { useTouchSafeDrag } from '../lib/touchDrag'
 import { NO_GO, norm } from '../visuals/sailing'
 import { COMPASS_WORD, compass } from '../visuals/leeShore'
 import { attack, telltales } from '../visuals/telltales'
-import { tideAt } from '../visuals/tides'
+import { TIDE_TABLE, fmt, tideAt, toMin } from '../visuals/tides'
 import { setControl, setValueText } from './set'
 import type { SetQ } from './types'
 
@@ -84,6 +84,9 @@ export function Dial({ q, value, mine, revealed, locked, onChange, onKey }: Figu
               </text>
             ))}
           <WindIn bearing={wind} />
+          <text x={at(wind, 132).x + 14} y={at(wind, 132).y + 4} className="dial-label strong">
+            Wind
+          </text>
           <g transform={`rotate(${wind})`}>
             <TopBoat heading={norm(value - wind)} scale={1.9} />
           </g>
@@ -116,7 +119,7 @@ function WindIn({ bearing, from = 140, to = 112, ghost = false }: { bearing: num
   return (
     <g stroke="#0f3a5c" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" fill="none" opacity={ghost ? 0.4 : 1} strokeDasharray={ghost ? '3 6' : undefined} className="wind-arrow">
       <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
-      <path d="M-8 -9 L0 4 L8 -9" transform={`translate(${b.x} ${b.y}) rotate(${bearing + 180})`} />
+      <path d="M-8 -9 L0 4 L8 -9" transform={`translate(${b.x} ${b.y}) rotate(${bearing})`} />
     </g>
   )
 }
@@ -154,6 +157,14 @@ export function TideFigure({ q, value, revealed, locked, onChange }: FigureProps
     <div className="set-tide">
       <TideGraph time={value} dst onTime={locked ? undefined : onChange} band={revealed ? [q.target.min, q.target.max] : undefined} />
       <TideSection charted={charted} tide={tideAt(value)} />
+      {/* the graph is a picture of the table the exam uses, so a screen reader gets the rows themselves */}
+      <ul className="sr-only" aria-label="The tide table for 14 July 2021, Point Perfection">
+        {TIDE_TABLE[14].map(r => (
+          <li key={r.t}>
+            {r.type} water {r.t} PST ({fmt(toMin(r.t) + 60)} DST), {r.h} feet
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }

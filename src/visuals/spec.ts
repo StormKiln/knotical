@@ -114,6 +114,10 @@ export type VisualSpec =
   | { type: 'telltales'; state: 'both' | 'windward' | 'leeward' }
   /** a boat with an arrow turning it towards (heading up) or away from (bearing away) the wind */
   | { type: 'turn'; heading: number; up: boolean }
+  /** Rule 7 by eye: B approaches A (you, at the helm); `drift` is the change in its bearing over the run, 0 steady, -8 drawing ahead, 8 drawing aft (#386) */
+  /** a night scene that changes: the vessel turns (`to.aspect`) or its lights are switched (`to.vessel`), then settles; plays once with a Replay button, two still panels under reduced motion (#388) */
+  | { type: 'nightwatch'; vessel: LightVessel; aspect: number; to: { vessel?: LightVessel; aspect?: number } }
+  | { type: 'bearing'; side: 'starboard' | 'port'; start: number; drift: number }
   /** a compass rose with the wind blowing in from `from` */
   | { type: 'windfrom'; from: number }
   /** a motorboat `dist` metres off an Ontario shore at `kmh` (the shoreline speed rule, #197) */

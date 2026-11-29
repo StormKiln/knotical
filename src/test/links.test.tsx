@@ -24,7 +24,7 @@ describe('cross-links between lessons', () => {
     const has = (from: string, to: string) => links.some(([f, s, l]) => f === from && `${s}/${l}` === to)
     expect(has('undersail/prelims', 'gear/pfd')).toBe(true)
     expect(has('gear/pfd', 'undersail/prelims')).toBe(true)
-    expect(has('undersail/cob', 'undersail/prelims')).toBe(true)
+    expect(has('undersail/cob-return', 'undersail/prelims')).toBe(true)
     expect(has('parts/rigging', 'seamanship/reef')).toBe(true)
     expect(has('parts/sails', 'seamanship/reef')).toBe(true)
     expect(has('gear/recommended', 'hazards/compass')).toBe(true)

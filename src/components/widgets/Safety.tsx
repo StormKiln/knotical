@@ -1,86 +1,8 @@
 import { useEffect, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Link } from 'react-router-dom'
-import { Segmented } from '../ui'
 import { sailSelection } from '../../visuals/sailArea'
 import { planWords, rowRange, rowWords, type SailPlanChoice } from '../../content/sails'
-
-/* ---------- Transport Canada equipment ---------- */
-
-type Size = 'small' | 'large'
-const EQUIP: Record<Size, { group: string; items: string[] }[]> = {
-  small: [
-    { group: 'Personal', items: ['A PFD or lifejacket of the right size for everyone aboard', 'A 15 m buoyant heaving line, or a lifebuoy on a 15 m buoyant line', 'A reboarding device, if the freeboard is over 0.5 m'] },
-    { group: 'Boat', items: ['A manual propelling device, or an anchor with at least 15 m of rode', 'A bailer or manual bilge pump'] },
-    { group: 'Visual signals', items: ['A watertight flashlight', '6 flares of Type A, B, C or D (no more than 2 Type D smoke), within 4 years of manufacture*'] },
-    { group: 'Navigation', items: ['A sound-signalling device', 'Navigation lights (if out between sunset and sunrise or in poor visibility)', 'A magnetic compass (not needed if 8 m or less and within sight of navigation marks)', 'A radar reflector (with exceptions for small boats, light traffic and good conditions)'] },
-    { group: 'Fire', items: ['A 5BC fire extinguisher if the boat has a motor', 'Another 5BC if it has a fuel-burning stove, heater or fridge'] },
-  ],
-  large: [
-    { group: 'Personal', items: ['A PFD or lifejacket of the right size for everyone aboard', 'A 15 m buoyant heaving line', 'A lifebuoy attached to a 15 m buoyant line', 'A reboarding device, if the freeboard is over 0.5 m'] },
-    { group: 'Boat', items: ['An anchor with at least 30 m of rode', 'A manual bilge pump or bilge-pumping arrangements'] },
-    { group: 'Visual signals', items: ['A watertight flashlight', '12 flares of Type A, B, C or D (no more than 6 Type D smoke), within 4 years of manufacture*'] },
-    { group: 'Navigation', items: ['A sound-signalling device', 'Navigation lights', 'A magnetic compass', 'A radar reflector (same exceptions as smaller boats)'] },
-    { group: 'Fire', items: ['A 10BC fire extinguisher if the boat has a motor', 'Another 10BC if it has a fuel-burning stove, heater or fridge'] },
-  ],
-}
-
-export function EquipmentChecklist() {
-  const [size, setSize] = useState<Size>('small')
-  const [hide, setHide] = useState(false)
-  const [open, setOpen] = useState<Set<string>>(new Set())
-  const groups = EQUIP[size]
-  const total = groups.reduce((n, g) => n + g.items.length, 0)
-  return (
-    <div className="widget equip">
-      <div className="equip-bar">
-        <Segmented
-          label="Boat length"
-          value={size}
-          onChange={v => {
-            setSize(v)
-            setOpen(new Set())
-          }}
-          options={[
-            { value: 'small', label: 'Sailboat 6–9 m' },
-            { value: 'large', label: 'Sailboat 9–12 m' },
-          ]}
-        />
-        <label className="toggle">
-          <input type="checkbox" checked={hide} onChange={e => setHide(e.target.checked)} />
-          <span>Test me (hide the items)</span>
-        </label>
-      </div>
-      <p className="widget-sub">
-        {total} items in five groups. {hide && `Revealed ${[...open].filter(k => k.startsWith(size)).length} of ${total}.`}
-      </p>
-      <div className="equip-groups">
-        {groups.map(g => (
-          <section key={g.group} className="equip-group">
-            <p className="equip-head">
-              {g.group} <span>{g.items.length}</span>
-            </p>
-            <ul>
-              {g.items.map(it => {
-                const k = `${size}:${it}`
-                const shown = !hide || open.has(k)
-                return (
-                  <li key={it}>
-                    <button className={`equip-item${shown ? '' : ' hidden'}`} onClick={() => setOpen(s => new Set(s).add(k))} disabled={!hide}>
-                      {shown ? it : 'Tap to reveal'}
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-          </section>
-        ))}
-      </div>
-      <p className="widget-note">*Flares are not required on a river, canal or lake where you can never be more than 1 nautical mile from shore, or on a boat with no sleeping quarters that is in (or preparing for) an official competition. On boats over 6 m, the number of flares can be reduced by up to half (keeping smoke flares to no more than half of the permitted number) if the boat carries a means of two-way radio communication, a 406 MHz EPIRB, or a 406 MHz personal locator beacon worn by the operator (Small Vessel Regulations, s. 213).</p>
-      <p className="widget-note">A bailer or manual pump isn’t needed on a boat that can’t hold enough water to capsize, or whose watertight compartments are sealed and not readily accessible. The radar reflector applies to boats under 20 m or built mostly of non-metallic materials.</p>
-    </div>
-  )
-}
 
 /* ---------- Cold water 1-10-1 ---------- */
 

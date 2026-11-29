@@ -1,0 +1,189 @@
+/* "Back aboard" explainer (#260): the ways of getting a crew overboard out of the water. */
+
+.rb-svg {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  display: block;
+  margin: 12px 0 0;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+}
+.rb-sky {
+  fill: #eef6fb;
+}
+.rb-water {
+  fill: #cfe6f3;
+}
+.rb-water-front {
+  fill: rgba(127, 179, 213, 0.45);
+}
+.rb-wave {
+  fill: none;
+  stroke: #7fb3d5;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.rb-hull {
+  fill: #ffffff;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.rb-deck {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.rb-stanchion {
+  stroke: #6b7c8a;
+  stroke-width: 2.4;
+}
+.rb-lifeline {
+  stroke: #6b7c8a;
+  stroke-width: 1.4;
+}
+.rb-label {
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--ink-2);
+}
+.rb-crew {
+  fill: var(--navy);
+}
+.rb-winch circle {
+  fill: #8796a3;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+.rb-ladder line {
+  stroke: #6b7c8a;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.rb-rope {
+  fill: none;
+  stroke: #e8731a;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.rb-sail {
+  fill: rgba(255, 255, 255, 0.85);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+.rb-dinghy path {
+  fill: #9aa7b1;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+.rb-dinghy .rb-tube {
+  fill: none;
+  stroke: #5f6d78;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+.rb-pfd {
+  fill: #e8731a;
+  stroke: #8a3f05;
+  stroke-width: 1.2;
+}
+.rb-arm {
+  fill: none;
+  stroke: #8a3f05;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.rb-head {
+  fill: #f1c9a5;
+  stroke: #6b4a2e;
+  stroke-width: 1.2;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rb-bob {
+    animation: rb-bob 2.6s ease-in-out infinite;
+  }
+}
+@keyframes rb-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(2.5px);
+  }
+}
+.rb-dots {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  margin: 10px 0;
+}
+.rb-dots button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: var(--white);
+  font-family: var(--ui);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--navy);
+  cursor: pointer;
+}
+.rb-dots button.past {
+  border-color: #b0157a;
+  color: #8a0f5f;
+}
+.rb-dots button.on {
+  background: #b0157a;
+  border-color: #b0157a;
+  color: #fff;
+}
+.rb-caption {
+  font-family: var(--ui);
+  font-size: 16px;
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  min-height: 8em;
+}
+.rb-caption p {
+  margin: 0 0 4px;
+}
+.rb-title {
+  font-weight: 700;
+  color: var(--navy);
+}
+.rb-roles {
+  margin: 6px 0 0;
+}
+.rb-roles div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.rb-roles dt {
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.rb-roles dd {
+  margin: 0;
+}
+.rb-caution {
+  font-family: var(--ui);
+  font-size: 15px;
+  margin: 10px 0 0;
+  padding-left: 10px;
+  border-left: 3px solid #e8731a;
+}
+.rb-nav {
+  display: flex;
+  gap: 10px;
+  margin: 12px 0 0;
+}

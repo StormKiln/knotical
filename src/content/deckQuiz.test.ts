@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { sectionById } from '.'
 import { gradeFill, gradeList } from '../quiz/grade'
 import type { Fill, Question } from '../quiz/types'
-import { CREW_DUTIES, DUTY_PAIRS, LOCAL_HAZARDS, SKIPPER_DUTIES, WEATHER_HAZARDS } from './terms'
+import { COB_ENGINE, CREW_DUTIES, DUTY_PAIRS, LOCAL_HAZARDS, SKIPPER_DUTIES, WEATHER_HAZARDS } from './terms'
 import { tackOf } from '../visuals/sailing'
 import { LOCAL_HAZARD_ANSWERS } from './sectionsB'
 import { BUOYS, CARDINAL, LATERAL, SPECIAL } from './buoys'
@@ -868,5 +868,83 @@ describe('Section VII Part C: special buoys, junction daybeacons and the slide 2
     }
     expect(action).toBeGreaterThan(0)
     expect(junction).toBeGreaterThan(0)
+  })
+})
+
+describe('Section VIII deck quiz and techniques (#258)', () => {
+  const cob = () => sectionById('undersail')!.bank.items.map(i => (typeof i === 'function' ? i() : i))
+  const byKey = (key: string) => {
+    const q = cob().find(i => i.key === key)
+    if (!q) throw new Error(`no item ${key} in undersail`)
+    return q
+  }
+
+  it('has slide 16–17 quiz Q1–Q4 as true/false items with the deck’s answers, in the cob lesson', () => {
+    const want: [string, boolean][] = [
+      ['deck8:q1-close-hauled', false],
+      ['deck8:q2-windward', true],
+      ['deck8:q3-spotter', false],
+      ['deck8:q4-helm-no-wait', true],
+    ]
+    for (const [key, answer] of want) {
+      const q = byKey(key)
+      expect(q.kind, key).toBe('tf')
+      if (q.kind === 'tf') expect(q.answer, key).toBe(answer)
+      expect(q.lesson, key).toBe('cob')
+      expect(q.explain, key).toMatch(/Section VIII quiz/)
+    }
+  })
+
+  it('Q1’s answer, the close reach, is also typed', () => {
+    const q = fixed('undersail').find(i => i.prompt.startsWith('In the triangle method, on what point of sail')) as Fill
+    for (const t of ['close reach', 'Close-reach', 'a close reach']) expect(gradeFill(q, t), t).toBe(true)
+    expect(gradeFill(q, 'close hauled')).toBe(false)
+  })
+
+  it('accepts spotter or lookout, and the spotter’s two duties in plain words', () => {
+    const q = byKey('deck8:spotter-name') as Fill
+    for (const t of ['spotter', 'the spotter', 'lookout', 'look-out']) expect(gradeFill(q, t), t).toBe(true)
+    const d = byKey('deck8:spotter-duties')
+    if (d.kind !== 'list') throw new Error('not a list')
+    expect(gradeList(d, ['keep pointing at them', 'tell the helm where they are']).credit).toBe(1)
+    expect(gradeList(d, ['watch them', 'inform the helm']).credit).toBe(1)
+    expect(gradeList(d, ['trim the jib', 'steer']).got).toBe(0)
+  })
+
+  it('slide 8: under about 1 knot for the heaving line', () => {
+    const q = byKey('deck8:one-knot') as Fill
+    expect(gradeFill(q, '1 knot')).toBe(true)
+    expect(gradeFill(q, '3')).toBe(false)
+  })
+
+  it('slide 4: the three factors that decide the method', () => {
+    const q = byKey('deck8:factors')
+    if (q.kind !== 'list') throw new Error('not a list')
+    expect(gradeList(q, ['competency of the crew', 'circumstances', 'manoeuvrability of the boat']).credit).toBe(1)
+    expect(gradeList(q, ['crew experience', 'weather', 'maneuverability']).credit).toBe(1)
+  })
+
+  it('slide 12: lines are checked before the engine starts, and it is switched off at the person', () => {
+    expect(COB_ENGINE.indexOf('Make sure no lines are trailing in the water')).toBeLessThan(COB_ENGINE.indexOf('Start the engine'))
+    expect(COB_ENGINE[COB_ENGINE.length - 1]).toMatch(/off/)
+    const order = fixed('undersail').find(i => i.prompt === 'Put the crew-overboard recovery under power in order.')
+    if (!order || order.kind !== 'order') throw new Error('no under-power order item')
+    expect(order.items.findIndex(x => /lines/.test(x))).toBeLessThan(order.items.indexOf('Start the engine'))
+  })
+
+  it('slide 13: the four re-boarding methods, typed in the usual words (#260)', () => {
+    const q = byKey('deck8:reboard-four')
+    if (q.kind !== 'list') throw new Error('not a list')
+    expect(gradeList(q, ['boarding ladder', 'line draped over the hull', 'partially inflated dinghy', 'jib as a sling']).credit).toBe(1)
+    expect(gradeList(q, ['swim ladder', 'rope loop', 'inflatable', 'parbuckle']).credit).toBe(1)
+    const two = byKey('deck8:reboard-two')
+    if (two.kind !== 'list') throw new Error('not a list')
+    expect(gradeList(two, ['ladder', 'lifesling']).credit).toBe(1)
+  })
+
+  it('keeps every Section VIII item keyed and explained', () => {
+    const items = cob().filter(q => q.key?.startsWith('deck8:'))
+    expect(items.length).toBeGreaterThanOrEqual(18)
+    for (const q of items) expect(q.explain, q.key).toBeTruthy()
   })
 })

@@ -238,4 +238,4 @@ export const STEERING_LAST = 'Can’t steer well enough to dock? Sail or motor t
 
 /** Section VII Part D slide 8: what does and doesn't deflect a magnetic compass. */
 export const COMPASS_AFFECTS = ['Iron', 'Steel', 'Some stainless steels', 'Motors and other electrical devices, instruments included', 'Other magnets'] as const
-export const COMPASS_NO_EFFECT = ['Aluminium', 'Brass', 'Bronze', 'Plastics and fibreglass'] as const
+export const COMPASS_NO_EFFECT = ['Aluminum', 'Brass', 'Bronze', 'Plastics and fibreglass'] as const

@@ -32,7 +32,7 @@ describe('cloud atlas drawing (#212)', () => {
     render(<SkyScene />)
     const label = screen.getByRole('img').getAttribute('aria-label')!
     for (const c of CLOUDS) expect(label.toLowerCase()).toContain(c.name.toLowerCase())
-    expect(label).toMatch(/2000 metres \(6500 feet\).*7000 metres \(23,000 feet\)/)
+    expect(label).toMatch(/2000 metres \(6500 feet\).*7000 metres \(23 000 feet\)/)
   })
   it('heap outlines are the same on every render', () => {
     expect(heap(100, 200, 80, 40, 5).d).toBe(heap(100, 200, 80, 40, 5).d)

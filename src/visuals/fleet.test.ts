@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BALLOON, BALLOON_KEY, explainBoat, FOUR_POWER, FOUR_POWER_KEY, giveWayList, givesWay, overtaking, randomFleet, standOnOverAll } from './fleet'
-import { tackOf, twa } from './sailing'
+import { NO_GO, pointOfSail, tackOf, twa } from './sailing'
 
 describe('balloon give-way puzzle', () => {
   it('reproduces the handout answer key (p. 39)', () => {
@@ -9,11 +9,12 @@ describe('balloon give-way puzzle', () => {
   })
 
   it('random scenes are sailable, unambiguous and have one stand-on boat', () => {
-    for (let i = 0; i < 300; i++) {
+    for (let i = 0; i < 3000; i++) {
       const { boats } = randomFleet()
       expect(boats.length).toBeGreaterThanOrEqual(4)
       for (const b of boats.filter(x => x.type === 'sail')) {
-        expect(twa(b.heading)).toBeGreaterThanOrEqual(40)
+        expect(twa(b.heading)).toBeGreaterThanOrEqual(NO_GO)
+        expect(pointOfSail(b.heading)).not.toBe('In irons (no-go zone)')
         expect(tackOf(b.heading)).not.toBe('none')
       }
       expect(standOnOverAll(boats)).toBeDefined()

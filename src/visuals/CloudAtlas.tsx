@@ -4,7 +4,7 @@ import '../clouds.css'
 
 /**
  * The cloud atlas (#212): one hand-drawn sky with every cloud of the Section V deck's chart (slide 11) at its height,
- * the band lines at about 2000 m (6500 ft) and 7000 m (23,000 ft). Clouds are drawn from seeded scalloped outlines with
+ * the band lines at about 2000 m (6500 ft) and 7000 m (23 000 ft). Clouds are drawn from seeded scalloped outlines with
  * a soft pencil line, so every render looks the same. viewBox 0 0 880 600.
  */
 
@@ -356,7 +356,7 @@ function Bands() {
   return (
     <g className="ca-bands" aria-hidden="true">
       {[
-        { y: Y_HIGH, m: '7000 m', ft: '23,000 ft' },
+        { y: Y_HIGH, m: '7000 m', ft: '23 000 ft' },
         { y: Y_LOW, m: '2000 m', ft: '6500 ft' },
       ].map(b => (
         <g key={b.y}>
@@ -383,7 +383,7 @@ function Bands() {
 }
 
 /** What a screen reader hears for the whole sky. */
-export const skyLabel = () => `Cloud chart by height, with lines at about 2000 metres (6500 feet) and 7000 metres (23,000 feet). ${BAND_ORDER.map(b => `${CLOUD_BANDS[b].name}: ${CLOUDS.filter(c => c.band === b).map(c => c.name.toLowerCase()).join(', ')}.`).join(' ')}`
+export const skyLabel = () => `Cloud chart by height, with lines at about 2000 metres (6500 feet) and 7000 metres (23 000 feet). ${BAND_ORDER.map(b => `${CLOUD_BANDS[b].name}: ${CLOUDS.filter(c => c.band === b).map(c => c.name.toLowerCase()).join(', ')}.`).join(' ')}`
 
 interface SceneProps {
   /** the cloud being looked at; the others fade back */

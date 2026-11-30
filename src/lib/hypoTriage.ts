@@ -26,6 +26,8 @@ export interface Casualty {
   /** 0 (warm) to 100 (coldest), for the figure’s skin colour. */
   cold: number
   shiver: number
+  /** Which of the lesson’s stages this is, and which treatment applies: the heading over `treatment`. */
+  stage: string
   /** The lesson’s treatment for this stage, once they’ve got it. */
   treatment: string[]
   choices: Choice[]
@@ -47,6 +49,7 @@ export const CASUALTIES: Casualty[] = [
     face: 'cold',
     cold: 40,
     shiver: 0.4,
+    stage: 'Mild hypothermia: they’re conscious and talking clearly. The lesson’s treatment',
     treatment: [
       'Get them out of the wind, gently, into the cabin if you have one',
       'Take off the wet clothes gently and put on dry layers, with a hat and scarf',
@@ -69,6 +72,7 @@ export const CASUALTIES: Casualty[] = [
     face: 'drowsy',
     cold: 85,
     shiver: 0,
+    stage: 'Moderate to severe hypothermia: shivering has stopped and they aren’t talking clearly, so the mild treatment doesn’t fit. The lesson’s treatment for severe hypothermia',
     treatment: [
       'Handle very gently and keep them lying flat',
       'Remove wet clothing gently and wrap the torso in a sleeping bag or blankets (a hypothermia wrap)',
@@ -92,6 +96,7 @@ export const CASUALTIES: Casualty[] = [
     face: 'drowsy',
     cold: 100,
     shiver: 0,
+    stage: 'Severe hypothermia: they may appear dead. The lesson’s treatment',
     treatment: [
       'Don’t give up on them: they may appear dead, so start care anyway',
       'Handle very gently, keep them lying flat and warm only the core',
@@ -104,17 +109,10 @@ export const CASUALTIES: Casualty[] = [
       { id: 'vhf', label: 'Call the Coast Guard on the VHF and head for the nearest medical aid', ok: true, says: 'Call the Coast Guard on the VHF (Mayday or Pan-Pan) and head for the nearest medical aid.' },
       { id: 'giveup', label: 'Treat them as dead: they’re cold, waxy and not breathing', ok: false, says: 'If they appear dead (little or no breathing, dilated pupils, cold, waxy skin), don’t give up on them. Start care anyway.' },
       limbs('Warm their arms and legs, where it’s coldest'),
-      alcohol('Pour a little alcohol into their mouth'),
       rub('Rub their skin to get the blood moving'),
     ],
   },
 ]
-
-export const casualty = (id: CasualtyId): Casualty => {
-  const c = CASUALTIES.find(x => x.id === id)
-  if (!c) throw new Error(`No casualty “${id}”`)
-  return c
-}
 
 export interface Drill {
   /** Index of the casualty being treated. */

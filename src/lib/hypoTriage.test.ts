@@ -26,6 +26,12 @@ describe('hypothermia triage (#416)', () => {
     const c = CASUALTIES[2]
     expect(c.choices.find(x => x.id === 'giveup')!.says).toMatch(/don’t give up/)
     expect(c.choices.find(x => x.id === 'breathing')!.ok).toBe(true)
+    // nothing by mouth for someone unconscious: the lesson gives no consequence for it, so it isn't offered
+    expect(c.choices.some(x => x.id === 'alcohol' || x.id === 'snack')).toBe(false)
+  })
+  it('the confused casualty gets the severe treatment, and says why', () => {
+    expect(CASUALTIES[1].stage).toMatch(/^Moderate to severe.*severe hypothermia$/)
+    expect(CASUALTIES[1].choices.find(x => x.id === 'snack')!.ok).toBe(false)
   })
   it('a wrong pick keeps the casualty open; a right one clears it; repeats change nothing', () => {
     let d = pick(START, 'limbs')

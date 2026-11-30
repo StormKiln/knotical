@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useReducedMotion } from '../../lib/motion'
 import { BodyFigure } from '../../visuals/Body'
@@ -16,6 +16,19 @@ export default function HypothermiaTriage() {
   const c = CASUALTIES[d.at]
   const done = finished(d)
   const last = d.tried.length ? c.choices.find(x => x.id === d.tried[d.tried.length - 1]) : undefined
+  // A right pick disables the focused button, and Next / Start again unmount theirs: move focus on so it isn't lost.
+  const onward = useRef<HTMLButtonElement>(null)
+  const list = useRef<HTMLUListElement>(null)
+  const moved = useRef(false)
+  useEffect(() => {
+    if (d.cleared) onward.current?.focus()
+    else if (moved.current) list.current?.querySelector('button')?.focus()
+    moved.current = false
+  }, [d.cleared, d.at])
+  const go = (to: typeof d) => {
+    moved.current = true
+    setD(to)
+  }
 
   return (
     <div className="widget htri">
@@ -29,7 +42,7 @@ export default function HypothermiaTriage() {
         <div className="htri-panel">
           <h4 className="htri-name">{c.name}</h4>
           <p className="htri-seen">{c.seen}</p>
-          <ul className="htri-choices" aria-label="Next action">
+          <ul ref={list} className="htri-choices" aria-label="Next action">
             {c.choices.map(ch => {
               const tried = d.tried.includes(ch.id)
               return (
@@ -57,7 +70,7 @@ export default function HypothermiaTriage() {
           </div>
           {d.cleared && (
             <div className="htri-treat">
-              <p className="htri-treat-head">The lesson’s treatment for this stage:</p>
+              <p className="htri-treat-head">{c.stage}:</p>
               <ul>
                 {c.treatment.map(t => (
                   <li key={t}>{t}</li>
@@ -66,12 +79,12 @@ export default function HypothermiaTriage() {
               {done ? (
                 <p className="widget-note">
                   Done: {d.firstTry} of {CASUALTIES.length} right on the first pick.{' '}
-                  <button type="button" className="btn-ghost htri-btn" onClick={() => setD(START)}>
+                  <button ref={onward} type="button" className="btn-ghost htri-btn" onClick={() => go(START)}>
                     Start again
                   </button>
                 </p>
               ) : (
-                <button type="button" className="btn htri-btn" onClick={() => setD(next(d))}>
+                <button ref={onward} type="button" className="btn htri-btn" onClick={() => go(next(d))}>
                   Next casualty
                 </button>
               )}

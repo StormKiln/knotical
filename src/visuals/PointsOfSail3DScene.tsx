@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { BufferAttribute, BufferGeometry, DoubleSide, Quaternion, Shape, Vector3, type Group } from 'three'
 import { Stage } from '../three/Stage'
-import { BOAT, GOOSENECK, HOUNDS, JIB_HEAD, JIB_TACK, MASTHEAD, approach, bellyDir, boomEnd, hullArrays, jibClew, rigFor, sailArrays, windFrom, type MeshArrays, type P3 } from './sail3d'
+import { BOAT, GOOSENECK, HOUNDS, JIB_HEAD, JIB_TACK, MASTHEAD, approach, bellyDir, boomEnd, hullArrays, jibClew, rigFor, sailArrays, windArrowAt, windFrom, type MeshArrays, type P3 } from './sail3d'
 
 /**
  * The points-of-sail dial's 3D boat (#433), loaded lazily by PointsOfSailDial through src/three/lazy3d. The dial
@@ -26,11 +26,7 @@ const NAVY = '#0f3a5c'
 const SAIL = '#fbfbf7'
 /** lift the scene so the frame centres on the boat between keel and masthead */
 const LIFT = -4.8
-/** where the wind arrow sits on the water: abeam on the windward side, away from the sails (so it never hides behind
- * them or the boat, even with the wind dead ahead or dead astern), shifted fore or aft towards where the wind comes
- * from; and the water's radius */
-const WIND_X = 6
-const WIND_Z = 2
+/** the water's radius */
 const WATER_R = 10
 
 function toGeometry(a: MeshArrays) {
@@ -122,12 +118,11 @@ const ARROW = (() => {
  * and seen from above, it reads at every heading, even dead ahead or dead astern.
  */
 function WindArrow3D({ heading }: { heading: number }) {
-  const f = windFrom(heading)
-  // windward: the side the wind comes over; head to wind or dead downwind, the side opposite the boom
-  const windward = Math.abs(f.x) > 1e-6 ? Math.sign(f.x) : -rigFor(heading).side
+  const a = windArrowAt(heading)
   return (
-    <group position={[windward * WIND_X, 0.04, f.z * WIND_Z]} rotation={[0, Math.atan2(f.x, f.z), 0]}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]}>
+    <group position={[a.x, 0.04, a.z]} rotation={[0, a.yaw, 0]}>
+      {/* the outline points along +y; laid flat, +y becomes +z (aft), and the yaw turns it to the wind */}
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
         <shapeGeometry args={[ARROW]} />
         <meshStandardMaterial color={NAVY} roughness={0.5} side={DoubleSide} />
       </mesh>

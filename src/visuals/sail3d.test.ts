@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { BANDS, NO_GO, bandOf, norm, tackOf, trim } from './sailing'
-import { BOAT, GOOSENECK, JIB_TACK, MASTHEAD, MAX_HEEL, bellyDir, boomEnd, heelShare, hullArrays, jibClew, rigFor, sailArrays, windFrom } from './sail3d'
+import { BANDS, NO_GO, bandOf, norm, sailSet, tackOf, trim } from './sailing'
+import { BOAT, GOOSENECK, JIB_TACK, MASTHEAD, MAX_HEEL, bellyDir, boomEnd, heelShare, hullArrays, jibClew, rigFor, sailArrays, windArrowAt, windFrom } from './sail3d'
 
 const deg = (r: number) => (r * 180) / Math.PI
 const every = Array.from({ length: 360 }, (_, h) => h)
@@ -25,6 +25,18 @@ describe('rigFor: the 3D boat trims from trim()', () => {
       expect(Math.sign(boomEnd(r.boom).x)).toBe(t.side)
       expect(Math.sign(jibClew(r.jib).x)).toBe(t.side)
     }
+  })
+
+  it('draws exactly what the 2D boat (TopBoat) draws: sailSet() of trim(), every heading, wing on wing or not', () => {
+    for (const h of every)
+      for (const w of [false, true]) {
+        const t = trim(h)
+        const r = rigFor(h, w)
+        const set = sailSet(t, w)
+        expect(deg(r.boom)).toBeCloseTo(t.luffing ? 0 : set.boom, 9)
+        expect(deg(r.jib)).toBeCloseTo(t.luffing ? 0 : set.jib, 9)
+        expect(r.side).toBe(t.side)
+      }
   })
 
   it('sets the jib on the other side wing on wing', () => {
@@ -82,6 +94,21 @@ describe('geometry', () => {
     const s = windFrom(315) // starboard tack close-hauled: wind over the starboard side, forward
     expect(s.x).toBeGreaterThan(0)
     expect(s.z).toBeLessThan(0)
+  })
+
+  it('lays the wind arrow on the windward side, away from the boom, pointing the way the wind blows', () => {
+    for (const h of every) {
+      const a = windArrowAt(h)
+      const f = windFrom(h)
+      // its +z end, turned by the yaw, points downwind
+      expect(Math.sin(a.yaw)).toBeCloseTo(-f.x, 9)
+      expect(Math.cos(a.yaw)).toBeCloseTo(-f.z, 9)
+      // abeam, on the side opposite the boom (when the boom is out), so the sails never hide it
+      if (!trim(h).luffing) expect(Math.sign(a.x)).toBe(-trim(h).side)
+      if (Math.abs(f.x) > 1e-6) expect(Math.sign(a.x)).toBe(Math.sign(f.x))
+      // forward when the wind is ahead of the beam, aft when it is abaft it
+      if (Math.abs(f.z) > 1e-6) expect(Math.sign(a.z)).toBe(Math.sign(f.z))
+    }
   })
 
   it('bellies each sail downwind of itself', () => {

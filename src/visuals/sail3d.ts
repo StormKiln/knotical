@@ -78,6 +78,18 @@ export function windFrom(heading: number): P3 {
   return { x: Math.sin(r), y: 0, z: -Math.cos(r) }
 }
 
+/**
+ * Where the 3D wind arrow lies on the water, and its yaw (radians about the vertical; 0 points it along +z, aft):
+ * abeam on the windward side, away from the sails, so it never hides behind them or the boat, even with the wind dead
+ * ahead or dead astern; shifted fore or aft towards where the wind comes from; pointing the way the wind blows. Head to
+ * wind or dead downwind, the windward side is taken as the one opposite the boom.
+ */
+export function windArrowAt(heading: number, abeam = 6, foreAft = 2): { x: number; z: number; yaw: number } {
+  const f = windFrom(heading)
+  const windward = Math.abs(f.x) > 1e-6 ? Math.sign(f.x) : -trim(heading).side
+  return { x: windward * abeam, z: f.z * foreAft, yaw: Math.atan2(-f.x, -f.z) }
+}
+
 const add = (a: P3, b: P3, k = 1): P3 => ({ x: a.x + b.x * k, y: a.y + b.y * k, z: a.z + b.z * k })
 const lerp = (a: P3, b: P3, t: number): P3 => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t })
 const dist = (a: P3, b: P3) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)

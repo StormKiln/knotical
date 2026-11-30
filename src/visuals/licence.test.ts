@@ -6,6 +6,7 @@ const boat = (o: Partial<Boat> = {}): Boat => ({ type: 'power', length: 5, power
 describe('licence check (#201)', () => {
   it('10 hp is the line: 9.9 hp needs none, 10 hp needs one', () => {
     expect(checkLicence(boat({ power: 9.9 })).verdict).toBe('none')
+    expect(checkLicence(boat({ power: 9.9 })).marking).toBe('Nothing to display. It still needs its safety equipment.')
     expect(checkLicence(boat({ power: 10 })).verdict).toBe('licence')
   })
 

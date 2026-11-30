@@ -22,6 +22,7 @@ export default function CrewCommands() {
   const [missed, setMissed] = useState<number[]>([])
   const [finished, setFinished] = useState(false)
   const stop = useRef<() => void>(() => {})
+  // A wrong pick only marks its button aria-disabled (pick() ignores a repeat), so focus stays on it.
   // after a right answer its button is removed, or becomes a wrong choice for the next question: move focus to the new prompt
   const refocus = useRef(false)
   const promptRef = useRef<HTMLParagraphElement>(null)
@@ -56,7 +57,7 @@ export default function CrewCommands() {
   }, [qi, finished, round])
 
   const pick = (choice: string) => {
-    if (finished) return
+    if (finished || wrong.includes(choice)) return
     if (choice !== question.answer.text) {
       setWrong(w => (w.includes(choice) ? w : [...w, choice]))
       setMissed(m => (m.includes(qi) ? m : [...m, qi]))
@@ -122,7 +123,7 @@ export default function CrewCommands() {
           </p>
           <div className="cc-options" role="group" aria-labelledby={promptId}>
             {question.options.map(o => (
-              <button key={o} type="button" className="cc-option" disabled={wrong.includes(o)} onClick={() => pick(o)}>
+              <button key={o} type="button" className="cc-option" aria-disabled={wrong.includes(o) || undefined} onClick={() => pick(o)}>
                 {o}
               </button>
             ))}

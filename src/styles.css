@@ -239,7 +239,8 @@ strong {
 .btn-ghost:active {
   transform: translateY(1px);
 }
-.btn:disabled {
+.btn:disabled,
+.btn[aria-disabled='true'] {
   opacity: 0.45;
   cursor: not-allowed;
   background: var(--navy);
@@ -253,7 +254,8 @@ strong {
 .btn-ghost:hover {
   background: var(--shallow);
 }
-.btn-ghost:disabled {
+.btn-ghost:disabled,
+.btn-ghost[aria-disabled='true'] {
   opacity: 0.4;
   cursor: not-allowed;
 }
@@ -772,9 +774,20 @@ strong.starboard {
   margin-left: auto;
 }
 
+/* a heading at the right level (h3 under a widget's h2) that looks like a plain bold line, as an h4 would */
+.plain-h {
+  font-family: inherit;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 1em;
+  line-height: inherit;
+  color: inherit;
+  text-wrap: wrap;
+}
+
 /* ---------- lesson furniture ---------- */
 /* one in-lesson sub-heading style (#281): serif italic, about 1.14× body */
-.lesson h3:not(.box-title),
+.lesson h3:not(.box-title, .plain-h),
 .lesson-sub {
   font-family: var(--serif);
   font-style: italic;

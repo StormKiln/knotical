@@ -23,23 +23,38 @@ export function speak(text: string, { rate = 1, onEnd, onWord }: SpeakOptions = 
   }
   const synth = window.speechSynthesis
   synth.cancel()
-  const u = new SpeechSynthesisUtterance(text)
-  u.rate = rate
-  u.lang = 'en-CA'
   let done = false
   const finish = () => {
     if (done) return
     done = true
     onEnd?.()
   }
-  u.onend = finish
-  u.onerror = finish
-  if (onWord) u.onboundary = e => e.name === 'word' && onWord(e.charIndex)
-  synth.speak(u)
+  // Chrome silently cuts off an utterance after about 15 s without firing onend, so long text is queued as
+  // sentence-sized utterances; onEnd fires once, after the last.
+  const chunks = splitSentences(text)
+  chunks.forEach((chunk, i) => {
+    const u = new SpeechSynthesisUtterance(chunk.text)
+    u.rate = rate
+    u.lang = 'en-CA'
+    if (i === chunks.length - 1) u.onend = finish
+    u.onerror = finish
+    if (onWord) u.onboundary = e => e.name === 'word' && onWord(chunk.offset + e.charIndex)
+    synth.speak(u)
+  })
+  if (chunks.length === 0) finish()
   return () => {
     synth.cancel()
     finish()
   }
+}
+
+/** Split into sentence-sized pieces (ends at . ! ? or a line break), each with its offset in `text`. */
+export function splitSentences(text: string): { text: string; offset: number }[] {
+  const out: { text: string; offset: number }[] = []
+  for (const m of text.matchAll(/[^.!?\n]*(?:[.!?]+["')\]]*|\n|$)\s*/g)) {
+    if (m[0].trim()) out.push({ text: m[0], offset: m.index })
+  }
+  return out
 }
 
 /** Stop anything being spoken. */

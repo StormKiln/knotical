@@ -41,7 +41,7 @@ describe('order questions with step frames (#387)', () => {
     const { container } = render(<SequenceReveal items={q.items} frames={q.frames!} />)
     const on = () => container.querySelector('.seq-steps li.on')?.textContent
     expect(on()).toBe(q.items[0])
-    expect((screen.getByRole('button', { name: 'Back' }) as HTMLButtonElement).disabled).toBe(true)
+    expect(screen.getByRole('button', { name: 'Back' }).getAttribute('aria-disabled')).toBe('true')
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     expect(on()).toBe(q.items[1])
     expect(screen.getByRole('status').textContent).toContain(q.items[1])

@@ -70,7 +70,10 @@ describe('crew commands drill component (#420)', () => {
     render(<CrewCommands />)
     await u.click(screen.getByRole('button', { name: '“Gybe-ho”' }))
     expect(screen.getByText(/Not that one/)).toBeTruthy()
-    expect((screen.getByRole('button', { name: '“Gybe-ho”' }) as HTMLButtonElement).disabled).toBe(true)
+    // the wrong pick keeps focus (aria-disabled, not disabled), and pressing it again is a no-op
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: '“Gybe-ho”' }))
+    await u.keyboard('{Enter}')
+    expect(screen.getByRole('button', { name: '“Gybe-ho”' }).getAttribute('aria-disabled')).toBe('true')
     expect(screen.getByText(/1 of 3/)).toBeTruthy()
     await u.click(screen.getByRole('button', { name: '“Ready”' }))
     expect(screen.getByText(/2 of 3/)).toBeTruthy()

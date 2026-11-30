@@ -5,6 +5,7 @@ import { Segmented } from '../ui'
 import { REBOARD_METHODS, reboard, type ReboardMethod } from '../../content/terms'
 import '../../reboard.css'
 import { StepDots } from '../StepDots'
+import { ariaDisabled } from '../../lib/ariaDisabled'
 
 /**
  * “Back aboard” (#260): the Section VIII deck's ways of getting a crew overboard out of the water (slide 13), plus
@@ -210,7 +211,7 @@ export function ReboardExplainer() {
       </div>
       <p className="rb-caution">{m.caution}</p>
       <div className="rb-nav">
-        <button type="button" className="btn-ghost" onClick={() => setI(i - 1)} disabled={i === 0}>
+        <button type="button" className="btn-ghost" {...ariaDisabled(i === 0, () => setI(i - 1))}>
           Back
         </button>
         <button type="button" className="btn" onClick={() => setI(last ? 0 : i + 1)}>

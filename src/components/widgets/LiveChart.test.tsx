@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import axe from 'axe-core'
 
 let noWebGL = false
-const created: { opts: Record<string, unknown>; handlers: Record<string, (e: unknown) => void>; remove: ReturnType<typeof vi.fn> }[] = []
+const easeSpy = vi.fn()
+const flySpy = vi.fn()
+const created: { opts: Record<string, unknown>; _fadeDuration: number; easeTo: (o: unknown) => void; flyTo: (o: unknown) => void; handlers: Record<string, (e: unknown) => void>; remove: ReturnType<typeof vi.fn> }[] = []
 vi.mock('maplibre-gl/dist/maplibre-gl.css', () => ({}))
 vi.mock('maplibre-gl/dist/maplibre-gl-worker.mjs?url', () => ({ default: 'worker.mjs' }))
 vi.mock('maplibre-gl', () => {
@@ -16,9 +18,17 @@ vi.mock('maplibre-gl', () => {
     constructor(opts: Record<string, unknown>) {
       if (noWebGL) throw new Error('Failed to initialize WebGL')
       this.opts = opts
+      this._fadeDuration = (opts.fadeDuration as number) ?? 300
       created.push(this)
     }
+    _fadeDuration = 0
     addControl() {}
+    easeTo(o: unknown) {
+      easeSpy(o)
+    }
+    flyTo(o: unknown) {
+      flySpy(o)
+    }
     on(name: string, f: (e: unknown) => void) {
       this.handlers[name] = f
     }
@@ -28,6 +38,7 @@ vi.mock('maplibre-gl', () => {
 })
 
 import { LiveChart } from './LiveChart'
+import { setMotionPaused } from '../../lib/motion'
 
 const setOnline = (v: boolean) => Object.defineProperty(navigator, 'onLine', { value: v, configurable: true })
 
@@ -36,7 +47,35 @@ beforeEach(() => {
   noWebGL = false
   setOnline(true)
 })
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  setMotionPaused(false)
+  easeSpy.mockClear()
+  flySpy.mockClear()
+})
+
+describe('Live chart motion', () => {
+  it('keeps the same map when the site Pause switch is toggled, and stops its animations', async () => {
+    const user = userEvent.setup()
+    render(<LiveChart />)
+    await user.click(screen.getByRole('button', { name: 'Open the real chart (online)' }))
+    await vi.waitFor(() => expect(created).toHaveLength(1), { timeout: 5000 })
+    created[0].easeTo({ zoom: 12 })
+    expect(easeSpy).toHaveBeenLastCalledWith({ zoom: 12 })
+    expect(created[0]._fadeDuration).toBe(300)
+    act(() => setMotionPaused(true))
+    expect(created).toHaveLength(1)
+    expect(created[0].remove).not.toHaveBeenCalled()
+    expect(created[0]._fadeDuration).toBe(0)
+    created[0].easeTo({ zoom: 13 })
+    created[0].flyTo({ zoom: 14 })
+    expect(easeSpy).toHaveBeenLastCalledWith({ zoom: 13, animate: false })
+    expect(flySpy).toHaveBeenLastCalledWith({ zoom: 14, animate: false })
+    act(() => setMotionPaused(false))
+    expect(created).toHaveLength(1)
+    expect(created[0]._fadeDuration).toBe(300)
+  })
+})
 
 describe('Live chart (#435)', () => {
   it('is collapsed, says not for navigation, and does not build a map until opened', () => {

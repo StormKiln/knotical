@@ -2,7 +2,7 @@
 .lt {
   font-family: var(--ui);
 }
-.lt-q {
+h3.lt-q {
   margin: 8px 0 6px;
   font: 700 var(--fs-xl)/1.3 var(--ui);
   color: var(--navy);
@@ -76,7 +76,7 @@
 .lt-result p {
   margin: 0 0 8px;
 }
-.lt-verdict {
+h3.lt-verdict {
   margin: 0 0 8px;
   font: 700 var(--fs-3xl)/1.2 var(--ui);
   color: var(--lt);

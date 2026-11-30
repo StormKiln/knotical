@@ -5,6 +5,7 @@ import { useOnScreen, useReducedMotion } from '../../lib/motion'
 import { DeckPlan } from '../../visuals/DeckPlan'
 import { BRIEFING_STOPS, CHECKOUT, FORECAST } from '../../content/briefing'
 import '../../briefing.css'
+import { ariaDisabled } from '../../lib/ariaDisabled'
 
 const STAGES = [
   { id: 'gear', title: 'Gear check', short: 'Gear' },
@@ -220,10 +221,10 @@ export default function BriefingWalkthrough() {
                 ))}
               </div>
               <div className="bw-nav">
-                <button type="button" className="btn-ghost" onClick={() => goStop(Math.max(0, stop - 1))} disabled={stop === 0}>
+                <button type="button" className="btn-ghost" {...ariaDisabled(stop === 0, () => goStop(Math.max(0, stop - 1)))}>
                   Previous stop
                 </button>
-                <button type="button" className="btn-ghost" onClick={() => goStop(Math.min(BRIEFING_STOPS.length - 1, stop + 1))} disabled={stop === BRIEFING_STOPS.length - 1}>
+                <button type="button" className="btn-ghost" {...ariaDisabled(stop === BRIEFING_STOPS.length - 1, () => goStop(Math.min(BRIEFING_STOPS.length - 1, stop + 1)))}>
                   Next stop
                 </button>
               </div>

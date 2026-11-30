@@ -76,9 +76,9 @@ export function LicenceTree() {
 
   const question = step && (
     <>
-      <h4 ref={heading} tabIndex={-1} className="lt-q">
+      <h3 ref={heading} tabIndex={-1} className="lt-q plain-h">
         <span className="lt-n">Question {answered.length + 1}</span> {QUESTION[step]}
-      </h4>
+      </h3>
       {HELP[step] && <p className="hint lt-help">{HELP[step]}</p>}
       {step === 'type' && (
         <div className="lt-choices" role="group" aria-label={QUESTION.type}>
@@ -175,9 +175,9 @@ export function LicenceTree() {
           {result && (
             <div className={`lt-result lt-${result.verdict}`}>
               <p className="lt-tag">Current law</p>
-              <h4 ref={heading} tabIndex={-1} className="lt-verdict">
+              <h3 ref={heading} tabIndex={-1} className="lt-verdict plain-h">
                 {VERDICT_TEXT[result.verdict]}
-              </h4>
+              </h3>
               <p className="lt-rule">{result.rule}</p>
               <p className="lt-cite">
                 <span className="lt-tag">Source</span> {result.cite}

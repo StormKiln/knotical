@@ -10,6 +10,7 @@ import type { Order } from '../../quiz/types'
 import '../../fuelDivers.css'
 import { FigScroll } from '../FigScroll'
 import { StepDots } from '../StepDots'
+import { ariaDisabled } from '../../lib/ariaDisabled'
 
 /* ---------- fire triangle ---------- */
 
@@ -257,7 +258,7 @@ function RefuelSteps() {
         </motion.div>
       </AnimatePresence>
       <div className="cob-nav">
-        <button className="btn-ghost" disabled={step === 0} onClick={() => setStep(x => x - 1)}>
+        <button className="btn-ghost" {...ariaDisabled(step === 0, () => setStep(x => x - 1))}>
           Back
         </button>
         <button className="btn" onClick={() => setStep(x => (last ? 0 : x + 1))}>

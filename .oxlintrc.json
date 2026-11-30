@@ -12,6 +12,11 @@
             "name": "react-router-dom",
             "importNames": ["Link", "NavLink", "useNavigate"],
             "message": "Use Link, NavLink and useNav from src/components/transitionLinks, which add page transitions (#430)."
+          },
+          {
+            "name": "react-router",
+            "importNames": ["Link", "NavLink", "useNavigate"],
+            "message": "Use Link, NavLink and useNav from src/components/transitionLinks, which add page transitions (#430)."
           }
         ]
       }

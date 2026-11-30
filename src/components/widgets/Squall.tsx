@@ -8,6 +8,7 @@ import { SquallScene } from '../../visuals/SquallScene'
 import { CHOICES, GUST_FRONT, KNOCKDOWN, SQUALL_STAGES, squallMoment, warningUsed, type SquallChoice } from '../../visuals/squall'
 import { EXCESSIVE_HEEL } from '../../visuals/heel'
 import { useOnScreen, usePhase, useReducedMotion, useTween } from '../../lib/motion'
+import { ariaDisabled } from '../../lib/ariaDisabled'
 
 const STEP_MS = 5200
 
@@ -122,7 +123,7 @@ export function SquallApproach() {
         )
       )}
       <div className="cob-nav sq-nav">
-        <button className="btn-ghost" disabled={step === 0} onClick={() => go(step - 1)}>
+        <button className="btn-ghost" {...ariaDisabled(step === 0, () => go(step - 1))}>
           Back
         </button>
         {!reduce && !last && (

@@ -7,9 +7,12 @@
 /** The lesson's example description, the builder's starting value. */
 export const EXAMPLE_DESCRIPTION = '8 metre white sailboat'
 
+/** The number of people the script states: a whole number, at least 1. */
+export const maydayPeople = (people: number) => (Number.isFinite(people) && people > 0 ? Math.floor(people) : 1)
+
 export function maydaySpoken(boat: string, where: string, what: string, people: number, description = EXAMPLE_DESCRIPTION): string {
   const b = boat.trim() || 'your boat'
-  const n = Number.isFinite(people) && people > 0 ? Math.floor(people) : 1
+  const n = maydayPeople(people)
   const parts = [
     'Mayday, Mayday, Mayday.',
     `This is ${b}, ${b}, ${b}.`,

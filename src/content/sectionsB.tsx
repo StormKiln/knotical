@@ -11,6 +11,7 @@ import { FireClassSorter, FireTriangleExplorer, GasExplorer, RefuelSequence } fr
 import { Flag } from '../visuals/ChartSymbol'
 import { RadarReflector } from '../visuals/RadarReflector'
 import { DiverFlags } from '../components/widgets/DiverFlags'
+import { CapsizeSteps, FloatPlanBuilder } from '../components/widgets/Capsize'
 import { fill, list, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
 import { labelBody } from '../quiz/labels'
 import { COMPASS_AFFECTS, COMPASS_NO_EFFECT } from './seamanship'
@@ -595,9 +596,13 @@ export const distress: Section = {
           <p>
             <strong>If you capsize:</strong> count heads first. Stay with the boat: it floats, it’s much easier for rescuers to see than heads in the water, and you can climb up on it to get more of your body out of the cold water. Put on PFDs if you aren’t wearing them, and signal for help.
           </p>
+          <p>Step through it, one step at a time:</p>
+          <CapsizeSteps />
           <p>
             A <strong>float plan</strong> tells someone responsible where you’re going and when to raise the alarm. File it with a friend, family member or marina office, not the Coast Guard, and close it when you get back.
           </p>
+          <p>Try it: fill in the form and the plan writes itself. Any item you leave blank is flagged.</p>
+          <FloatPlanBuilder />
           <Recall
             title="What goes in a float plan"
             items={['Skipper’s name and contact details', 'Boat name, licence number, type, size and colours', 'Number of people aboard', 'Safety and communication gear (VHF, MMSI, phone, flares, life raft)', 'Departure point, route, stops and destination', 'Departure time and expected return', 'Car and trailer description and where it’s parked', 'Who to call if you’re overdue (JRCC or police) and when']}

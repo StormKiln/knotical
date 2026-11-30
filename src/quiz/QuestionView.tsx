@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Reorder, useDragControls } from 'framer-motion'
+import { DndContext, closestCenter, type DragEndEvent } from '@dnd-kit/core'
+import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 import type { Fill, Match, Multi, Order, Question } from './types'
 import { gradeFill, gradeMatch, gradeMulti, gradeOrder, gradeTf, multiCredit, orderRowsOk } from './grade'
 import { shuffle, shuffleMoved } from '../lib/random'
+import { QUIET, useDndSensors, useSortSpeech } from '../lib/dnd'
 import { useRovingRadios } from '../lib/roving'
 import { Visual } from '../visuals/Visual'
 import { OptionPlays } from '../visuals/HornButton'
@@ -300,18 +303,43 @@ function OrderView({ q, locked, reveal, onAnswer }: { q: Order } & Omit<Props, '
     setNote(`${items[i]} moved to position ${j + 1} of ${items.length}`)
     setItems(n)
   }
+  const sensors = useDndSensors({ touch: 'handle' })
+  // drags are said in the same live region as the arrow buttons, so a screen reader hears one voice (#434)
+  const speech = useSortSpeech({ name: String, place: id => (id === undefined ? null : items.indexOf(String(id)) + 1 || null), total: items.length }, setNote)
+  const onDragEnd = (e: DragEndEvent) => {
+    speech.onDragEnd(e)
+    const { active, over } = e
+    if (locked || !over || active.id === over.id) return
+    const from = items.indexOf(String(active.id))
+    const to = items.indexOf(String(over.id))
+    if (from < 0 || to < 0) return
+    setItems(arrayMove(items, from, to))
+  }
   return (
     <>
-      <p className="hint">Drag an item by its handle to reorder, or use the arrow buttons. First at the top.{q.requires && ' Steps that do not depend on each other can go in either order.'}</p>
+      <p className="hint">Drag an item by its handle to reorder, or use the arrow buttons; with the keyboard, focus the handle, press space, then the up and down arrows, then space again. First at the top.{q.requires && ' Steps that do not depend on each other can go in either order.'}</p>
       <div ref={list}>
-        <Reorder.Group axis="y" values={items} onReorder={locked ? () => {} : setItems} className="order-list">
-          {items.map((it, i) => {
-            const ok = locked && reveal ? rowsOk[i] : null
-            return (
-              <OrderRow key={it} it={it} i={i} n={items.length} want={q.items.indexOf(it) + 1} ok={ok} locked={locked} move={move} />
-            )
-          })}
-        </Reorder.Group>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragStart={speech.onDragStart}
+          onDragOver={speech.onDragOver}
+          onDragEnd={onDragEnd}
+          onDragCancel={speech.onDragCancel}
+          accessibility={{
+            announcements: QUIET,
+            screenReaderInstructions: { draggable: 'To reorder, press space to pick up this item, the up or down arrow to move it, and space again to drop it. Escape cancels.' },
+          }}
+        >
+          <SortableContext items={items} strategy={verticalListSortingStrategy} disabled={locked}>
+            <ul className="order-list">
+              {items.map((it, i) => {
+                const ok = locked && reveal ? rowsOk[i] : null
+                return <OrderRow key={it} it={it} i={i} n={items.length} want={q.items.indexOf(it) + 1} ok={ok} locked={locked} move={move} />
+              })}
+            </ul>
+          </SortableContext>
+        </DndContext>
       </div>
       <p className="sr-only" role="status" aria-live="polite">
         {note}
@@ -327,22 +355,20 @@ function OrderView({ q, locked, reveal, onAnswer }: { q: Order } & Omit<Props, '
 }
 
 /**
- * One row of an order question. Only the grip (the dots and the number) starts a drag, so a finger swiping
+ * One row of an order question. Only the grip (the dots and the number) starts a drag (mouse, finger or keyboard), so a finger swiping
  * over the text scrolls the page instead of reordering the answer (#282). The arrows stay as the precise way.
  * Once marked, each row says (not just colours) whether it is in the correct position (#302).
  */
 function OrderRow({ it, i, n, want, ok, locked, move }: { it: string; i: number; n: number; want: number; ok: boolean | null; locked: boolean; move: (i: number, d: number) => void }) {
-  const controls = useDragControls()
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: it, disabled: locked, attributes: { roleDescription: 'sortable item' } })
+  const grip = locked ? {} : { ...attributes, ...listeners, 'aria-label': `Reorder “${it}”, position ${i + 1} of ${n}` }
   return (
-    <Reorder.Item value={it} className={`order-item${ok === true ? ' correct' : ok === false ? ' wrong' : ''}`} dragListener={false} dragControls={controls}>
-      <span
-        className="order-grip"
-        onPointerDown={e => {
-          if (locked) return
-          e.preventDefault()
-          controls.start(e)
-        }}
-      >
+    <li
+      ref={setNodeRef}
+      className={`order-item${ok === true ? ' correct' : ok === false ? ' wrong' : ''}${isDragging ? ' dragging' : ''}`}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+    >
+      <span ref={setActivatorNodeRef} className="order-grip" {...grip}>
         {!locked && (
           <span className="order-grip-dots" aria-hidden>
             ⋮⋮
@@ -369,7 +395,7 @@ function OrderRow({ it, i, n, want, ok, locked, move }: { it: string; i: number;
           </button>
         </span>
       )}
-    </Reorder.Item>
+    </li>
   )
 }
 

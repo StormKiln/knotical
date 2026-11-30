@@ -38,7 +38,7 @@ export function MaydayPractice({ text }: { text: string }) {
     <div className="mayday-practice">
       <div className="mayday-practice-row">
         {canSpeak && (
-          <button className="btn-ghost" aria-pressed={speaking} onClick={toggleRead}>
+          <button className="btn-ghost" onClick={toggleRead}>
             {speaking ? 'Stop reading' : 'Read it aloud'}
           </button>
         )}

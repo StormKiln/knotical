@@ -8,6 +8,12 @@ export type RecorderState = 'idle' | 'recording' | 'recorded' | 'denied' | 'erro
 
 export const recordingSupported = () => typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined'
 
+/**
+ * The clip's media type: the recorder's own (audio/webm in Chrome and Firefox, audio/mp4 in Safari), else the first chunk's.
+ * Never guess a container: a wrong type (e.g. webm on Safari) stops playback, while an empty one lets the browser sniff it.
+ */
+export const clipType = (recorderType: string | undefined, chunks: Blob[]) => recorderType || chunks[0]?.type || ''
+
 export function useRecorder() {
   const [state, setState] = useState<RecorderState>('idle')
   const [url, setUrl] = useState<string | null>(null)
@@ -59,8 +65,9 @@ export function useRecorder() {
         release()
         rec.current = null
         if (!alive.current) return
+        if (!chunks.length) return setState('error')
         revoke()
-        const next = URL.createObjectURL(new Blob(chunks, { type: r.mimeType || 'audio/webm' }))
+        const next = URL.createObjectURL(new Blob(chunks, { type: clipType(r.mimeType, chunks) }))
         current.current = next
         setUrl(next)
         setState('recorded')

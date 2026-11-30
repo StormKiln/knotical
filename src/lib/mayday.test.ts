@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { maydaySpoken } from './mayday'
 
 describe('maydaySpoken', () => {
-  it('follows the on-screen script order and ends with Over', () => {
+  it('follows the on-screen script order, with the lesson\'s example description, and ends with Over', () => {
     const t = maydaySpoken('Knotty Buoy', 'off the point', 'sinking', 4)
-    expect(t).toBe('MAYDAY, MAYDAY, MAYDAY. This is Knotty Buoy, Knotty Buoy, Knotty Buoy. MAYDAY Knotty Buoy. My position is off the point. We are sinking. We require immediate assistance. 4 people on board. Over.')
+    expect(t).toBe('Mayday, Mayday, Mayday. This is Knotty Buoy, Knotty Buoy, Knotty Buoy. Mayday Knotty Buoy. My position is off the point. We are sinking. We require immediate assistance. 4 people on board. 8 metre white sailboat. Over.')
   })
   it('copes with blank fields and one person', () => {
     const t = maydaySpoken(' ', '', '', 1)

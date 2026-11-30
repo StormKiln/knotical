@@ -72,7 +72,7 @@ describe('Mayday practice (#427)', () => {
     expect(synth.speak).toHaveBeenCalledTimes(1)
     const u = synth.speak.mock.calls[0][0]
     expect(u.rate).toBeLessThan(1)
-    expect(u.text).toMatch(/^MAYDAY, MAYDAY, MAYDAY\. This is Knotty Buoy/)
+    expect(u.text).toMatch(/^Mayday, Mayday, Mayday\. This is Knotty Buoy/)
     await user.click(screen.getByRole('button', { name: /stop reading/i }))
     expect(synth.cancel).toHaveBeenCalled()
     expect(screen.getByRole('button', { name: /read it aloud/i })).toBeTruthy()
@@ -105,6 +105,43 @@ describe('Mayday practice (#427)', () => {
     await user.click(screen.getByRole('button', { name: /delete recording/i }))
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:mock')
     expect(screen.queryByLabelText(/your recording/i)).toBeNull()
+  })
+
+  it('keeps Safari\'s audio/mp4 clip type instead of guessing webm', async () => {
+    mockRecording()
+    vi.stubGlobal('MediaRecorder', class extends FakeRecorder {
+      mimeType = ''
+      stop() {
+        this.state = 'inactive'
+        this.ondataavailable?.({ data: new Blob(['x'], { type: 'audio/mp4' }) })
+        this.onstop?.()
+      }
+    })
+    const user = userEvent.setup()
+    render(<MaydayPractice text="Mayday" />)
+    await user.click(screen.getByRole('button', { name: /record yourself/i }))
+    await waitFor(() => screen.getByRole('button', { name: /stop recording/i }), { timeout: 5000 })
+    await user.click(screen.getByRole('button', { name: /stop recording/i }))
+    await waitFor(() => expect(URL.createObjectURL).toHaveBeenCalled(), { timeout: 5000 })
+    expect((vi.mocked(URL.createObjectURL).mock.calls[0][0] as Blob).type).toBe('audio/mp4')
+  })
+
+  it('reports an error, not an empty clip, when nothing was captured', async () => {
+    mockRecording()
+    vi.stubGlobal('MediaRecorder', class extends FakeRecorder {
+      stop() {
+        this.state = 'inactive'
+        this.onstop?.()
+      }
+    })
+    const user = userEvent.setup()
+    render(<MaydayPractice text="Mayday" />)
+    await user.click(screen.getByRole('button', { name: /record yourself/i }))
+    await waitFor(() => screen.getByRole('button', { name: /stop recording/i }), { timeout: 5000 })
+    await user.click(screen.getByRole('button', { name: /stop recording/i }))
+    await waitFor(() => expect(screen.getByText(/recording did not work/i)).toBeTruthy(), { timeout: 5000 })
+    expect(URL.createObjectURL).not.toHaveBeenCalled()
+    expect(tracks[0].stop).toHaveBeenCalled()
   })
 
   it('says so, and still works silently, when the microphone is blocked', async () => {

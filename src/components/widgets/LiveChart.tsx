@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useState, type ComponentType } from 'react'
-import { ATTRIBUTION } from '../../lib/liveChart'
+import { Fragment, useCallback, useEffect, useState, type ComponentType } from 'react'
+import { ATTRIBUTION_PARTS } from '../../lib/liveChart'
 import '../../liveChart.css'
+// type only, so the map chunk is not pulled in
+import type { MapFailure } from './LiveChartMap'
 
-type MapComponent = ComponentType<{ onFailed?: () => void }>
+type MapComponent = ComponentType<{ onFailed?: (why: MapFailure) => void }>
 
 const useOnline = () => {
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine))
@@ -22,7 +24,7 @@ const useOnline = () => {
 /** "Find it" prompts. Both are answered by rules already in the lessons (lateral system; chart light characters). */
 const PROMPTS: { q: string; a: string }[] = [
   {
-    q: 'Find a red mark. Going upstream, which side do you leave it on?',
+    q: 'Find an all-red buoy or beacon. Going upstream, which side do you leave it on?',
     a: 'Starboard: red is starboard going upstream (“red, right, returning”), and green is port.',
   },
   {
@@ -35,9 +37,9 @@ export function LiveChart() {
   const [open, setOpen] = useState(false)
   const [MapView, setMapView] = useState<MapComponent | null>(null)
   const [loadFailed, setLoadFailed] = useState(false)
-  const [tilesFailed, setTilesFailed] = useState(false)
+  const [mapFailed, setMapFailed] = useState<MapFailure | null>(null)
   const online = useOnline()
-  const onFailed = useCallback(() => setTilesFailed(true), [])
+  const onFailed = useCallback((why: MapFailure) => setMapFailed(why), [])
 
   useEffect(() => {
     if (!open || !online || MapView) return
@@ -54,7 +56,7 @@ export function LiveChart() {
 
   const toggle = () => {
     setOpen(o => !o)
-    setTilesFailed(false)
+    setMapFailed(null)
     setLoadFailed(false)
   }
 
@@ -84,14 +86,28 @@ export function LiveChart() {
             <p className="widget-note" role="status">
               Loading the map…
             </p>
-          ) : tilesFailed ? (
+          ) : mapFailed === 'webgl' ? (
+            <p className="live-chart-msg" role="status">
+              This browser or device cannot draw the map (it needs WebGL, which may be switched off). Everything else in the lesson works without it.
+            </p>
+          ) : mapFailed ? (
             <p className="live-chart-msg" role="status">
               The map tiles are not loading. Check your connection, then close and reopen the panel.
             </p>
           ) : (
             <>
               <MapView onFailed={onFailed} />
-              <p className="live-chart-attr">{ATTRIBUTION}</p>
+              <p className="live-chart-attr">
+                {ATTRIBUTION_PARTS.map(p => (
+                  <Fragment key={p.text}>
+                    {p.before}
+                    <a href={p.href} target="_blank" rel="noopener noreferrer">
+                      {p.text}
+                    </a>
+                    {p.after}
+                  </Fragment>
+                ))}
+              </p>
               <p className="widget-sub">Find it on the map. Coverage is mapped by volunteers, so pan along the river if you see no marks.</p>
               <ul className="live-chart-prompts">
                 {PROMPTS.map(p => (

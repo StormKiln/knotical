@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import config from '../../vite.config'
-import { ATTRIBUTION, CENTRE, OSM_TILES, SEAMARK_TILES, TILE_HOSTS, createTileHealth, liveChartStyle } from './liveChart'
+import { ATTRIBUTION_PARTS, CENTRE, OSM_TILES, SEAMARK_TILES, TILE_HOSTS, createTileHealth, liveChartStyle } from './liveChart'
 
 describe('live chart style (#435)', () => {
   it('layers the OpenSeaMap seamarks over the OpenStreetMap base', () => {
@@ -16,7 +16,7 @@ describe('live chart style (#435)', () => {
     expect(CENTRE[0]).toBeLessThan(-75.5)
     expect(CENTRE[1]).toBeGreaterThan(45.2)
     expect(CENTRE[1]).toBeLessThan(45.6)
-    expect(ATTRIBUTION).toBe('© OpenStreetMap contributors, © OpenSeaMap contributors (ODbL)')
+    expect(ATTRIBUTION_PARTS.map(p => p.before + p.text + (p.after ?? '')).join('')).toBe('© OpenStreetMap contributors, © OpenSeaMap contributors (ODbL)')
   })
 })
 

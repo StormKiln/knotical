@@ -10,7 +10,9 @@ import { CENTRE, START_ZOOM, createTileHealth, liveChartStyle } from '../../lib/
 
 setWorkerUrl(workerUrl)
 
-export default function LiveChartMap({ onFailed }: { onFailed?: () => void }) {
+export type MapFailure = 'webgl' | 'tiles'
+
+export default function LiveChartMap({ onFailed }: { onFailed?: (why: MapFailure) => void }) {
   const box = useRef<HTMLDivElement>(null)
   const reduce = useReducedMotion()
 
@@ -33,8 +35,8 @@ export default function LiveChartMap({ onFailed }: { onFailed?: () => void }) {
         cooperativeGestures: true,
       })
     } catch {
-      // no WebGL
-      onFailed?.()
+      // no WebGL: the map cannot draw at all, whatever the connection
+      onFailed?.('webgl')
       return
     }
     map.addControl(new NavigationControl({ showCompass: false }), 'top-right')
@@ -43,7 +45,7 @@ export default function LiveChartMap({ onFailed }: { onFailed?: () => void }) {
     })
     map.on('error', e => {
       if ((e as { sourceId?: string }).sourceId === 'osm' && health.baseFailed()) {
-        onFailed?.()
+        onFailed?.('tiles')
       }
     })
     return () => map.remove()

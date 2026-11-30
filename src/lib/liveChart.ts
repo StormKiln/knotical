@@ -7,8 +7,15 @@ export const SEAMARK_TILES = 'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.p
 /** Both hosts are fetched live by the map and must never be cached by the service worker (see vite.config.ts). */
 export const TILE_HOSTS = ['tile.openstreetmap.org', 'tiles.openseamap.org'] as const
 
-/** Shown beside the map. The map's own control is switched off so this text is always visible. */
-export const ATTRIBUTION = '© OpenStreetMap contributors, © OpenSeaMap contributors (ODbL)'
+/**
+ * Shown beside the map. The map's own control is switched off so this text is always visible. Each credit links to
+ * its source, as OpenStreetMap's attribution guidelines ask (a link to its copyright page).
+ */
+export const ATTRIBUTION_PARTS: { before: string; text: string; href: string; after?: string }[] = [
+  { before: '© ', text: 'OpenStreetMap contributors', href: 'https://www.openstreetmap.org/copyright' },
+  { before: ', © ', text: 'OpenSeaMap contributors', href: 'https://openseamap.org/' },
+  { before: ' (', text: 'ODbL', href: 'https://opendatacommons.org/licenses/odbl/', after: ')' },
+]
 
 /** The Ottawa River at Britannia Bay, west of downtown Ottawa: [longitude, latitude]. */
 export const CENTRE: [number, number] = [-75.805, 45.365]

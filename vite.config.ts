@@ -43,8 +43,9 @@ export default defineConfig({
     }),
   ],
   build: {
-    // maplibre-gl is one 1.08 MB chunk (LiveChartMap), loaded only when the live-chart panel is opened (#435). Every other
-    // chunk stays under the default 500 kB, so the limit is raised only as far as that chunk needs.
+    // Raised for one chunk only: LiveChartMap (maplibre-gl, about 1.08 MB, a single prebuilt file that cannot be split),
+    // loaded only when the live-chart panel is opened (#435). Vite has no per-chunk limit, so
+    // scripts/check-chunk-sizes.mjs (make check-preloads) keeps the default 500 kB for every other chunk.
     chunkSizeWarningLimit: 1100,
     rolldownOptions: {
       output: {

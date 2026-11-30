@@ -4,6 +4,7 @@ import type { Section } from './types'
 import { meta } from './meta'
 import { ANCHOR_TYPES, ANCHORAGE_EXTRAS, ANCHORAGE_FOUR, BOTTOM_LABEL, anchorType, type AnchorType, CHAIN_ADVANTAGES, COB_ENGINE, COB_FACTORS, COB_RECOVERY, COB_ROLES, COB_TECHNIQUES, REBOARD_METHODS, AFTER_ANCHORING, ANCHOR_CALLS, BEFORE_ANCHORING, reboard, COIL_SECURING, COIL_STYLES, CURRENT_TERMS, HEAVING_LINE, POWER_HANDLING, TIDE_TERMS, VHF_BASICS, VHF_CALLS, VHF_WORDS, SCOPE_EXAMPLE, SCOPE_RULES, ratio, rodeNeeded, scopeRule, scopeSummary } from './terms'
 import { Callout, Legend, Recall, Steps, ExamVsToday } from '../components/ui'
+import { CoilingDemo, WinchPractice } from '../components/widgets/Coiling'
 import VhfRadio from '../components/widgets/VhfRadio'
 import { COBManoeuvre, COBStepsList } from '../components/widgets/COBManoeuvre'
 import { COBFirstActions } from '../components/widgets/COBFirstActions'
@@ -686,12 +687,16 @@ export const knots: Section = {
       body: (
         <>
           <Legend items={COIL_STYLES} />
+          <p>Try it: lay a coil loop by loop, then secure it.</p>
+          <CoilingDemo />
           <p>The standard asks for three ways to secure a coil. Schools vary in the details, so your instructor’s version is the one to learn:</p>
           <Legend items={COIL_SECURING} />
           <p>Stow lines coiled and out of the way, and bring fenders aboard once you leave the dock. Dangling fenders look sloppy and fall off.</p>
           <Callout tone="warn" title="Winch safety">
             <p>Winches handle loads strong enough to hurt you. Wrap clockwise (the way almost all winches turn), usually three or four turns, from the bottom up. Keep your hands flat and fingers well away from the drum, and never wrap the line around your hand. Keep tension on the tail to avoid an override (a turn trapped under another); to clear one, take the load off with another line (a rolling hitch to a second winch). Fit the handle after the line is loaded and take it out when you’re done so it can’t spin or fly off.</p>
           </Callout>
+          <p>Try it: wrap a winch, let the tail go slack to see an override form, then clear it.</p>
+          <WinchPractice />
         </>
       ),
     },

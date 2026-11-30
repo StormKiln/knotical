@@ -6,6 +6,7 @@ import { Callout, Figure, Legend, Recall, Steps, ExamVsToday } from '../componen
 import { Link } from 'react-router-dom'
 import { BuoyGallery, CardinalExplorer, LightCharExplorer, RangeExplorer, SymbolGallery } from '../components/widgets/Navigation'
 import { BriefingWalkthrough, ChartMeasure, DutySorter, JiffyReef } from '../components/widgets/Explainers'
+import { ChartExcerpt } from '../components/widgets/ChartExcerpt'
 import { fill, inLesson, list, mc, multi, multiFrom, num, tf } from '../quiz/helpers'
 import { between, coin, pick, sample, shuffle } from '../lib/random'
 import { labelReef, labelSymbols } from '../quiz/labels'
@@ -670,6 +671,10 @@ export const charts: Section = {
           <p>
             <strong>Feet, fathoms or metres?</strong> The title block tells you. On an older imperial chart, a sounding that seems to show a fraction is really <strong>fathoms and feet</strong>: 3₄ means 3 fathoms 4 feet, which is 22 ft (1 fathom = 6 ft). As the handout puts it, a chart never shows fractions of a foot. On a metric chart the small figure is decimetres: 4₁ is 4.1 m.
           </p>
+          <p>
+            Try it on a chart excerpt: tap each part to see what it tells you.
+          </p>
+          <ChartExcerpt />
           <ExamVsToday
             topic="Is 1:40 000 a small scale?"
             exam="The deck’s title-block slide calls 1:40 000 a “fairly small scale”."

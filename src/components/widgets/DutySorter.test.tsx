@@ -20,7 +20,7 @@ function layOut() {
     return box(0, 0, 1000, 1000)
   })
 }
-const card = () => screen.getByRole('button', { name: /Duty \d of 4/ })
+const card = () => screen.getByRole('button', { name: /Duty\s*\d of 4/ })
 
 const byId = (id: string) => [...SKIPPER_DUTIES, ...CREW_DUTIES].find(d => d.id === id)!
 const fixedDeal = (): Duty[] => ['navigate', 'assistNav', 'decide', 'helm'].map(byId)
@@ -89,8 +89,8 @@ describe('Skipper or crew? duty sorter (#226)', () => {
     expect(document.body.textContent).toContain('Dropped on the Skipper pile.')
     expect(screen.getByText(/✓ Skipper/)).toBeTruthy()
     expect(screen.getByRole('list', { name: /Skipper’s pile: 1 duty/ })).toBeTruthy()
-    // the second card belongs to the crew (the first is still fading out for a moment)
-    ;(await screen.findByRole('button', { name: /Duty 2 of 4/ })).focus()
+    // the second card belongs to the crew, and the keyboard is already on it (the first is still fading out for a moment)
+    await vi.waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: /Duty\s*2 of 4/ })), { timeout: 5000 })
     await u.keyboard(' ')
     await u.keyboard('{ArrowRight}')
     await u.keyboard(' ')
@@ -126,6 +126,38 @@ describe('Skipper or crew? duty sorter (#226)', () => {
     // the quick keys still work once it has been put down
     await u.keyboard('{ArrowLeft}')
     expect(screen.getByText('2 of 4')).toBeTruthy()
+  })
+
+  it('keeps keyboard focus on the deck as cards are sorted, finished and dealt again (#434)', async () => {
+    const u = userEvent.setup()
+    render(<DutySorter deal={fixedDeal} />)
+    card().focus()
+    // a wrong pile leaves the same card, still focused
+    await u.keyboard('c')
+    expect(document.activeElement).toBe(card())
+    for (const n of [2, 3, 4]) {
+      await u.keyboard(fixedDeal()[n - 2].who === 'skipper' ? 's' : 'c')
+      await vi.waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: new RegExp(`Duty\\s*${n} of 4`) })), { timeout: 5000 })
+    }
+    await u.keyboard('c')
+    await vi.waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Sort again' })), { timeout: 5000 })
+    await u.keyboard('{Enter}')
+    await vi.waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: /Duty\s*1 of 4/ })), { timeout: 5000 })
+  })
+
+  it('leaves focus alone when a pile is tapped', async () => {
+    const u = userEvent.setup()
+    render(<DutySorter deal={fixedDeal} />)
+    const skipper = screen.getByRole('button', { name: /^Skipper/ })
+    await u.click(skipper)
+    await new Promise(r => requestAnimationFrame(r))
+    expect(document.activeElement).toBe(skipper)
+  })
+
+  it('names the card by its visible text, so voice control can say what it sees (#434)', () => {
+    render(<DutySorter deal={fixedDeal} />)
+    expect(card().hasAttribute('aria-label')).toBe(false)
+    expect(card().textContent).toBe(`Duty 1 of 4${byId('navigate').text}Whose job?`)
   })
 
   it('has no axe violations, with a card and when finished', async () => {

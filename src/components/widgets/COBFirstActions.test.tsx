@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import axe from 'axe-core'
 import { COBFirstActions } from './COBFirstActions'
@@ -51,6 +51,31 @@ describe('COBFirstActions (#415)', () => {
     expect(screen.queryByText(/No spotter/)).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Drill again' }))
     expect(screen.getByRole('button', { name: 'Sound the alarm' })).toBeTruthy()
+  })
+
+  it('keeps focus when the alarm button goes and when the last role disables every button', async () => {
+    const c = clockOf()
+    render(<COBFirstActions now={c.now} pick={() => 0} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Sound the alarm' }))
+    await vi.waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: /^Ash/ })), { timeout: 5000 })
+    for (const n of ['Ash', 'Bea', 'Cal']) fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${n}`) }))
+    await vi.waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'What happened' })), { timeout: 5000 })
+  })
+
+  it('lets spare crew be extra spotters without a slip', () => {
+    const c = clockOf()
+    render(<COBFirstActions now={c.now} pick={() => 0} />)
+    fireEvent.click(screen.getByRole('radio', { name: '4 crew' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sound the alarm' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Ash/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Bea/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Spotter/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Cal/ }))
+    expect(screen.getByText(/Cal is an extra spotter/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /^Dev/ }))
+    expect(screen.getByText(/Dev is crew\. Everyone has a role/)).toBeTruthy()
+    expect(screen.queryByText(/first spotter, was moved/)).toBeNull()
+    expect(screen.getByText(/Ash saw them go and became the spotter/)).toBeTruthy()
   })
 
   it('has no axe violations before, during and after the drill', async () => {

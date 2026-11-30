@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CAPSIZE_STEPS, EMPTY_PLAN, FLOAT_FIELDS, NOT_FILLED, buildFloatPlan, floatPlanText } from './capsize'
+import { CAPSIZE_STEPS, EMPTY_PLAN, FILED_WITH_COAST_GUARD, FLOAT_FIELDS, NOT_FILLED, buildFloatPlan, floatPlanText } from './capsize'
 
 describe('capsize steps (#418)', () => {
   it('follow the lesson’s order, with counting heads first and signalling last', () => {
@@ -34,6 +34,11 @@ describe('float plan (#418)', () => {
   it('has nothing missing when everything is filled', () => {
     const all = Object.fromEntries(FLOAT_FIELDS.map(f => [f.id, 'x'])) as typeof EMPTY_PLAN
     expect(buildFloatPlan(all).missing).toEqual([])
+  })
+
+  it('flags a plan left with the Coast Guard, which the lesson says not to do', () => {
+    for (const w of ['Coast Guard', 'the coastguard', 'Canadian Coast Guard station']) expect(buildFloatPlan(EMPTY_PLAN, w).wrongHolder).toBe(FILED_WITH_COAST_GUARD)
+    for (const w of ['', 'the marina office', 'my sister']) expect(buildFloatPlan(EMPTY_PLAN, w).wrongHolder).toBeNull()
   })
 
   it('writes plain text with who holds it and the closing reminder', () => {

@@ -36,14 +36,15 @@
   border-radius: var(--r-sm);
   cursor: pointer;
 }
-.htri-choice:hover:not(:disabled) {
+.htri-choice:hover:not(:disabled, [aria-disabled='true']) {
   border-color: var(--navy);
 }
 .htri-choice:focus-visible {
   outline: 3px solid var(--blue);
   outline-offset: 2px;
 }
-.htri-choice:disabled {
+.htri-choice:disabled,
+.htri-choice[aria-disabled='true'] {
   cursor: default;
 }
 .htri-choice.right {

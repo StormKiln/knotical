@@ -30,7 +30,7 @@ export const CABIN_LOSS = { closed: 0.02, hatch: 0.07, vent: 0.07 }
 /** Exhaust added to the cockpit each tick while the engine or generator runs, and the share lost each tick. */
 export const COCKPIT_INFLOW = 3
 export const COCKPIT_LOSS = 0.06
-/** The alarm chirps at or above this level of the cabin's gas. */
+/** The alarm sounds at or above this level of the cabin's gas. */
 export const ALARM_AT = 40
 
 export const MAX = 100
@@ -94,7 +94,7 @@ export function cabinStatus(g: Gas, s: Settings): string {
     case 'building':
       return `Gas is in the cabin. You cannot see, smell or taste carbon monoxide: it is colourless, odourless and tasteless.${s.alarmFitted ? ' The alarm has not reached its level, but the gas is still there.' : ` ${NO_ALARM}`}`
     case 'alarm':
-      return 'The CO alarm is chirping. Shut off the source and get into fresh air.'
+      return 'The CO alarm is sounding. Shut off the source and get into fresh air.'
     case 'unwarned':
       return 'No alarm is fitted, so nothing warns you. Its symptoms (headache, dizziness, nausea, fatigue) are easily mistaken for seasickness. Only an alarm detects CO.'
   }

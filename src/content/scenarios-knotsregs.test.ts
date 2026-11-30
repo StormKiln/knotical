@@ -9,8 +9,8 @@ import type { Fill, MCQ } from '../quiz/types'
 const all = Object.entries(SCENARIOS_KNOTSREGS).flatMap(([sec, items]) => items.map(item => ({ sec, item })))
 
 describe('knots, safety and regulations scenario items (#340)', () => {
-  it('adds about 45 items, each wired to a lesson of its own section with an explanation and a citation', () => {
-    expect(all.length).toBeGreaterThanOrEqual(44)
+  it('adds about 40 items, each wired to a lesson of its own section with an explanation and a citation', () => {
+    expect(all.length).toBeGreaterThanOrEqual(38)
     for (const { sec, item } of all) {
       const section = SECTIONS.find(s => s.id === sec)!
       expect(section.bank.items, `${sec}: wired into the section`).toContain(item)

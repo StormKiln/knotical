@@ -3,8 +3,8 @@ import { cutSamples, findCrossings, insideProp, sampleStrand, toPath, type Prop,
 import { KNOT_DRAWINGS, type KnotId } from './knotShapes'
 import '../knots.css'
 
-const INK = '#1c2733'
-const TONE: Record<Tone, { fill: string; lay: string }> = {
+export const INK = '#1c2733'
+export const TONE: Record<Tone, { fill: string; lay: string }> = {
   standing: { fill: '#e9d9b0', lay: '#b89f63' },
   working: { fill: '#e2673f', lay: '#a63f20' },
   second: { fill: '#5f93c4', lay: '#2f5f8f' },

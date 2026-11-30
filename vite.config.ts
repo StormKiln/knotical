@@ -32,12 +32,21 @@ export default defineConfig({
         // app shell, every lazy chunk, and the latin font files (woff2 only; the woff fallbacks are skipped).
         // main.tsx imports only the latin subsets, so no latin-ext or vietnamese files are emitted.
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
+        // the map library (about 1 MB) is for an online-only panel, so it is fetched on demand rather than precached
+        globIgnores: ['**/LiveChartMap-*'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
+        // The live chart's map tiles (tile.openstreetmap.org, tiles.openseamap.org) are never cached: no runtime
+        // caching routes here, and tiles are not in the precache glob. src/lib/liveChart.test.ts guards this.
+        runtimeCaching: [],
       },
     }),
   ],
   build: {
+    // Raised for one chunk only: LiveChartMap (maplibre-gl, about 1.08 MB, a single prebuilt file that cannot be split),
+    // loaded only when the live-chart panel is opened (#435). Vite has no per-chunk limit, so
+    // scripts/check-chunk-sizes.mjs (make check-preloads) keeps the default 500 kB for every other chunk.
+    chunkSizeWarningLimit: 1100,
     rolldownOptions: {
       output: {
         // Groups below no longer pull in their dependencies, so a module can land in a different
@@ -56,6 +65,14 @@ export default defineConfig({
               test: /node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom|framer-motion|motion-dom|motion-utils)[\\/]/,
               priority: 10,
             },
+            // three.js and the React bindings for it (#431): loaded only by the lazy 3D scenes (src/three/lazy3d.tsx),
+            // never by the home page. Kept apart so a later scene reuses the cached library chunks.
+            // three ships as two files, the core and the WebGL renderer; one chunk each keeps both under the warning.
+            { name: 'three-core', test: /node_modules[\\/]three[\\/]build[\\/]three\.core\./, priority: 9 },
+            { name: 'three', test: /node_modules[\\/]three[\\/]/, priority: 8 },
+            // Their helpers (zustand, use-sync-external-store, @babel/runtime) go with them: left ungrouped they landed in
+            // the first scene's chunk, which three-react then imported, so a second scene would load the knot scene too.
+            { name: 'three-react', test: /node_modules[\\/](@react-three|three-stdlib|its-fine|suspend-react|react-use-measure|zustand|use-sync-external-store|@babel[\\/]runtime)[\\/]/, priority: 8 },
             // Course content is not grouped: each sectionsX file is loaded on demand (content/load.ts, #295), so
             // Rolldown gives each its own chunk and puts what several share in shared chunks. Grouping the visuals or
             // widgets into one chunk would make every section page download all of them again.

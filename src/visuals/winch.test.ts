@@ -16,6 +16,7 @@ describe('winch logic', () => {
     let s = wrapClockwise(initialWinch())
     s = wrapClockwise(setTension(s, false))
     expect(hasOverride(s)).toBe(true)
+    expect(s.turns).toEqual([true, false]) // the turn below is the trapped one
     s = loadLine(s)
     expect(s.note).toBe('override')
   })

@@ -29,12 +29,13 @@ export const hasOverride = (s: WinchState) => s.turns.some(Boolean)
 /** True once the line is under load, so more turns can't be added. */
 const locked = (s: WinchState) => s.loaded || s.relieved
 
-/** Put a turn on clockwise. With the tail slack the turn lands trapped under another: an override. */
+/** Put a turn on clockwise. With the tail slack the new turn rides over the one below and traps it: an override. */
 export function wrapClockwise(s: WinchState): WinchState {
   if (locked(s)) return s
   if (s.turns.length >= MAX_TURNS) return { ...s, note: 'full' }
-  const trapped = !s.tension && s.turns.length > 0
-  return { ...s, turns: [...s.turns, trapped], note: trapped ? 'slack-wrap' : 'wrapped' }
+  const rides = !s.tension && s.turns.length > 0
+  const turns = rides ? s.turns.map((t, i) => t || i === s.turns.length - 1) : s.turns
+  return { ...s, turns: [...turns, false], note: rides ? 'slack-wrap' : 'wrapped' }
 }
 
 /** Wrapping the other way is refused: the lesson says wraps go on clockwise. */
@@ -79,7 +80,7 @@ export function reset(): WinchState {
 export const NOTES: Record<Note, string> = {
   start: 'Wrap clockwise, usually three or four turns, from the bottom up. Keep tension on the tail.',
   wrapped: 'Clockwise, from the bottom up, with tension on the tail: each turn lies beside the last.',
-  'slack-wrap': 'The tail went slack and this turn landed trapped under another. That is an override.',
+  'slack-wrap': 'The tail went slack, so this turn rode over the one below and trapped it. That is an override.',
   'wrong-way': 'Not that way: wraps go on clockwise, the way almost all winches turn.',
   full: 'The drawing has no room for more turns.',
   'no-turns': 'Wrap the line on first.',

@@ -7,10 +7,17 @@ import { RigFront } from '../../visuals/RigFront'
 import { TopBoat, WindArrow } from '../../visuals/TopBoat'
 import { BANDS, NO_GO, bandOf, norm, tackOf, trim, twa } from '../../visuals/sailing'
 import { sailAngle } from '../../visuals/windGeometry'
+import { heelShare } from '../../visuals/sail3d'
 import { useTouchSafeDrag } from '../../lib/touchDrag'
 import { Segmented } from '../ui'
 import { StableSlot } from '../StableSlot'
 import { LiveReadout } from '../LiveReadout'
+import { lazy3d, useView3D } from '../../three/lazy3d'
+import { useReducedMotion } from '../../lib/motion'
+import '../../pos3d.css'
+
+/* three.js loads only when the 3D boat first shows (#433) */
+const PointsOfSail3D = lazy3d(() => import('../../visuals/PointsOfSail3DScene'))
 
 const GROUPS: { value: Part['group'] | 'all'; label: string }[] = [
   { value: 'hull', label: 'Hull' },
@@ -106,10 +113,17 @@ const DIAL_SECTORS = BANDS.flatMap((b, i) => {
 /** Where each band's name sits on the dial: its middle, nudged off the thin close-hauled band and the stern. */
 const DIAL_LABELS = BANDS.filter(b => b.from > 0).map(b => [b.short, b.name === 'Running' ? 180 : b.name === 'Close-hauled' ? b.to - 1 : (b.from + b.to) / 2] as const)
 
-/** Drag the boat around the wind to explore points of sail and tacks. */
+/**
+ * Drag the boat around the wind to explore points of sail and tacks. Where WebGL works, a 3D boat seen from astern
+ * follows the dial (#433): the boom and jib trim as trim() says, the hull heels and the sails luff in irons. The dial
+ * alone is the default under reduced motion or the Pause switch, and the fallback without WebGL.
+ */
 export function PointsOfSailDial() {
   const [heading, setHeading] = useState(110)
   const [wing, setWing] = useState(false)
+  const [view, setView, can3d] = useView3D()
+  const [resetKey, setResetKey] = useState(0)
+  const reduce = useReducedMotion()
   const ref = useRef<SVGSVGElement>(null)
   const drag = (e: React.PointerEvent) => {
     if (e.type === 'pointermove' && e.buttons !== 1) return
@@ -199,7 +213,31 @@ export function PointsOfSailDial() {
           )}
         </LiveReadout>
         <p className="hint">Drag the magenta handle around the circle, or use the arrow keys.</p>
+        {can3d && <Segmented label="Boat view" value={view} onChange={setView} options={[{ value: 'flat', label: 'Dial' }, { value: '3d', label: 'Dial and 3D boat' }]} />}
       </div>
+      {view === '3d' && (
+        <div className="pos-3d-panel">
+          <PointsOfSail3D heading={heading} wingOnWing={wingOnWing} reduce={!!reduce} resetKey={resetKey} label={boat3dLabel(heading, wingOnWing)} fallback={null} />
+          <div className="pos-3d-foot">
+            <p className="hint">
+              The boat starts seen from astern, port on the left and starboard on the right, with the navy arrow showing the wind; drag it to turn it. The heel is only illustrative, not to scale: the wind pushes sideways on the sails and hull, and the boom and sails swing out to leeward. In irons the sails flap with no drive, and she sits upright.
+            </p>
+            <button type="button" className="btn-ghost" onClick={() => setResetKey(k => k + 1)}>
+              Reset view
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
+}
+
+/** What the 3D boat shows, for screen readers. */
+export function boat3dLabel(heading: number, wingOnWing: boolean) {
+  const t = trim(heading)
+  const side = t.side > 0 ? 'starboard' : 'port'
+  const other = t.side > 0 ? 'port' : 'starboard'
+  const tack = tackOf(heading)
+  const what = t.luffing ? 'sails flapping on the centreline, the boat upright' : `boom out to ${side}${wingOnWing ? `, jib out to ${other}: wing on wing` : ' with the jib'}, ${heelShare(heading) < 0.15 ? 'the boat nearly upright' : `the boat heeling to ${side}`}`
+  return `3D boat seen from astern: ${bandOf(heading).name}${tack === 'none' ? '' : `, ${tack} tack`}, ${what}. Drag to turn it.`
 }

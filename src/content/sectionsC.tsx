@@ -17,6 +17,8 @@ import { CapacityPlateFigure } from '../visuals/CapacityPlate'
 import { SpeedZone } from '../visuals/SpeedZone'
 import { SHORE_KMH, SHORE_M, SHORE_RULE_WATERS, WATERS, shoreLegal, shoreVerdict } from '../visuals/speedRule'
 import { LicenceCheckFigure } from '../visuals/LicenceCheck'
+import { LicenceTreeFigure } from '../visuals/LicenceTree'
+import { ActMatcher } from '../components/widgets/ActMatcher'
 import { licenceQ } from './licenceQ'
 import { labelLights, labelNotice, labelPlate, labelSky } from '../quiz/labels'
 import { CloudExplorer, CumulusLifeCycle } from '../components/widgets/Explainers'
@@ -619,6 +621,10 @@ export const regs: Section = {
               },
             ]}
           />
+          <p>
+            <strong>Try it:</strong> answer a few questions about a boat and see whether it needs a licence, is registered instead, or needs neither, with the rule behind the answer.
+          </p>
+          <LicenceTreeFigure />
           {/* the licence and registration rows of REG_TERMS are covered by the comparison above */}
           <Legend items={REG_TERMS.filter(([t]) => !['Pleasure craft licence', 'Registration'].includes(t)).map(([a, b]) => [a, b])} />
           <Recall
@@ -645,6 +651,10 @@ export const regs: Section = {
           <p>
             <strong>Also worth carrying</strong> (Sail Canada recommends them; they aren’t on the required list above): <strong>Chart 1</strong>, the key to chart symbols and abbreviations; the <strong>Canadian Aids to Navigation System</strong>, which explains buoys and other aids; and the <strong>Collision Regulations</strong>.
           </p>
+          <p>
+            <strong>Try it:</strong> match each act or regulation to what it covers.
+          </p>
+          <ActMatcher />
         </>
       ),
     },

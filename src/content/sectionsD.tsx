@@ -27,8 +27,10 @@ import { heelState, type SailPlanId } from '../visuals/heel'
 import { HeelHelm } from '../components/widgets/HeelHelm'
 import { LeeShore } from '../components/widgets/LeeShore'
 import { EmergencyDrill } from '../components/widgets/EmergencyDrill'
+import { LiveChart } from '../components/widgets/LiveChart'
 import { SailSteer } from '../components/widgets/SailSteer'
 import { callFrames } from '../visuals/tackGybe'
+import CrewCommands from '../components/widgets/CrewCommands'
 
 /* ============ 11. Skipper & crew ============ */
 
@@ -164,6 +166,7 @@ export const crew: Section = {
             ))}
           </div>
           <Legend items={COMMAND_WORDS} />
+          <CrewCommands />
         </>
       ),
     },
@@ -726,7 +729,7 @@ export const charts: Section = {
             <strong>Finding your position from GNSS latitude and longitude:</strong> on a paper chart, find the latitude on the side scale and the longitude on the top or bottom scale, and draw (or use dividers along) each line until they cross.
           </p>
           <p>
-            Try it on a practice chart. Measure between two marks, then see what goes wrong on the longitude scale. Switch to <em>Plot a position</em> to put a GNSS fix on the chart.
+            Try it on a practice chart. Measure between two marks, then see what goes wrong on the longitude scale. Switch to <em>Plot a position</em> to put a GNSS fix on the chart, or to <em>Read a course</em> to walk parallel rules from a course line to the compass rose (explained below). Pinch, or press Ctrl and scroll, to zoom in.
           </p>
           <ChartMeasure />
           <p>
@@ -738,6 +741,10 @@ export const charts: Section = {
           <p>
             <strong>On an electronic chart</strong> (a chartplotter or an app) your GNSS position is drawn for you as a boat symbol, and you can read the latitude and longitude off the screen. Treat it as one source, not the truth: cross-check it against the buoys and landmarks you can see and the depth on the sounder, zoom in before trusting it near hazards (detail can disappear when zoomed out), and keep a paper chart in case the power or the signal fails.
           </p>
+          <p>
+            Try it on a real chart of the Ottawa River: the panel below shows the buoys and lights that the lessons describe, on a live map.
+          </p>
+          <LiveChart />
           <Callout tone="exam" title="Sample exam">
             <p>Title block: scale, projection, and units for depths, elevations and clearances. Green tint: drying areas. Distance: nautical miles, measured on the latitude scale.</p>
           </Callout>

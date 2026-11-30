@@ -1,0 +1,33 @@
+/* ---- 3D knot viewer controls (#431) ---- */
+.knot-view {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+.knot-view .segmented {
+  margin: 0;
+}
+.knot-view button[aria-pressed='true'] {
+  background: var(--navy);
+  color: var(--white);
+}
+.knot-turn {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.knot-view + .hint {
+  margin-top: 10px;
+}
+.knot-3d {
+  max-width: 640px;
+  margin: 0 auto;
+}
+@media (max-width: 420px) {
+  .knot-view .btn-ghost {
+    padding: 8px 12px;
+    font-size: 0.95rem;
+  }
+}

@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useReducedMotion } from '../lib/motion'
 import { Segmented } from '../components/ui'
-import { checkLicence, KW_PER_HP, powerText, VERDICT_TEXT, type Boat, type BoatType, type PowerUnit, type Verdict } from './licence'
+import { checkLicence, KW_PER_HP, SOURCES, powerText, VERDICT_TEXT, type Boat, type BoatType, type PowerUnit, type Verdict } from './licence'
 
 /**
  * "Licence, registration or neither?" (#201): set the boat up, or pick a preset, and see the answer under current law,
@@ -191,7 +191,7 @@ export function LicenceCheckFigure() {
   return (
     <figure className="figure">
       <LicenceCheck />
-      <figcaption>Current law: Small Vessel Regulations ss. 100–105, including the sailboat rule from 31 December 2027 (SOR/2025-272), and the Canada Shipping Act, 2001 ss. 46–47 (registration is optional for a pleasure craft). The course answer is from your Section IV deck (2014), which predates both changes. Where they differ, give the course answer on the course exam unless your instructor says otherwise.</figcaption>
+      <figcaption>Current law: {SOURCES.licence}, including the sailboat rule from 31 December 2027 ({SOURCES.sailboat2027}), and the {SOURCES.registration} (registration is optional for a pleasure craft). The course answer is from your Section IV deck (2014), which predates both changes. Where they differ, give the course answer on the course exam unless your instructor says otherwise.</figcaption>
     </figure>
   )
 }

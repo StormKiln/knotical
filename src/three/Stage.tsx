@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ComponentRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import '../three.css'
@@ -14,6 +14,8 @@ import '../three.css'
  * A scene that needs its own look (a night scene) passes `background` and `lights={false}` and adds its own lights.
  * A scene that moves its own model instead (the night-lights orbit, #432) passes `orbit={false}`: no controls; the
  * camera stays where `view` puts it, looking at the origin.
+ * If the browser takes the WebGL context away while the scene is up (the GPU resets, or too many contexts), the Stage
+ * throws, so the lazy3d error boundary shows the 2D figure and the widget drops 3D, instead of a blank picture.
  */
 
 export const FOV = 32
@@ -62,6 +64,8 @@ export function Stage({ label, box, aspect, view = { az: 0, el: 0 }, resetKey = 
   const pos: [number, number, number] = [d * Math.cos(view.el) * Math.sin(view.az), d * Math.sin(view.el), d * Math.cos(view.el) * Math.cos(view.az)]
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
   const first = useRef(true)
+  const [lost, setLost] = useState(false)
+  if (lost) throw new Error('WebGL context lost')
   useEffect(() => {
     if (first.current) {
       first.current = false
@@ -71,7 +75,7 @@ export function Stage({ label, box, aspect, view = { az: 0, el: 0 }, resetKey = 
   }, [resetKey])
   return (
     <div className={`three-stage ${className}`} role="img" aria-label={label} style={{ aspectRatio: String(aspect), background }}>
-      <Canvas frameloop="demand" dpr={[1, 2]} camera={{ fov: FOV, position: pos, near: d / 20, far: d * 10 }} gl={{ antialias: true }}>
+      <Canvas frameloop="demand" dpr={[1, 2]} camera={{ fov: FOV, position: pos, near: d / 20, far: d * 10 }} gl={{ antialias: true }} onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', () => setLost(true), { once: true })}>
         <color attach="background" args={[background]} />
         {lights && <Lights />}
         {children}

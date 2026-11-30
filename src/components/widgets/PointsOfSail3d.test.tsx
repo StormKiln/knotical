@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import axe from 'axe-core'
 import { setMotionPaused } from '../../lib/motion'
@@ -12,7 +12,7 @@ const scene = vi.hoisted(() => ({ broken: false }))
 vi.mock('../../visuals/PointsOfSail3DScene', () => ({
   default: (p: PointsOfSail3DProps) => {
     if (scene.broken) throw new Error('WebGL context lost')
-    return <div role="img" aria-label={p.label} data-testid="pos-3d" data-heading={p.heading} data-wing={String(p.wingOnWing)} data-reduce={String(p.reduce)} />
+    return <div role="img" aria-label={p.label} data-testid="pos-3d" data-heading={p.heading} data-wing={String(p.wingOnWing)} data-reduce={String(p.reduce)} data-live={String(p.live)} />
   },
 }))
 
@@ -61,6 +61,40 @@ describe('PointsOfSailDial with the 3D boat', () => {
     await user.keyboard('{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}')
     expect(screen.getByTestId('pos-3d').dataset.wing).toBe('false')
     expectSameState()
+  })
+
+  it('tells the 3D boat when it is off screen, so the flapping sails stop looping there', async () => {
+    let fire: (entries: { target: Element; isIntersecting: boolean }[]) => void = () => {}
+    const observed = new Set<Element>()
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(cb: typeof fire) {
+          fire = cb
+        }
+        observe(el: Element) {
+          observed.add(el)
+        }
+        unobserve(el: Element) {
+          observed.delete(el)
+        }
+        disconnect() {}
+      },
+    )
+    try {
+      const user = userEvent.setup()
+      render(<PointsOfSailDial />)
+      await screen.findByTestId('pos-3d', undefined, { timeout: 5000 })
+      await user.click(screen.getByRole('button', { name: 'In irons' }))
+      const panel = [...observed].find(el => el.contains(screen.getByTestId('pos-3d')))!
+      expect(panel).toBeTruthy()
+      act(() => fire([{ target: panel, isIntersecting: true }]))
+      expect(screen.getByTestId('pos-3d').dataset.live).toBe('true')
+      act(() => fire([{ target: panel, isIntersecting: false }]))
+      expect(screen.getByTestId('pos-3d').dataset.live).toBe('false')
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it('never states the heel in words', () => {

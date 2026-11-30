@@ -12,7 +12,7 @@ import { Segmented } from '../ui'
 import { StableSlot } from '../StableSlot'
 import { LiveReadout } from '../LiveReadout'
 import { lazy3d, useView3D } from '../../three/lazy3d'
-import { useReducedMotion } from '../../lib/motion'
+import { useOnScreen, useReducedMotion } from '../../lib/motion'
 import '../../pos3d.css'
 
 /* three.js loads only when the 3D boat first shows (#433) */
@@ -124,6 +124,8 @@ export function PointsOfSailDial() {
   const [view, setView, can3d, on3dError] = useView3D()
   const [resetKey, setResetKey] = useState(0)
   const reduce = useReducedMotion()
+  // the sails' flapping in irons loops every frame: only while the 3D boat is on screen (#297)
+  const [panel, live] = useOnScreen<HTMLDivElement>()
   const ref = useRef<SVGSVGElement>(null)
   const drag = (e: React.PointerEvent) => {
     if (e.type === 'pointermove' && e.buttons !== 1) return
@@ -216,8 +218,8 @@ export function PointsOfSailDial() {
         {can3d && <Segmented label="Boat view" value={view} onChange={setView} options={[{ value: 'flat', label: 'Dial' }, { value: '3d', label: 'Dial and 3D boat' }]} />}
       </div>
       {view === '3d' && (
-        <div className="pos-3d-panel">
-          <PointsOfSail3D heading={heading} wingOnWing={wingOnWing} reduce={!!reduce} resetKey={resetKey} label={boat3dLabel(heading, wingOnWing)} onError={on3dError} fallback={null} />
+        <div ref={panel} className="pos-3d-panel">
+          <PointsOfSail3D heading={heading} wingOnWing={wingOnWing} reduce={!!reduce} live={live} resetKey={resetKey} label={boat3dLabel(heading, wingOnWing)} onError={on3dError} fallback={null} />
           <div className="pos-3d-foot">
             <p className="hint">
               The boat starts seen from dead astern, so port is on the left and starboard on the right, and the navy arrow on the water shows the wind; drag (sideways on a touch screen) to turn the view. The wind pushes sideways on the sails and hull, and the boom and sails swing out to leeward. The heel is only illustrative, not to scale. In irons the sails flap and give no drive.

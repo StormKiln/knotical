@@ -15,6 +15,8 @@ export interface PointsOfSail3DProps {
   wingOnWing: boolean
   label: string
   reduce: boolean
+  /** false while the boat is scrolled off screen or the tab is hidden: the sails stop flapping (no frame loop) */
+  live: boolean
   resetKey: number
 }
 
@@ -131,7 +133,7 @@ function WindArrow3D({ heading }: { heading: number }) {
 }
 
 /** The boat: eases its boom, jib and heel to the rig for the heading (or jumps there under reduced motion). */
-function Boat({ heading, wingOnWing, reduce }: { heading: number; wingOnWing: boolean; reduce: boolean }) {
+function Boat({ heading, wingOnWing, reduce, live }: { heading: number; wingOnWing: boolean; reduce: boolean; live: boolean }) {
   const target = useMemo(() => rigFor(heading, wingOnWing), [heading, wingOnWing])
   const shown = useRef({ boom: target.boom, jib: target.jib, heel: target.heel, phase: 0.25 })
   const roll = useRef<Group>(null)
@@ -158,11 +160,15 @@ function Boat({ heading, wingOnWing, reduce }: { heading: number; wingOnWing: bo
     draw()
     invalidate()
   }, [target, reduce, draw, invalidate])
+  // back on screen: one frame restarts the flapping
+  useEffect(() => {
+    if (live) invalidate()
+  }, [live, invalidate])
 
   useFrame((_, dt) => {
     const s = shown.current
     const moving = s.boom !== target.boom || s.jib !== target.jib || s.heel !== target.heel
-    const flapping = target.luffing && !reduce
+    const flapping = target.luffing && !reduce && live
     if (!moving && !flapping) return
     s.boom = approach(s.boom, target.boom, dt)
     s.jib = approach(s.jib, target.jib, dt)
@@ -203,13 +209,13 @@ function Water() {
   )
 }
 
-export default function PointsOfSail3DScene({ heading, wingOnWing, label, reduce, resetKey }: PointsOfSail3DProps) {
+export default function PointsOfSail3DScene({ heading, wingOnWing, label, reduce, live, resetKey }: PointsOfSail3DProps) {
   return (
     <Stage label={label} box={{ w: 17, h: 16.5 }} aspect={ASPECT} view={VIEW} resetKey={resetKey} reduce={reduce} className="pos-3d">
       <group position={[0, LIFT, 0]}>
         <Water />
         <WindArrow3D heading={heading} />
-        <Boat heading={heading} wingOnWing={wingOnWing} reduce={reduce} />
+        <Boat heading={heading} wingOnWing={wingOnWing} reduce={reduce} live={live} />
       </group>
     </Stage>
   )

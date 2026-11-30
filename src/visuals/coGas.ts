@@ -1,7 +1,8 @@
 /**
  * Carbon monoxide in a cabin and cockpit (#417). An illustration, not a physical simulation: the numbers are
  * arbitrary units chosen so the lesson's points show up. Sources that burn fuel add gas; ventilation takes it away;
- * an engine running adds exhaust at the stern that is drawn back into the cockpit (the "station wagon effect").
+ * an engine or generator running adds exhaust at the stern that blows back into the cockpit (when motoring, the
+ * "station wagon effect").
  * The lesson does not say where CO collects, so nothing here places it high or low.
  */
 
@@ -26,13 +27,11 @@ export interface Gas {
 export const CABIN_INFLOW: Record<Source, number> = { engine: 4, generator: 4, stove: 2.5, heater: 2.5 }
 /** Share of the cabin's gas lost each tick: a shut cabin leaks a little; an open hatch and ventilation each add to it. */
 export const CABIN_LOSS = { closed: 0.02, hatch: 0.07, vent: 0.07 }
-/** Exhaust added to the cockpit each tick while the engine runs, and the share lost each tick. */
+/** Exhaust added to the cockpit each tick while the engine or generator runs, and the share lost each tick. */
 export const COCKPIT_INFLOW = 3
 export const COCKPIT_LOSS = 0.06
 /** The alarm chirps at or above this level of the cabin's gas. */
 export const ALARM_AT = 40
-/** From here, people in the space would be feeling the symptoms the lesson lists. */
-export const SYMPTOMS_AT = 60
 
 export const MAX = 100
 export const NONE: Settings = { sources: { engine: false, generator: false, stove: false, heater: false }, hatchOpen: false, ventilated: false, alarmFitted: true }
@@ -46,7 +45,7 @@ export function tick(g: Gas, s: Settings): Gas {
   const loss = CABIN_LOSS.closed + (s.hatchOpen ? CABIN_LOSS.hatch : 0) + (s.ventilated ? CABIN_LOSS.vent : 0)
   return {
     cabin: clamp(g.cabin + inflow - g.cabin * loss),
-    cockpit: clamp(g.cockpit + (s.sources.engine ? COCKPIT_INFLOW : 0) - g.cockpit * COCKPIT_LOSS),
+    cockpit: clamp(g.cockpit + (exhausting(s) ? COCKPIT_INFLOW : 0) - g.cockpit * COCKPIT_LOSS),
   }
 }
 
@@ -80,26 +79,35 @@ export function phase(g: Gas, s: Settings): Phase {
 
 export const anyBurning = (s: Settings) => SOURCES.some(k => s.sources[k])
 
+/** Engines and generators exhaust at the stern, where it can blow back into the cockpit. */
+export const exhausting = (s: Settings) => s.sources.engine || s.sources.generator
+
+/** Said whenever fuel burns with no alarm fitted: an open hatch or ventilation is not detection. */
+const NO_ALARM = 'No alarm is fitted, so nothing would warn you if the level rose. Ventilating helps, but only an alarm detects CO.'
+
 /** The status line for the cabin; it changes only when the phase does, so a live region does not chatter. */
 export function cabinStatus(g: Gas, s: Settings): string {
   switch (phase(g, s)) {
     case 'none':
-      return anyBurning(s) ? 'A source is burning fuel, and the cabin air is still clear.' : 'Nothing is burning fuel. The cabin air is clear.'
+      if (!anyBurning(s)) return 'Nothing is burning fuel. The cabin air is clear.'
+      return `A source is burning fuel, and the cabin air is still clear.${s.alarmFitted ? '' : ` ${NO_ALARM}`}`
     case 'building':
-      return 'Gas is building up in the cabin. You cannot see, smell or taste carbon monoxide: it is colourless, odourless and tasteless.'
+      return `Gas is in the cabin. You cannot see, smell or taste carbon monoxide: it is colourless, odourless and tasteless.${s.alarmFitted ? ' The alarm has not reached its level, but the gas is still there.' : ` ${NO_ALARM}`}`
     case 'alarm':
-      return 'The CO alarm is chirping. Get the person into fresh air and shut off the source.'
+      return 'The CO alarm is chirping. Shut off the source and get into fresh air.'
     case 'unwarned':
-      return 'No alarm is fitted, so nothing warns you. Headache, dizziness, nausea and fatigue come on, and they look just like seasickness. Only an alarm detects CO.'
+      return 'No alarm is fitted, so nothing warns you. Its symptoms (headache, dizziness, nausea, fatigue) are easily mistaken for seasickness. Only an alarm detects CO.'
   }
 }
 
-/** The line about the stern; shown only while the engine runs. */
+/** The line about the stern; shown only while the engine or generator runs. */
 export function cockpitStatus(g: Gas, s: Settings): string | null {
-  if (!s.sources.engine) return null
-  return g.cockpit >= 1
-    ? 'Exhaust is being drawn back into the cockpit: the “station wagon effect” when motoring. Keep away from the transom while the engine runs.'
-    : 'The engine is running, so exhaust leaves at the stern.'
+  if (!exhausting(s)) return null
+  const what = s.sources.engine && s.sources.generator ? 'the engine and generator run' : s.sources.engine ? 'the engine runs' : 'the generator runs'
+  if (g.cockpit < 1) return `Exhaust leaves at the stern while ${what}.`
+  return s.sources.engine
+    ? `Exhaust is being drawn back into the cockpit: the “station wagon effect” when motoring. Keep away from the transom while ${what}.`
+    : `Exhaust is blowing back into the cockpit. Keep away from the transom while ${what}.`
 }
 
 /** Simple words for a gas level, so no invented unit is ever shown. */

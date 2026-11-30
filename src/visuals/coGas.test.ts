@@ -42,12 +42,24 @@ describe('CO illustration', () => {
   it('more sources build faster than one', () => {
     expect(advance(CLEAR, on('engine', 'generator'), 4).cabin).toBeGreaterThan(advance(CLEAR, on('engine'), 4).cabin)
   })
-  it('the engine, and only the engine, draws exhaust into the cockpit (station wagon effect)', () => {
+  it('the engine and the generator blow exhaust back into the cockpit; only the engine is the station wagon effect', () => {
     const g = advance(CLEAR, on('engine'), 30)
     expect(g.cockpit).toBeGreaterThan(1)
     expect(cockpitStatus(g, on('engine'))).toMatch(/station wagon effect/)
-    expect(advance(CLEAR, on('generator', 'stove', 'heater'), 30).cockpit).toBe(0)
+    const gen = advance(CLEAR, on('generator'), 30)
+    expect(gen.cockpit).toBeGreaterThan(1)
+    expect(cockpitStatus(gen, on('generator'))).toMatch(/blowing back into the cockpit.*generator runs/)
+    expect(cockpitStatus(gen, on('generator'))).not.toMatch(/station wagon/)
+    expect(advance(CLEAR, on('stove', 'heater'), 30).cockpit).toBe(0)
     expect(cockpitStatus(g, NONE)).toBeNull()
+  })
+  it('never lets ventilation stand in for an alarm', () => {
+    for (const src of ['engine', 'generator', 'stove', 'heater'] as const) {
+      const s = { ...on(src), hatchOpen: true, ventilated: true, alarmFitted: false }
+      for (const t of [1, 5, 1000]) expect(cabinStatus(advance(CLEAR, s, t), s)).toMatch(/only an alarm detects CO/i)
+    }
+    const fitted = { ...on('heater'), hatchOpen: true, ventilated: true }
+    expect(cabinStatus(settled(fitted), fitted)).toMatch(/gas is still there/)
   })
   it('the cockpit clears once the engine stops', () => {
     const g = advance(CLEAR, on('engine'), 30)

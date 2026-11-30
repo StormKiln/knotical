@@ -180,3 +180,9 @@
   color: var(--ink-2);
   margin: 8px 0 0;
 }
+@media (prefers-reduced-motion: reduce) {
+  .coc-dot,
+  .coc-ring {
+    animation: none;
+  }
+}

@@ -45,7 +45,7 @@ describe('CO cabin widget', () => {
     expect(screen.getByText(/No alarm is fitted/)).toBeTruthy()
   })
 
-  it('ventilation keeps a small source below the alarm level', async () => {
+  it('ventilation lowers a small source below the alarm level, without calling it safe', async () => {
     reduced = true
     const u = userEvent.setup()
     render(<COCabin />)
@@ -55,6 +55,9 @@ describe('CO cabin widget', () => {
     await u.click(skip())
     expect(screen.queryByText(/The CO alarm is chirping/)).toBeNull()
     expect(screen.getByText(/Cabin: building/)).toBeTruthy()
+    expect(screen.getByText(/the gas is still there\. Ventilating lowers it; only an alarm detects it/)).toBeTruthy()
+    await u.click(screen.getByRole('checkbox', { name: 'CO alarm fitted' }))
+    expect(screen.getByText(/No alarm is fitted, so nothing would warn you/)).toBeTruthy()
   })
 
   it('the engine adds the station wagon effect in the cockpit', async () => {

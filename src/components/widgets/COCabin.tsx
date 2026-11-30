@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { SOURCES, SOURCE_LABEL, CLEAR, NONE, ALARM_AT, MAX, advance, anyBurning, cabinStatus, cockpitStatus, isAlarming, levelWord, settled, tick, type Gas, type Settings, type Source } from '../../visuals/coGas'
+import { SOURCES, SOURCE_LABEL, CLEAR, NONE, ALARM_AT, MAX, advance, anyBurning, cabinStatus, exhausting, cockpitStatus, isAlarming, levelWord, settled, tick, type Gas, type Settings, type Source } from '../../visuals/coGas'
 import { useOnScreen, useReducedMotion } from '../../lib/motion'
 import '../../coCabin.css'
 
@@ -78,8 +78,8 @@ function Section({ gas, s, reduce, live, chirping }: { gas: Gas; s: Settings; re
           </text>
         </g>
       )}
-      {/* stern exhaust, drawn back into the cockpit while the engine runs */}
-      {s.sources.engine && (
+      {/* stern exhaust, blown back into the cockpit while the engine or generator runs */}
+      {exhausting(s) && (
         <g className="coc-exhaust">
           <rect x="338" y="124" width="8" height="6" rx="1" />
           <path d="M334 127 L300 127 M306 122 L300 127 L306 132" />
@@ -196,7 +196,7 @@ export function COCabin() {
       </div>
       <p className="coc-end">
         {anyBurning(s)
-          ? `With these settings left alone, the cabin ends up ${end.cabin >= ALARM_AT ? (s.alarmFitted ? 'past the alarm level, so the alarm sounds' : 'past the alarm level, with no alarm to say so') : 'below the alarm level'}.`
+          ? `With these settings left alone, the cabin ends up ${end.cabin >= ALARM_AT ? (s.alarmFitted ? 'past the alarm level, so the alarm sounds' : 'past the alarm level, with no alarm to say so') : 'below the alarm level, but the gas is still there. Ventilating lowers it; only an alarm detects it'}.`
           : 'Switch on a source to see where the cabin air ends up.'}
       </p>
       <p className="coc-note">The lesson says ventilate, fit and test an alarm, and keep exhaust from blowing back into the cockpit. It does not say where the gas collects, so the haze is drawn evenly.</p>

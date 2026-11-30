@@ -8,6 +8,8 @@ import { SCOPE_EXAMPLE, SCOPE_RULES, ratio, rodeNeeded, scopeRule, scopeSummary,
 import { KNOTS } from '../../content/knots'
 import { LiveReadout } from '../LiveReadout'
 import { Tabs } from '../Tabs'
+import { MaydayPractice } from './MaydayPractice'
+import { EXAMPLE_DESCRIPTION, maydaySpoken } from '../../lib/mayday'
 
 /* ---------- Anchoring scope ---------- */
 
@@ -361,6 +363,7 @@ export function MaydayBuilder() {
   const [where, setWhere] = useState('one mile north of Britannia Point')
   const [what, setWhat] = useState('taking on water and sinking')
   const [people, setPeople] = useState(4)
+  const [desc, setDesc] = useState(EXAMPLE_DESCRIPTION)
   const b = boat || 'your boat'
   return (
     <div className="widget mayday">
@@ -376,6 +379,9 @@ export function MaydayBuilder() {
         </label>
         <label>
           People aboard <input type="number" min={1} max={20} value={people} onChange={e => setPeople(+e.target.value)} />
+        </label>
+        <label>
+          Boat description <input value={desc} onChange={e => setDesc(e.target.value)} />
         </label>
       </div>
       <div className="mayday-script" aria-live="polite">
@@ -395,11 +401,12 @@ export function MaydayBuilder() {
         <p>
           {people} {people === 1 ? 'person' : 'people'} on board.
         </p>
-        <p>(Description of the boat, e.g. 8 m white sailboat, and any other useful information.)</p>
+        <p>{desc.trim() ? `${desc.trim().replace(/[.\s]+$/, '')}.` : '(Description of the boat, e.g. 8 m white sailboat.)'} (And any other useful information.)</p>
         <p>
           <strong>Over.</strong>
         </p>
       </div>
+      <MaydayPractice text={maydaySpoken(boat, where, what, people, desc)} />
     </div>
   )
 }

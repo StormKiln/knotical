@@ -41,12 +41,30 @@ export interface LicenceResult extends Answer {
 export const HP_LIMIT = 10
 export const KW_LIMIT = 7.5
 export const KW_PER_HP = 0.7457
+/** From 31 December 2027 a sailboat over this length (m) needs a licence whatever its engine. */
+export const SAIL_LENGTH_LIMIT = 6
+
+/** What the lesson cites for the licence rules, so the figure and the decision tree quote the same sources. */
+export const SOURCES = {
+  licence: 'Small Vessel Regulations ss. 100–105',
+  sailboat2027: 'SOR/2025-272',
+  registration: 'Canada Shipping Act, 2001 ss. 46–47',
+}
 
 export const powered = (b: Pick<Boat, 'power' | 'unit'>) => (b.unit === 'hp' ? b.power >= HP_LIMIT : b.power >= KW_LIMIT)
 
 /** "10 hp" or "7.5 kW", as entered. */
 export const powerText = (b: Pick<Boat, 'power' | 'unit'>) => (b.power === 0 ? 'no engine' : `${fmt(b.power)} ${b.unit}`)
-const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1))
+// as entered: rounding would print 6.04 m as “6.0 m”, or 9.96 hp as “10.0 hp”, on the wrong side of a line
+const fmt = (n: number) => String(n)
+
+/** What each kind of boat is called, in the licence helper and the decision tree. */
+export const TYPE_LABEL: Record<BoatType, string> = {
+  sail: 'Sailboat',
+  power: 'Powerboat',
+  paddle: 'Canoe or kayak',
+  tender: 'Dinghy or tender',
+}
 
 export const VERDICT_TEXT: Record<Verdict, string> = {
   licence: 'Licence required',
@@ -68,7 +86,7 @@ export function currentRule(b: Boat): Answer {
     if (isTender(b)) return { verdict: 'licence', rule: `${engine}. A tender with its own engine of 10 hp or more needs its own licence: the big boat’s licence doesn’t cover it.` }
     return { verdict: 'licence', rule: `${engine}${b.type === 'sail' ? ', and that includes auxiliary sailboats' : ''}.` }
   }
-  if (b.type === 'sail' && b.length > 6) {
+  if (b.type === 'sail' && b.length > SAIL_LENGTH_LIMIT) {
     if (b.from2027) return { verdict: 'licence', rule: `From 31 December 2027, a sailboat over 6 m needs a licence whatever its engine (this one is ${fmt(b.length)} m, ${powerText(b)}).` }
     return { verdict: 'none', rule: `Under 10 hp (7.5 kW), so no licence yet. From 31 December 2027 a sailboat over 6 m, like this ${fmt(b.length)} m one, will need one whatever its engine.` }
   }

@@ -1,0 +1,145 @@
+/* Licence or registration? decision tree (#421) */
+.lt {
+  font-family: var(--ui);
+}
+.lt-q {
+  margin: 8px 0 6px;
+  font: 700 var(--fs-xl)/1.3 var(--ui);
+  color: var(--navy);
+}
+.lt-q:focus {
+  outline: none;
+}
+.lt-q:focus-visible,
+.lt-verdict:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 3px;
+}
+.lt-n {
+  display: block;
+  font: 700 var(--fs-2xs) var(--ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.lt-help {
+  margin: 0 0 8px;
+}
+.lt-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lt-choice {
+  min-height: 44px;
+}
+.lt-num {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+}
+.lt-num .opt-label {
+  flex: 1 0 100%;
+  margin: 0;
+}
+.lt-num input {
+  width: 7em;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--white);
+  font: 600 var(--fs-md) var(--ui);
+  color: var(--ink);
+}
+.lt-num .btn {
+  min-height: 44px;
+}
+.lt-result {
+  --lt: var(--navy);
+  --lt-bg: var(--sky-bg);
+  margin-top: 8px;
+  padding: 14px 16px;
+  border: 2px solid var(--lt);
+  border-radius: var(--r-md);
+  background: var(--lt-bg);
+}
+.lt-result.lt-licence {
+  --lt: var(--magenta);
+  --lt-bg: var(--sel-bg);
+}
+.lt-result.lt-none {
+  --lt: var(--port-text);
+  --lt-bg: var(--ok-bg);
+}
+.lt-result p {
+  margin: 0 0 8px;
+}
+.lt-verdict {
+  margin: 0 0 8px;
+  font: 700 var(--fs-3xl)/1.2 var(--ui);
+  color: var(--lt);
+}
+.lt-verdict:focus {
+  outline: none;
+}
+.lt-rule {
+  font-size: var(--fs-lg);
+}
+.lt-mark,
+.lt-operator,
+.lt-cite {
+  font-size: var(--fs-ui);
+}
+.lt-mark {
+  color: var(--ink-2);
+}
+.lt-tag {
+  font: 700 var(--fs-2xs) var(--ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.lt-course {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-left: 4px solid var(--yellow);
+  background: var(--white);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+}
+.lt-course p:last-child {
+  margin: 0;
+  font-size: var(--fs-md);
+}
+.lt-path {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.lt-path .opt-label {
+  margin: 0 0 4px;
+}
+.lt-answers {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  margin: 0 0 8px;
+  padding: 0;
+}
+.lt-answers li {
+  padding: 2px 0;
+}
+.lt-answers li span {
+  margin-right: 8px;
+}
+.lt-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lt-answers .btn-text,
+.lt-nav button {
+  min-height: 44px;
+}

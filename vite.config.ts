@@ -32,12 +32,21 @@ export default defineConfig({
         // app shell, every lazy chunk, and the latin font files (woff2 only; the woff fallbacks are skipped).
         // main.tsx imports only the latin subsets, so no latin-ext or vietnamese files are emitted.
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
+        // the map library (about 1 MB) is for an online-only panel, so it is fetched on demand rather than precached
+        globIgnores: ['**/LiveChartMap-*'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
+        // The live chart's map tiles (tile.openstreetmap.org, tiles.openseamap.org) are never cached: no runtime
+        // caching routes here, and tiles are not in the precache glob. src/lib/liveChart.test.ts guards this.
+        runtimeCaching: [],
       },
     }),
   ],
   build: {
+    // Raised for one chunk only: LiveChartMap (maplibre-gl, about 1.08 MB, a single prebuilt file that cannot be split),
+    // loaded only when the live-chart panel is opened (#435). Vite has no per-chunk limit, so
+    // scripts/check-chunk-sizes.mjs (make check-preloads) keeps the default 500 kB for every other chunk.
+    chunkSizeWarningLimit: 1100,
     rolldownOptions: {
       output: {
         // Groups below no longer pull in their dependencies, so a module can land in a different

@@ -1,6 +1,9 @@
 import type { MouseEvent, RefObject } from 'react'
 import { nearestPart, type Part } from '../content/parts'
 
+/** What a dot needs: the boat-part diagrams pass full `Part`s, the chart excerpt its own spots. */
+export type Spot = Pick<Part, 'id' | 'name' | 'x' | 'y'>
+
 export interface HotspotProps {
   active?: string | null
   onPick?: (id: string) => void
@@ -15,7 +18,7 @@ export interface HotspotProps {
  * The tappable dots of a parts diagram (the deck plan and the bow-on rig view; the side view draws its own).
  * A pointer tap resolves to the nearest dot, as on the side view, because the tap areas overlap.
  */
-export function Hotspots({ parts, svg, active, onPick, anonymous, reveal, show }: HotspotProps & { parts: readonly Part[]; svg: RefObject<SVGSVGElement | null> }) {
+export function Hotspots({ parts, svg, active, onPick, anonymous, reveal, show }: HotspotProps & { parts: readonly Spot[]; svg: RefObject<SVGSVGElement | null> }) {
   const drawn = parts.filter(p => !show || show.has(p.id) || p.id === active)
   const pickAt = (e: MouseEvent, own: string) => {
     const el = svg.current

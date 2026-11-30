@@ -1,14 +1,13 @@
 import { useState, type ReactNode } from 'react'
-import { DndContext, MouseSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type Announcements, type DragEndEvent } from '@dnd-kit/core'
+import { DndContext, MouseSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { CSS } from '@dnd-kit/utilities'
+import { QUIET } from '../../lib/dnd'
 import { useReducedMotion } from '../../lib/motion'
 import { BAG_ITEMS, BAG_LIST, itemById, judge, pack, unpack } from '../../lib/grabBag'
 import '../../grabBag.css'
 
 type Zone = 'bag' | 'boat'
 
-/** Dragging is a pointer extra; the widget's own live line says what moved, so dnd-kit's id-based announcements are off. */
-const QUIET: Announcements = { onDragStart: () => undefined, onDragOver: () => undefined, onDragEnd: () => undefined, onDragCancel: () => undefined }
 
 function Chip({ id, zone, onTap }: { id: string; zone: Zone; onTap: () => void }) {
   const item = itemById(id)
@@ -51,6 +50,8 @@ export default function GrabBagPacker() {
   const [packed, setPacked] = useState<readonly string[]>([])
   const [checked, setChecked] = useState(false)
   const [said, setSaid] = useState('')
+  // Dragging is a pointer extra here (tapping is the keyboard route), so these are its own pointer-only sensors rather
+  // than useDndSensors, and the widget's live line says what moved, so dnd-kit's announcements are QUIET.
   const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 6 } }), useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 8 } }))
 
   const loose = BAG_ITEMS.filter(i => !packed.includes(i.id))

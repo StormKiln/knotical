@@ -17,6 +17,7 @@ export default function HypothermiaTriage() {
   const done = finished(d)
   const last = d.tried.length ? c.choices.find(x => x.id === d.tried[d.tried.length - 1]) : undefined
   // A right pick disables the focused button, and Next / Start again unmount theirs: move focus on so it isn't lost.
+  // A wrong pick only marks its button aria-disabled (pick() ignores a repeat), so focus stays on it.
   const onward = useRef<HTMLButtonElement>(null)
   const list = useRef<HTMLUListElement>(null)
   const moved = useRef(false)
@@ -47,7 +48,7 @@ export default function HypothermiaTriage() {
               const tried = d.tried.includes(ch.id)
               return (
                 <li key={ch.id}>
-                  <button type="button" className={`htri-choice${tried ? (ch.ok ? ' right' : ' wrong') : ''}`} disabled={d.cleared || tried} onClick={() => setD(pick(d, ch.id))}>
+                  <button type="button" className={`htri-choice${tried ? (ch.ok ? ' right' : ' wrong') : ''}`} disabled={d.cleared} aria-disabled={tried || undefined} onClick={() => setD(pick(d, ch.id))}>
                     {tried && <span aria-hidden="true">{ch.ok ? '✓ ' : '✗ '}</span>}
                     {ch.label}
                     {tried && <span className="sr-only">{ch.ok ? ' (right)' : ' (wrong)'}</span>}

@@ -43,12 +43,33 @@ describe('COB first-actions drill (#415)', () => {
     expect(nextOpen(d)).toBe('spotter')
   })
 
-  it('keeps one spotter and one helm: naming another leaves the previous holder with no role', () => {
+  it('keeps one helm: naming another leaves the previous holder with no role', () => {
     let d = running()
-    d = assign(d, 'spotter', 'ash', 2000)
-    d = assign(d, 'spotter', 'bea', 2500)
-    expect(holders(d, 'spotter')).toEqual(['bea'])
+    d = assign(d, 'helm', 'ash', 2000)
+    d = assign(d, 'helm', 'bea', 2500)
+    expect(holders(d, 'helm')).toEqual(['bea'])
     expect(roleOf(d, 'ash')).toBeUndefined()
+  })
+
+  it('lets spare crew be extra spotters, as the lesson allows, without moving the first spotter', () => {
+    let d = running(4)
+    d = assign(d, 'spotter', 'ash', 2000)
+    d = assign(d, 'helm', 'bea', 2500)
+    d = assign(d, 'spotter', 'cal', 3000)
+    expect(holders(d, 'spotter')).toEqual(['ash', 'cal'])
+    expect(nextOpen(d)).toBe('crew')
+    d = assign(d, 'crew', 'dev', 3500)
+    expect(d.finishedAt).toBe(3500)
+    expect(debrief(d).every(x => x.tone === 'ok')).toBe(true)
+  })
+
+  it('still needs someone on crew when everyone else is a spotter', () => {
+    let d = running(3)
+    d = assign(d, 'spotter', 'ash', 2000)
+    d = assign(d, 'helm', 'bea', 2500)
+    d = assign(d, 'spotter', 'cal', 3000)
+    expect(isRunning(d)).toBe(true)
+    expect(nextOpen(d)).toBe('crew')
   })
 
   it('moves a person who already holds a role, leaving the old role open', () => {
@@ -93,6 +114,8 @@ describe('debrief', () => {
     d = assign(d, 'spotter', 'ash', 3000)
     d = assign(d, 'helm', 'bea', 3500)
     d = assign(d, 'crew', 'cal', 4000)
-    expect(debrief(d).some(x => x.tone === 'slip' && /changed 1 time\./.test(x.text))).toBe(true)
+    const f = debrief(d)
+    expect(f.some(x => x.tone === 'slip' && /Bea, the first spotter, was moved to another role/.test(x.text))).toBe(true)
+    expect(f.some(x => x.tone === 'slip' && /Ash saw the person go/.test(x.text))).toBe(true)
   })
 })

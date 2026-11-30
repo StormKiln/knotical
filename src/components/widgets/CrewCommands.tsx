@@ -22,6 +22,10 @@ export default function CrewCommands() {
   const [missed, setMissed] = useState<number[]>([])
   const [finished, setFinished] = useState(false)
   const stop = useRef<() => void>(() => {})
+  // after a right answer its button is removed, or becomes a wrong choice for the next question: move focus to the new prompt
+  const refocus = useRef(false)
+  const promptRef = useRef<HTMLParagraphElement>(null)
+  const doneRef = useRef<HTMLParagraphElement>(null)
   const canSpeak = speechSupported()
   const promptId = useId()
 
@@ -45,6 +49,11 @@ export default function CrewCommands() {
     say(first, on)
   }
   useEffect(() => () => cancelSpeech(), [])
+  useEffect(() => {
+    if (!refocus.current) return
+    refocus.current = false
+    ;(finished ? doneRef : promptRef).current?.focus()
+  }, [qi, finished, round])
 
   const pick = (choice: string) => {
     if (finished) return
@@ -59,6 +68,7 @@ export default function CrewCommands() {
     if (next && next.heard.text !== question.answer.text) added.push(next.heard)
     setTranscript(t => [...t, ...added])
     setWrong([])
+    refocus.current = true
     if (next) {
       setQi(qi + 1)
       // speak every new spoken line (a gybe's two “Ready” answers), never the silent actions
@@ -104,7 +114,7 @@ export default function CrewCommands() {
 
       {!finished ? (
         <div className="cc-ask">
-          <p className="cc-prompt" id={promptId}>
+          <p className="cc-prompt" id={promptId} ref={promptRef} tabIndex={-1}>
             <span className="cc-step">
               {qi + 1} of {total}
             </span>{' '}
@@ -125,10 +135,17 @@ export default function CrewCommands() {
         </div>
       ) : (
         <div className="cc-done">
-          <p>
+          <p ref={doneRef} tabIndex={-1}>
             <strong>Done.</strong> {right} of {total} right the first time.
           </p>
-          <button type="button" className="btn btn-sm" onClick={() => start(mode, round + 1)}>
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={() => {
+              refocus.current = true
+              start(mode, round + 1)
+            }}
+          >
             Drill again
           </button>
         </div>

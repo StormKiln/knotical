@@ -30,18 +30,18 @@ describe('CO cabin widget', () => {
     expect(screen.queryByRole('button', { name: /Run time|Pause/ })).toBeNull()
     await u.click(screen.getByRole('checkbox', { name: 'Stove' }))
     await u.click(skip())
-    expect(screen.getByText(/The CO alarm is chirping/)).toBeTruthy()
+    expect(screen.getByText(/The CO alarm is sounding/)).toBeTruthy()
     expect(screen.getByText(/Cabin: past the alarm level/)).toBeTruthy()
   })
 
-  it('shows no chirp without an alarm, and the seasickness warning instead', async () => {
+  it('shows no alarm sounding without one fitted, and the seasickness warning instead', async () => {
     reduced = true
     const u = userEvent.setup()
     render(<COCabin />)
     await u.click(screen.getByRole('checkbox', { name: 'CO alarm fitted' }))
     await u.click(screen.getByRole('checkbox', { name: 'Heater' }))
     await u.click(skip())
-    expect(screen.queryByText(/chirping/)).toBeNull()
+    expect(screen.queryByText(/sounding/)).toBeNull()
     expect(screen.getByText(/No alarm is fitted/)).toBeTruthy()
   })
 
@@ -53,7 +53,7 @@ describe('CO cabin widget', () => {
     await u.click(screen.getByRole('checkbox', { name: 'Hatch open' }))
     await u.click(screen.getByRole('checkbox', { name: 'Ventilation on' }))
     await u.click(skip())
-    expect(screen.queryByText(/The CO alarm is chirping/)).toBeNull()
+    expect(screen.queryByText(/The CO alarm is sounding/)).toBeNull()
     expect(screen.getByText(/Cabin: building/)).toBeTruthy()
     expect(screen.getByText(/the gas is still there\. Ventilating lowers it; only an alarm detects it/)).toBeTruthy()
     await u.click(screen.getByRole('checkbox', { name: 'CO alarm fitted' }))
@@ -91,7 +91,7 @@ describe('CO cabin widget', () => {
     await act(async () => {
       vi.advanceTimersByTime(250 * 60)
     })
-    expect(screen.getByText(/The CO alarm is chirping/)).toBeTruthy()
+    expect(screen.getByText(/The CO alarm is sounding/)).toBeTruthy()
   })
 
   it('has no axe violations, shut or alarming', async () => {

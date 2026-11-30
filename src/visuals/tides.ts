@@ -126,9 +126,12 @@ export const tideTrendText = (min: number) => {
   return t.endsWith('water') ? `at ${t}` : t
 }
 
-/** Within the table's span: slack, or the current building towards a maximum or easing towards slack. */
-export function currentPhase(min: number): 'slack' | 'building' | 'easing' {
-  const r = Math.abs(currentAt(min))
-  if (r < 0.3) return 'slack'
-  return Math.abs(currentAt(min + 5)) > r ? 'building' : 'easing'
+/**
+ * Within the table's span: slack; at one of the table's maximums (within 2 minutes); or the current building
+ * towards the next maximum or easing towards the next slack.
+ */
+export function currentPhase(min: number): 'slack' | 'max' | 'building' | 'easing' {
+  if (Math.abs(currentAt(min)) < 0.3) return 'slack'
+  if (CURRENT.some(p => p.type === 'Max' && Math.abs(min - toMin(p.t)) <= 2)) return 'max'
+  return CURRENT.find(p => toMin(p.t) > min)?.type === 'Max' ? 'building' : 'easing'
 }

@@ -72,6 +72,18 @@ export const EXCERPT_PARTS: readonly ExcerptPart[] = [
   },
 ]
 
+/**
+ * The excerpt's chart frame in the viewBox, and the minutes past 45° N and 75° W its edges show. Five minutes of
+ * latitude and eight of longitude: near 45°22′ N a minute of longitude is cos(latitude), about 0.70, of a minute of
+ * latitude, so the longitude scale is drawn narrower, as on a real Mercator chart (the lesson: it shrinks going north).
+ */
+export const EXCERPT_CHART = { x0: 65, x1: 420, y0: 44, y1: 360, lat: [20, 25], lon: [44, 52] } as const
+const { x0, x1, y0, y1, lat, lon } = EXCERPT_CHART
+/** Where a minute of latitude (past 45° N) sits up the side scale. */
+export const excerptY = (m: number) => y1 - (m - lat[0]) * ((y1 - y0) / (lat[1] - lat[0]))
+/** Where a minute of longitude (past 75° W) sits along the top scale: west is to the left. */
+export const excerptX = (m: number) => x1 - (m - lon[0]) * ((x1 - x0) / (lon[1] - lon[0]))
+
 export const EXCERPT_IDS = EXCERPT_PARTS.map(p => p.id)
 
 export const excerptPart = (id: string) => EXCERPT_PARTS.find(p => p.id === id)

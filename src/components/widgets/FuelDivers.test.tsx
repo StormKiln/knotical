@@ -106,4 +106,15 @@ describe('widgets', () => {
     expect(speed.getAttribute('aria-valuetext')).toBe('15 knots')
     expect(screen.getByRole('button', { name: 'Make the pass' })).toBeTruthy()
   })
+  it('divers: the boat does not cover the course handle, and a touch on the handle does not scroll the page', () => {
+    const { container } = render(<DiverFlags />)
+    const handle = container.querySelector('.divers-handle')!
+    // the boat sits on the handle before a pass: it must let presses through to it
+    const boat = [...container.querySelectorAll('g')].find(g => g.querySelector('rect[fill="#b0157a"]'))!
+    expect(boat.getAttribute('pointer-events')).toBe('none')
+    // browsers ignore touch-action on SVG shapes, so the scene stops a touch that starts on the handle
+    const t = new Event('touchstart', { bubbles: true, cancelable: true })
+    handle.querySelector('circle')!.dispatchEvent(t)
+    expect(t.defaultPrevented).toBe(true)
+  })
 })

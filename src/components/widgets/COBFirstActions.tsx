@@ -21,6 +21,8 @@ export function COBFirstActions({ now = clockNow, pick = rand }: { now?: () => n
   const [elapsed, setElapsed] = useState(0)
   const [said, setSaid] = useState('')
   const startBtn = useRef<HTMLButtonElement>(null)
+  const crewList = useRef<HTMLUListElement>(null)
+  const debriefHead = useRef<HTMLHeadingElement>(null)
 
   const running = isRunning(drill)
   const finished = drill.finishedAt !== null
@@ -48,6 +50,8 @@ export function COBFirstActions({ now = clockNow, pick = rand }: { now?: () => n
   const sound = () => {
     setDrill(d => start(d, now()))
     setSaid('Crew overboard! The clock is running. Name the spotter first.')
+    // the alarm button goes away: carry focus to the crew, who are tapped next
+    requestAnimationFrame(() => crewList.current?.querySelector('button')?.focus())
   }
   const give = (crewId: string) => {
     if (!running) return
@@ -55,11 +59,14 @@ export function COBFirstActions({ now = clockNow, pick = rand }: { now?: () => n
     const next = assign(drill, active, crewId, t)
     setDrill(next)
     const who = drill.crew.find(m => m.id === crewId)!.name
-    const role = active === 'crew' ? 'crew' : `the ${roleById(active).name.toLowerCase()}`
+    const extra = active === 'spotter' && holders(drill, 'spotter').some(id => id !== crewId)
+    const role = active === 'crew' ? 'crew' : `${extra ? 'an extra' : 'the'} ${roleById(active).name.toLowerCase()}`
     const open = nextOpen(next)
     if (next.finishedAt !== null && next.startedAt !== null) {
       setElapsed(next.finishedAt - next.startedAt)
       setSaid(`${who} is ${role}. Everyone has a role, in ${secs(next.finishedAt - next.startedAt)} seconds.`)
+      // every button is disabled now: carry focus to the debrief
+      requestAnimationFrame(() => debriefHead.current?.focus())
     } else {
       setSaid(`${who} is ${role}.${open ? ` Next: ${roleById(open).name.toLowerCase()}.` : ''}`)
     }
@@ -111,7 +118,7 @@ export function COBFirstActions({ now = clockNow, pick = rand }: { now?: () => n
         ))}
       </div>
 
-      <ul className="cfa-crew" aria-label="Crew on deck">
+      <ul ref={crewList} className="cfa-crew" aria-label="Crew on deck">
         {drill.crew.map((m, i) => {
           const role = roleOf(drill, m.id)
           return (
@@ -136,7 +143,9 @@ export function COBFirstActions({ now = clockNow, pick = rand }: { now?: () => n
 
       {finished && (
         <div className="cfa-debrief">
-          <h4>What happened</h4>
+          <h4 ref={debriefHead} tabIndex={-1}>
+            What happened
+          </h4>
           <ul className="cfa-findings">
             {findings.map((f, i) => (
               <li key={i} className={f.tone}>

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import axe from 'axe-core'
 import { CapsizeSteps, FloatPlanBuilder } from './Capsize'
@@ -62,9 +62,20 @@ describe('FloatPlanBuilder (#418)', () => {
 
   it('says who it is left with and reminds you to close it', () => {
     render(<FloatPlanBuilder />)
-    fireEvent.change(screen.getByLabelText(/Who you’re leaving it with/), { target: { value: 'a friend' } })
+    fireEvent.change(screen.getByLabelText('Who you’re leaving it with'), { target: { value: 'a friend' } })
     expect(screen.getByText('a friend', { selector: 'strong' })).toBeTruthy()
     expect(screen.getByText(/Close the plan when you get back/)).toBeTruthy()
+  })
+
+  it('copies the plan as text, and drops "Copied." once the plan changes', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    render(<FloatPlanBuilder />)
+    fireEvent.click(screen.getByRole('button', { name: 'Copy as text' }))
+    await vi.waitFor(() => expect(screen.getByRole('status').textContent).toBe('Copied.'), { timeout: 5000 })
+    expect(writeText.mock.calls[0][0]).toContain('Left with: the marina office')
+    fireEvent.change(screen.getByLabelText(FLOAT_FIELDS[2].label), { target: { value: '3' } })
+    expect(screen.getByRole('status').textContent).toBe('')
   })
 
   it('has no axe violations, filled or blank', async () => {

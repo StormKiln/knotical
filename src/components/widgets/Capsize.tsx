@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useReducedMotion } from '../../lib/motion'
 import { StepDots } from '../StepDots'
@@ -89,9 +89,15 @@ const EXAMPLE: FloatValues = {
 /** A form that writes the float plan from what you enter, using the lesson's list of what goes in one. */
 export function FloatPlanBuilder() {
   const [v, setV] = useState<FloatValues>(EXAMPLE)
+  const hintId = useId()
   const [filedWith, setFiledWith] = useState('the marina office')
   const [copied, setCopied] = useState<'' | 'yes' | 'no'>('')
   const plan = buildFloatPlan(v, filedWith)
+  /** any edit makes an earlier "Copied." stale */
+  const edit = (change: () => void) => {
+    change()
+    setCopied('')
+  }
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(floatPlanText(plan))
@@ -106,19 +112,21 @@ export function FloatPlanBuilder() {
         {FLOAT_FIELDS.map(f => (
           <label key={f.id}>
             {f.label}
-            <input value={v[f.id]} placeholder={f.hint} onChange={e => setV({ ...v, [f.id]: e.target.value })} />
+            <input value={v[f.id]} placeholder={f.hint} onChange={e => edit(() => setV({ ...v, [f.id]: e.target.value }))} />
           </label>
         ))}
         <label>
           Who you’re leaving it with
-          <input value={filedWith} placeholder="a friend, family member or marina office" onChange={e => setFiledWith(e.target.value)} />
-          <span className="float-hint">A friend, family member or marina office, not the Coast Guard.</span>
+          <input value={filedWith} placeholder="a friend, family member or marina office" aria-describedby={hintId} onChange={e => edit(() => setFiledWith(e.target.value))} />
         </label>
+        <span className="float-hint" id={hintId}>
+          A friend, family member or marina office, not the Coast Guard.
+        </span>
         <div className="cz-controls">
-          <button type="button" className="btn-ghost" onClick={() => setV(EMPTY_PLAN)}>
+          <button type="button" className="btn-ghost" onClick={() => edit(() => setV(EMPTY_PLAN))}>
             Clear
           </button>
-          <button type="button" className="btn-ghost" onClick={() => setV(EXAMPLE)}>
+          <button type="button" className="btn-ghost" onClick={() => edit(() => setV(EXAMPLE))}>
             Example
           </button>
         </div>

@@ -31,7 +31,8 @@ export function TimePlayer({ time, onTime, what }: { time: number; onTime: (m: n
     const tick = (t: number) => {
       if (last < 0) last = t
       // the student moved the time themselves (slider drag, a tap on the graph): they've taken over, so stop
-      if (Math.round(pos) !== timeRef.current) {
+      // (a tap on the graph can land between whole minutes, so compare whole minutes)
+      if (Math.round(pos) !== Math.round(timeRef.current)) {
         setWant(false)
         return
       }

@@ -39,7 +39,7 @@ const PAIRS: [MarkId, MarkId][] = [
 ]
 
 const FIXES = [
-  { lat: 24.0, lon: 46.5, near: 'in open water between the island and the fairway buoy' },
+  { lat: 24.0, lon: 46.5, near: 'in open water south-east of the island' },
   { lat: 21.4, lon: 51.8, near: 'right on the green buoy P3' },
   { lat: 26.5, lon: 51.0, near: 'just off the north shore: check the soundings, it’s shallow' },
   { lat: 22.8, lon: 47.0, near: 'in the middle of the bay' },

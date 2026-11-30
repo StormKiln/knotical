@@ -298,7 +298,7 @@ export function CurrentExplorer() {
               ? `Outside the table’s turns (${fmt(CURRENT_SPAN[0] + (dst ? 60 : 0))}–${fmt(CURRENT_SPAN[1] + (dst ? 60 : 0))}): an ebb is running, setting 270° true, ${time < CURRENT_SPAN[0] ? 'easing towards the next slack' : 'building after the last slack'}. This table doesn’t give its rate.`
               : Math.abs(r) < 0.3
                 ? 'Slack water: the current is turning.'
-                : `${r > 0 ? 'Flood' : 'Ebb'} current, about ${Math.abs(r).toFixed(1)} knots, setting ${r > 0 ? '090° true' : '270° true'}, ${currentPhase(time) === 'building' ? 'building from slack towards the maximum' : 'slowing towards slack'}.`}
+                : `${r > 0 ? 'Flood' : 'Ebb'} current, about ${Math.abs(r).toFixed(1)} knots, setting ${r > 0 ? '090° true' : '270° true'}, ${{ building: 'building from slack towards the maximum', max: 'at its maximum', easing: 'slowing towards slack', slack: 'slowing towards slack' }[currentPhase(time)]}.`}
           </p>
         </LiveReadout>
       </div>

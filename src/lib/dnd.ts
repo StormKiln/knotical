@@ -6,12 +6,15 @@ import {
   rectIntersection,
   useSensor,
   useSensors,
+  type Active,
   type Announcements,
   type CollisionDetection,
   type KeyboardCoordinateGetter,
+  type Over,
   type UniqueIdentifier,
 } from '@dnd-kit/core'
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
+import { useRef } from 'react'
 
 /**
  * Shared bits for drag-to-sort with @dnd-kit (#434): sensors that cover mouse, pen, finger and keyboard, and
@@ -66,6 +69,8 @@ export function targetKeyboardCoordinates(byKey: Partial<Record<string, UniqueId
   }
 }
 
+type Arguments = { active: Active; over: Over | null }
+
 export interface SortWords {
   /** what is being moved, e.g. a step of a procedure */
   name: (id: UniqueIdentifier) => string
@@ -74,17 +79,47 @@ export interface SortWords {
   total: number
 }
 
-/** Plain-English announcements for a vertical sortable list. */
-export function sortAnnouncements({ name, place, total }: SortWords): Announcements {
+/** Plain-English words for each step of moving an item in a vertical sortable list. */
+export function sortAnnouncements({ name, place, total }: SortWords) {
   const at = (id: UniqueIdentifier | undefined) => {
     const p = place(id)
     return p === null ? '' : `position ${p} of ${total}`
   }
   return {
-    onDragStart: ({ active }) => `Picked up “${name(active.id)}”, now ${at(active.id)}. Press the up or down arrow to move it, space to drop it, escape to cancel.`,
-    // over itself is the pick-up: stay quiet so it does not talk over the “picked up” message
-    onDragOver: ({ active, over }) => (over && over.id !== active.id ? `“${name(active.id)}” is over ${at(over.id)}.` : undefined),
-    onDragEnd: ({ active, over }) => `“${name(active.id)}” dropped at ${at(over?.id ?? active.id)}.`,
-    onDragCancel: ({ active }) => `Move cancelled. “${name(active.id)}” is back at ${at(active.id)}.`,
+    onDragStart: ({ active }: Pick<Arguments, 'active'>) => `Picked up “${name(active.id)}”, now ${at(active.id)}. Press the up or down arrow to move it, space to drop it, escape to cancel.`,
+    onDragOver: ({ active, over }: Arguments) => (!over ? undefined : over.id === active.id ? `“${name(active.id)}” is back at ${at(active.id)}.` : `“${name(active.id)}” is over ${at(over.id)}.`),
+    onDragEnd: ({ active, over }: Arguments) => `“${name(active.id)}” dropped at ${at(over?.id ?? active.id)}.`,
+    onDragCancel: ({ active }: Pick<Arguments, 'active'>) => `Move cancelled. “${name(active.id)}” is back at ${at(active.id)}.`,
+  }
+}
+
+/** For a DndContext whose moves are said in the component's own live region: dnd-kit's region then stays empty, so there is one voice, not two. */
+export const QUIET: Announcements = {
+  onDragStart: () => undefined,
+  onDragOver: () => undefined,
+  onDragEnd: () => undefined,
+  onDragCancel: () => undefined,
+}
+
+/**
+ * DndContext handlers that pass each step of a sort to `say` (the list's own live region, which the arrow buttons
+ * also use), with `accessibility={{ announcements: QUIET }}` (#434). Being over its own place right after the
+ * pick-up stays quiet, so it does not talk over “picked up”; coming back to it later is said.
+ */
+export function useSortSpeech(words: SortWords, say: (text: string) => void) {
+  const moved = useRef(false)
+  const w = sortAnnouncements(words)
+  return {
+    onDragStart: (e: Pick<Arguments, 'active'>) => {
+      moved.current = false
+      say(w.onDragStart(e))
+    },
+    onDragOver: (e: Arguments) => {
+      if (!e.over || (e.over.id === e.active.id && !moved.current)) return
+      moved.current = true
+      say(w.onDragOver(e) ?? '')
+    },
+    onDragEnd: (e: Arguments) => say(w.onDragEnd(e)),
+    onDragCancel: (e: Pick<Arguments, 'active'>) => say(w.onDragCancel(e)),
   }
 }

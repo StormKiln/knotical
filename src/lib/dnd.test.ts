@@ -8,14 +8,15 @@ const at = (id: string) => ({ active: { id } as Active, over: { id } as Over })
 
 describe('sort announcements (#434)', () => {
   it('say the item and its place in plain English', () => {
-    expect(words.onDragStart?.({ active: at('two').active } as never)).toBe('Picked up “two”, now position 2 of 3. Press the up or down arrow to move it, space to drop it, escape to cancel.')
-    expect(words.onDragOver?.({ active: at('one').active, over: at('three').over } as never)).toBe('“one” is over position 3 of 3.')
-    expect(words.onDragEnd?.({ active: at('one').active, over: at('two').over } as never)).toBe('“one” dropped at position 2 of 3.')
-    expect(words.onDragCancel?.({ active: at('three').active, over: null } as never)).toBe('Move cancelled. “three” is back at position 3 of 3.')
+    expect(words.onDragStart({ active: at('two').active })).toBe('Picked up “two”, now position 2 of 3. Press the up or down arrow to move it, space to drop it, escape to cancel.')
+    expect(words.onDragOver({ active: at('one').active, over: at('three').over })).toBe('“one” is over position 3 of 3.')
+    expect(words.onDragEnd({ active: at('one').active, over: at('two').over })).toBe('“one” dropped at position 2 of 3.')
+    expect(words.onDragCancel({ active: at('three').active })).toBe('Move cancelled. “three” is back at position 3 of 3.')
   })
 
-  it('stay quiet while the item is only over its own place, so the pick-up is not talked over', () => {
-    expect(words.onDragOver?.({ active: at('two').active, over: at('two').over } as never)).toBeUndefined()
+  it('say when the item comes back to its own place', () => {
+    expect(words.onDragOver({ active: at('two').active, over: at('two').over })).toBe('“two” is back at position 2 of 3.')
+    expect(words.onDragOver({ active: at('two').active, over: null })).toBeUndefined()
   })
 })
 

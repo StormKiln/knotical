@@ -5,7 +5,7 @@ import { CSS } from '@dnd-kit/utilities'
 import type { Fill, Match, Multi, Order, Question } from './types'
 import { gradeFill, gradeMatch, gradeMulti, gradeOrder, gradeTf, multiCredit, orderRowsOk } from './grade'
 import { shuffle, shuffleMoved } from '../lib/random'
-import { sortAnnouncements, useDndSensors } from '../lib/dnd'
+import { QUIET, useDndSensors, useSortSpeech } from '../lib/dnd'
 import { useRovingRadios } from '../lib/roving'
 import { Visual } from '../visuals/Visual'
 import { OptionPlays } from '../visuals/HornButton'
@@ -304,14 +304,17 @@ function OrderView({ q, locked, reveal, onAnswer }: { q: Order } & Omit<Props, '
     setItems(n)
   }
   const sensors = useDndSensors({ touch: 'handle' })
-  const onDragEnd = ({ active, over }: DragEndEvent) => {
+  // drags are said in the same live region as the arrow buttons, so a screen reader hears one voice (#434)
+  const speech = useSortSpeech({ name: String, place: id => (id === undefined ? null : items.indexOf(String(id)) + 1 || null), total: items.length }, setNote)
+  const onDragEnd = (e: DragEndEvent) => {
+    speech.onDragEnd(e)
+    const { active, over } = e
     if (locked || !over || active.id === over.id) return
     const from = items.indexOf(String(active.id))
     const to = items.indexOf(String(over.id))
     if (from < 0 || to < 0) return
     setItems(arrayMove(items, from, to))
   }
-  const announcements = sortAnnouncements({ name: String, place: id => (id === undefined ? null : items.indexOf(String(id)) + 1 || null), total: items.length })
   return (
     <>
       <p className="hint">Drag an item by its handle to reorder, or use the arrow buttons; with the keyboard, focus the handle, press space, then the up and down arrows, then space again. First at the top.{q.requires && ' Steps that do not depend on each other can go in either order.'}</p>
@@ -319,9 +322,12 @@ function OrderView({ q, locked, reveal, onAnswer }: { q: Order } & Omit<Props, '
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
+          onDragStart={speech.onDragStart}
+          onDragOver={speech.onDragOver}
           onDragEnd={onDragEnd}
+          onDragCancel={speech.onDragCancel}
           accessibility={{
-            announcements,
+            announcements: QUIET,
             screenReaderInstructions: { draggable: 'To reorder, press space to pick up this item, the up or down arrow to move it, and space again to drop it. Escape cancels.' },
           }}
         >

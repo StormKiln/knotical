@@ -20,6 +20,12 @@ function stackRows() {
   })
 }
 const texts = (c: HTMLElement) => [...c.querySelectorAll('.order-text')].map(e => e.textContent)
+/** What a screen reader hears: every live region with something in it. There must be only one (#434). */
+const said = () => {
+  const spoken = [...document.querySelectorAll('[role=status], [aria-live]')].map(e => e.textContent ?? '').filter(Boolean)
+  expect(spoken.length).toBeLessThanOrEqual(1)
+  return spoken[0] ?? ''
+}
 const rowTexts = (c: HTMLElement) => [...c.querySelectorAll('.order-item')].map(e => e.querySelector('.order-text')?.textContent ?? '')
 
 const q: Order = { kind: 'order', prompt: 'Order these', items: ['one', 'two', 'three', 'four'] }
@@ -84,12 +90,17 @@ describe('order questions', () => {
     const grip = container.querySelector<HTMLElement>('.order-grip')!
     grip.focus()
     await user.keyboard(' ')
-    await vi.waitFor(() => expect(document.body.textContent).toContain(`Picked up “${moved}”, now position 1 of 4`), { timeout: 5000 })
+    await vi.waitFor(() => expect(said()).toContain(`Picked up “${moved}”, now position 1 of 4`), { timeout: 5000 })
     await user.keyboard('{ArrowDown}')
-    await vi.waitFor(() => expect(document.body.textContent).toContain(`“${moved}” is over position 2 of 4`), { timeout: 5000 })
+    await vi.waitFor(() => expect(said()).toBe(`“${moved}” is over position 2 of 4.`), { timeout: 5000 })
+    // back up and down again: each step is said, not only the first visit to a place
+    await user.keyboard('{ArrowUp}')
+    await vi.waitFor(() => expect(said()).toBe(`“${moved}” is back at position 1 of 4.`), { timeout: 5000 })
+    await user.keyboard('{ArrowDown}')
+    await vi.waitFor(() => expect(said()).toBe(`“${moved}” is over position 2 of 4.`), { timeout: 5000 })
     await user.keyboard(' ')
     await vi.waitFor(() => expect(rowTexts(container)).toEqual([before[1], moved, before[2], before[3]]), { timeout: 5000 })
-    expect(document.body.textContent).toContain(`“${moved}” dropped at position 2 of 4`)
+    expect(said()).toBe(`“${moved}” dropped at position 2 of 4.`)
     // the handle keeps focus, so the next move can start straight away
     expect(document.activeElement?.getAttribute('aria-label')).toBe(`Reorder “${moved}”, position 2 of 4`)
   })
@@ -103,7 +114,7 @@ describe('order questions', () => {
     await user.keyboard(' ')
     await user.keyboard('{ArrowDown}')
     await user.keyboard('{Escape}')
-    await vi.waitFor(() => expect(document.body.textContent).toContain('Move cancelled'), { timeout: 5000 })
+    await vi.waitFor(() => expect(said()).toContain('Move cancelled'), { timeout: 5000 })
     expect(rowTexts(container)).toEqual(before)
   })
 
@@ -114,6 +125,7 @@ describe('order questions', () => {
     const before = rowTexts(container)
     await user.click(screen.getByRole('button', { name: `Move “${before[0]}” down` }))
     expect(rowTexts(container)).toEqual([before[1], before[0], before[2], before[3]])
+    expect(said()).toBe(`${before[0]} moved to position 2 of 4`)
     await user.click(getByText('Check order'))
     expect(onAnswer.mock.calls[0][0].given).toBe(rowTexts(container).join(' → '))
     expect(texts(container)).toHaveLength(4)

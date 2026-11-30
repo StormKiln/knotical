@@ -4,19 +4,17 @@ import { useReducedMotion } from '../../lib/motion'
 import { Hotspots } from '../../visuals/Hotspots'
 import { CompassRose, LatBorder, LonBorder } from '../../visuals/ChartPieces'
 import {
+  EXCERPT_CHART,
   EXCERPT_IDS,
   EXCERPT_PARTS,
   excerptPart,
+  excerptX as xOf,
+  excerptY as yOf,
   stepPart,
 } from '../../visuals/chartExcerpt'
 import '../../chartExcerpt.css'
 
-const X0 = 66
-const X1 = 420
-const Y0 = 44
-const Y1 = 360
-const yOf = (m: number) => Y1 - (m - 20) * ((Y1 - Y0) / 4)
-const xOf = (m: number) => X1 - (m - 44) * ((X1 - X0) / 4)
+const { x0: X0, x1: X1, y0: Y0, y1: Y1, lat: LAT, lon: LON } = EXCERPT_CHART
 
 const SHORE = `M${X0} ${Y0} H${X1} V72 Q384 94 336 82 Q288 68 238 92 Q182 112 130 98 Q96 90 ${X0} 100 Z`
 const ISLAND =
@@ -135,8 +133,8 @@ function ExcerptSvg({
       <LatBorder
         x={X0 - 16}
         w={16}
-        from={20}
-        to={24}
+        from={LAT[0]}
+        to={LAT[1]}
         deg={45}
         yOf={yOf}
         labels="left"
@@ -145,8 +143,8 @@ function ExcerptSvg({
       <LatBorder
         x={X1}
         w={16}
-        from={20}
-        to={24}
+        from={LAT[0]}
+        to={LAT[1]}
         deg={45}
         yOf={yOf}
         labels="none"
@@ -154,8 +152,8 @@ function ExcerptSvg({
       <LonBorder
         y={Y0 - 16}
         h={16}
-        from={44}
-        to={48}
+        from={LON[0]}
+        to={LON[1]}
         deg={75}
         xOf={xOf}
         fontSize={12}

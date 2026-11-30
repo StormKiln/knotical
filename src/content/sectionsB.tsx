@@ -11,6 +11,7 @@ import { FireClassSorter, FireTriangleExplorer, GasExplorer, RefuelSequence } fr
 import { Flag } from '../visuals/ChartSymbol'
 import { RadarReflector } from '../visuals/RadarReflector'
 import { DiverFlags } from '../components/widgets/DiverFlags'
+import { TetherPicker } from '../components/widgets/TetherPicker'
 import { fill, list, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
 import { labelBody } from '../quiz/labels'
 import { COMPASS_AFFECTS, COMPASS_NO_EFFECT } from './seamanship'
@@ -564,6 +565,10 @@ export const distress: Section = {
           <p>
             <strong>Pulpits and lifelines</strong> are a fence and a handhold to help stop crew falling overboard, and somewhere to hang fenders. They aren’t strong enough to be a harness anchor.
           </p>
+          <p>
+            <strong>Try it:</strong> choose where to clip on, how long the tether is and which side the wind is on, then walk along the deck. The picture shows how far the tether lets you reach, and whether that keeps you aboard.
+          </p>
+          <TetherPicker />
         </>
       ),
     },

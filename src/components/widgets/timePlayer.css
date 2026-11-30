@@ -27,7 +27,7 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
-.tp-play[aria-pressed='true'] {
+.tp-play.tp-on {
   background: var(--navy);
   color: #fff;
 }

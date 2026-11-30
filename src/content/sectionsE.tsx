@@ -185,7 +185,7 @@ export const tides: Section = {
         <>
           <p>Current tables describe the horizontal movement of water at reference stations: its speed in knots and its direction.</p>
           <Legend items={CURRENT_TERMS} />
-          <p>This is the handout’s Strong Water Pass table for 20 July 2021. The current builds from slack to a maximum, then slows back to slack, then turns the other way. Press <strong>Play the day</strong> to watch it happen; the arrows show the set. Flood sets 090° true and ebb 270° true: every station’s flood and ebb directions (in degrees true) are printed with its table, usually along the foot of the page.</p>
+          <p>This is the handout’s Strong Water Pass table for 20 July 2021. The current builds from slack to a maximum, then slows back to slack, then turns the other way. Press <strong>Play the day</strong> to watch it happen, or step through it an hour at a time; the arrows show the set. Flood sets 090° true and ebb 270° true: every station’s flood and ebb directions (in degrees true) are printed with its table, usually along the foot of the page.</p>
           <CurrentExplorer />
           <Callout tone="exam" title="Worked answers from the handout">
             <p>Maximum current on 20 July: 0619 PST, so <strong>0719 DST</strong>, +8.0 knots flood. Daylight slack water: <strong>1005</strong> and <strong>1652 DST</strong> (the 0347 and 2147 PST turns fall in the dark). Start through between 30 minutes before and 15 minutes after each.</p>

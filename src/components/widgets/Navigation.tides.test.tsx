@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import axe from 'axe-core'
 import { CurrentExplorer, TideExplorer } from './Navigation'
@@ -27,6 +27,12 @@ describe('time scrubber logic (#428)', () => {
   it('reads the trend from the tables', () => {
     expect(tideTrend(5 * 60)).toBe('rising') // between the 0249 low and 0712 high
     expect(tideTrend(10 * 60)).toBe('falling') // between the 0712 high and 1409 low
+    expect(tideTrend(7 * 60 + 12)).toBe('high water') // the 0712 high: neither rising nor falling
+    expect(tideTrend(14 * 60 + 9)).toBe('low water') // the 1409 low
+    expect(tideTrend(14 * 60 + 12)).toBe('rising') // just after it
+    expect(currentPhase(6 * 60 + 10)).toBe('building') // just before the 0619 maximum
+    expect(currentPhase(9 * 60 + 20)).toBe('building') // the ebb, just after the 0905 turn
+    expect(currentPhase(8 * 60 + 50)).toBe('easing') // the flood, just before the 0905 turn
     expect(currentPhase(4 * 60 + 30)).toBe('building') // after the 0347 turn, before the 0619 maximum
     expect(currentPhase(7 * 60)).toBe('easing') // after the 0619 maximum
     expect(currentPhase(9 * 60 + 5)).toBe('slack') // the 0905 turn
@@ -76,13 +82,27 @@ describe('TideExplorer and CurrentExplorer scrubber', () => {
     vi.stubGlobal('cancelAnimationFrame', cancel)
     const { unmount } = render(<TideExplorer />)
     await u.click(screen.getByRole('button', { name: 'Play the day' }))
-    expect(screen.getByRole('button', { name: 'Pause' }).getAttribute('aria-pressed')).toBe('true')
     await u.click(screen.getByRole('button', { name: 'Pause' }))
     expect(cancel).toHaveBeenCalled()
     await u.click(screen.getByRole('button', { name: 'Play the day' }))
     cancel.mockClear()
     unmount()
     expect(cancel).toHaveBeenCalled()
+  })
+
+  it('stops playing when the student drags the slider', async () => {
+    const u = userEvent.setup()
+    render(<TideExplorer />)
+    await u.click(screen.getByRole('button', { name: 'Play the day' }))
+    act(() => frame(1000))
+    act(() => frame(2000))
+    const s = slider(/tide explorer/)
+    act(() => {
+      fireEvent.change(s, { target: { value: '300' } })
+    })
+    act(() => frame(3000))
+    expect(+s.value).toBe(300)
+    expect(screen.getByRole('button', { name: 'Play the day' })).toBeTruthy()
   })
 
   it('offers no autoplay when animations are paused site-wide', () => {

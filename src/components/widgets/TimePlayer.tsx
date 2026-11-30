@@ -1,17 +1,20 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useOnScreen, useReducedMotion } from '../../lib/motion'
 import { advanceTime, DAY_END, stepHours } from '../../visuals/tides'
 import './timePlayer.css'
 
 /**
  * Play and step controls for the tide and current time sliders (#428). Play runs the day through at a fixed speed
- * and stops at the end, on Pause, when the widget scrolls out of view, under reduced motion or the site's Pause
- * switch, and when it unmounts. Without motion only the one-hour step buttons are offered.
+ * and stops at the end, on Pause, when the student moves the time themselves (slider, graph or step buttons), when
+ * the widget scrolls out of view, under reduced motion or the site's Pause switch, and when it unmounts. Without
+ * motion only the one-hour step buttons are offered.
  */
 export function TimePlayer({ time, onTime, what }: { time: number; onTime: (m: number) => void; what: string }) {
   const [want, setWant] = useState(false)
   const reduce = useReducedMotion()
-  const [ref, live] = useOnScreen<HTMLDivElement>()
+  const [watch, live] = useOnScreen<Element>()
+  // watch the whole widget, not just this row, so scrolling down to the cross-section or readout doesn't stop play
+  const ref = useCallback((el: HTMLDivElement | null) => watch(el?.closest('.widget') ?? el), [watch])
   const playing = want && !reduce && live
   // playing stops (and stays stopped) when motion is switched off or the widget leaves the screen
   if (want && (reduce || !live)) setWant(false)
@@ -27,8 +30,11 @@ export function TimePlayer({ time, onTime, what }: { time: number; onTime: (m: n
     let pos = timeRef.current
     const tick = (t: number) => {
       if (last < 0) last = t
-      // a slider drag or step while playing moves the play position too
-      if (Math.round(pos) !== timeRef.current) pos = timeRef.current
+      // the student moved the time themselves (slider drag, a tap on the graph): they've taken over, so stop
+      if (Math.round(pos) !== timeRef.current) {
+        setWant(false)
+        return
+      }
       const next = advanceTime(pos, (t - last) / 1000)
       last = t
       pos = next.time
@@ -58,7 +64,7 @@ export function TimePlayer({ time, onTime, what }: { time: number; onTime: (m: n
         Back 1 hour
       </button>
       {!reduce && (
-        <button type="button" className="tp-btn tp-play" aria-pressed={playing} onClick={play}>
+        <button type="button" className={`tp-btn tp-play${playing ? ' tp-on' : ''}`} onClick={play}>
           {playing ? 'Pause' : time >= DAY_END ? 'Play again' : 'Play the day'}
         </button>
       )}

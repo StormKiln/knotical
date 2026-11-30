@@ -111,8 +111,20 @@ export function advanceTime(min: number, dtSec: number, rate = PLAY_MIN_PER_SEC)
 /** Move by whole hours, staying inside the day. */
 export const stepHours = (min: number, hours: number) => Math.min(DAY_END, Math.max(0, Math.round(min) + hours * 60))
 
-/** Whether the tide is rising (flooding) or falling (ebbing) at this time, from the table's curve. */
-export const tideTrend = (min: number): 'rising' | 'falling' => (tideAt(min + 5) >= tideAt(min) ? 'rising' : 'falling')
+/**
+ * The tide at this time, from the table's curve: at one of the table's high or low waters (within 2 minutes), or
+ * else rising (flooding) or falling (ebbing).
+ */
+export function tideTrend(min: number): 'high water' | 'low water' | 'rising' | 'falling' {
+  const at = TIDES.find(p => Math.abs(min - toMin(p.t)) <= 2)
+  if (at) return at.type === 'High' ? 'high water' : 'low water'
+  return tideAt(min + 5) >= tideAt(min) ? 'rising' : 'falling'
+}
+/** The trend as a phrase after "tide": "rising", or "at low water". */
+export const tideTrendText = (min: number) => {
+  const t = tideTrend(min)
+  return t.endsWith('water') ? `at ${t}` : t
+}
 
 /** Within the table's span: slack, or the current building towards a maximum or easing towards slack. */
 export function currentPhase(min: number): 'slack' | 'building' | 'easing' {

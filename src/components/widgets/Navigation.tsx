@@ -6,7 +6,7 @@ import type { BuoyKind, ChartSym } from '../../visuals/spec'
 import { BUOYS } from '../../content/buoys'
 import { ChartSymbol, SYMBOL_INFO } from '../../visuals/ChartSymbol'
 import { CurrentGraph, TideGraph } from '../../visuals/TideGraph'
-import { currentAt, currentPhase, CURRENT_SPAN, fmt, inCurrentTable, tideAt, tideTrend } from '../../visuals/tides'
+import { currentAt, currentPhase, CURRENT_SPAN, fmt, inCurrentTable, tideAt, tideTrendText } from '../../visuals/tides'
 import { ChannelChart } from '../../visuals/Channel'
 import { RangeView } from '../../visuals/RangeView'
 import { rangeCaption, rangeView } from '../../visuals/range'
@@ -214,7 +214,7 @@ export function TideExplorer() {
         </label>
       </div>
       <TideGraph time={time} dst={dst} onTime={setTime} />
-      <input className="tide-range" type="range" min={0} max={1439} value={time} onChange={e => setTime(+e.target.value)} aria-label="Time of day for the tide explorer" aria-valuetext={`${fmt(time + (dst ? 60 : 0))} ${dst ? 'DST' : 'PST'}, tide ${tideTrend(time)}, ${h.toFixed(1)} ft`} />
+      <input className="tide-range" type="range" min={0} max={1439} value={time} onChange={e => setTime(+e.target.value)} aria-label="Time of day for the tide explorer" aria-valuetext={`${fmt(time + (dst ? 60 : 0))} ${dst ? 'DST' : 'PST'}, tide ${tideTrendText(time)}, ${h.toFixed(1)} ft`} />
       <TimePlayer time={time} onTime={setTime} what="tide explorer" />
       <div className="tide-section">
         <svg viewBox="0 0 320 240" role="img" aria-label="Cross-section showing water depth">
@@ -240,7 +240,7 @@ export function TideExplorer() {
         <LiveReadout className="tide-read">
           <p className="big">{fmt(time + (dst ? 60 : 0))} {dst ? 'DST' : 'PST'}</p>
           <p>
-            Tide height: <strong>{h.toFixed(1)} ft</strong> above chart datum, {tideTrend(time)}
+            Tide height: <strong>{h.toFixed(1)} ft</strong> above chart datum, {tideTrendText(time)}
           </p>
           <p>
             Actual depth = charted depth + tide height = {charted} + {h.toFixed(1)} = <strong>{depth.toFixed(1)} ft</strong>

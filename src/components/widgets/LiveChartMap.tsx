@@ -6,7 +6,7 @@ import { Map as MapLibreMap, NavigationControl, setWorkerUrl } from 'maplibre-gl
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { useReducedMotion } from '../../lib/motion'
-import { CENTRE, START_ZOOM, createTileHealth, liveChartStyle } from '../../lib/liveChart'
+import { CENTRE, START_ZOOM, createTileHealth, liveChartStyle, stillWhilePaused } from '../../lib/liveChart'
 
 setWorkerUrl(workerUrl)
 
@@ -44,10 +44,7 @@ export default function LiveChartMap({ onFailed }: { onFailed?: (why: MapFailure
       onFailed?.('webgl')
       return
     }
-    // zoom buttons, double-click zoom and fly-to all animate through these two; the site Pause switch must stop them too
-    const { easeTo, flyTo } = map
-    map.easeTo = (o, d) => easeTo.call(map, reduceRef.current ? { ...o, animate: false } : o, d)
-    map.flyTo = (o, d) => flyTo.call(map, reduceRef.current ? { ...o, animate: false } : o, d)
+    stillWhilePaused(map, () => reduceRef.current)
     mapRef.current = map
     map.addControl(new NavigationControl({ showCompass: false }), 'top-right')
     map.on('data', e => {
@@ -66,7 +63,12 @@ export default function LiveChartMap({ onFailed }: { onFailed?: (why: MapFailure
 
   useEffect(() => {
     reduceRef.current = reduce
-    if (mapRef.current) mapRef.current._fadeDuration = fade(reduce)
+    try {
+      // MapLibre reads this on each placement; it has no public setter. If it ever becomes read-only, labels just fade.
+      if (mapRef.current) mapRef.current._fadeDuration = fade(reduce)
+    } catch {
+      /* keep the map working */
+    }
   }, [reduce])
 
   return <div ref={box} className="live-chart-map" role="region" aria-label="Interactive map of the Ottawa River with seamarks. Pinch or use the plus and minus buttons to zoom." />

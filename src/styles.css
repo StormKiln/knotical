@@ -259,6 +259,11 @@ strong {
   opacity: 0.4;
   cursor: not-allowed;
 }
+/* a native disabled button never matches :active; an aria-disabled one must not look pressed either */
+.btn[aria-disabled='true']:active,
+.btn-ghost[aria-disabled='true']:active {
+  transform: none;
+}
 /* the one compact size (#283): 15px text, 40px tall (44px on touch screens) */
 .btn-sm {
   min-height: 40px;
@@ -4331,10 +4336,11 @@ strong.starboard {
   font-weight: 600;
   cursor: pointer;
 }
-.fireclass-btn:hover:not(:disabled) {
+.fireclass-btn:hover:not(:disabled, [aria-disabled='true']) {
   border-color: var(--navy);
 }
-.fireclass-btn:disabled {
+.fireclass-btn:disabled,
+.fireclass-btn[aria-disabled='true'] {
   cursor: default;
   opacity: 0.55;
 }

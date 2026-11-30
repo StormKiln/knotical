@@ -126,6 +126,18 @@ describe('widgets', () => {
     }
     expect(screen.getByText(`${BURNING.length} of ${BURNING.length} right`)).toBeTruthy()
   })
+  it('keeps focus on the picked class, and a second pick changes nothing', async () => {
+    const user = userEvent.setup()
+    render(<FireClassSorter />)
+    const wrongCls = (['A', 'B', 'C'] as const).find(c => c !== BURNING[0].cls)!
+    const pick = screen.getByRole('button', { name: new RegExp(`^Class ${wrongCls}:`) })
+    await user.click(pick)
+    expect(document.activeElement).toBe(pick)
+    expect(pick.getAttribute('aria-disabled')).toBe('true')
+    await user.click(screen.getByRole('button', { name: new RegExp(`^Class ${BURNING[0].cls}:`) }))
+    await user.keyboard('{Enter}')
+    expect(screen.getByText(`Not quite: class ${BURNING[0].cls}.`)).toBeTruthy()
+  })
   it('gases and refuelling step through', async () => {
     const user = userEvent.setup()
     render(

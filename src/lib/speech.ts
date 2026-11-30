@@ -48,12 +48,30 @@ export function speak(text: string, { rate = 1, onEnd, onWord }: SpeakOptions = 
   }
 }
 
-/** Split into sentence-sized pieces (ends at . ! ? or a line break), each with its offset in `text`. */
+// Words whose full stop does not end a sentence. Splitting there would make the voice stop mid-sentence.
+const ABBREVIATION = /^(?:[a-z]|e\.g|i\.e|etc|approx|vs|no|st|mt|pt|mr|mrs|ms|dr|capt|lat|min|max|ft|ch)$/i
+
+/**
+ * Split into sentence-sized pieces, each with its offset in `text`. A piece ends at . ! or ? followed by a space (so a
+ * decimal like 45.4 or a time like 14:00 never splits), or at a line break. A full stop after an abbreviation (e.g.,
+ * approx.), a single letter or a dotted word (a.m.) does not end a piece: joining two sentences costs nothing, but a
+ * wrong split makes the voice pause inside one.
+ */
 export function splitSentences(text: string): { text: string; offset: number }[] {
   const out: { text: string; offset: number }[] = []
-  for (const m of text.matchAll(/[^.!?\n]*(?:[.!?]+["')\]]*|\n|$)\s*/g)) {
-    if (m[0].trim()) out.push({ text: m[0], offset: m.index })
+  let start = 0
+  const push = (end: number) => {
+    if (text.slice(start, end).trim()) out.push({ text: text.slice(start, end), offset: start })
+    start = end
   }
+  for (const m of text.matchAll(/([.!?]+)["'’”)\]]*\s+|\n\s*/g)) {
+    if (m[1] === '.') {
+      const word = /(\S+)$/.exec(text.slice(start, m.index))?.[1].replace(/^["'‘“([]+/, '') ?? ''
+      if (ABBREVIATION.test(word) || word.includes('.')) continue
+    }
+    push(m.index + m[0].length)
+  }
+  push(text.length)
   return out
 }
 

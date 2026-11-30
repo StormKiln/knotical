@@ -109,7 +109,7 @@ export function FireClassSorter() {
               {(Object.keys(CLASSES) as FireClass[]).map(c => {
                 const state = given ? (c === item.cls ? ' right' : c === given ? ' wrong' : '') : ''
                 return (
-                  <button key={c} className={`fireclass-btn${state}`} disabled={!!given} onClick={() => answer(c)}>
+                  <button key={c} type="button" className={`fireclass-btn${state}`} {...ariaDisabled(!!given, () => answer(c))}>
                     <ClassBadge cls={c} size={30} />
                     <span>
                       Class {c}

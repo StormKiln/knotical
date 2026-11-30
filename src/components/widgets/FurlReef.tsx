@@ -29,13 +29,13 @@ export function FurlExplainer() {
         </span>
       </label>
       <div className="fx-actions">
-        <button type="button" className="btn-ghost" onClick={() => setF(1)} disabled={f === 1}>
+        <button type="button" className="btn-ghost" {...ariaDisabled(f === 1, () => setF(1))}>
           Furl it away
         </button>
         <button type="button" className="btn-ghost" onClick={() => setF(0.4)}>
           Partly furl (reef)
         </button>
-        <button type="button" className="btn-ghost" onClick={() => setF(0)} disabled={f === 0}>
+        <button type="button" className="btn-ghost" {...ariaDisabled(f === 0, () => setF(0))}>
           Unfurl
         </button>
       </div>

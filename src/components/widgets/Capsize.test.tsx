@@ -67,6 +67,13 @@ describe('FloatPlanBuilder (#418)', () => {
     expect(screen.getByText(/Close the plan when you get back/)).toBeTruthy()
   })
 
+  it('flags a plan left with the Coast Guard', () => {
+    render(<FloatPlanBuilder />)
+    expect(screen.queryByText(/not the Coast Guard\./, { selector: '.widget-note' })).toBeNull()
+    fireEvent.change(screen.getByLabelText('Who you’re leaving it with'), { target: { value: 'Coast Guard' } })
+    expect(screen.getByText(/Every item is filled in\. File it with a friend, family member or marina office, not the Coast Guard\./)).toBeTruthy()
+  })
+
   it('copies the plan as text, and drops "Copied." once the plan changes', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })

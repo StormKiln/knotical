@@ -9,7 +9,7 @@ describe('CO illustration', () => {
     expect(phase(CLEAR, NONE)).toBe('none')
     expect(anyBurning(NONE)).toBe(false)
   })
-  it('builds up in a shut cabin with fuel burning, and the alarm chirps past the threshold', () => {
+  it('builds up in a shut cabin with fuel burning, and the alarm sounds past the threshold', () => {
     const s = on('stove')
     expect(tick(CLEAR, s).cabin).toBeGreaterThan(0)
     const g = advance(CLEAR, s, 200)

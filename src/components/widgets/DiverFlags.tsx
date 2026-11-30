@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useDrag } from '@use-gesture/react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useOnScreen, useReducedMotion } from '../../lib/motion'
@@ -149,6 +149,16 @@ export function DiverFlags() {
     const b = el.getBoundingClientRect()
     changeCourse(((y - b.top) / b.height) * 320)
   })
+  // Browsers ignore touch-action on SVG shapes: stop a touch that starts on the handle from scrolling the page.
+  useEffect(() => {
+    const el = svg.current
+    if (!el) return
+    const hold = (e: Event) => {
+      if (e.target instanceof Element && e.target.closest('.divers-handle')) e.preventDefault()
+    }
+    el.addEventListener('touchstart', hold, { passive: false })
+    return () => el.removeEventListener('touchstart', hold)
+  }, [])
   const go = () => {
     setDone(null)
     setRun(r => r + 1)
@@ -236,6 +246,8 @@ export function DiverFlags() {
           animate={{ x: run ? 604 : 30, y: course }}
           transition={{ duration: run && move ? duration : 0, ease: 'linear' }}
           onAnimationComplete={() => run && move && setDone({ course, knots })}
+          // it sits on the course handle before a pass: let presses through to the handle
+          pointerEvents="none"
           aria-hidden
         >
           <path d={`M-16 0 L${-16 - wake} ${-wake * 0.45} M-16 0 L${-16 - wake} ${wake * 0.45}`} stroke="#fff" strokeWidth={1.5 + knots / 8} strokeLinecap="round" opacity=".85" />

@@ -24,7 +24,7 @@ function Section({ gas, s, reduce, live, chirping }: { gas: Gas; s: Settings; re
   const cabinOn = Math.round((gas.cabin / MAX) * CABIN_DOTS.length)
   const cockpitOn = Math.round((gas.cockpit / MAX) * COCKPIT_DOTS.length)
   const drift = !reduce && live
-  const desc = `Cross-section of a sailboat, bow to the left. Cabin gas: ${levelWord(gas.cabin)}. Cockpit gas: ${levelWord(gas.cockpit, 'cockpit')}. Hatch ${s.hatchOpen ? 'open' : 'shut'}. Ventilation ${s.ventilated ? 'on' : 'off'}. Burning: ${SOURCES.filter(k => s.sources[k]).map(k => SOURCE_LABEL[k].toLowerCase()).join(', ') || 'nothing'}. CO alarm ${s.alarmFitted ? (chirping ? 'chirping' : 'quiet') : 'not fitted'}.`
+  const desc = `Cross-section of a sailboat, bow to the left. Cabin gas: ${levelWord(gas.cabin)}. Cockpit gas: ${levelWord(gas.cockpit, 'cockpit')}. Hatch ${s.hatchOpen ? 'open' : 'shut'}. Ventilation ${s.ventilated ? 'on' : 'off'}. Burning: ${SOURCES.filter(k => s.sources[k]).map(k => SOURCE_LABEL[k].toLowerCase()).join(', ') || 'nothing'}. CO alarm ${s.alarmFitted ? (chirping ? 'sounding' : 'quiet') : 'not fitted'}.`
   return (
     <svg viewBox="0 0 360 200" className="coc-svg" role="img" aria-label={desc}>
       <rect x="0" y="0" width="360" height="200" rx="12" className="coc-sky" />
@@ -99,7 +99,7 @@ function Section({ gas, s, reduce, live, chirping }: { gas: Gas; s: Settings; re
       </text>
       {chirping && (
         <text x="104" y="60" className="coc-chirp">
-          chirp! chirp!
+          ALARM!
         </text>
       )}
     </svg>

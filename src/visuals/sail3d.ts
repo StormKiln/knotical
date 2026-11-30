@@ -1,4 +1,4 @@
-import { relWind, trim, twa } from './sailing'
+import { relWind, sailSet, trim, twa } from './sailing'
 
 /**
  * The 3D points-of-sail boat (#433): pure geometry, no three.js, so it is unit-tested in node.
@@ -62,12 +62,13 @@ export interface Rig {
 
 /**
  * Where the sails sit and how far she heels, for a heading (degrees, wind from 0°). The boom goes to leeward and the
- * jib with it; wing on wing (on a run) sets the jib on the other side, as TopBoat draws it.
+ * jib with it; wing on wing (on a run) sets the jib on the other side. The angles are sailSet()'s, as TopBoat draws them.
  */
 export function rigFor(heading: number, wingOnWing = false): Rig {
   const t = trim(heading)
-  const boom = t.luffing ? 0 : t.side * rad(t.angle)
-  const jib = t.luffing ? 0 : wingOnWing ? -t.side * rad(t.angle * 0.95) : boom * 0.75
+  const set = sailSet(t, wingOnWing)
+  const boom = t.luffing ? 0 : rad(set.boom)
+  const jib = t.luffing ? 0 : rad(set.jib)
   return { boom, jib, heel: t.side * heelShare(heading) * MAX_HEEL, luffing: t.luffing, side: t.side }
 }
 

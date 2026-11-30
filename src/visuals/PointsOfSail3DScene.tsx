@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { BufferAttribute, BufferGeometry, DoubleSide, Quaternion, Vector3, type Group } from 'three'
+import { BufferAttribute, BufferGeometry, DoubleSide, Quaternion, Shape, Vector3, type Group } from 'three'
 import { Stage } from '../three/Stage'
 import { BOAT, GOOSENECK, HOUNDS, JIB_HEAD, JIB_TACK, MASTHEAD, approach, bellyDir, boomEnd, hullArrays, jibClew, rigFor, sailArrays, windFrom, type MeshArrays, type P3 } from './sail3d'
 
 /**
  * The points-of-sail dial's 3D boat (#433), loaded lazily by PointsOfSailDial through src/three/lazy3d. The dial
  * drives it: the boom and jib swing to `trim()`'s angles, the hull heels (illustratively) and the sails luff in irons.
- * Seen from astern, so port is on the left and starboard on the right; the navy arrow is the wind.
+ * It starts seen from dead astern, so port is on the left and starboard on the right; the navy arrow on the water is the wind.
  */
 
 export interface PointsOfSail3DProps {
@@ -19,10 +19,19 @@ export interface PointsOfSail3DProps {
 }
 
 const ASPECT = 5 / 4
+/** the camera starts dead astern, so port is exactly on the left and starboard on the right, and raised enough to
+ * see the wind arrow on the water and the jib past the main at every heading */
+const VIEW = { az: 0, el: 0.6 }
 const NAVY = '#0f3a5c'
 const SAIL = '#fbfbf7'
 /** lift the scene so the frame centres on the boat between keel and masthead */
 const LIFT = -4.8
+/** where the wind arrow sits on the water: abeam on the windward side, away from the sails (so it never hides behind
+ * them or the boat, even with the wind dead ahead or dead astern), shifted fore or aft towards where the wind comes
+ * from; and the water's radius */
+const WIND_X = 6
+const WIND_Z = 2
+const WATER_R = 10
 
 function toGeometry(a: MeshArrays) {
   const g = new BufferGeometry()
@@ -90,23 +99,37 @@ function write(geo: BufferGeometry, a: MeshArrays) {
   geo.computeBoundingSphere()
 }
 
-/** The wind: a navy arrow out beyond the boat, blowing towards it from where the dial says it comes from. */
+/** The wind arrow's outline, pointing along +y: a shaft and a broad head, flat so it reads from above. */
+const ARROW = (() => {
+  const L = 4.4
+  const w = 0.22
+  const hw = 0.75
+  const hl = 1.5
+  const sh = new Shape()
+  sh.moveTo(-w, -L / 2)
+  sh.lineTo(w, -L / 2)
+  sh.lineTo(w, L / 2 - hl)
+  sh.lineTo(hw, L / 2 - hl)
+  sh.lineTo(0, L / 2)
+  sh.lineTo(-hw, L / 2 - hl)
+  sh.lineTo(-w, L / 2 - hl)
+  sh.closePath()
+  return sh
+})()
+
+/**
+ * The wind: a navy arrow lying flat on the water beside the boat, pointing the way the wind blows. Flat on the water
+ * and seen from above, it reads at every heading, even dead ahead or dead astern.
+ */
 function WindArrow3D({ heading }: { heading: number }) {
   const f = windFrom(heading)
-  const from = new Vector3(f.x, 0, f.z).multiplyScalar(7.5).setY(6)
-  const dir = new Vector3(-f.x, 0, -f.z)
-  const q = new Quaternion().setFromUnitVectors(UP, dir)
-  const tail = from.clone()
-  const head = from.clone().addScaledVector(dir, 3)
+  // windward: the side the wind comes over; head to wind or dead downwind, the side opposite the boom
+  const windward = Math.abs(f.x) > 1e-6 ? Math.sign(f.x) : -rigFor(heading).side
   return (
-    <group>
-      <mesh position={tail.clone().add(head).multiplyScalar(0.5)} quaternion={q}>
-        <cylinderGeometry args={[0.11, 0.11, 3, 10]} />
-        <meshStandardMaterial color={NAVY} roughness={0.5} />
-      </mesh>
-      <mesh position={head.clone().addScaledVector(dir, 0.4)} quaternion={q}>
-        <coneGeometry args={[0.36, 0.8, 14]} />
-        <meshStandardMaterial color={NAVY} roughness={0.5} />
+    <group position={[windward * WIND_X, 0.04, f.z * WIND_Z]} rotation={[0, Math.atan2(f.x, f.z), 0]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]}>
+        <shapeGeometry args={[ARROW]} />
+        <meshStandardMaterial color={NAVY} roughness={0.5} side={DoubleSide} />
       </mesh>
     </group>
   )
@@ -179,7 +202,7 @@ function Boat({ heading, wingOnWing, reduce }: { heading: number; wingOnWing: bo
 function Water() {
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
-      <circleGeometry args={[8, 64]} />
+      <circleGeometry args={[WATER_R, 64]} />
       <meshStandardMaterial color="#9cc7e0" roughness={0.9} transparent opacity={0.85} />
     </mesh>
   )
@@ -187,7 +210,7 @@ function Water() {
 
 export default function PointsOfSail3DScene({ heading, wingOnWing, label, reduce, resetKey }: PointsOfSail3DProps) {
   return (
-    <Stage label={label} box={{ w: 17, h: 16.5 }} aspect={ASPECT} view={{ az: 0.32, el: 0.26 }} resetKey={resetKey} reduce={reduce} className="pos-3d">
+    <Stage label={label} box={{ w: 17, h: 16.5 }} aspect={ASPECT} view={VIEW} resetKey={resetKey} reduce={reduce} className="pos-3d">
       <group position={[0, LIFT, 0]}>
         <Water />
         <WindArrow3D heading={heading} />

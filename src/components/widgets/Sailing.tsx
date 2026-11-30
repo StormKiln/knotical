@@ -7,7 +7,6 @@ import { RigFront } from '../../visuals/RigFront'
 import { TopBoat, WindArrow } from '../../visuals/TopBoat'
 import { BANDS, NO_GO, bandOf, norm, tackOf, trim, twa } from '../../visuals/sailing'
 import { sailAngle } from '../../visuals/windGeometry'
-import { heelShare } from '../../visuals/sail3d'
 import { useTouchSafeDrag } from '../../lib/touchDrag'
 import { Segmented } from '../ui'
 import { StableSlot } from '../StableSlot'
@@ -115,8 +114,8 @@ const DIAL_LABELS = BANDS.filter(b => b.from > 0).map(b => [b.short, b.name === 
 
 /**
  * Drag the boat around the wind to explore points of sail and tacks. Where WebGL works, a 3D boat seen from astern
- * follows the dial (#433): the boom and jib trim as trim() says, the hull heels and the sails luff in irons. The dial
- * alone is the default under reduced motion or the Pause switch, and the fallback without WebGL.
+ * follows the dial (#433): the boom and jib trim as trim() says, the hull heels (illustratively, never in words)
+ * and the sails luff in irons. The dial alone is the default under reduced motion or the Pause switch, and the fallback without WebGL.
  */
 export function PointsOfSailDial() {
   const [heading, setHeading] = useState(110)
@@ -220,7 +219,7 @@ export function PointsOfSailDial() {
           <PointsOfSail3D heading={heading} wingOnWing={wingOnWing} reduce={!!reduce} resetKey={resetKey} label={boat3dLabel(heading, wingOnWing)} fallback={null} />
           <div className="pos-3d-foot">
             <p className="hint">
-              The boat starts seen from astern, port on the left and starboard on the right, with the navy arrow showing the wind; drag it to turn it. The heel is only illustrative, not to scale: the wind pushes sideways on the sails and hull, and the boom and sails swing out to leeward. In irons the sails flap with no drive, and she sits upright.
+              The boat starts seen from dead astern, so port is on the left and starboard on the right, and the navy arrow on the water shows the wind; drag to turn the view. The wind pushes sideways on the sails and hull, and the boom and sails swing out to leeward. The heel is only illustrative, not to scale. In irons the sails flap and give no drive.
             </p>
             <button type="button" className="btn-ghost" onClick={() => setResetKey(k => k + 1)}>
               Reset view
@@ -238,6 +237,6 @@ export function boat3dLabel(heading: number, wingOnWing: boolean) {
   const side = t.side > 0 ? 'starboard' : 'port'
   const other = t.side > 0 ? 'port' : 'starboard'
   const tack = tackOf(heading)
-  const what = t.luffing ? 'sails flapping on the centreline, the boat upright' : `boom out to ${side}${wingOnWing ? `, jib out to ${other}: wing on wing` : ' with the jib'}, ${heelShare(heading) < 0.15 ? 'the boat nearly upright' : `the boat heeling to ${side}`}`
-  return `3D boat seen from astern: ${bandOf(heading).name}${tack === 'none' ? '' : `, ${tack} tack`}, ${what}. Drag to turn it.`
+  const what = t.luffing ? 'sails flapping on the centreline, no drive' : `boom out to ${side}${wingOnWing ? `, jib out to ${other}: wing on wing` : ' with the jib'}`
+  return `3D boat, seen at first from dead astern: ${bandOf(heading).name}${tack === 'none' ? '' : `, ${tack} tack`}, ${what}. Drag to turn it.`
 }

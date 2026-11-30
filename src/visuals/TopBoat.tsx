@@ -1,4 +1,4 @@
-import { norm, trim } from './sailing'
+import { norm, sailSet, trim } from './sailing'
 
 interface Props {
   x?: number
@@ -22,9 +22,8 @@ const HULL = 'M0 -32 C11 -20 13 6 9 28 Q0 31 -9 28 C-13 6 -11 -20 0 -32 Z'
 /** A sailboat (or motorboat) seen from above, bow pointing along `heading`. */
 export function TopBoat({ x = 0, y = 0, heading, scale = 1, type = 'sail', hull = '#ffffff', label, sailOverride, showSails = true, wingOnWing = false, wind = 0 }: Props) {
   const t = sailOverride ?? trim(norm(heading - wind))
-  const boomRot = t.side * t.angle // positive = rotate clockwise (towards starboard) as seen from above, boom pointing aft
-  const jibSide = wingOnWing ? -t.side : t.side
-  const jibRot = wingOnWing ? jibSide * t.angle * 0.95 : boomRot * 0.75
+  // positive = rotate clockwise (towards starboard) as seen from above, boom pointing aft
+  const { boom: boomRot, jib: jibRot, jibSide } = sailSet(t, wingOnWing)
   return (
     <g transform={`translate(${x} ${y}) rotate(${heading}) scale(${scale})`}>
       <path d={HULL} fill={hull} stroke="#1c2733" strokeWidth={1.6 / scale} />

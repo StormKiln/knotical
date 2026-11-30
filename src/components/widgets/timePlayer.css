@@ -1,0 +1,37 @@
+.time-player {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  font-family: var(--ui);
+  font-size: var(--fs-ui);
+}
+.tp-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--navy);
+  border-radius: 8px;
+  background: var(--paper, #fff);
+  color: var(--navy);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tp-btn:focus-visible {
+  outline: 3px solid var(--magenta);
+  outline-offset: 2px;
+}
+.tp-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.tp-play.tp-on {
+  background: var(--navy);
+  color: #fff;
+}
+.tp-note {
+  flex-basis: 100%;
+  opacity: 0.8;
+}

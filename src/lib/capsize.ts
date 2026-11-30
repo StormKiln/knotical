@@ -22,7 +22,7 @@ export interface CapsizeStep {
 export const CAPSIZE_STEPS: CapsizeStep[] = [
   { id: 'count', title: 'Count heads', text: 'Count heads first: confirm everyone is there and safe.', where: 'water', counted: true, pfd: false, signal: false },
   { id: 'stay', title: 'Stay with the boat', text: 'Stay with the boat: it floats, and it’s much easier for rescuers to see than heads in the water.', where: 'beside', counted: false, pfd: false, signal: false },
-  { id: 'climb', title: 'Climb up on it', text: 'Climb up on the boat to get more of your body out of the cold water.', where: 'hull', counted: false, pfd: false, signal: false },
+  { id: 'climb', title: 'Climb up on it if you can', text: 'If you can, climb up on the boat to get more of your body out of the cold water.', where: 'hull', counted: false, pfd: false, signal: false },
   { id: 'pfd', title: 'PFDs on', text: 'Put on PFDs if you aren’t wearing them.', where: 'hull', counted: false, pfd: true, signal: false },
   { id: 'signal', title: 'Signal for help', text: 'Signal for help.', where: 'hull', counted: false, pfd: true, signal: true },
 ]
@@ -41,7 +41,7 @@ export const FLOAT_FIELDS: FloatField[] = [
   { id: 'gear', label: 'Safety and communication gear', hint: 'VHF, MMSI, phone, flares, life raft' },
   { id: 'route', label: 'Departure point, route, stops and destination', hint: 'where from, where to, and any stops' },
   { id: 'times', label: 'Departure time and expected return', hint: 'date and time of each' },
-  { id: 'car', label: 'Car and trailer description and where it’s parked', hint: 'make, colour, plate, parking spot' },
+  { id: 'car', label: 'Car and trailer description and where it’s parked', hint: 'what it looks like and where it’s parked' },
   { id: 'overdue', label: 'Who to call if you’re overdue, and when', hint: 'JRCC or police, and how late before they are called' },
 ]
 

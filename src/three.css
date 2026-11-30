@@ -4,10 +4,13 @@
   width: 100%;
   border-radius: var(--r-md);
   overflow: hidden;
-  background: #eef4f7;
-  /* one-finger drags turn the model; the page still scrolls from outside it */
-  touch-action: none;
+  /* on a touch screen an up or down swipe still scrolls the page (a 3D view must never trap it); a sideways drag turns
+     the model. OrbitControls sets touch-action: none inline on the element it listens on, hence the !important. */
+  touch-action: pan-y;
   cursor: grab;
+}
+.three-stage * {
+  touch-action: pan-y !important;
 }
 .three-stage:active {
   cursor: grabbing;

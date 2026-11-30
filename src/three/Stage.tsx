@@ -9,7 +9,9 @@ import '../three.css'
  * - soft, even lighting that reads well on rope, wood and metal, and a pale sky background like the 2D figures;
  * - a camera framed on a w × h box at the origin (`fitDistance`), looking from `view` (azimuth and elevation in
  *   radians) so the depth shows from the start;
- * - drag to orbit (no zoom or pan, so the page still scrolls with the wheel); `resetKey` changing puts the view back.
+ * - drag to orbit (no zoom or pan, so the page still scrolls with the wheel; on touch, only a sideways drag orbits and
+ *   an up or down swipe scrolls the page, see three.css); `resetKey` changing puts the view back.
+ * A scene that needs its own look (a night scene) passes `background` and `lights={false}` and adds its own lights.
  */
 
 export const FOV = 32
@@ -43,11 +45,15 @@ export interface StageProps {
   resetKey?: number
   /** under reduced motion the orbit stops dead instead of gliding */
   reduce?: boolean
+  /** the sky colour behind the scene (default the 2D figures' pale sky) */
+  background?: string
+  /** the shared daylight `Lights`; false when the scene lights itself */
+  lights?: boolean
   className?: string
   children: ReactNode
 }
 
-export function Stage({ label, box, aspect, view = { az: 0, el: 0 }, resetKey = 0, reduce = false, className = '', children }: StageProps) {
+export function Stage({ label, box, aspect, view = { az: 0, el: 0 }, resetKey = 0, reduce = false, background = BACKGROUND, lights = true, className = '', children }: StageProps) {
   const d = fitDistance(box.w, box.h, aspect) * 1.05
   const pos: [number, number, number] = [d * Math.cos(view.el) * Math.sin(view.az), d * Math.sin(view.el), d * Math.cos(view.el) * Math.cos(view.az)]
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
@@ -60,10 +66,10 @@ export function Stage({ label, box, aspect, view = { az: 0, el: 0 }, resetKey = 
     controls.current?.reset()
   }, [resetKey])
   return (
-    <div className={`three-stage ${className}`} role="img" aria-label={label} style={{ aspectRatio: String(aspect) }}>
+    <div className={`three-stage ${className}`} role="img" aria-label={label} style={{ aspectRatio: String(aspect), background }}>
       <Canvas frameloop="demand" dpr={[1, 2]} camera={{ fov: FOV, position: pos, near: d / 20, far: d * 10 }} gl={{ antialias: true }}>
-        <color attach="background" args={[BACKGROUND]} />
-        <Lights />
+        <color attach="background" args={[background]} />
+        {lights && <Lights />}
         {children}
         <OrbitControls ref={controls} makeDefault enablePan={false} enableZoom={false} enableDamping={!reduce} rotateSpeed={0.7} />
       </Canvas>

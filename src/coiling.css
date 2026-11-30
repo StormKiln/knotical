@@ -1,0 +1,74 @@
+.coil-x .cx-stage,
+.winch-x .wn-stage {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0;
+}
+@media (min-width: 640px) {
+  .coil-x .cx-stage,
+  .winch-x .wn-stage {
+    grid-template-columns: 240px 1fr;
+    align-items: center;
+  }
+}
+.cx-svg {
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+  margin: 0 auto;
+  display: block;
+}
+.cx-loop {
+  /* a pale edge so each loop of the coil shows on its own */
+  filter: drop-shadow(0 0 1.2px var(--white)) drop-shadow(0 0 1.2px var(--white));
+}
+.cx-hint {
+  font-family: var(--ui);
+  font-size: 11px;
+  fill: var(--ink-2);
+}
+.cx-def {
+  margin: 8px 0;
+  font-size: var(--fs-md);
+}
+.cx-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+.cx-actions .btn-ghost,
+.wn-controls > .btn-ghost {
+  min-height: 44px;
+}
+.cx-count {
+  font-family: var(--ui);
+  font-size: var(--fs-ui);
+  color: var(--ink-2);
+  margin: 4px 0 0;
+}
+.cx-secure {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.wn-tension {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-family: var(--ui);
+}
+.wn-tension input {
+  width: 22px;
+  height: 22px;
+}
+.wn-fix {
+  padding: 8px;
+  border: 1px dashed var(--warn-line);
+  border-radius: var(--r-lg);
+  background: var(--warn-bg);
+}
+.wn-note {
+  min-height: 3em;
+}

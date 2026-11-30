@@ -34,6 +34,23 @@ describe('GrabBagPacker (#425)', () => {
     expect(inBag()).toHaveLength(2)
   })
 
+  it('keeps keyboard focus in the widget when a tapped chip moves lists, and after Start again', async () => {
+    const u = userEvent.setup()
+    render(<GrabBagPacker />)
+    chip('Knife').focus()
+    await u.keyboard('{Enter}')
+    // the chip that took the knife's place on the boat
+    expect(document.activeElement).toBe(chip('Thermal or space blanket'))
+    chip('Knife').focus()
+    await u.keyboard('{Enter}')
+    // the bag is now empty, so focus follows the knife back to the boat
+    expect(document.activeElement).toBe(chip('Knife'))
+    await u.keyboard('{Enter}')
+    screen.getByRole('button', { name: 'Start again' }).focus()
+    await u.keyboard('{Enter}')
+    expect(document.activeElement).toBe(chip('Handheld VHF radio'))
+  })
+
   it('names what is missing and what does not belong', async () => {
     const u = userEvent.setup()
     render(<GrabBagPacker />)

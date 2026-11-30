@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { DndContext, MouseSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { CSS } from '@dnd-kit/utilities'
 import { QUIET } from '../../lib/dnd'
@@ -18,6 +18,7 @@ function Chip({ id, zone, onTap }: { id: string; zone: Zone; onTap: () => void }
         type="button"
         ref={setNodeRef}
         {...listeners}
+        data-item={id}
         className={`gb-chip${isDragging ? ' drag' : ''}`}
         style={{ transform: CSS.Translate.toString(transform) }}
         onClick={onTap}
@@ -57,12 +58,30 @@ export default function GrabBagPacker() {
   const loose = BAG_ITEMS.filter(i => !packed.includes(i.id))
   const verdict = judge(packed)
 
+  // A tapped chip moves to the other list, and Start again disables itself, so the focused button goes away: put focus
+  // on the chip that took its place in the list it left (or the one before it), else on the moved chip.
+  const root = useRef<HTMLDivElement>(null)
+  const refocus = useRef<string | null>(null)
+  useEffect(() => {
+    const id = refocus.current
+    refocus.current = null
+    if (id) root.current?.querySelector<HTMLElement>(`[data-item="${id}"]`)?.focus()
+  }, [packed])
+  const focusAfter = (from: readonly string[], id: string) => {
+    if (!root.current?.querySelector(`[data-item="${id}"]`)?.contains(document.activeElement)) return
+    const i = from.indexOf(id)
+    const rest = from.filter(x => x !== id)
+    refocus.current = rest[Math.min(i, rest.length - 1)] ?? id
+  }
+
   const put = (id: string) => {
+    focusAfter(loose.map(i => i.id), id)
     setPacked(pack(packed, id))
     setChecked(false)
     setSaid(`${itemById(id).label} is in the bag.`)
   }
   const take = (id: string) => {
+    focusAfter(packed, id)
     setPacked(unpack(packed, id))
     setChecked(false)
     setSaid(`${itemById(id).label} is back on the boat.`)
@@ -73,13 +92,14 @@ export default function GrabBagPacker() {
     else if (e.over?.id === 'boat' && packed.includes(id)) take(id)
   }
   const reset = () => {
+    refocus.current = BAG_ITEMS[0].id
     setPacked([])
     setChecked(false)
     setSaid('Everything is back on the boat.')
   }
 
   return (
-    <div className="widget gb" data-reduce={reduce || undefined}>
+    <div ref={root} className="widget gb" data-reduce={reduce || undefined}>
       <p className="widget-sub">Pack the waterproof emergency (grab) bag: choose what you’d take with you off the boat. Tap an item to move it, or drag it.</p>
       <DndContext sensors={sensors} onDragEnd={onDragEnd} accessibility={{ announcements: QUIET }}>
         <div className="gb-stage">

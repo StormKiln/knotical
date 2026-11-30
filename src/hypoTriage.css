@@ -1,0 +1,102 @@
+/* Treating hypothermia: triage drill (#416). */
+.htri-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.htri-figure {
+  max-width: 150px;
+  margin: 0 auto;
+}
+.htri-name {
+  margin: 0 0 4px;
+  font-family: var(--ui);
+}
+.htri-seen {
+  margin: 0 0 12px;
+  font-size: var(--fs-md);
+}
+.htri-choices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.htri-choice {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  text-align: left;
+  font-family: var(--ui);
+  font-size: var(--fs-ui);
+  color: var(--ink);
+  background: var(--white);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+.htri-choice:hover:not(:disabled) {
+  border-color: var(--navy);
+}
+.htri-choice:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.htri-choice:disabled {
+  cursor: default;
+}
+.htri-choice.right {
+  background: var(--ok-bg);
+  border-color: var(--port);
+}
+.htri-choice.wrong {
+  background: var(--warn-bg);
+  border-color: var(--warn-line);
+  color: var(--warn-ink-deep);
+}
+.htri-live {
+  min-height: 1px;
+}
+.htri-says {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+}
+.htri-says p {
+  margin: 0;
+  font-size: var(--fs-md);
+}
+.htri-says.right {
+  background: var(--ok-bg);
+  border-color: var(--ok-line);
+}
+.htri-says.wrong {
+  background: var(--warn-bg);
+  border-color: var(--warn-line);
+}
+.htri-treat {
+  margin-top: 12px;
+}
+.htri-treat-head {
+  font-family: var(--ui);
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+.htri-treat ul {
+  margin: 0 0 12px;
+  padding-left: 1.2em;
+  font-size: var(--fs-md);
+}
+.htri-btn {
+  min-height: 44px;
+}
+@media (min-width: 640px) {
+  .htri-grid {
+    grid-template-columns: 160px minmax(0, 1fr);
+  }
+  .htri-figure {
+    margin: 0;
+  }
+}

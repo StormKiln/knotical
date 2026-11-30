@@ -97,3 +97,38 @@ export const CURRENT_TABLE: Record<5 | 20, { turns: string[]; max: { t: string; 
     ],
   },
 }
+
+/** The scrubber's play speed: minutes of the tide-table day per second of real time (the whole day in 16 s). */
+export const PLAY_MIN_PER_SEC = 90
+export const DAY_END = 1439
+
+/** Move the scrubber on by `dtSec` seconds of play. `done` is true once it reaches the end of the day. */
+export function advanceTime(min: number, dtSec: number, rate = PLAY_MIN_PER_SEC) {
+  const next = Math.min(DAY_END, Math.max(0, min + dtSec * rate))
+  return { time: next, done: next >= DAY_END }
+}
+
+/** Move by whole hours, staying inside the day. */
+export const stepHours = (min: number, hours: number) => Math.min(DAY_END, Math.max(0, Math.round(min) + hours * 60))
+
+/**
+ * The tide at this time, from the table's curve: at one of the table's high or low waters (within 2 minutes), or
+ * else rising (flooding) or falling (ebbing).
+ */
+export function tideTrend(min: number): 'high water' | 'low water' | 'rising' | 'falling' {
+  const at = TIDES.find(p => Math.abs(min - toMin(p.t)) <= 2)
+  if (at) return at.type === 'High' ? 'high water' : 'low water'
+  return tideAt(min + 5) >= tideAt(min) ? 'rising' : 'falling'
+}
+/** The trend as a phrase after "tide": "rising", or "at low water". */
+export const tideTrendText = (min: number) => {
+  const t = tideTrend(min)
+  return t.endsWith('water') ? `at ${t}` : t
+}
+
+/** Within the table's span: slack, or the current building towards a maximum or easing towards slack. */
+export function currentPhase(min: number): 'slack' | 'building' | 'easing' {
+  const r = Math.abs(currentAt(min))
+  if (r < 0.3) return 'slack'
+  return Math.abs(currentAt(min + 5)) > r ? 'building' : 'easing'
+}

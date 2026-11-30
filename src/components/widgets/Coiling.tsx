@@ -44,8 +44,9 @@ export function CoilingDemo() {
               d={l.d}
               fill="none"
               stroke={l.sense === 1 ? '#0f3a5c' : '#b0157a'}
-              strokeWidth={6}
+              strokeWidth={4}
               strokeLinecap="round"
+              className="cx-loop"
               initial={reduce ? false : { pathLength: 0 }}
               animate={{ pathLength: 1 }}
               transition={{ duration: 0.6 }}
@@ -135,16 +136,24 @@ export function WinchPractice() {
   return (
     <div className="widget winch-x">
       <p className="widget-sub">Wrap a winch</p>
-      <div className="wx-stage">
-        <svg viewBox="0 0 240 210" role="img" aria-label={describeWinch(s)} className="cx-svg wx-svg">
+      <div className="wn-stage">
+        <svg viewBox="0 0 240 210" role="img" aria-label={describeWinch(s)} className="cx-svg wn-svg">
           <rect x="70" y="30" width="100" height="140" rx="12" fill="#e4edf3" stroke="#4a5967" strokeWidth="3" />
           <rect x="60" y="160" width="120" height="16" rx="6" fill="#4a5967" />
           <rect x="60" y="24" width="120" height="12" rx="6" fill="#4a5967" />
+          <g aria-hidden="true">
+            <circle cx="30" cy="30" r="14" fill="#e4edf3" stroke="#4a5967" strokeWidth="2" />
+            <path d="M 30 16 A 14 14 0 1 1 16 30" fill="none" stroke="#0f3a5c" strokeWidth="3" />
+            <polygon points="16,22 11,31 21,31" fill="#0f3a5c" />
+            <text x="30" y="58" textAnchor="middle" className="cx-hint">
+              from above
+            </text>
+          </g>
           {s.handle && <rect x="170" y="24" width="50" height="8" rx="4" fill="#d2232a" />}
           {s.turns.map((trapped, i) => (
             <motion.path
               key={i}
-              d={`M 68 ${TURN_Y0 - i * TURN_STEP + 8} L 172 ${TURN_Y0 - i * TURN_STEP - (trapped ? 0 : 6)}`}
+              d={`M 172 ${TURN_Y0 - i * TURN_STEP + 8} L 68 ${TURN_Y0 - i * TURN_STEP + (trapped ? 8 : -6)}`}
               stroke={trapped ? '#d2232a' : '#0f3a5c'}
               strokeWidth={trapped ? 8 : 6}
               strokeLinecap="round"
@@ -155,21 +164,21 @@ export function WinchPractice() {
             />
           ))}
           {s.turns.map((trapped, i) => trapped && <circle key={`t${i}`} cx={120} cy={TURN_Y0 - i * TURN_STEP + 2} r={6} fill="none" stroke="#d2232a" strokeWidth={2} strokeDasharray="3 3" />)}
-          <path d="M 68 158 C 30 160, 20 190, 10 200" stroke="#0f3a5c" strokeWidth="6" fill="none" strokeLinecap="round" />
-          <text x="14" y="196" className="cx-hint">
+          <path d="M 172 158 C 210 160, 220 190, 230 200" stroke="#0f3a5c" strokeWidth="6" fill="none" strokeLinecap="round" />
+          <text x="226" y="196" textAnchor="end" className="cx-hint">
             line in
           </text>
-          <path d={`M 172 ${TURN_Y0 - Math.max(0, s.turns.length - 1) * TURN_STEP - 6} C 205 ${TURN_Y0 - 30}, 215 ${TURN_Y0 + 20}, 225 ${TURN_Y0 + 40}`} stroke="#0f3a5c" strokeWidth="6" fill="none" strokeLinecap="round" strokeDasharray={s.tension ? undefined : '4 8'} />
-          <text x="188" y="196" className="cx-hint">
+          <path d={`M 68 ${TURN_Y0 - Math.max(0, s.turns.length - 1) * TURN_STEP - 6} C 35 ${TURN_Y0 - 30}, 25 ${TURN_Y0 + 20}, 15 ${TURN_Y0 + 40}`} stroke="#0f3a5c" strokeWidth="6" fill="none" strokeLinecap="round" strokeDasharray={s.tension ? undefined : '4 8'} />
+          <text x="14" y="196" className="cx-hint">
             tail
           </text>
           {s.relieved && <text x="120" y="14" textAnchor="middle" className="cx-hint">rolling hitch to a second winch</text>}
         </svg>
-        <p className="cx-def">Clockwise, from the bottom up. Each new turn goes on above the last; keep tension on the tail.</p>
+        <p className="cx-def">Clockwise as you look down on the winch (the small drawing), from the bottom up. Each new turn goes on above the last; keep tension on the tail.</p>
       </div>
 
-      <div className="wx-controls">
-        <label className="wx-tension">
+      <div className="wn-controls">
+        <label className="wn-tension">
           <input type="checkbox" checked={s.tension} onChange={e => act(x => setTension(x, e.target.checked))} disabled={s.loaded || s.relieved} />
           <span>Keep tension on the tail</span>
         </label>
@@ -188,7 +197,7 @@ export function WinchPractice() {
           </button>
         </div>
         {(over && s.loaded) || s.relieved ? (
-          <div className="cx-actions wx-fix" role="group" aria-label="Clearing an override">
+          <div className="cx-actions wn-fix" role="group" aria-label="Clearing an override">
             <button type="button" className="btn-ghost" onClick={() => act(takeLoadOff)} disabled={s.relieved}>
               1. Take the load off with another line
             </button>
@@ -201,7 +210,7 @@ export function WinchPractice() {
           Start again
         </button>
       </div>
-      <p className="cx-def wx-note" aria-live="polite">
+      <p className="cx-def wn-note" aria-live="polite">
         <strong>{describeWinch(s)}.</strong> {NOTES[s.note]}
       </p>
       <p className="widget-note">The course text says usually three or four turns. Hands flat and well away from the drum; never wrap the line around your hand.</p>

@@ -36,21 +36,24 @@ export function loop(style: CoilStyle, i: number): Loop {
   if (style === 'perfect') {
     // Same way round, each the same size, stacked with a small offset so every loop shows.
     const r = 62
-    const dx = (i - (LOOPS - 1) / 2) * 5
-    const dy = (i - (LOOPS - 1) / 2) * 4
+    const dx = (i - (LOOPS - 1) / 2) * 7
+    const dy = (i - (LOOPS - 1) / 2) * 5
     const x = CX + dx
     const y = CY + dy
     return { d: `M ${x - r} ${y} a ${r} ${r} 0 1 1 ${2 * r} 0 a ${r} ${r} 0 1 1 ${-2 * r} 0`, sense: 1 }
   }
-  // Figure eight: loops alternate between the two lobes, so the line turns one way, then the other.
-  const r = 36
-  const left = i % 2 === 0
-  const cx = left ? CX - r * 0.85 : CX + r * 0.85
-  const off = Math.floor(i / 2) * 4
-  const sense: 1 | -1 = left ? 1 : -1
-  const x = cx
-  const y = CY + off - 4
-  return { d: `M ${x - r} ${y} a ${r} ${r} 0 1 1 ${2 * r} 0 a ${r} ${r} 0 1 1 ${-2 * r} 0`, sense }
+  // Figure eight, drawn upright: each loop is one lobe, and every lobe starts and ends at the same crossing point in
+  // the middle, so the line runs round one lobe one way, crosses, and runs round the other lobe the other way.
+  const top = i % 2 === 0
+  const k = Math.floor(i / 2)
+  const reach = 76 - k * 12 // from the crossing to the end of the lobe
+  const half = 46 - k * 8 // half the lobe's width
+  const s = top ? -1 : 1
+  const yo = CY + s * reach
+  const c1 = CY + s * reach * 0.3
+  const d = `M ${CX} ${CY} C ${CX - half} ${c1}, ${CX - half} ${yo}, ${CX} ${yo} C ${CX + half} ${yo}, ${CX + half} ${c1}, ${CX} ${CY}`
+  // On screen the top lobe runs clockwise (up the left, over the top) and the bottom lobe anticlockwise.
+  return { d, sense: top ? 1 : -1 }
 }
 
 export const coilLoops = (style: CoilStyle): Loop[] => Array.from({ length: LOOPS }, (_, i) => loop(style, i))

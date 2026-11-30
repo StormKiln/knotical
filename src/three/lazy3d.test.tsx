@@ -22,9 +22,20 @@ describe('lazy3d', () => {
       throw new Error('no WebGL context')
     }
     const Scene = lazy3d(() => Promise.resolve({ default: Boom }))
-    render(<Scene fallback={<p>2D figure</p>} />)
-    await new Promise(r => setTimeout(r, 0))
+    const onError = vi.fn()
+    render(<Scene fallback={<p>2D figure</p>} onError={onError} />)
     expect(await screen.findByText('2D figure')).toBeTruthy()
+    await vi.waitFor(() => expect(onError).toHaveBeenCalledTimes(1), { timeout: 5000 })
+    vi.restoreAllMocks()
+  })
+
+  it('falls back and reports it if the chunk fails to load', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const Scene = lazy3d<object>(() => Promise.reject(new Error('Failed to fetch dynamically imported module')))
+    const onError = vi.fn()
+    render(<Scene fallback={<p>2D figure</p>} onError={onError} />)
+    await vi.waitFor(() => expect(onError).toHaveBeenCalledTimes(1), { timeout: 5000 })
+    expect(screen.getByText('2D figure')).toBeTruthy()
     vi.restoreAllMocks()
   })
 })

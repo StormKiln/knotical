@@ -26,8 +26,9 @@ const GROW_MS = 1100
  * motion) the target is shown as it is.
  */
 function useGrow(target: number[], key: string, reduce: boolean | null) {
-  // tagged with its key, so a growth cut short by a change of shape is never shown on the new shape
-  const [anim, setAnim] = useState<{ key: string; cuts: number[] } | null>(null)
+  // tagged with the target it grows towards: a growth cut short (by a change of shape, or Next then Prev) is never
+  // shown once the target has changed, even if the shape comes back
+  const [anim, setAnim] = useState<{ target: number[]; cuts: number[] } | null>(null)
   const prev = useRef<{ key: string; cuts: number[] } | null>(null)
   useEffect(() => {
     const from = prev.current
@@ -40,13 +41,13 @@ function useGrow(target: number[], key: string, reduce: boolean | null) {
       const e = 1 - Math.pow(1 - f, 3)
       const cur = target.map((t, i) => from.cuts[i] + (t - from.cuts[i]) * e)
       prev.current = { key, cuts: cur }
-      setAnim(f < 1 ? { key, cuts: cur } : null)
+      setAnim(f < 1 ? { target, cuts: cur } : null)
       if (f < 1) raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
   }, [target, key, reduce])
-  return anim && anim.key === key && !reduce ? anim.cuts : target
+  return anim && anim.target === target && !reduce ? anim.cuts : target
 }
 
 export interface KnotViewProps {
@@ -56,13 +57,15 @@ export interface KnotViewProps {
   can3d: boolean
   mirror: boolean
   onMirror: (on: boolean) => void
+  /** the 3D scene failed to load or draw: the widget falls back to the drawing for good */
+  on3dError: () => void
 }
 
 /**
  * A drawn, animated step-through for one knot: pick a knot, Prev / Next / Play, and race the clock. Where WebGL
  * works it shows the rope in 3D (#431), which the student can turn to see from any side, or mirror.
  */
-export function KnotTying({ id, onRace, view = 'flat', onView = () => {}, can3d = false, mirror = false, onMirror = () => {} }: { id: KnotId; onRace: (id: KnotId) => void } & Partial<KnotViewProps>) {
+export function KnotTying({ id, onRace, view = 'flat', onView = () => {}, can3d = false, mirror = false, onMirror = () => {}, on3dError }: { id: KnotId; onRace: (id: KnotId) => void } & Partial<KnotViewProps>) {
   const reduce = useReducedMotion()
   const [yaw, setYaw] = useState(0)
   const [resetKey, setResetKey] = useState(0)
@@ -103,7 +106,7 @@ export function KnotTying({ id, onRace, view = 'flat', onView = () => {}, can3d 
     <div ref={root} className="widget knot-tying">
       <div className="knot-stage">
         {view === '3d' ? (
-          <Knot3D shape={drawn} cuts={cuts} next={next} mirror={mirror} yaw={yaw} resetKey={resetKey} reduce={reduce} label={`${label}. 3D view: drag to turn it.`} fallback={<KnotFigure shape={shape} cuts={cuts} next={next} label={label} />} />
+          <Knot3D shape={drawn} cuts={cuts} next={next} mirror={mirror} yaw={yaw} resetKey={resetKey} reduce={reduce} label={`${label}. 3D view: drag to turn it.`} onError={on3dError} fallback={<KnotFigure shape={shape} cuts={cuts} next={next} label={label} />} />
         ) : (
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={`${id}:${frame.shape}`} className="knot-frame" initial={reduce ? false : { opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={reduce ? undefined : { opacity: 0, scale: 0.97 }} transition={{ duration: 0.3 }}>
@@ -181,7 +184,7 @@ export function KnotTying({ id, onRace, view = 'flat', onView = () => {}, can3d 
           </span>
         )}
       </div>
-      <p className="hint">The working end is orange{id === 'reef' || id === 'sheet-bend' ? ' and the other line blue' : ''}; {view === '3d' ? 'the magenta line shows where it goes next. Drag the rope, or use the turn buttons, to see it from any side.' : 'the dashed arrow shows where it goes next. Where one part crosses another, the gap shows which is underneath.'}{mirror ? ' The mirror image flips the picture left to right, so where a step says left, read right.' : ''}</p>
+      <p className="hint">The working end is orange{id === 'reef' || id === 'sheet-bend' ? ' and the other line blue' : ''}; {view === '3d' ? 'the magenta line shows where it goes next. Drag the rope (sideways on a touch screen), or use the turn buttons, to see it from any side.' : 'the dashed arrow shows where it goes next. Where one part crosses another, the gap shows which is underneath.'}{mirror ? ' The mirror image flips the picture left to right, so where a step says left, read right.' : ''}</p>
     </div>
   )
 }
@@ -189,7 +192,7 @@ export function KnotTying({ id, onRace, view = 'flat', onView = () => {}, can3d 
 /** The step-through above the 30-second timer, wired together: "Show me" on a timer card opens the knot, "Race the clock" starts its timer. */
 export default function KnotPractice() {
   const [id, setId] = useState<KnotId>('figure-eight')
-  const [view, setView, can3d] = useView3D()
+  const [view, setView, can3d, on3dError] = useView3D()
   const [mirror, setMirror] = useState(false)
   const timer = useRef<KnotTimerHandle>(null)
   const top = useRef<HTMLDivElement>(null)
@@ -203,7 +206,7 @@ export default function KnotPractice() {
             </button>
           ))}
         </div>
-        <KnotTying key={id} id={id} onRace={k => timer.current?.race(k)} view={view} onView={setView} can3d={can3d} mirror={mirror} onMirror={setMirror} />
+        <KnotTying key={id} id={id} onRace={k => timer.current?.race(k)} view={view} onView={setView} can3d={can3d} mirror={mirror} onMirror={setMirror} on3dError={on3dError} />
       </div>
       <KnotTimer
         ref={timer}

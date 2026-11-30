@@ -61,7 +61,9 @@ export default defineConfig({
             // three ships as two files, the core and the WebGL renderer; one chunk each keeps both under the warning.
             { name: 'three-core', test: /node_modules[\\/]three[\\/]build[\\/]three\.core\./, priority: 9 },
             { name: 'three', test: /node_modules[\\/]three[\\/]/, priority: 8 },
-            { name: 'three-react', test: /node_modules[\\/](@react-three|three-stdlib|its-fine|suspend-react|react-use-measure)[\\/]/, priority: 8 },
+            // Their helpers (zustand, use-sync-external-store, @babel/runtime) go with them: left ungrouped they landed in
+            // the first scene's chunk, which three-react then imported, so a second scene would load the knot scene too.
+            { name: 'three-react', test: /node_modules[\\/](@react-three|three-stdlib|its-fine|suspend-react|react-use-measure|zustand|use-sync-external-store|@babel[\\/]runtime)[\\/]/, priority: 8 },
             // Course content is not grouped: each sectionsX file is loaded on demand (content/load.ts, #295), so
             // Rolldown gives each its own chunk and puts what several share in shared chunks. Grouping the visuals or
             // widgets into one chunk would make every section page download all of them again.

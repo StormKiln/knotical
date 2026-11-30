@@ -28,6 +28,7 @@ import { LeeShore } from '../components/widgets/LeeShore'
 import { EmergencyDrill } from '../components/widgets/EmergencyDrill'
 import { SailSteer } from '../components/widgets/SailSteer'
 import { callFrames } from '../visuals/tackGybe'
+import { CrewCommandsDrill } from '../components/widgets/CrewCommandsLazy'
 
 /* ============ 11. Skipper & crew ============ */
 
@@ -163,6 +164,7 @@ export const crew: Section = {
             ))}
           </div>
           <Legend items={COMMAND_WORDS} />
+          <CrewCommandsDrill />
         </>
       ),
     },

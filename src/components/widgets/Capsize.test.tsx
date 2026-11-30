@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import axe from 'axe-core'
 import { CapsizeSteps, FloatPlanBuilder } from './Capsize'
 import { CAPSIZE_STEPS, FLOAT_FIELDS } from '../../lib/capsize'
@@ -13,12 +14,12 @@ describe('CapsizeSteps (#418)', () => {
   it('starts on counting heads, and steps with Back, Next and the dots', () => {
     render(<CapsizeSteps />)
     expect(screen.getByText(/Step 1 of 5: Count heads/)).toBeTruthy()
-    expect((screen.getByRole('button', { name: 'Back' }) as HTMLButtonElement).disabled).toBe(true)
+    expect(screen.getByRole('button', { name: 'Back' }).getAttribute('aria-disabled')).toBe('true')
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     expect(screen.getByText(/Step 2 of 5: Stay with the boat/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Step 5: Signal for help' }))
     expect(screen.getByText(/Step 5 of 5: Signal for help/)).toBeTruthy()
-    expect((screen.getByRole('button', { name: 'Next' }) as HTMLButtonElement).disabled).toBe(true)
+    expect(screen.getByRole('button', { name: 'Next' }).getAttribute('aria-disabled')).toBe('true')
     fireEvent.click(screen.getByRole('button', { name: 'Back' }))
     expect(screen.getByText(/Step 4 of 5: PFDs on/)).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Step 4: PFDs on' }).getAttribute('aria-current')).toBe('step')
@@ -41,6 +42,27 @@ describe('CapsizeSteps (#418)', () => {
   })
 })
 
+describe('step buttons at the end of the range', () => {
+  it('keep focus when they turn off, and do nothing when pressed', async () => {
+    const u = userEvent.setup()
+    render(<CapsizeSteps />)
+    const next = screen.getByRole('button', { name: 'Next' })
+    next.focus()
+    for (let k = 0; k < CAPSIZE_STEPS.length - 1; k++) await u.keyboard('{Enter}')
+    expect(next.getAttribute('aria-disabled')).toBe('true')
+    expect(document.activeElement).toBe(next)
+    await u.keyboard('{Enter}')
+    expect(screen.getByText(new RegExp(`Step ${CAPSIZE_STEPS.length} of ${CAPSIZE_STEPS.length}`))).toBeTruthy()
+    const back = screen.getByRole('button', { name: 'Back' })
+    back.focus()
+    for (let k = 0; k < CAPSIZE_STEPS.length - 1; k++) await u.keyboard('{Enter}')
+    expect(back.getAttribute('aria-disabled')).toBe('true')
+    expect(document.activeElement).toBe(back)
+    await u.keyboard('{Enter}')
+    expect(screen.getByText(/Step 1 of/)).toBeTruthy()
+  })
+})
+
 describe('FloatPlanBuilder (#418)', () => {
   it('writes the plan from the fields, and flags a blank one', () => {
     render(<FloatPlanBuilder />)
@@ -56,6 +78,7 @@ describe('FloatPlanBuilder (#418)', () => {
     render(<FloatPlanBuilder />)
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
     expect(screen.getByText('Still to fill in: 8 of 8 items.')).toBeTruthy()
+    expect((screen.getByLabelText('Who you’re leaving it with') as HTMLInputElement).value).toBe('')
     fireEvent.click(screen.getByRole('button', { name: 'Example' }))
     expect(screen.getByText('Every item is filled in.')).toBeTruthy()
   })

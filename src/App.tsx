@@ -22,7 +22,10 @@ const FlashHome = lazy(() => import('./pages-flash'))
 const FlashDeckPage = lazy(() => import('./pages-flash').then(m => ({ default: m.FlashDeckPage })))
 const ExamPage = lazy(() => import('./pages-quiz').then(m => ({ default: m.ExamPage })))
 
-/** Every route change starts at the top. In-page lesson jumps don't change the route, so they are unaffected. */
+/**
+ * Every route change scrolls to the top. On Back/Forward the browser then restores the saved scroll position once
+ * the view transition finishes. In-page lesson jumps don't change the route, so they are unaffected.
+ */
 function ScrollToTop() {
   const { pathname } = useLocation()
   useLayoutEffect(() => {

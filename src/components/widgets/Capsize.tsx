@@ -4,6 +4,7 @@ import { useReducedMotion } from '../../lib/motion'
 import { StepDots } from '../StepDots'
 import { CAPSIZE_STEPS, EMPTY_PLAN, FLOAT_FIELDS, buildFloatPlan, floatPlanText, type FloatValues } from '../../lib/capsize'
 import '../../capsize.css'
+import { ariaDisabled } from '../../lib/ariaDisabled'
 
 /* three people, by where they are: in the water, beside the boat, on the hull. All of these are fictional positions. */
 const SPOTS = {
@@ -63,10 +64,10 @@ export function CapsizeSteps() {
       </p>
       <StepDots items={CAPSIZE_STEPS.map((c, j) => ({ key: c.id, n: j + 1, label: `Step ${j + 1}: ${c.title}` }))} current={i} onPick={setI} label="Capsize steps" />
       <div className="cz-controls">
-        <button type="button" className="btn-ghost" onClick={() => setI(i - 1)} disabled={i === 0}>
+        <button type="button" className="btn-ghost" {...ariaDisabled(i === 0, () => setI(i - 1))}>
           Back
         </button>
-        <button type="button" className="btn" onClick={() => setI(i + 1)} disabled={i === CAPSIZE_STEPS.length - 1}>
+        <button type="button" className="btn" {...ariaDisabled(i === CAPSIZE_STEPS.length - 1, () => setI(i + 1))}>
           Next
         </button>
       </div>
@@ -123,7 +124,7 @@ export function FloatPlanBuilder() {
           A friend, family member or marina office, not the Coast Guard.
         </span>
         <div className="cz-controls">
-          <button type="button" className="btn-ghost" onClick={() => edit(() => setV(EMPTY_PLAN))}>
+          <button type="button" className="btn-ghost" onClick={() => edit(() => { setV(EMPTY_PLAN); setFiledWith('') })}>
             Clear
           </button>
           <button type="button" className="btn-ghost" onClick={() => edit(() => setV(EXAMPLE))}>
@@ -133,7 +134,7 @@ export function FloatPlanBuilder() {
       </form>
       <div>
         <div className="float-doc">
-          <h4>FLOAT PLAN</h4>
+          <h3 className="plain-h">FLOAT PLAN</h3>
           <dl>
             {plan.lines.map(l => (
               <div key={l.id}>

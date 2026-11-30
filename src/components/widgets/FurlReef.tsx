@@ -8,6 +8,7 @@ import { HANKED_VS_FURLING, headsail, planWords } from '../../content/sails'
 import { Meter } from './HeelHelm'
 import { LiveReadout } from '../LiveReadout'
 import { StepDots } from '../StepDots'
+import { ariaDisabled } from '../../lib/ariaDisabled'
 
 /** Roll a furling headsail in and out with the furling line (slides 12–13). */
 export function FurlExplainer() {
@@ -28,13 +29,13 @@ export function FurlExplainer() {
         </span>
       </label>
       <div className="fx-actions">
-        <button type="button" className="btn-ghost" onClick={() => setF(1)} disabled={f === 1}>
+        <button type="button" className="btn-ghost" {...ariaDisabled(f === 1, () => setF(1))}>
           Furl it away
         </button>
         <button type="button" className="btn-ghost" onClick={() => setF(0.4)}>
           Partly furl (reef)
         </button>
-        <button type="button" className="btn-ghost" onClick={() => setF(0)} disabled={f === 0}>
+        <button type="button" className="btn-ghost" {...ariaDisabled(f === 0, () => setF(0))}>
           Unfurl
         </button>
       </div>
@@ -74,7 +75,7 @@ export function JiffyReef() {
         {last && tight && <p className="warn-text">Too tight: the reef points now carry the load the cringles should, and the cloth can tear at each one. Tie them loosely; get the luff and leech cringles tight instead.</p>}
       </div>
       <div className="jx-nav">
-        <button type="button" className="btn-ghost" onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0}>
+        <button type="button" className="btn-ghost" {...ariaDisabled(i === 0, () => setI(Math.max(0, i - 1)))}>
           ← Back
         </button>
         {last && (

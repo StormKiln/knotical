@@ -33,7 +33,8 @@
 .cm-zoom .btn-text {
   min-height: 44px;
 }
-.cm-zoom button:disabled {
+.cm-zoom button:disabled,
+.cm-zoom button[aria-disabled='true'] {
   opacity: 0.45;
   cursor: default;
 }

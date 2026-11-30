@@ -10,6 +10,7 @@ import type { Order } from '../../quiz/types'
 import '../../fuelDivers.css'
 import { FigScroll } from '../FigScroll'
 import { StepDots } from '../StepDots'
+import { ariaDisabled } from '../../lib/ariaDisabled'
 
 /* ---------- fire triangle ---------- */
 
@@ -108,7 +109,7 @@ export function FireClassSorter() {
               {(Object.keys(CLASSES) as FireClass[]).map(c => {
                 const state = given ? (c === item.cls ? ' right' : c === given ? ' wrong' : '') : ''
                 return (
-                  <button key={c} className={`fireclass-btn${state}`} disabled={!!given} onClick={() => answer(c)}>
+                  <button key={c} type="button" className={`fireclass-btn${state}`} {...ariaDisabled(!!given, () => answer(c))}>
                     <ClassBadge cls={c} size={30} />
                     <span>
                       Class {c}
@@ -257,7 +258,7 @@ function RefuelSteps() {
         </motion.div>
       </AnimatePresence>
       <div className="cob-nav">
-        <button className="btn-ghost" disabled={step === 0} onClick={() => setStep(x => x - 1)}>
+        <button className="btn-ghost" {...ariaDisabled(step === 0, () => setStep(x => x - 1))}>
           Back
         </button>
         <button className="btn" onClick={() => setStep(x => (last ? 0 : x + 1))}>

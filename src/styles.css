@@ -239,7 +239,8 @@ strong {
 .btn-ghost:active {
   transform: translateY(1px);
 }
-.btn:disabled {
+.btn:disabled,
+.btn[aria-disabled='true'] {
   opacity: 0.45;
   cursor: not-allowed;
   background: var(--navy);
@@ -253,9 +254,15 @@ strong {
 .btn-ghost:hover {
   background: var(--shallow);
 }
-.btn-ghost:disabled {
+.btn-ghost:disabled,
+.btn-ghost[aria-disabled='true'] {
   opacity: 0.4;
   cursor: not-allowed;
+}
+/* a native disabled button never matches :active; an aria-disabled one must not look pressed either */
+.btn[aria-disabled='true']:active,
+.btn-ghost[aria-disabled='true']:active {
+  transform: none;
 }
 /* the one compact size (#283): 15px text, 40px tall (44px on touch screens) */
 .btn-sm {
@@ -772,9 +779,20 @@ strong.starboard {
   margin-left: auto;
 }
 
+/* a heading at the right level (h3 under a widget's h2) that looks like a plain bold line, as an h4 would */
+.plain-h {
+  font-family: inherit;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 1em;
+  line-height: inherit;
+  color: inherit;
+  text-wrap: wrap;
+}
+
 /* ---------- lesson furniture ---------- */
 /* one in-lesson sub-heading style (#281): serif italic, about 1.14× body */
-.lesson h3:not(.box-title),
+.lesson h3:not(.box-title, .plain-h),
 .lesson-sub {
   font-family: var(--serif);
   font-style: italic;
@@ -4318,10 +4336,11 @@ strong.starboard {
   font-weight: 600;
   cursor: pointer;
 }
-.fireclass-btn:hover:not(:disabled) {
+.fireclass-btn:hover:not(:disabled, [aria-disabled='true']) {
   border-color: var(--navy);
 }
-.fireclass-btn:disabled {
+.fireclass-btn:disabled,
+.fireclass-btn[aria-disabled='true'] {
   cursor: default;
   opacity: 0.55;
 }

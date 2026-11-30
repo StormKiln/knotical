@@ -74,7 +74,7 @@ export const VERDICT_TEXT: Record<Verdict, string> = {
 
 const MARK_LICENCE = 'The licence number goes on both sides of the bow, as far forward as practical and above the waterline, in block characters at least 7.5 cm high that contrast with the hull. Keep proof of the licence aboard.'
 const MARK_REGISTERED = 'No licence number: a registered boat is marked with its name and official number under the registry’s own rules. Keep the certificate of registry aboard.'
-const MARK_NONE = 'Nothing to display. It still needs its safety equipment, and its operator still needs proof of competency if it has a motor.'
+const MARK_NONE = 'Nothing to display. It still needs its safety equipment.'
 
 const isTender = (b: Boat) => b.type === 'tender'
 

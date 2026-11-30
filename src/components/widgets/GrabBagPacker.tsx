@@ -34,7 +34,7 @@ function Zone({ zone, title, hint, children }: { zone: Zone; title: ReactNode; h
   const { setNodeRef, isOver } = useDroppable({ id: zone })
   return (
     <section ref={setNodeRef} className={`gb-zone gb-${zone}${isOver ? ' over' : ''}`} aria-label={zone === 'bag' ? 'The grab bag' : 'Loose on the boat'}>
-      <h4 className="gb-h">{title}</h4>
+      <h3 className="gb-h plain-h">{title}</h3>
       <p className="gb-hint">{hint}</p>
       {children}
     </section>

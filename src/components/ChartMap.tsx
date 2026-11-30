@@ -177,7 +177,7 @@ export function ChartMap() {
       })()}
 
       {/* harbour */}
-      <a href="#/exam" className="map-exam">
+      <Link to="/exam" className="map-exam">
         <g transform={`translate(${cx(H - 60)} ${H - 52})`}>
           <rect x="-110" y="-50" width="220" height="100" fill="transparent" />
           {toHarbour && (
@@ -193,7 +193,7 @@ export function ChartMap() {
             Mock exam
           </text>
         </g>
-      </a>
+      </Link>
 
       <Boat targetY={boatY} reduce={!!reduce} />
     </svg>

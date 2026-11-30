@@ -9,6 +9,7 @@ import { useOnScreen, usePhase, useReducedMotion, useTween } from '../../lib/mot
 import { gradeText } from '../../quiz/grade'
 import '../../tackGybe.css'
 import { StepDots } from '../StepDots'
+import { ariaDisabled } from '../../lib/ariaDisabled'
 
 const PLAY_MS = 3000
 const TRACK_W = 260
@@ -226,7 +227,7 @@ export function TackGybe({ initial = 'tack' }: { initial?: Mode }) {
       ) : null}
 
       <div className="tg-controls">
-        <button type="button" className="btn-ghost" onClick={() => go(step - 1)} disabled={step === 0}>
+        <button type="button" className="btn-ghost" {...ariaDisabled(step === 0, () => go(step - 1))}>
           Back
         </button>
         {!reduce && (
@@ -242,7 +243,7 @@ export function TackGybe({ initial = 'tack' }: { initial?: Mode }) {
             {running ? 'Pause' : last ? 'Replay' : 'Play'}
           </button>
         )}
-        <button type="button" className="btn" onClick={() => go(step + 1)} disabled={last || !!ask}>
+        <button type="button" className="btn" {...ariaDisabled(last || !!ask, () => go(step + 1))}>
           Next
         </button>
         {last && (

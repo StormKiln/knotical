@@ -2,6 +2,7 @@ import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import { useReducedMotion } from '../../lib/motion'
 import { StepDots } from '../StepDots'
+import { ariaDisabled } from '../../lib/ariaDisabled'
 
 /**
  * Checking a PFD, step by step (Section II deck, slide 19): inspect it, check the fit, test it in the water, and
@@ -267,7 +268,7 @@ export function PfdCheck() {
         {STEPS[i].body(reduce)}
       </motion.div>
       <div className="jx-nav">
-        <button type="button" className="btn-ghost" onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0}>
+        <button type="button" className="btn-ghost" {...ariaDisabled(i === 0, () => setI(Math.max(0, i - 1)))}>
           ← Back
         </button>
         <button type="button" className="btn-ghost" onClick={() => setI((i + 1) % STEPS.length)}>

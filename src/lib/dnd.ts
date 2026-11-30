@@ -79,6 +79,9 @@ export interface SortWords {
   total: number
 }
 
+/** Wrap in curly quotes, unless the text already starts with a quote mark (items like “Ready” would read ““Ready””). */
+export const quoted = (t: string) => (/^[“"‘']/.test(t) ? t : `“${t}”`)
+
 /** Plain-English words for each step of moving an item in a vertical sortable list. */
 export function sortAnnouncements({ name, place, total }: SortWords) {
   const at = (id: UniqueIdentifier | undefined) => {
@@ -86,10 +89,10 @@ export function sortAnnouncements({ name, place, total }: SortWords) {
     return p === null ? '' : `position ${p} of ${total}`
   }
   return {
-    onDragStart: ({ active }: Pick<Arguments, 'active'>) => `Picked up “${name(active.id)}”, now ${at(active.id)}. Press the up or down arrow to move it, space to drop it, escape to cancel.`,
-    onDragOver: ({ active, over }: Arguments) => (!over ? undefined : over.id === active.id ? `“${name(active.id)}” is back at ${at(active.id)}.` : `“${name(active.id)}” is over ${at(over.id)}.`),
-    onDragEnd: ({ active, over }: Arguments) => `“${name(active.id)}” dropped at ${at(over?.id ?? active.id)}.`,
-    onDragCancel: ({ active }: Pick<Arguments, 'active'>) => `Move cancelled. “${name(active.id)}” is back at ${at(active.id)}.`,
+    onDragStart: ({ active }: Pick<Arguments, 'active'>) => `Picked up ${quoted(name(active.id))}, now ${at(active.id)}. Press the up or down arrow to move it, space to drop it, escape to cancel.`,
+    onDragOver: ({ active, over }: Arguments) => (!over ? undefined : over.id === active.id ? `${quoted(name(active.id))} is back at ${at(active.id)}.` : `${quoted(name(active.id))} is over ${at(over.id)}.`),
+    onDragEnd: ({ active, over }: Arguments) => `${quoted(name(active.id))} dropped at ${at(over?.id ?? active.id)}.`,
+    onDragCancel: ({ active }: Pick<Arguments, 'active'>) => `Move cancelled. ${quoted(name(active.id))} is back at ${at(active.id)}.`,
   }
 }
 

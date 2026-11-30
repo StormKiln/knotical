@@ -23,23 +23,56 @@ export function speak(text: string, { rate = 1, onEnd, onWord }: SpeakOptions = 
   }
   const synth = window.speechSynthesis
   synth.cancel()
-  const u = new SpeechSynthesisUtterance(text)
-  u.rate = rate
-  u.lang = 'en-CA'
   let done = false
   const finish = () => {
     if (done) return
     done = true
     onEnd?.()
   }
-  u.onend = finish
-  u.onerror = finish
-  if (onWord) u.onboundary = e => e.name === 'word' && onWord(e.charIndex)
-  synth.speak(u)
+  // Chrome silently cuts off an utterance after about 15 s without firing onend, so long text is queued as
+  // sentence-sized utterances; onEnd fires once, after the last.
+  const chunks = splitSentences(text)
+  chunks.forEach((chunk, i) => {
+    const u = new SpeechSynthesisUtterance(chunk.text)
+    u.rate = rate
+    u.lang = 'en-CA'
+    if (i === chunks.length - 1) u.onend = finish
+    u.onerror = finish
+    if (onWord) u.onboundary = e => e.name === 'word' && onWord(chunk.offset + e.charIndex)
+    synth.speak(u)
+  })
+  if (chunks.length === 0) finish()
   return () => {
     synth.cancel()
     finish()
   }
+}
+
+// Words whose full stop does not end a sentence. Splitting there would make the voice stop mid-sentence.
+const ABBREVIATION = /^(?:[a-z]|e\.g|i\.e|etc|approx|vs|no|st|mt|pt|mr|mrs|ms|dr|capt|lat|min|max|ft|ch)$/i
+
+/**
+ * Split into sentence-sized pieces, each with its offset in `text`. A piece ends at . ! or ? followed by a space (so a
+ * decimal like 45.4 or a time like 14:00 never splits), or at a line break. A full stop after an abbreviation (e.g.,
+ * approx.), a single letter or a dotted word (a.m.) does not end a piece: joining two sentences costs nothing, but a
+ * wrong split makes the voice pause inside one.
+ */
+export function splitSentences(text: string): { text: string; offset: number }[] {
+  const out: { text: string; offset: number }[] = []
+  let start = 0
+  const push = (end: number) => {
+    if (text.slice(start, end).trim()) out.push({ text: text.slice(start, end), offset: start })
+    start = end
+  }
+  for (const m of text.matchAll(/([.!?]+)["'’”)\]]*\s+|\n\s*/g)) {
+    if (m[1] === '.') {
+      const word = /(\S+)$/.exec(text.slice(start, m.index))?.[1].replace(/^["'‘“([]+/, '') ?? ''
+      if (ABBREVIATION.test(word) || word.includes('.')) continue
+    }
+    push(m.index + m[0].length)
+  }
+  push(text.length)
+  return out
 }
 
 /** Stop anything being spoken. */

@@ -69,10 +69,11 @@ describe('Mayday practice (#427)', () => {
     const user = userEvent.setup()
     render(<MaydayBuilder />)
     await user.click(screen.getByRole('button', { name: /read it aloud/i }))
-    expect(synth.speak).toHaveBeenCalledTimes(1)
+    // long scripts are queued a sentence at a time (Chrome cuts a long utterance off without an end event)
+    expect(synth.speak.mock.calls.length).toBeGreaterThan(1)
     const u = synth.speak.mock.calls[0][0]
     expect(u.rate).toBeLessThan(1)
-    expect(u.text).toMatch(/^Mayday, Mayday, Mayday\. This is Knotty Buoy/)
+    expect(synth.speak.mock.calls.map(c => c[0].text).join('')).toMatch(/^Mayday, Mayday, Mayday\. This is Knotty Buoy/)
     await user.click(screen.getByRole('button', { name: /stop reading/i }))
     expect(synth.cancel).toHaveBeenCalled()
     expect(screen.getByRole('button', { name: /read it aloud/i })).toBeTruthy()

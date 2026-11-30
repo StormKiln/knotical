@@ -62,10 +62,11 @@
   font-weight: 600;
   cursor: pointer;
 }
-.cc-option:hover:not(:disabled) {
+.cc-option:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--shallow);
 }
-.cc-option:disabled {
+.cc-option:disabled,
+.cc-option[aria-disabled='true'] {
   opacity: 0.5;
   text-decoration: line-through;
   cursor: not-allowed;

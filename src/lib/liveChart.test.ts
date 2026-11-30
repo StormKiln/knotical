@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import type { Map as MapLibreMap } from 'maplibre-gl'
 import config from '../../vite.config'
-import { ATTRIBUTION_PARTS, CENTRE, OSM_TILES, SEAMARK_TILES, TILE_HOSTS, createTileHealth, liveChartStyle } from './liveChart'
+import { ATTRIBUTION_PARTS, CENTRE, OSM_TILES, SEAMARK_TILES, TILE_HOSTS, createTileHealth, liveChartStyle, stillWhilePaused } from './liveChart'
 
 describe('live chart style (#435)', () => {
   it('layers the OpenSeaMap seamarks over the OpenStreetMap base', () => {
@@ -38,5 +39,36 @@ describe('service worker', () => {
     expect(plugins.length).toBeGreaterThan(0)
     const src = JSON.stringify((config as unknown as { plugins: unknown }).plugins, (_k, v) => (v instanceof RegExp ? v.source : v))
     for (const host of TILE_HOSTS) expect(src).not.toContain(host)
+  })
+})
+
+describe('stillWhilePaused', () => {
+  const asMap = (o: object) => o as unknown as MapLibreMap
+
+  it('wraps the internal camera (MapLibre 6), keeps the caller options, and adds animate: false only while paused', () => {
+    const easeTo = vi.fn()
+    const flyTo = vi.fn()
+    const camera = { easeTo, flyTo }
+    let paused = false
+    stillWhilePaused(asMap({ _camera: camera }), () => paused)
+    camera.easeTo({ zoom: 12, duration: 900 }, { originalEvent: 1 })
+    expect(easeTo).toHaveBeenLastCalledWith({ zoom: 12, duration: 900 }, { originalEvent: 1 })
+    paused = true
+    camera.easeTo({ zoom: 13, duration: 900 }, { originalEvent: 2 })
+    camera.flyTo({ zoom: 14, essential: true })
+    expect(easeTo).toHaveBeenLastCalledWith({ zoom: 13, duration: 900, animate: false }, { originalEvent: 2 })
+    expect(flyTo).toHaveBeenLastCalledWith({ zoom: 14, essential: true, animate: false }, undefined)
+    expect(easeTo.mock.contexts.at(-1)).toBe(camera)
+  })
+
+  it('falls back to the map itself, and never throws when the internals are missing or frozen', () => {
+    const easeTo = vi.fn()
+    const map = { easeTo }
+    stillWhilePaused(asMap(map), () => true)
+    map.easeTo({ zoom: 3 })
+    expect(easeTo).toHaveBeenLastCalledWith({ zoom: 3, animate: false }, undefined)
+    expect(() => stillWhilePaused(asMap({}), () => true)).not.toThrow()
+    expect(() => stillWhilePaused(asMap(Object.freeze({ easeTo: vi.fn(), flyTo: vi.fn() })), () => true)).not.toThrow()
+    expect(() => stillWhilePaused(asMap({ _camera: 'gone', easeTo: 5 }), () => true)).not.toThrow()
   })
 })

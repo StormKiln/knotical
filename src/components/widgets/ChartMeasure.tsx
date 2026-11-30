@@ -7,6 +7,7 @@ import { PRACTICE_CHART as F, chartHeight, chartWidth, fmtLat, fmtLon, latMinute
 import { HOME_VIEW, RULE_GAP, RULE_LEN, RULE_W, Z_MAX, Z_MIN, bearingTrue, clampSpan, edgeThrough, fmtBearing, keepInView, layDividers, panBy, rulesOnLine, rulesToPoint, slideWithin, snapRules, viewTransform, walkRules, zoomAbout, type Lay, type Rules, type Scales, type View } from '../../visuals/chartTools'
 import { useTween } from '../../lib/useTween'
 import '../../chartMeasure.css'
+import { ariaDisabled } from '../../lib/ariaDisabled'
 
 const W = chartWidth(F)
 const H = chartHeight(F)
@@ -327,13 +328,13 @@ function ChartFrame({ cv, label, children }: { cv: ChartView; label: string; chi
         </g>
       </svg>
       <div className="cm-zoom" role="group" aria-label="Zoom">
-        <button className="btn-ghost cm-zoom-btn" onClick={() => cv.zoomBy(1 / 1.5)} disabled={view.z <= Z_MIN} aria-label="Zoom out">
+        <button type="button" className="btn-ghost cm-zoom-btn" {...ariaDisabled(view.z <= Z_MIN, () => cv.zoomBy(1 / 1.5))} aria-label="Zoom out">
           −
         </button>
-        <button className="btn-ghost cm-zoom-btn" onClick={() => cv.zoomBy(1.5)} disabled={view.z >= Z_MAX} aria-label="Zoom in">
+        <button type="button" className="btn-ghost cm-zoom-btn" {...ariaDisabled(view.z >= Z_MAX, () => cv.zoomBy(1.5))} aria-label="Zoom in">
           +
         </button>
-        <button className="btn-text" onClick={cv.reset} disabled={view.z === 1}>
+        <button type="button" className="btn-text" {...ariaDisabled(view.z === 1, cv.reset)}>
           Whole chart
         </button>
         <span className="cm-zoom-hint">Pinch, or Ctrl and scroll, to zoom{view.z > 1 ? '; drag the chart to pan' : ''}.</span>

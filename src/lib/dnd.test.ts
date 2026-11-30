@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { Active, Over } from '@dnd-kit/core'
-import { sortAnnouncements, targetKeyboardCoordinates } from './dnd'
+import { quoted, sortAnnouncements, targetKeyboardCoordinates } from './dnd'
 
 const ids = ['one', 'two', 'three']
 const words = sortAnnouncements({ name: String, place: id => (id === undefined ? null : ids.indexOf(String(id)) + 1 || null), total: ids.length })
@@ -17,6 +17,15 @@ describe('sort announcements (#434)', () => {
   it('say when the item comes back to its own place', () => {
     expect(words.onDragOver({ active: at('two').active, over: at('two').over })).toBe('“two” is back at position 2 of 3.')
     expect(words.onDragOver({ active: at('two').active, over: null })).toBeUndefined()
+  })
+})
+
+describe('quoted', () => {
+  it('does not double the quotes of an item that already starts with one', () => {
+    expect(quoted('two')).toBe('“two”')
+    expect(quoted('“Ready”')).toBe('“Ready”')
+    const w = sortAnnouncements({ name: String, place: () => 1, total: 1 })
+    expect(w.onDragEnd({ active: { id: '“Ready”' } as Active, over: null })).toBe('“Ready” dropped at position 1 of 1.')
   })
 })
 

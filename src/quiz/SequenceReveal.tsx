@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useReducedMotion } from '../lib/motion'
 import { Visual } from '../visuals/Visual'
 import type { VisualSpec } from '../visuals/spec'
+import { ariaDisabled } from '../lib/ariaDisabled'
 
 const PLAY_MS = 1000
 
@@ -44,7 +45,7 @@ export function SequenceReveal({ items, frames }: { items: string[]; frames: Vis
         {running ? '' : `Step ${i + 1} of ${items.length}: ${items[i]}`}
       </p>
       <div className="seq-controls">
-        <button type="button" className="btn-ghost" disabled={i === 0} onClick={() => { setPlaying(false); setI(i - 1) }}>
+        <button type="button" className="btn-ghost" {...ariaDisabled(i === 0, () => { setPlaying(false); setI(i - 1) })}>
           Back
         </button>
         {!reduce &&
@@ -57,7 +58,7 @@ export function SequenceReveal({ items, frames }: { items: string[]; frames: Vis
               Play
             </button>
           ))}
-        <button type="button" className="btn-ghost" disabled={i === last} onClick={() => { setPlaying(false); setI(i + 1) }}>
+        <button type="button" className="btn-ghost" {...ariaDisabled(i === last, () => { setPlaying(false); setI(i + 1) })}>
           Next
         </button>
         <span className="seq-count" aria-hidden>

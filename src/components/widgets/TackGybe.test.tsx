@@ -19,7 +19,7 @@ describe('step-through tack and gybe', () => {
     expect(screen.getByText(/Calls: Helm: “Prepare to tack!” or “Ready about!”; Jib trimmer: “Ready!”/)).toBeTruthy()
     await u.click(screen.getByRole('button', { name: 'Step 7: Trim for close-hauled' }))
     expect(screen.getByText(/Step 7 of 7/)).toBeTruthy()
-    expect((next() as HTMLButtonElement).disabled).toBe(true)
+    expect(next().getAttribute('aria-disabled')).toBe('true')
   })
 
   it('flags centring the boom as the gybe’s safety step', async () => {
@@ -35,7 +35,7 @@ describe('step-through tack and gybe', () => {
     const u = userEvent.setup()
     render(<TackGybe />)
     await u.click(screen.getByRole('button', { name: 'Drill: call the next command' }))
-    expect((next() as HTMLButtonElement).disabled).toBe(true)
+    expect(next().getAttribute('aria-disabled')).toBe('true')
     await u.type(screen.getByLabelText('What does the helm call next?'), 'ready about')
     await u.click(screen.getByRole('button', { name: 'Check' }))
     expect(screen.getByText(/Step 2 of 7/)).toBeTruthy()

@@ -1,6 +1,6 @@
 // Live chart (#435): the map style and tile-health logic for the optional "real chart" panel.
 // Kept free of maplibre imports so it stays in the main bundle's tests and the map library stays in its own lazy chunk.
-import type { StyleSpecification } from 'maplibre-gl'
+import type { Map as MapLibreMap, StyleSpecification } from 'maplibre-gl'
 
 export const OSM_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
 export const SEAMARK_TILES = 'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png'
@@ -51,5 +51,30 @@ export function createTileHealth(limit = 3) {
       failed += 1
       return loaded === 0 && failed >= limit
     },
+  }
+}
+
+type Animate = (options: { animate?: boolean } | undefined, eventData?: unknown) => unknown
+
+/**
+ * Make every camera animation instant while `paused()` says so (the OS setting or the site Pause switch, which
+ * MapLibre's own reduced-motion check doesn't know about). The zoom buttons, double-click and keyboard zoom, pan
+ * inertia and flyTo all end in easeTo or flyTo. MapLibre 6 runs them on an internal camera object (the map's own
+ * methods only forward to it, and the handlers call the camera directly), so that is wrapped when it exists, and the
+ * map otherwise. The caller's options are kept, with `animate: false` added. If MapLibre's internals change, this
+ * quietly does less rather than throwing: the map still works, only without the Pause override.
+ */
+export function stillWhilePaused(map: MapLibreMap, paused: () => boolean) {
+  const camera = (map as unknown as { _camera?: Record<string, unknown> })._camera
+  const target = (camera && typeof camera.easeTo === 'function' ? camera : map) as unknown as Record<string, unknown>
+  for (const name of ['easeTo', 'flyTo']) {
+    const original = target[name]
+    if (typeof original !== 'function') continue
+    const wrapped: Animate = (options, eventData) => (original as Animate).call(target, paused() ? { ...options, animate: false } : options, eventData)
+    try {
+      target[name] = wrapped
+    } catch {
+      // a frozen or getter-only method: leave MapLibre's own
+    }
   }
 }

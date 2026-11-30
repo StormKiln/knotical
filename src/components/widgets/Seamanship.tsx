@@ -9,7 +9,7 @@ import { KNOTS } from '../../content/knots'
 import { LiveReadout } from '../LiveReadout'
 import { Tabs } from '../Tabs'
 import { MaydayPractice } from './MaydayPractice'
-import { EXAMPLE_DESCRIPTION, maydaySpoken } from '../../lib/mayday'
+import { EXAMPLE_DESCRIPTION, maydayPeople, maydaySpoken } from '../../lib/mayday'
 
 /* ---------- Anchoring scope ---------- */
 
@@ -378,7 +378,7 @@ export function MaydayBuilder() {
           What’s wrong <input value={what} onChange={e => setWhat(e.target.value)} />
         </label>
         <label>
-          People aboard <input type="number" min={1} max={20} value={people} onChange={e => setPeople(+e.target.value)} />
+          People aboard <input type="number" min={1} max={20} step={1} value={people} onChange={e => setPeople(+e.target.value)} />
         </label>
         <label>
           Boat description <input value={desc} onChange={e => setDesc(e.target.value)} />
@@ -399,7 +399,7 @@ export function MaydayBuilder() {
         <p>We are {what}.</p>
         <p>We require immediate assistance.</p>
         <p>
-          {people} {people === 1 ? 'person' : 'people'} on board.
+          {maydayPeople(people)} {maydayPeople(people) === 1 ? 'person' : 'people'} on board.
         </p>
         <p>{desc.trim() ? `${desc.trim().replace(/[.\s]+$/, '')}.` : '(Description of the boat, e.g. 8 m white sailboat.)'} (And any other useful information.)</p>
         <p>

@@ -7,6 +7,7 @@ import { HeelHelm } from './HeelHelm'
 import { LeeShore } from './LeeShore'
 import { EmergencyDrill } from './EmergencyDrill'
 import { SailSteer } from './SailSteer'
+import { MaydayBuilder } from './Seamanship'
 import { EMERGENCIES } from '../../content/seamanship'
 import { Visual } from '../../visuals/Visual'
 import { bestPlan, heelState, SAIL_PLANS } from '../../visuals/heel'
@@ -102,5 +103,20 @@ describe('quiz pictures', () => {
     expect(screen.getByRole('img', { name: /the anchor drags/ })).toBeTruthy()
     expect(screen.getByRole('img', { name: /a halyard breaks/ })).toBeTruthy()
     expect(screen.getByRole('img', { name: /the backstay breaks/ })).toBeTruthy()
+  })
+})
+
+describe('MaydayBuilder people aboard', () => {
+  afterEach(cleanup)
+  it('prints the same whole number the spoken script uses, and offers whole numbers from 1', () => {
+    render(<MemoryRouter><MaydayBuilder /></MemoryRouter>)
+    const input = screen.getByLabelText(/people aboard/i) as HTMLInputElement
+    expect(input.min).toBe('1')
+    expect(input.step).toBe('1')
+    fireEvent.change(input, { target: { value: '2.5' } })
+    expect(screen.getAllByText(/2 people on board\./).length).toBeGreaterThan(0)
+    expect(screen.queryByText(/2\.5 people/)).toBeNull()
+    fireEvent.change(input, { target: { value: '0' } })
+    expect(screen.getAllByText(/1 person on board\./).length).toBeGreaterThan(0)
   })
 })

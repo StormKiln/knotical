@@ -5,7 +5,7 @@ import { CSS } from '@dnd-kit/utilities'
 import type { Fill, Match, Multi, Order, Question } from './types'
 import { gradeFill, gradeMatch, gradeMulti, gradeOrder, gradeTf, multiCredit, orderRowsOk } from './grade'
 import { shuffle, shuffleMoved } from '../lib/random'
-import { QUIET, useDndSensors, useSortSpeech } from '../lib/dnd'
+import { QUIET, quoted, useDndSensors, useSortSpeech } from '../lib/dnd'
 import { useRovingRadios } from '../lib/roving'
 import { Visual } from '../visuals/Visual'
 import { OptionPlays } from '../visuals/HornButton'
@@ -361,7 +361,7 @@ function OrderView({ q, locked, reveal, onAnswer }: { q: Order } & Omit<Props, '
  */
 function OrderRow({ it, i, n, want, ok, locked, move }: { it: string; i: number; n: number; want: number; ok: boolean | null; locked: boolean; move: (i: number, d: number) => void }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: it, disabled: locked, attributes: { roleDescription: 'sortable item' } })
-  const grip = locked ? {} : { ...attributes, ...listeners, 'aria-label': `Reorder “${it}”, position ${i + 1} of ${n}` }
+  const grip = locked ? {} : { ...attributes, ...listeners, 'aria-label': `Reorder ${quoted(it)}, position ${i + 1} of ${n}` }
   return (
     <li
       ref={setNodeRef}
@@ -387,10 +387,10 @@ function OrderRow({ it, i, n, want, ok, locked, move }: { it: string; i: number;
       </span>
       {!locked && (
         <span className="order-btns">
-          <button data-item={it} data-dir="up" aria-label={`Move “${it}” up`} onClick={() => move(i, -1)} disabled={i === 0}>
+          <button data-item={it} data-dir="up" aria-label={`Move ${quoted(it)} up`} onClick={() => move(i, -1)} disabled={i === 0}>
             ↑
           </button>
-          <button data-item={it} data-dir="down" aria-label={`Move “${it}” down`} onClick={() => move(i, 1)} disabled={i === n - 1}>
+          <button data-item={it} data-dir="down" aria-label={`Move ${quoted(it)} down`} onClick={() => move(i, 1)} disabled={i === n - 1}>
             ↓
           </button>
         </span>

@@ -43,6 +43,8 @@ export const SquallApproach = deferred(() => import('./Squall'), 900, 'the thund
 export const FogFormation = deferred(() => import('./Fog'), 820, 'the fog formation explainer')
 /* skipper-or-crew duty sorter (#226) */
 export const DutySorter = deferred(() => import('./DutySorter'), 520, 'the skipper-or-crew sorter')
+/* grab-bag packer (#425); keeps dnd-kit out of the gear lessons' chunk */
+export const GrabBagPacker = deferred(() => import('./GrabBagPacker'), 560, 'the grab-bag packer')
 /* knot step-through and timer (#237) */
 export const KnotPractice = deferred(() => import('./KnotTying'), 1100, 'the knot step-through')
 /* pick the anchorage (#241) */

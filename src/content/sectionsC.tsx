@@ -10,6 +10,7 @@ import { SteadyBearing } from '../components/widgets/Bearing'
 import { BalloonPuzzle } from '../components/widgets/Fleet'
 import { WindScale, windCategory } from '../components/widgets/Safety'
 import { FogFormation, SquallApproach } from '../components/widgets/Explainers'
+import ForecastDecoder from '../components/widgets/ForecastDecoder'
 import { SAIL_SELECTION, SAIL_SELECTION_TERMS, rowRange, rowWords } from './sails'
 import { sailSelection } from '../visuals/sailArea'
 import { CapacityPlateFigure } from '../visuals/CapacityPlate'
@@ -978,6 +979,9 @@ export const weather: Section = {
           <Callout tone="exam" title="Using it">
             <p>For this example: the morning is light and inside the Basic Cruising scope (under 15 knots), but the wind builds past 15 early this afternoon and a strong wind warning is in effect. Sail in the morning and be back in before noon, or stay in.</p>
           </Callout>
+          <h3>Try it: decode a forecast</h3>
+          <p>Here is another made-up forecast for an invented area. Tap each phrase to see what it means, then decide whether you would go.</p>
+          <ForecastDecoder />
         </>
       ),
     },

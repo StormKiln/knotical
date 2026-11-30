@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { EDGES, HOME_VIEW, Z_MAX, bearingTrue, clampSpan, clampView, edgeThrough, fmtBearing, keepInView, layDividers, panBy, rulesOnLine, rulesThrough, snapRules, walkRules, zoomAbout, type Scales } from './chartTools'
+import { EDGES, HOME_VIEW, Z_MAX, bearingTrue, clampSpan, clampView, edgeThrough, fmtBearing, keepInView, layDividers, panBy, rulesOnLine, overhang, rulesThrough, rulesToPoint, slideWithin, snapRules, walkRules, zoomAbout, type Scales } from './chartTools'
 import { PRACTICE_CHART as F, latToY, lonToX } from './chartMath'
 
 const W = 600
@@ -115,5 +115,52 @@ describe('parallel rules', () => {
     for (const [la1, lo1, la2, lo2] of legs) expect(bearingTrue(at(la1, lo1), at(la2, lo2))).toBeCloseTo(rhumbCourse(la1, lo1, la2, lo2), 6)
     const [la1, lo1, la2, lo2] = legs[0]
     expect(fmtBearing(bearingTrue(at(la1, lo1), at(la2, lo2)))).toBe('203°')
+  })
+  it('slide along their length to stay inside the chart, keeping the edge on the rose', () => {
+    const box = { left: 0, top: 0, right: 600, bottom: 400 }
+    const rose = { x: 480, y: 340 }
+    // running roughly north–south through a rose near the bottom-right corner, hanging off the bottom
+    const r = rulesThrough({ c: { x: 440, y: 380 }, angle: 200 }, rose)
+    const e = edgeThrough(r, rose)
+    expect(e).not.toBeNull()
+    const s = slideWithin(r, rose, box)
+    expect(s).not.toEqual(r)
+    expect(s.angle).toBe(r.angle)
+    expect(edgeThrough(s, rose, 1e-6)).toBe(e)
+    const d = { x: Math.sin((s.angle * Math.PI) / 180), y: -Math.cos((s.angle * Math.PI) / 180) }
+    const n = { x: -d.y, y: d.x }
+    const w = EDGES[3]
+    for (const [k, j] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
+      // every corner of the rules
+      const end = { x: s.c.x + (k * d.x * 300) / 2 + j * n.x * w, y: s.c.y + (k * d.y * 300) / 2 + j * n.y * w }
+      expect(end.x).toBeGreaterThanOrEqual(box.left - 1e-9)
+      expect(end.x).toBeLessThanOrEqual(box.right + 1e-9)
+      expect(end.y).toBeGreaterThanOrEqual(box.top - 1e-9)
+      expect(end.y).toBeLessThanOrEqual(box.bottom + 1e-9)
+    }
+    // already inside: left alone
+    expect(slideWithin(s, rose, box)).toEqual(s)
+    // a frame too short for them: they stick out of both ends equally
+    const upright = rulesThrough({ c: { x: 100, y: 300 }, angle: 0 }, { x: 100, y: 340 })
+    const short = slideWithin(upright, { x: 100, y: 340 }, { left: 0, top: 240, right: 600, bottom: 440 })
+    expect(short.c.y).toBeCloseTo(340)
+    expect(edgeThrough(short, { x: 100, y: 340 }, 1e-6)).not.toBeNull()
+  })
+  it('walk to a rose near a corner on whichever side sticks out of the chart least', () => {
+    const box = { left: 0, top: 0, right: 600, bottom: 400 }
+    const start = { c: { x: 200, y: 100 }, angle: 203 }
+    for (const rose of [{ x: 540, y: 340 }, { x: 500, y: 330 }, { x: 300, y: 200 }]) {
+      const r = rulesToPoint(start, rose, box)
+      expect(r.angle).toBe(203)
+      expect(edgeThrough(r, rose, 1e-6)).not.toBeNull()
+      // no edge through the rose, slid along, does better
+      for (const e of EDGES) {
+        const n = { x: Math.cos((203 * Math.PI) / 180), y: Math.sin((203 * Math.PI) / 180) }
+        const other = slideWithin({ ...start, c: { x: rose.x - n.x * e, y: rose.y - n.y * e } }, rose, box)
+        expect(Math.round(overhang(r, box))).toBeLessThanOrEqual(Math.round(overhang(other, box)))
+      }
+    }
+    // with room to spare they lie wholly inside
+    expect(overhang(rulesToPoint(start, { x: 300, y: 200 }, box), box)).toBe(0)
   })
 })

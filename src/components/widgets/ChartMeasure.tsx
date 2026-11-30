@@ -4,7 +4,7 @@ import { useReducedMotion } from '../../lib/motion'
 import { Segmented } from '../ui'
 import { Dividers, LatBorder, LonBorder } from '../../visuals/ChartPieces'
 import { PRACTICE_CHART as F, chartHeight, chartWidth, fmtLat, fmtLon, latMinutePx, latToY, lonToX, measureOnLatScale, readOnLonScale, xToLon, yToLat, type Pt } from '../../visuals/chartMath'
-import { HOME_VIEW, RULE_GAP, RULE_LEN, RULE_W, Z_MAX, Z_MIN, bearingTrue, clampSpan, edgeThrough, fmtBearing, keepInView, layDividers, panBy, rulesOnLine, rulesThrough, snapRules, viewTransform, walkRules, zoomAbout, type Lay, type Rules, type Scales, type View } from '../../visuals/chartTools'
+import { HOME_VIEW, RULE_GAP, RULE_LEN, RULE_W, Z_MAX, Z_MIN, bearingTrue, clampSpan, edgeThrough, fmtBearing, keepInView, layDividers, panBy, rulesOnLine, rulesToPoint, slideWithin, snapRules, viewTransform, walkRules, zoomAbout, type Lay, type Rules, type Scales, type View } from '../../visuals/chartTools'
 import { useTween } from '../../lib/useTween'
 import '../../chartMeasure.css'
 
@@ -651,6 +651,10 @@ function PositionTool() {
   )
 }
 
+/** Rules with an edge on the rose's centre slide along their length to lie inside the chart frame. */
+const FRAME = { left: F.x0, top: F.y0, right: X1, bottom: Y1 }
+const onRose = (r: Rules): Rules => (edgeThrough(r, ROSE, 1) === null ? r : slideWithin(r, ROSE, FRAME))
+
 /** Keep the rules' centre on the chart. */
 const clampRules = (r: Rules): Rules => ({ ...r, c: { x: Math.max(F.x0, Math.min(X1, r.c.x)), y: Math.max(F.y0, Math.min(Y1, r.c.y)) } })
 
@@ -670,9 +674,10 @@ function CourseTool() {
   const cv = useChartView(d => {
     if (d.kind !== 'rules') return
     if (d.first) start.current = rules
-    // the rules only slide, never turn; near the rose's centre an edge snaps onto it
-    setGlide(false)
-    setRules(snapRules(clampRules(walkRules(start.current, d.at.x - d.from.x, d.at.y - d.from.y)), ROSE))
+    // the rules only slide, never turn; near the rose's centre an edge snaps onto it, and on letting go they settle inside the chart
+    const next = snapRules(clampRules(walkRules(start.current, d.at.x - d.from.x, d.at.y - d.from.y)), ROSE)
+    setGlide(d.last)
+    setRules(d.last ? onRose(next) : next)
   })
   const glideTo = (r: Rules) => {
     setGlide(true)
@@ -688,7 +693,7 @@ function CourseTool() {
     const mv = moves[e.key]
     if (!mv) return
     e.preventDefault()
-    const next = snapRules(clampRules(walkRules(rules, mv[0], mv[1])), ROSE, 1)
+    const next = onRose(snapRules(clampRules(walkRules(rules, mv[0], mv[1])), ROSE, 1))
     setGlide(false)
     setRules(next)
     cv.follow(next.c)
@@ -742,7 +747,7 @@ function CourseTool() {
           ))}
       </ChartFrame>
       <div className="cm-actions">
-        <button className="btn" onClick={() => glideTo(rulesThrough(rules, ROSE))}>
+        <button className="btn" onClick={() => glideTo(rulesToPoint(rules, ROSE, FRAME))}>
           Walk them to the rose
         </button>
         <button className="btn-text" onClick={() => glideTo(rulesOnLine(from, to))}>

@@ -163,3 +163,73 @@ export function rulesThrough(r: Rules, p: Pt): Rules {
 
 /** Move the rules by (dx, dy) without turning them. */
 export const walkRules = (r: Rules, dx: number, dy: number): Rules => ({ ...r, c: { x: r.c.x + dx, y: r.c.y + dy } })
+
+/** A rectangle in drawing units. */
+export interface Box {
+  left: number
+  top: number
+  right: number
+  bottom: number
+}
+
+/**
+ * Slide rules that lie across point p along their own length (so the edge through p stays put) the least
+ * distance that keeps them, corners and all, inside `box`, with p still at least `margin` in from either end.
+ * Where they can't fit (near a corner, at some angles), split the overhang evenly between the two sides they
+ * stick out of.
+ */
+export function slideWithin(r: Rules, p: Pt, box: Box, margin = 20): Rules {
+  const d = dirOf(r.angle)
+  const half = RULE_LEN / 2
+  const width = EDGES[EDGES.length - 1]
+  // t moves the centre to c + t·d; p then sits `pAlong - t` along the rules from their centre
+  const pAlong = (p.x - r.c.x) * d.x + (p.y - r.c.y) * d.y
+  let lo = -Infinity
+  let hi = Infinity
+  // dc: the rules' direction along this axis; dn: their sideways direction, which their width reaches along
+  const fit = (c: number, dc: number, dn: number, min: number, max: number) => {
+    if (Math.abs(dc) < 1e-9) return
+    const reach = Math.abs(dc) * half + Math.abs(dn) * width
+    const a = (min + reach - c) / dc
+    const b = (max - reach - c) / dc
+    lo = Math.max(lo, dc > 0 ? a : b)
+    hi = Math.min(hi, dc > 0 ? b : a)
+  }
+  fit(r.c.x, d.x, d.y, box.left, box.right)
+  fit(r.c.y, d.y, d.x, box.top, box.bottom)
+  const inBox = lo <= hi ? clamp(0, lo, hi) : (lo + hi) / 2
+  const t = clamp(inBox, pAlong - half + margin, pAlong + half - margin)
+  return { ...r, c: { x: r.c.x + d.x * t, y: r.c.y + d.y * t } }
+}
+
+/** How far the rules' corners stick out of `box`, at worst (0 when they lie wholly inside it). */
+export function overhang(r: Rules, box: Box): number {
+  const d = dirOf(r.angle)
+  const n = normalOf(r.angle)
+  const w = EDGES[EDGES.length - 1]
+  let worst = 0
+  for (const k of [-1, 1])
+    for (const j of [-1, 1]) {
+      const x = r.c.x + (k * d.x * RULE_LEN) / 2 + j * n.x * w
+      const y = r.c.y + (k * d.y * RULE_LEN) / 2 + j * n.y * w
+      worst = Math.max(worst, box.left - x, x - box.right, box.top - y, y - box.bottom)
+    }
+  return worst
+}
+
+/**
+ * Walk the rules to p and lay them there inside the box: of the placements with an edge through p, the one that
+ * sticks out least, and of those the nearest.
+ */
+export function rulesToPoint(r: Rules, p: Pt, box: Box): Rules {
+  const n = normalOf(r.angle)
+  const d = dirOf(r.angle)
+  const along = clamp((r.c.x - p.x) * d.x + (r.c.y - p.y) * d.y, -RULE_LEN / 4, RULE_LEN / 4)
+  const placed = EDGES.map(e => slideWithin({ ...r, c: { x: p.x - n.x * e + d.x * along, y: p.y - n.y * e + d.y * along } }, p, box))
+  const score = (q: Rules) => [Math.round(overhang(q, box)), Math.hypot(q.c.x - r.c.x, q.c.y - r.c.y)]
+  return placed.reduce((best, q) => {
+    const [ob, db] = score(best)
+    const [oq, dq] = score(q)
+    return oq < ob || (oq === ob && dq < db) ? q : best
+  })
+}

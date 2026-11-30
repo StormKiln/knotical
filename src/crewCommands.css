@@ -92,3 +92,13 @@
 .cc-done p {
   margin: 0;
 }
+/* focus moves to the new prompt (or the score) after an answer */
+.cc-prompt:focus,
+.cc-done p:focus {
+  outline: none;
+}
+.cc-prompt:focus-visible,
+.cc-done p:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 3px;
+}

@@ -138,6 +138,21 @@ describe('ActMatcher (#421)', () => {
     expect(screen.getByText(`1 of ${PAIRS.length} matched.`, { exact: false })).toBeTruthy()
   })
 
+  it('keeps keyboard focus in the matcher: on the next unmatched item after a match, then Start over, then the first item', async () => {
+    render(<ActMatcher />)
+    const covers = () => within(list('What it covers')).getAllByRole('button')
+    for (const [i, p] of PAIRS.entries()) {
+      covers()[i].focus()
+      await userEvent.keyboard('{Enter}')
+      within(list('Names')).getByRole('button', { name: p.name }).focus()
+      await userEvent.keyboard('{Enter}')
+      if (i < PAIRS.length - 1) expect(document.activeElement).toBe(covers()[i + 1])
+    }
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Start over' }))
+    await userEvent.keyboard('{Enter}')
+    expect(document.activeElement).toBe(covers()[0])
+  })
+
   it('matches all of them, and has no axe violations', async () => {
     const { container } = render(<ActMatcher />)
     expect(await axeClean(container)).toEqual([])

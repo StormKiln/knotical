@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { PAIRS, NAMES_SORTED, isMatch } from '../../visuals/actMatch'
 import '../../actMatcher.css'
 
@@ -10,6 +10,14 @@ export function ActMatcher() {
   const [governs, setGoverns] = useState<string | null>(null)
   const [done, setDone] = useState<Set<string>>(new Set())
   const [said, setSaid] = useState('Pick what a law covers, then pick its name.')
+  // a match disables the focused name, and Start over removes itself: send focus to the next thing to pick
+  const root = useRef<HTMLDivElement>(null)
+  const refocus = useRef(false)
+  useEffect(() => {
+    if (!refocus.current) return
+    refocus.current = false
+    root.current?.querySelector<HTMLButtonElement>('.am-list:not(.am-names) button:not(:disabled), .am-count button')?.focus()
+  }, [done])
 
   const pickGoverns = (g: string) => {
     setGoverns(g === governs ? null : g)
@@ -22,6 +30,7 @@ export function ActMatcher() {
       return
     }
     if (isMatch(name, governs)) {
+      refocus.current = true
       setDone(d => new Set(d).add(name))
       setSaid(`Right: ${name}.${done.size + 1 === PAIRS.length ? ' All matched.' : ''}`)
     } else {
@@ -32,13 +41,14 @@ export function ActMatcher() {
 
   const nameOf = (g: string) => PAIRS.find(p => p.governs === g)!.name
   const reset = () => {
+    refocus.current = true
     setDone(new Set())
     setGoverns(null)
     setSaid('Pick what a law covers, then pick its name.')
   }
 
   return (
-    <div className="widget am">
+    <div className="widget am" ref={root}>
       <p className="opt-label">What does each one govern?</p>
       <p className="am-said" role="status" aria-live="polite">
         {said}

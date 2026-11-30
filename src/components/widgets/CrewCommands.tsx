@@ -88,7 +88,7 @@ export default function CrewCommands() {
         <Segmented<DrillMode> label="Drill" value={mode} options={MODES.map(m => ({ value: m, label: MODE_LABEL[m] }))} onChange={m => start(m, 0)} />
         {canSpeak && (
           <button type="button" className={`chip${sound ? ' on' : ''}`} aria-pressed={sound} onClick={toggleSound}>
-            Sound {sound ? 'on' : 'off'}
+            Sound
           </button>
         )}
       </div>

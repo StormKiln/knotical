@@ -129,11 +129,11 @@ describe('crew commands drill component (#420)', () => {
     Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { cancel, speak: (u: Utt) => spoken.push(u.text) } })
     const u = userEvent.setup()
     render(<CrewCommands />)
-    await u.click(screen.getByRole('button', { name: 'Sound off' }))
+    await u.click(screen.getByRole('button', { name: 'Sound', pressed: false }))
     expect(spoken).toEqual(['Ready about'])
     await u.click(screen.getByRole('button', { name: '“Ready”' }))
     expect(spoken).toEqual(['Ready about', 'Ready'])
-    await u.click(screen.getByRole('button', { name: 'Sound on' }))
+    await u.click(screen.getByRole('button', { name: 'Sound', pressed: true }))
     expect(cancel).toHaveBeenCalled()
     delete (window as { speechSynthesis?: unknown }).speechSynthesis
   })

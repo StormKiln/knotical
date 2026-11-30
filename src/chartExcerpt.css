@@ -1,0 +1,88 @@
+/* What a chart tells you: the tappable chart excerpt (#423). */
+
+.chart-excerpt-lead {
+  margin: 0 0 10px;
+  font-family: var(--ui);
+  font-size: var(--fs-ui);
+  color: var(--ink-2);
+}
+.chart-excerpt-svg {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  margin: 0 auto;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  touch-action: manipulation;
+}
+.ce-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ce-chip {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 2px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--white);
+  font-family: var(--ui);
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.ce-chip.seen {
+  border-color: var(--line-strong);
+}
+.ce-chip.on {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: var(--white);
+}
+.ce-chip:focus-visible,
+.chart-excerpt .btn-text:focus-visible {
+  outline: 3px solid var(--magenta);
+  outline-offset: 2px;
+}
+.ce-panel {
+  margin-top: 12px;
+  padding: 12px 14px;
+  min-height: 7.5em;
+  background: var(--sky-bg);
+  border-radius: var(--r-md);
+}
+.ce-name {
+  margin: 0 0 4px;
+  font-family: var(--ui);
+  font-weight: 700;
+  color: var(--navy);
+}
+.ce-def {
+  margin: 0;
+}
+.ce-hint {
+  color: var(--ink-2);
+}
+.ce-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  font-family: var(--ui);
+  font-size: var(--fs-ui);
+}
+.ce-foot .btn-text {
+  min-height: 44px;
+  min-width: 44px;
+}
+.ce-count {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}

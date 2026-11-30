@@ -10,6 +10,8 @@ import '../three.css'
  * - a camera framed on a w × h box at the origin (`fitDistance`), looking from `view` (azimuth and elevation in
  *   radians) so the depth shows from the start;
  * - drag to orbit (no zoom or pan, so the page still scrolls with the wheel); `resetKey` changing puts the view back.
+ *   A scene that moves its own model instead (the night-lights orbit, #432) passes `orbit={false}`: no controls, the
+ *   camera just looks at the origin, and the page keeps its touch scrolling over the canvas.
  */
 
 export const FOV = 32
@@ -43,11 +45,15 @@ export interface StageProps {
   resetKey?: number
   /** under reduced motion the orbit stops dead instead of gliding */
   reduce?: boolean
+  /** the scene's background colour (default the pale sky); #432's night scene passes a night sky */
+  background?: string
+  /** false: no drag-to-orbit controls; the camera stays put, looking at the origin (#432) */
+  orbit?: boolean
   className?: string
   children: ReactNode
 }
 
-export function Stage({ label, box, aspect, view = { az: 0, el: 0 }, resetKey = 0, reduce = false, className = '', children }: StageProps) {
+export function Stage({ label, box, aspect, view = { az: 0, el: 0 }, resetKey = 0, reduce = false, background = BACKGROUND, orbit = true, className = '', children }: StageProps) {
   const d = fitDistance(box.w, box.h, aspect) * 1.05
   const pos: [number, number, number] = [d * Math.cos(view.el) * Math.sin(view.az), d * Math.sin(view.el), d * Math.cos(view.el) * Math.cos(view.az)]
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
@@ -61,11 +67,11 @@ export function Stage({ label, box, aspect, view = { az: 0, el: 0 }, resetKey = 
   }, [resetKey])
   return (
     <div className={`three-stage ${className}`} role="img" aria-label={label} style={{ aspectRatio: String(aspect) }}>
-      <Canvas frameloop="demand" dpr={[1, 2]} camera={{ fov: FOV, position: pos, near: d / 20, far: d * 10 }} gl={{ antialias: true }}>
-        <color attach="background" args={[BACKGROUND]} />
+      <Canvas frameloop="demand" dpr={[1, 2]} camera={{ fov: FOV, position: pos, near: d / 20, far: d * 10 }} gl={{ antialias: true }} onCreated={orbit ? undefined : ({ camera }) => camera.lookAt(0, 0, 0)}>
+        <color attach="background" args={[background]} />
         <Lights />
         {children}
-        <OrbitControls ref={controls} makeDefault enablePan={false} enableZoom={false} enableDamping={!reduce} rotateSpeed={0.7} />
+        {orbit && <OrbitControls ref={controls} makeDefault enablePan={false} enableZoom={false} enableDamping={!reduce} rotateSpeed={0.7} />}
       </Canvas>
     </div>
   )

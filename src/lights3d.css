@@ -1,0 +1,31 @@
+/* ---- 3D night lights: orbit the observer round a vessel (#432) ---- */
+.night-orbit {
+  /* sideways drags walk round the vessel; vertical swipes still scroll the page */
+  touch-action: pan-y;
+  cursor: grab;
+}
+.night-orbit:active {
+  cursor: grabbing;
+}
+.night-orbit .three-stage.lights-3d {
+  background: #050d16;
+  border-radius: 10px;
+  touch-action: pan-y;
+}
+.night-readout {
+  margin: 8px 0 0;
+  font-weight: 600;
+}
+.lights-orbit-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+.lights-orbit-controls .segmented {
+  margin: 0;
+}
+.lights-orbit-controls button {
+  min-height: 44px;
+}

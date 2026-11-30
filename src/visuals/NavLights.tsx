@@ -51,21 +51,27 @@ export function lampsFor(v: LightVessel): Lamp[] {
   }
 }
 
-/** Is a lamp visible from relative bearing b (deg clockwise from the bow)? */
+/**
+ * The arc each sectored lamp shines over, as relative bearings clockwise from the bow, `from` → `to` (Rule 21;
+ * the lesson's Legend): sidelights 112.5° each, from dead ahead to 22.5° abaft the beam; sternlight 135° aft;
+ * masthead light 225° forward. A tricolour has the same three arcs in one lantern. Lamps not listed shine all round.
+ */
+export const ARCS = {
+  green: { from: 0, to: 112.5 },
+  red: { from: 247.5, to: 360 },
+  stern: { from: 112.5, to: 247.5 },
+  masthead: { from: 247.5, to: 112.5 },
+} as const satisfies Partial<Record<Lamp['id'], { from: number; to: number }>>
+
+export type SectorLamp = keyof typeof ARCS
+
+/** The degrees an arc spans. */
+export const arcSpan = (a: { from: number; to: number }) => norm(a.to - a.from) || 360
+
+/** Is a lamp visible from relative bearing b (deg clockwise from the bow)? Both edges of an arc count. */
 export function visible(id: Lamp['id'], b: number) {
-  b = norm(b)
-  switch (id) {
-    case 'green':
-      return b <= 112.5
-    case 'red':
-      return b >= 247.5 || b === 0
-    case 'stern':
-      return b >= 112.5 && b <= 247.5
-    case 'masthead':
-      return b <= 112.5 || b >= 247.5
-    default:
-      return true
-  }
+  const a = (ARCS as Partial<Record<Lamp['id'], { from: number; to: number }>>)[id]
+  return !a || norm(b - a.from) <= arcSpan(a)
 }
 
 /** The lamps of `v` an observer at relative bearing `aspect` can see. */
@@ -184,10 +190,10 @@ export function ArcView({ on, observer, label = 'Arcs of visibility for navigati
       <AnimatePresence initial={false}>
         {has('allround') && <motion.circle key="round" r={R} fill={WHITE} {...fadeProps(0.25)} />}
         {has('torch') && <motion.circle key="torch" r={R * 0.6} fill={WHITE} {...fadeProps(0.2)} />}
-        {has('masthead') && <motion.path key="masthead" d={wedge(247.5, 112.5, R + 22)} fill={WHITE} {...fadeProps(0.16)} />}
-        {side && <motion.path key="green" d={wedge(0, 112.5, R)} fill={GREEN} {...fadeProps(0.42)} />}
-        {side && <motion.path key="red" d={wedge(247.5, 360, R)} fill={RED} {...fadeProps(0.42)} />}
-        {stern && <motion.path key="stern" d={wedge(112.5, 247.5, R)} fill={WHITE} {...fadeProps(0.35)} />}
+        {has('masthead') && <motion.path key="masthead" d={wedge(ARCS.masthead.from, ARCS.masthead.to, R + 22)} fill={WHITE} {...fadeProps(0.16)} />}
+        {side && <motion.path key="green" d={wedge(ARCS.green.from, ARCS.green.to, R)} fill={GREEN} {...fadeProps(0.42)} />}
+        {side && <motion.path key="red" d={wedge(ARCS.red.from, ARCS.red.to, R)} fill={RED} {...fadeProps(0.42)} />}
+        {stern && <motion.path key="stern" d={wedge(ARCS.stern.from, ARCS.stern.to, R)} fill={WHITE} {...fadeProps(0.35)} />}
         {has('redgreen') && <motion.circle key="allred" r={R + 21} fill="none" stroke={RED} strokeWidth="5" {...fadeProps(0.9)} />}
         {has('redgreen') && <motion.circle key="allgreen" r={R + 13} fill="none" stroke={GREEN} strokeWidth="5" {...fadeProps(0.9)} />}
         {has('tricolour') && <motion.circle key="tri-ring" r={R} fill="none" stroke="#cfe6f3" strokeWidth="1.5" strokeDasharray="2 5" {...fadeProps(0.8)} />}
@@ -224,10 +230,10 @@ export function LightsLabelFigure({ label, children }: { label: string; children
   return (
     <svg viewBox="-200 -200 400 400" className="arc-diagram lights-label" role="img" aria-label={label}>
       <circle r="160" fill="#0b1c2c" />
-      <path d={wedge(247.5, 112.5, 158)} fill={WHITE} opacity=".2" />
-      <path d={wedge(0, 112.5, R)} fill={GREEN} opacity=".5" />
-      <path d={wedge(247.5, 360, R)} fill={RED} opacity=".5" />
-      <path d={wedge(112.5, 247.5, R)} fill={WHITE} opacity=".38" />
+      <path d={wedge(ARCS.masthead.from, ARCS.masthead.to, 158)} fill={WHITE} opacity=".2" />
+      <path d={wedge(ARCS.green.from, ARCS.green.to, R)} fill={GREEN} opacity=".5" />
+      <path d={wedge(ARCS.red.from, ARCS.red.to, R)} fill={RED} opacity=".5" />
+      <path d={wedge(ARCS.stern.from, ARCS.stern.to, R)} fill={WHITE} opacity=".38" />
       <path d="M0 -30 C9 -18 10 7 7 25 Q0 29 -7 25 C-10 7 -9 -18 0 -30 Z" fill="#f7fafb" />
       <circle cx="-8" cy="-6" r="2.4" fill={RED} />
       <circle cx="8" cy="-6" r="2.4" fill={GREEN} />

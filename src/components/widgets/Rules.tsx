@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArcDiagram, ArcView, NightView } from '../../visuals/NavLights'
+import { NightOrbit } from './NightOrbit'
+import { aspectName } from '../../visuals/lights3d'
+import { useView3D } from '../../three/lazy3d'
+import { norm } from '../../visuals/sailing'
 import { LIGHT_CASES, type LightCase } from '../../visuals/lightCases'
 import { checkLights, gradeId, HEADINGS, SITUATIONS, SWITCHES, WHATS, type HeadingAnswer, type LightSituation, type LightSwitch, type LightWhat } from '../../visuals/lightRules'
 import { pick as pickOne } from '../../lib/random'
@@ -36,16 +40,14 @@ const ENGINE_NOTE: Partial<Record<LightVessel, string>> = {
   redgreen: 'Engine in gear: now a power-driven vessel. The red over green goes off (it says “I am sailing”); the masthead light comes on. One course slide says red over green may stay on under power; the Collision Regulations allow it only under sail.',
 }
 
-/** Plain-English name for a bearing around the vessel, 0 = dead ahead, clockwise. */
-function aspectName(a: number) {
-  const names = ['Ahead', 'Starboard bow', 'Starboard beam', 'Starboard quarter', 'Astern', 'Port quarter', 'Port beam', 'Port bow']
-  return names[Math.round(a / 45) % 8]
-}
+/** one press of the step buttons, degrees */
+const ORBIT_STEP = 15
 
 export function LightsExplorer() {
   const [vessel, setVesselRaw] = useState<LightVessel>('power')
   const [aspect, setAspect] = useState(30)
   const [engine, setEngine] = useState(false)
+  const [view, setView, can3d] = useView3D()
   const canMotor = vessel in ENGINE_NOTE
   const shown: LightVessel = canMotor && engine ? 'power' : vessel
   const setVessel = (v: LightVessel) => {
@@ -70,7 +72,7 @@ export function LightsExplorer() {
         </div>
         <div>
           <p className="widget-sub">What you see from the magenta dot</p>
-          <NightView vessel={shown} aspect={aspect} silhouette />
+          <NightOrbit vessel={shown} aspect={aspect} onAspect={setAspect} view={view} />
           <label className="range">
             <span>Move around the vessel</span>
             <input type="range" min={0} max={359} value={aspect} onChange={e => setAspect(+e.target.value)} aria-label="Observer position around the vessel" aria-valuetext={`${aspectName(aspect)}, ${aspect} degrees`} />
@@ -87,6 +89,17 @@ export function LightsExplorer() {
                 {l}
               </button>
             ))}
+          </div>
+          <div className="lights-orbit-controls">
+            {can3d && <Segmented label="Night view" value={view} onChange={setView} options={[{ value: '3d', label: '3D' }, { value: 'flat', label: 'Flat' }]} />}
+            <span role="group" aria-label="Move round the vessel">
+              <button type="button" className="btn-ghost" aria-label={`Move ${ORBIT_STEP}° anticlockwise round the vessel`} onClick={() => setAspect(a => norm(a - ORBIT_STEP))}>
+                ⟲ {ORBIT_STEP}°
+              </button>{' '}
+              <button type="button" className="btn-ghost" aria-label={`Move ${ORBIT_STEP}° clockwise round the vessel`} onClick={() => setAspect(a => norm(a + ORBIT_STEP))}>
+                {ORBIT_STEP}° ⟳
+              </button>
+            </span>
           </div>
         </div>
       </div>

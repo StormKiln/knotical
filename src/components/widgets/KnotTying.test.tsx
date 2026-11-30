@@ -73,6 +73,14 @@ describe('KnotPractice', () => {
     expect(screen.getByRole('button', { name: 'Tied it' })).toBeTruthy()
   })
 
+  it('without WebGL (as in jsdom) shows the drawing and no 3D controls', () => {
+    render(<KnotPractice />)
+    expect(screen.getByRole('img', { name: /Figure eight, step 1/ }).tagName.toLowerCase()).toBe('svg')
+    expect(screen.queryByRole('radio', { name: '3D' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Turn right' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Mirror image' })).toBeTruthy()
+  })
+
   it('offers every drawn knot', () => {
     render(<KnotPractice />)
     for (const k of DRAWN) expect(screen.getByRole('button', { name: k.name })).toBeTruthy()

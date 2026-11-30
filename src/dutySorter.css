@@ -66,10 +66,22 @@
 .ds-card-wrap {
   position: relative;
   z-index: 1;
-  /* framer's drag sets an inline touch-action: none; a vertical swipe on the card should scroll the page,
-     and the card is thrown sideways or down-and-sideways to a pile (#282) */
-  touch-action: pan-y !important;
+  /* a vertical swipe on the card scrolls the page; a finger drags it after a short press-and-hold (#282, #434) */
+  touch-action: pan-y;
   cursor: grab;
+}
+.ds-card-drag {
+  position: relative;
+  outline-offset: 3px;
+  border-radius: var(--r-md);
+  -webkit-user-select: none;
+  user-select: none;
+}
+.ds-card-drag.dragging {
+  z-index: 5;
+  cursor: grabbing;
+  transform-origin: center;
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.2));
 }
 .ds-card {
   min-height: 178px;

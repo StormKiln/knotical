@@ -135,7 +135,7 @@ export function Segmented<T extends string>({ value, options, onChange, label, d
   return (
     <div className="segmented" role="radiogroup" aria-label={label} aria-disabled={disabled || undefined} {...roving.group}>
       {options.map((o, i) => (
-        <button key={o.value} role="radio" aria-checked={value === o.value} className={value === o.value ? 'on' : ''} onClick={() => onChange(o.value)} disabled={disabled} {...roving.item(i)}>
+        <button key={o.value} type="button" role="radio" aria-checked={value === o.value} className={value === o.value ? 'on' : ''} onClick={() => onChange(o.value)} disabled={disabled} {...roving.item(i)}>
           {o.label}
         </button>
       ))}

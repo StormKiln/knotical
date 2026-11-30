@@ -6,7 +6,7 @@ import type { BuoyKind, ChartSym } from '../../visuals/spec'
 import { BUOYS } from '../../content/buoys'
 import { ChartSymbol, SYMBOL_INFO } from '../../visuals/ChartSymbol'
 import { CurrentGraph, TideGraph } from '../../visuals/TideGraph'
-import { currentAt, CURRENT_SPAN, fmt, inCurrentTable, tideAt } from '../../visuals/tides'
+import { currentAt, currentPhase, CURRENT_SPAN, fmt, inCurrentTable, tideAt, tideTrend } from '../../visuals/tides'
 import { ChannelChart } from '../../visuals/Channel'
 import { RangeView } from '../../visuals/RangeView'
 import { rangeCaption, rangeView } from '../../visuals/range'
@@ -15,6 +15,7 @@ import { describe, family, format, LIGHT_EXAMPLES, lightDark, nationalForm, pars
 import { LiveReadout } from '../LiveReadout'
 import { FigScroll } from '../FigScroll'
 import { Tabs } from '../Tabs'
+import { TimePlayer } from './TimePlayer'
 
 export function BuoyGallery({ kinds }: { kinds: BuoyKind[] }) {
   const [at, setAt] = useState(0)
@@ -213,7 +214,8 @@ export function TideExplorer() {
         </label>
       </div>
       <TideGraph time={time} dst={dst} onTime={setTime} />
-      <input className="tide-range" type="range" min={0} max={1439} value={time} onChange={e => setTime(+e.target.value)} aria-label="Time of day for the tide explorer" aria-valuetext={`${fmt(time + (dst ? 60 : 0))} ${dst ? 'DST' : 'PST'}, tide ${tideAt(time + 5) >= h ? 'rising' : 'falling'}, ${h.toFixed(1)} ft`} />
+      <input className="tide-range" type="range" min={0} max={1439} value={time} onChange={e => setTime(+e.target.value)} aria-label="Time of day for the tide explorer" aria-valuetext={`${fmt(time + (dst ? 60 : 0))} ${dst ? 'DST' : 'PST'}, tide ${tideTrend(time)}, ${h.toFixed(1)} ft`} />
+      <TimePlayer time={time} onTime={setTime} what="tide explorer" />
       <div className="tide-section">
         <svg viewBox="0 0 320 240" role="img" aria-label="Cross-section showing water depth">
           <rect width="320" height="240" fill="#f7fafb" />
@@ -238,7 +240,7 @@ export function TideExplorer() {
         <LiveReadout className="tide-read">
           <p className="big">{fmt(time + (dst ? 60 : 0))} {dst ? 'DST' : 'PST'}</p>
           <p>
-            Tide height: <strong>{h.toFixed(1)} ft</strong> above chart datum
+            Tide height: <strong>{h.toFixed(1)} ft</strong> above chart datum, {tideTrend(time)}
           </p>
           <p>
             Actual depth = charted depth + tide height = {charted} + {h.toFixed(1)} = <strong>{depth.toFixed(1)} ft</strong>
@@ -269,6 +271,7 @@ export function CurrentExplorer() {
         <CurrentGraph time={time} dst={dst} onTime={setTime} />
       </FigScroll>
       <input className="tide-range" type="range" min={0} max={1439} value={time} onChange={e => setTime(+e.target.value)} aria-label="Time of day for the current explorer" aria-valuetext={`${fmt(time + (dst ? 60 : 0))} ${dst ? 'DST' : 'PST'}, ${Math.abs(r) < 0.3 ? 'slack water' : `${r > 0 ? 'flood' : 'ebb'} ${Math.abs(r).toFixed(1)} knots`}`} />
+      <TimePlayer time={time} onTime={setTime} what="current explorer" />
       <div className="current-read">
         <svg ref={onScreenRef} viewBox="0 0 320 90" className="current-flow" role="img" aria-label="Water flow in the pass">
           <rect width="320" height="90" rx="8" fill="#cfe6f3" />
@@ -295,7 +298,7 @@ export function CurrentExplorer() {
               ? `Outside the table’s turns (${fmt(CURRENT_SPAN[0] + (dst ? 60 : 0))}–${fmt(CURRENT_SPAN[1] + (dst ? 60 : 0))}): an ebb is running, setting 270° true, ${time < CURRENT_SPAN[0] ? 'easing towards the next slack' : 'building after the last slack'}. This table doesn’t give its rate.`
               : Math.abs(r) < 0.3
                 ? 'Slack water: the current is turning.'
-                : `${r > 0 ? 'Flood' : 'Ebb'} current, about ${Math.abs(r).toFixed(1)} knots, setting ${r > 0 ? '090° true' : '270° true'}.`}
+                : `${r > 0 ? 'Flood' : 'Ebb'} current, about ${Math.abs(r).toFixed(1)} knots, setting ${r > 0 ? '090° true' : '270° true'}, ${currentPhase(time) === 'building' ? 'building from slack towards the maximum' : 'slowing towards slack'}.`}
           </p>
         </LiveReadout>
       </div>

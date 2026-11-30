@@ -803,7 +803,7 @@ export const radio: Section = {
       title: 'Making a Mayday call',
       body: (
         <>
-          <p>Fill in your details and read the script out loud. Practising it now is how you’ll remember it when you’re scared.</p>
+          <p>Fill in your details and read the script out loud. Practising it now is how you’ll remember it when you’re scared. Try it: have it read to you at radio pace, or record yourself and play it back beside the script.</p>
           <MaydayBuilder />
           <Callout tone="warn" title="Then">
             <p>Release the button and listen. If nobody answers, repeat. Make sure everyone is in a PFD and get the grab bag ready.</p>

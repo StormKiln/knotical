@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useReducedMotion } from '../../lib/motion'
 import { Segmented } from '../ui'
-import { CREW_SIZES, assign, clock, debrief, isRunning, newDrill, nextOpen, roleOf, secs, start, type CrewSize, type Drill, type RoleId } from '../../lib/cobFirstActions'
+import { CREW_SIZES, DRILL_ROLES, assign, clock, debrief, holders, isRunning, newDrill, nextOpen, roleById, roleOf, secs, start, type CrewSize, type Drill, type RoleId } from '../../lib/cobFirstActions'
 import { rand } from '../../lib/random'
 import '../../cobFirstActions.css'
 
@@ -10,8 +10,8 @@ const clockNow = () => performance.now()
 const SIZE_OPTIONS = CREW_SIZES.map(n => ({ value: String(n), label: `${n} crew` }))
 
 /**
- * “First actions” drill (#415): the alarm sounds, a crew of 3 to 5 is on deck, and you name each role by tapping
- * crew against the clock. Afterwards it shows what slipped. Silent: everything is written out.
+ * “First actions” drill (#415): the alarm sounds, a crew of 3 to 5 is on deck, and you give each person one of the
+ * lesson's three roles (spotter, helm, crew) by tapping them, against the clock. Afterwards it shows what slipped. Silent: everything is written out.
  */
 export function COBFirstActions({ now = clockNow, pick = rand }: { now?: () => number; pick?: (n: number) => number }) {
   const reduce = useReducedMotion()
@@ -55,13 +55,13 @@ export function COBFirstActions({ now = clockNow, pick = rand }: { now?: () => n
     const next = assign(drill, active, crewId, t)
     setDrill(next)
     const who = drill.crew.find(m => m.id === crewId)!.name
-    const role = drill.roles.find(r => r.id === active)!.name
+    const role = active === 'crew' ? 'crew' : `the ${roleById(active).name.toLowerCase()}`
     const open = nextOpen(next)
     if (next.finishedAt !== null && next.startedAt !== null) {
       setElapsed(next.finishedAt - next.startedAt)
-      setSaid(`${who} is the ${role.toLowerCase()}. Every role is named, in ${secs(next.finishedAt - next.startedAt)} seconds.`)
+      setSaid(`${who} is ${role}. Everyone has a role, in ${secs(next.finishedAt - next.startedAt)} seconds.`)
     } else {
-      setSaid(`${who} is the ${role.toLowerCase()}.${open ? ` Next: ${drill.roles.find(r => r.id === open)!.name.toLowerCase()}.` : ''}`)
+      setSaid(`${who} is ${role}.${open ? ` Next: ${roleById(open).name.toLowerCase()}.` : ''}`)
     }
     if (open) setActive(open)
   }
@@ -71,14 +71,14 @@ export function COBFirstActions({ now = clockNow, pick = rand }: { now?: () => n
   }
 
   const findings = finished ? debrief(drill) : []
-  const holderName = (r: RoleId) => {
-    const h = drill.held[r]
-    return h ? drill.crew.find(m => m.id === h.crewId)!.name : null
+  const holderNames = (r: RoleId) => {
+    const ids = holders(drill, r)
+    return ids.length ? ids.map(id => drill.crew.find(m => m.id === id)!.name).join(', ') : null
   }
 
   return (
     <div className="widget cfa">
-      <p className="widget-sub">Crew overboard: first actions. Sound the alarm, then name each role by tapping a crew member, against the clock.</p>
+      <p className="widget-sub">Crew overboard: first actions. Sound the alarm, then give each person on deck a role (spotter, helm or crew) by tapping them, against the clock.</p>
       <div className="cfa-bar">
         <Segmented label="Crew on deck" value={String(size)} options={SIZE_OPTIONS} onChange={changeSize} disabled={running} />
         <span className="cfa-clock" role="timer" aria-label="Time since the alarm">
@@ -102,11 +102,11 @@ export function COBFirstActions({ now = clockNow, pick = rand }: { now?: () => n
       )}
 
       <div className="cfa-roles" role="group" aria-label="Role to name">
-        {drill.roles.map(r => (
-          <button key={r.id} type="button" className={`cfa-role${active === r.id ? ' on' : ''}${drill.held[r.id] ? ' held' : ''}`} aria-pressed={active === r.id} disabled={!running} onClick={() => setActive(r.id)}>
+        {DRILL_ROLES.map(r => (
+          <button key={r.id} type="button" className={`cfa-role${active === r.id ? ' on' : ''}${holders(drill, r.id).length ? ' held' : ''}`} aria-pressed={active === r.id} disabled={!running} onClick={() => setActive(r.id)}>
             <span className="cfa-role-name">{r.name}</span>
-            <span className="cfa-role-who">{holderName(r.id) ?? 'Not named'}</span>
-            <span className="cfa-role-job">{r.job}</span>
+            <span className="cfa-role-who">{holderNames(r.id) ?? 'Not named'}</span>
+            <span className="cfa-role-job">{r.duties.join('; ')}.</span>
           </button>
         ))}
       </div>
@@ -145,20 +145,20 @@ export function COBFirstActions({ now = clockNow, pick = rand }: { now?: () => n
             ))}
           </ul>
           <table className="cfa-times">
-            <caption>When each role was named</caption>
+            <caption>When each person was given a role</caption>
             <thead>
               <tr>
-                <th scope="col">Role</th>
                 <th scope="col">Who</th>
+                <th scope="col">Role</th>
                 <th scope="col">After</th>
               </tr>
             </thead>
             <tbody>
-              {drill.roles.map(r => (
-                <tr key={r.id}>
-                  <th scope="row">{r.name}</th>
-                  <td>{holderName(r.id)}</td>
-                  <td>{secs(drill.held[r.id]!.at)} s</td>
+              {drill.crew.map(m => (
+                <tr key={m.id}>
+                  <th scope="row">{m.name}</th>
+                  <td>{roleOf(drill, m.id)?.name}</td>
+                  <td>{secs(drill.placed[m.id].at)} s</td>
                 </tr>
               ))}
             </tbody>

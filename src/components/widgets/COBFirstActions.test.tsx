@@ -31,13 +31,13 @@ describe('COBFirstActions (#415)', () => {
     expect(screen.getByText(/Ash is the spotter/)).toBeTruthy()
     c.advance(600)
     fireEvent.click(screen.getByRole('button', { name: /^Cal/ }))
-    expect(screen.getByText(/Every role is named, in 7.0 seconds/)).toBeTruthy()
+    expect(screen.getByText(/Cal is crew\. Everyone has a role, in 7.0 seconds/)).toBeTruthy()
     expect(screen.getByText(/No spotter for 6.4 s/)).toBeTruthy()
     expect(screen.getByText(/Cal saw the person go/)).toBeTruthy()
-    expect(screen.getByRole('table', { name: 'When each role was named' })).toBeTruthy()
+    expect(screen.getByRole('table', { name: 'When each person was given a role' })).toBeTruthy()
   })
 
-  it('a good drill has no slips, and 5 crew need 5 roles', () => {
+  it('a good drill has no slips, and with 5 on deck everyone after the helm is crew', () => {
     const c = clockOf()
     render(<COBFirstActions now={c.now} pick={() => 0} />)
     fireEvent.click(screen.getByRole('radio', { name: '5 crew' }))
@@ -46,6 +46,7 @@ describe('COBFirstActions (#415)', () => {
       c.advance(1000)
       fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${n}`) }))
     }
+    expect(screen.getByText(/Eli is crew\. Everyone has a role/)).toBeTruthy()
     expect(screen.getByText(/Spotter named first, after 1.0 s/)).toBeTruthy()
     expect(screen.queryByText(/No spotter/)).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Drill again' }))

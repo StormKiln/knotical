@@ -1,0 +1,25 @@
+/* Mayday practice: read aloud, record, play back (#427) */
+.mayday-practice {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 10px;
+  font-family: var(--ui);
+  font-size: var(--fs-ui);
+}
+.mayday-practice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.mayday-practice button {
+  min-height: 44px;
+  min-width: 44px;
+}
+.mayday-practice audio {
+  width: 100%;
+  max-width: 420px;
+}
+.mayday-practice .widget-note {
+  margin: 0;
+}

@@ -8,6 +8,8 @@ import { SCOPE_EXAMPLE, SCOPE_RULES, ratio, rodeNeeded, scopeRule, scopeSummary,
 import { KNOTS } from '../../content/knots'
 import { LiveReadout } from '../LiveReadout'
 import { Tabs } from '../Tabs'
+import { MaydayPractice } from './MaydayPractice'
+import { maydaySpoken } from '../../lib/mayday'
 
 /* ---------- Anchoring scope ---------- */
 
@@ -400,6 +402,7 @@ export function MaydayBuilder() {
           <strong>Over.</strong>
         </p>
       </div>
+      <MaydayPractice text={maydaySpoken(boat, where, what, people)} />
     </div>
   )
 }

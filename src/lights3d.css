@@ -7,11 +7,6 @@
 .night-orbit:active {
   cursor: grabbing;
 }
-.night-orbit .three-stage.lights-3d {
-  background: #050d16;
-  border-radius: 10px;
-  touch-action: pan-y;
-}
 .night-readout {
   margin: 8px 0 0;
   font-weight: 600;

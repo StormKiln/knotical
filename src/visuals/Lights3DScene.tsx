@@ -133,6 +133,7 @@ function Vessel({ vessel, aspect, reduce }: Omit<Lights3DProps, 'label'>) {
       if (shown.current !== aspect) {
         shown.current = aspect
         apply(aspect)
+        invalidate()
       }
       return
     }
@@ -171,9 +172,9 @@ function Vessel({ vessel, aspect, reduce }: Omit<Lights3DProps, 'label'>) {
 
 export default function Lights3DScene({ vessel, aspect, reduce, label }: Lights3DProps) {
   return (
-    <Stage label={label} box={{ w: FAN_R * 2.75, h: 21 }} aspect={ASPECT} view={{ az: 0, el: ELEVATION }} reduce={reduce} background={NIGHT} orbit={false} className="lights-3d">
+    <Stage label={label} box={{ w: FAN_R * 3.2, h: 21 }} aspect={ASPECT} view={{ az: 0, el: ELEVATION }} reduce={reduce} background={NIGHT} lights={false} orbit={false} className="lights-3d">
       {/* lift the picture so the masthead and the near arcs both fit */}
-      <group position={[0, -1, 0]}>
+      <group position={[0, -2.3, 0]}>
         <Stars />
         <mesh rotation={[-Math.PI / 2, 0, 0]}>
           <circleGeometry args={[60, 64]} />

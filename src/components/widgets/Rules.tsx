@@ -47,7 +47,7 @@ export function LightsExplorer() {
   const [vessel, setVesselRaw] = useState<LightVessel>('power')
   const [aspect, setAspect] = useState(30)
   const [engine, setEngine] = useState(false)
-  const [view, setView, can3d] = useView3D()
+  const [view, setView, can3d, failed3d] = useView3D()
   const canMotor = vessel in ENGINE_NOTE
   const shown: LightVessel = canMotor && engine ? 'power' : vessel
   const setVessel = (v: LightVessel) => {
@@ -72,7 +72,7 @@ export function LightsExplorer() {
         </div>
         <div>
           <p className="widget-sub">What you see from the magenta dot</p>
-          <NightOrbit vessel={shown} aspect={aspect} onAspect={setAspect} view={view} />
+          <NightOrbit vessel={shown} aspect={aspect} onAspect={setAspect} view={view} onError={failed3d} />
           <label className="range">
             <span>Move around the vessel</span>
             <input type="range" min={0} max={359} value={aspect} onChange={e => setAspect(+e.target.value)} aria-label="Observer position around the vessel" aria-valuetext={`${aspectName(aspect)}, ${aspect} degrees`} />

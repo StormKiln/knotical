@@ -15,7 +15,7 @@ const Lights3D = lazy3d(() => import('../../visuals/Lights3DScene'))
  * flat picture, otherwise the 2D NightView (also the fallback while three.js loads, or if WebGL fails). Drag across
  * the 3D picture to walk round the vessel. The readout below names the lights in view from the same data in both.
  */
-export function NightOrbit({ vessel, aspect, onAspect, view }: { vessel: LightVessel; aspect: number; onAspect: (a: number) => void; view: View }) {
+export function NightOrbit({ vessel, aspect, onAspect, view, onError }: { vessel: LightVessel; aspect: number; onAspect: (a: number) => void; view: View; onError?: () => void }) {
   const reduce = useReducedMotion()
   const drag = useRef<{ id: number; x: number; start: number } | null>(null)
   const flat = <NightView vessel={vessel} aspect={aspect} silhouette label={`Lights seen at night: ${lampWords(vessel, aspect)}`} />
@@ -38,7 +38,7 @@ export function NightOrbit({ vessel, aspect, onAspect, view }: { vessel: LightVe
     <>
       {view === '3d' ? (
         <div className="night-orbit" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-          <Lights3D vessel={vessel} aspect={aspect} reduce={reduce} label={`3D night view: ${lampWords(vessel, aspect)}. Drag sideways, or use the slider, to move round the vessel.`} fallback={flat} />
+          <Lights3D vessel={vessel} aspect={aspect} reduce={reduce} label={`3D night view: ${lampWords(vessel, aspect)}. Drag sideways, or use the slider, to move round the vessel.`} fallback={flat} onError={onError} />
         </div>
       ) : (
         flat

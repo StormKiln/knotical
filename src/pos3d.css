@@ -1,0 +1,21 @@
+/* ---- the points-of-sail dial's 3D boat (#433) ---- */
+.pos-3d-panel {
+  grid-column: 1 / -1;
+  max-width: 640px;
+  width: 100%;
+  margin: 0 auto;
+}
+.pos-3d-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: flex-start;
+  margin-top: 10px;
+}
+.pos-3d-foot .hint {
+  flex: 1 1 260px;
+  margin: 0;
+}
+.dial-side .segmented {
+  margin-top: 12px;
+}

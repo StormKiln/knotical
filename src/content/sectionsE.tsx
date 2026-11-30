@@ -6,6 +6,7 @@ import { ANCHOR_TYPES, ANCHORAGE_EXTRAS, ANCHORAGE_FOUR, BOTTOM_LABEL, anchorTyp
 import { Callout, Legend, Recall, Steps, ExamVsToday } from '../components/ui'
 import VhfRadio from '../components/widgets/VhfRadio'
 import { COBManoeuvre, COBStepsList } from '../components/widgets/COBManoeuvre'
+import { COBFirstActions } from '../components/widgets/COBFirstActions'
 import { WHO, cobSteps, type CobCall } from '../visuals/cobManoeuvre'
 import { ReboardExplainer } from '../components/widgets/Reboard'
 import { CurrentExplorer, TideExplorer } from '../components/widgets/Navigation'
@@ -1044,6 +1045,8 @@ export const undersail: Section = {
             <strong>Who does what.</strong> Your course slides call the lookout the <strong>spotter</strong>.
           </p>
           <Legend items={COB_ROLES} />
+          <p>Try it: someone has gone over. Name the roles against the clock, then see what slipped.</p>
+          <COBFirstActions />
           <Recall title="Five techniques that work" items={COB_TECHNIQUES.map(t => (
             <>
               <strong>{t.title}.</strong> {t.why}

@@ -3,7 +3,7 @@
  * The roles are the lesson's three (sectionsE “cob”, COB_ROLES): spotter, helm and crew. Whoever sees the person go
  * shouts “Crew overboard!” and becomes the spotter, and stays the spotter all the way through; the helm turns onto a
  * beam reach and calls each step; everyone else is crew, who throw buoyant things, trim and ready the heaving line.
- * There is one spotter and one helm; any number can be crew. Pure state, no clock: every call is handed the time (in
+ * There is one helm; spare crew can be extra spotters, as the lesson says, so long as someone is still crew. Pure state, no clock: every call is handed the time (in
  * ms) it happened.
  */
 import { COB_ROLES } from '../content/terms'
@@ -23,7 +23,7 @@ const roleName = (i: number) => COB_ROLES[i][0]
 
 /** The lesson's three roles, in the order the drill asks for them. */
 export const DRILL_ROLES: DrillRole[] = [
-  { id: 'spotter', name: roleName(0), single: true, duties: ['Keep your eyes on the person, with an arm pointing at them, until they’re back at the boat'] },
+  { id: 'spotter', name: roleName(0), single: false, duties: ['Keep your eyes on the person, with an arm pointing at them, until they’re back at the boat', 'spare crew can be extra spotters'] },
   { id: 'helm', name: roleName(1), single: true, duties: ['Turns straight onto a beam reach', 'calls each step of the manoeuvre'] },
   { id: 'crew', name: roleName(2), single: false, duties: ['Throw buoyant things at once and shout “Are you OK?”', 'trim the sails to each call', 'get the heaving line ready on the windward side'] },
 ]
@@ -78,17 +78,17 @@ export const roleOf = (d: Drill, crewId: string): DrillRole | undefined => {
   return p ? roleById(p.role) : undefined
 }
 
-/** What still needs naming: the spotter, then the helm, then crew for anyone left; undefined when done. */
+/** What still needs naming: the spotter, then the helm, then crew (at least one, and anyone left); undefined when done. */
 export function nextOpen(d: Drill): RoleId | undefined {
   if (holders(d, 'spotter').length === 0) return 'spotter'
   if (holders(d, 'helm').length === 0) return 'helm'
-  if (d.crew.some(m => !d.placed[m.id])) return 'crew'
+  if (holders(d, 'crew').length === 0 || d.crew.some(m => !d.placed[m.id])) return 'crew'
   return undefined
 }
 
 /**
- * Give `role` to `crewId`. A person holds one role, so a new one replaces theirs; the spotter and the helm are one
- * person each, so naming someone else to either leaves the previous holder with no role.
+ * Give `role` to `crewId`. A person holds one role, so a new one replaces theirs; the helm is one person, so naming
+ * someone else leaves the previous helm with no role. A second spotter is an extra one: the first keeps the job.
  */
 export function assign(d: Drill, role: RoleId, crewId: string, now: number): Drill {
   if (!isRunning(d) || d.startedAt === null) return d
@@ -120,7 +120,7 @@ const name = (d: Drill, id: string) => d.crew.find(m => m.id === id)?.name ?? id
 /**
  * What the drill shows afterwards. Only the spotter is judged, on the lesson's three points: whoever sees the person
  * go shouts and becomes the spotter (so at once, and that person), and the spotter stays the same all the way
- * through. The other roles are just timed.
+ * through (extra spotters are fine). The other roles are just timed.
  */
 export function debrief(d: Drill): Finding[] {
   const out: Finding[] = []
@@ -130,9 +130,9 @@ export function debrief(d: Drill): Finding[] {
   const before = d.log.filter(l => l.role !== 'spotter' && l.at < first.at)
   if (before.length > 0) out.push({ tone: 'slip', text: `No spotter for ${secs(first.at)} s: with nobody keeping their eyes on the person and pointing, they can be lost from sight. Whoever sees them go becomes the spotter as they shout.` })
   else out.push({ tone: 'ok', text: `Spotter named first, after ${secs(first.at)} s.` })
-  const spotter = holders(d, 'spotter')[0]
-  if (spotter && spotter !== d.sawId) out.push({ tone: 'slip', text: `${name(d, d.sawId)} saw the person go. Whoever sees them go shouts “Crew overboard!” and becomes the spotter, so ${name(d, d.sawId)} was the one to name.` })
-  else if (spotter) out.push({ tone: 'ok', text: `${name(d, d.sawId)} saw them go and became the spotter.` })
-  if (spotterNamings.length > 1) out.push({ tone: 'slip', text: `The spotter changed ${spotterNamings.length - 1} ${spotterNamings.length === 2 ? 'time' : 'times'}. Keep the same spotter all the way through.` })
+  const spotter = first.crewId
+  if (spotter !== d.sawId) out.push({ tone: 'slip', text: `${name(d, d.sawId)} saw the person go. Whoever sees them go shouts “Crew overboard!” and becomes the spotter, so ${name(d, d.sawId)} was the one to name.` })
+  else out.push({ tone: 'ok', text: `${name(d, d.sawId)} saw them go and became the spotter.` })
+  if (d.placed[spotter]?.role !== 'spotter') out.push({ tone: 'slip', text: `${name(d, spotter)}, the first spotter, was moved to another role. Keep the same spotter all the way through; spare crew can be extra spotters.` })
   return out
 }

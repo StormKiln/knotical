@@ -1,0 +1,95 @@
+/* The VHF face (#426). */
+
+.vhf {
+  display: grid;
+  gap: 12px;
+  max-width: 560px;
+}
+.vhf-body {
+  background: var(--navy-deep);
+  border-radius: var(--r-lg);
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+}
+.vhf-screen {
+  background: #c8e6c4;
+  color: #12261a;
+  border-radius: var(--r-sm);
+  padding: 8px 14px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--ui);
+  min-height: 64px;
+}
+.vhf-screen-label {
+  font-size: var(--fs-3xs);
+  letter-spacing: 0.1em;
+}
+.vhf-screen-ch {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.vhf-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+}
+.vhf-key {
+  min-height: 48px;
+  border-radius: var(--r-sm);
+  border: 2px solid var(--line-strong);
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.vhf-key-distress {
+  background: var(--stbd);
+  border-color: var(--warn-ink-deep);
+  color: #fff;
+}
+.vhf-key.on {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
+.vhf-key:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.vhf-explain {
+  background: var(--sky-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 10px 14px;
+}
+.vhf-explain p {
+  margin: 4px 0 0;
+}
+.vhf-task {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.vhf-task p {
+  margin: 0;
+}
+.vhf-result:empty {
+  display: none;
+}
+.vhf-result.ok {
+  color: var(--port-text);
+}
+.vhf-result.no {
+  color: var(--warn-ink);
+}
+
+.vhf-channels .segmented {
+  flex-wrap: wrap;
+}
+.vhf-channels .segmented button {
+  min-height: 44px;
+}

@@ -70,3 +70,8 @@
   border-color: var(--navy);
   color: var(--white);
 }
+.no-motion .cfa-shout.live strong,
+.no-motion .coc-dot,
+.no-motion .coc-ring {
+  animation: none !important;
+}

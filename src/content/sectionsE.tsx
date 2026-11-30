@@ -4,6 +4,7 @@ import type { Section } from './types'
 import { meta } from './meta'
 import { ANCHOR_TYPES, ANCHORAGE_EXTRAS, ANCHORAGE_FOUR, BOTTOM_LABEL, anchorType, type AnchorType, CHAIN_ADVANTAGES, COB_ENGINE, COB_FACTORS, COB_RECOVERY, COB_ROLES, COB_TECHNIQUES, REBOARD_METHODS, AFTER_ANCHORING, ANCHOR_CALLS, BEFORE_ANCHORING, reboard, COIL_SECURING, COIL_STYLES, CURRENT_TERMS, HEAVING_LINE, POWER_HANDLING, TIDE_TERMS, VHF_BASICS, VHF_CALLS, VHF_WORDS, SCOPE_EXAMPLE, SCOPE_RULES, ratio, rodeNeeded, scopeRule, scopeSummary } from './terms'
 import { Callout, Legend, Recall, Steps, ExamVsToday } from '../components/ui'
+import VhfRadio from '../components/widgets/VhfRadio'
 import { COBManoeuvre, COBStepsList } from '../components/widgets/COBManoeuvre'
 import { WHO, cobSteps, type CobCall } from '../visuals/cobManoeuvre'
 import { ReboardExplainer } from '../components/widgets/Reboard'
@@ -793,6 +794,8 @@ export const radio: Section = {
       title: 'Using the VHF',
       body: (
         <>
+          <p>Try it: pick each channel and tap DISTRESS to have them explained, then set the radio for a calling watch.</p>
+          <VhfRadio />
           <Legend items={VHF_BASICS} />
           <Legend items={VHF_WORDS} />
         </>

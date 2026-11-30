@@ -10,6 +10,7 @@ import { ColdWaterPositions, HypothermiaBody } from '../components/widgets/Hypot
 import HypothermiaTriage from '../components/widgets/HypothermiaTriage'
 import { FireClassSorter, FireTriangleExplorer, GasExplorer, RefuelSequence } from '../components/widgets/Fire'
 import { Flag } from '../visuals/ChartSymbol'
+import { COCabin } from '../components/widgets/COCabin'
 import { RadarReflector } from '../visuals/RadarReflector'
 import { DiverFlags } from '../components/widgets/DiverFlags'
 import { CapsizeSteps, FloatPlanBuilder } from '../components/widgets/Capsize'
@@ -144,6 +145,8 @@ export const cold: Section = {
         <>
           <p>Carbon monoxide (CO) is a colourless, odourless, tasteless gas made by the <strong>incomplete combustion</strong> of fuel in anything that burns it: engines, generators, stoves and heaters. It binds to your blood far more readily than oxygen, so your organs are starved of oxygen, leading to unconsciousness or death. It is also flammable.</p>
           <p>Cooking, running a heater, or just leaving an engine running can build up deadly levels, especially in an enclosed space. Ventilate any space that has a fuel-burning engine or appliance in it, and use only engines and appliances certified or designed for marine use.</p>
+          <p>Try it: switch on the sources below, then open the hatch or turn on ventilation, and see when an alarm would sound.</p>
+          <COCabin />
           <Legend items={CO_POISONING} />
         </>
       ),

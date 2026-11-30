@@ -14,4 +14,10 @@ describe('maydaySpoken', () => {
     expect(t).toContain('1 person on board.')
     expect(maydaySpoken('A', 'b', 'c', NaN)).toContain('1 person on board.')
   })
+
+  it('speaks the student\'s boat description, or none when it is blank', () => {
+    expect(maydaySpoken('A', 'b', 'c', 2, 'Blue 6 m powerboat.')).toContain('2 people on board. Blue 6 m powerboat. Over.')
+    expect(maydaySpoken('A', 'b', 'c', 2, '  ')).toContain('2 people on board. Over.')
+    expect(maydaySpoken('A', 'b', 'c', 2)).toContain('8 metre white sailboat. Over.')
+  })
 })

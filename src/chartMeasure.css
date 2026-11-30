@@ -1,0 +1,68 @@
+/* Chart plotting tools (#429): zoom and pan, carried dividers, parallel rules. Base styles are in explainers.css. */
+
+/* one finger scrolls the page; two fingers pinch and pan the chart */
+.cm-svg {
+  touch-action: pan-y;
+}
+.cm-svg.zoomed {
+  cursor: grab;
+}
+.cm-svg:focus {
+  outline: none;
+}
+.cm-svg:focus-visible {
+  outline: 3px solid var(--magenta);
+  outline-offset: 2px;
+}
+
+.cm-zoom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-family: var(--ui);
+}
+.cm-zoom-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 1.3rem;
+  line-height: 1;
+}
+.cm-zoom .btn-text {
+  min-height: 44px;
+}
+.cm-zoom button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.cm-zoom-hint {
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+
+/* dividers and rules you can grab */
+.cm-tool {
+  cursor: grab;
+}
+.cm-focus-ring {
+  fill: none;
+  stroke: none;
+}
+.cm-tool:focus-visible .cm-focus-ring {
+  stroke: #b0157a;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 3px rgba(176, 21, 122, 0.7));
+}
+
+.cm-rule {
+  fill: rgba(214, 230, 240, 0.72);
+  stroke: #3a4754;
+  stroke-width: 1;
+}
+.cm-rule-link {
+  fill: #a9b4be;
+  stroke: #3a4754;
+  stroke-width: 0.8;
+}

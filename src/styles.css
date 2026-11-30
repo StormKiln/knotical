@@ -2290,6 +2290,13 @@ strong.starboard {
 .order-grip:active {
   cursor: grabbing;
 }
+.order-item {
+  position: relative;
+}
+.order-item.dragging {
+  z-index: 2;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.18);
+}
 .order-grip-dots {
   color: var(--ink-2);
   font-size: 14px;

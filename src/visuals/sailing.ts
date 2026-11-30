@@ -75,3 +75,15 @@ export function trim(heading: number) {
   const angle = Math.max(8, Math.min(82, (a - 30) * 0.58))
   return { angle, side, luffing: false }
 }
+
+/**
+ * Where the boom and jib sit, degrees off the centreline (+ towards starboard), for a trim: the boom to leeward and
+ * the jib a little inside it on the same side, or out on the other side wing on wing. TopBoat and the 3D boat (#433)
+ * both draw from this.
+ */
+export function sailSet(t: { angle: number; side: number }, wingOnWing = false) {
+  const boom = t.side * t.angle
+  const jibSide = wingOnWing ? -t.side : t.side
+  const jib = wingOnWing ? jibSide * t.angle * 0.95 : boom * 0.75
+  return { boom, jib, jibSide }
+}

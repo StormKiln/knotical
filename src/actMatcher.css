@@ -1,0 +1,68 @@
+/* What does each act govern? (#421) */
+.am-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 12px;
+  margin: 10px 0;
+  font-family: var(--ui);
+}
+.am-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.am-item {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--white);
+  color: var(--ink);
+  font: 500 var(--fs-md)/1.35 var(--ui);
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+.am-item:hover:not(:disabled) {
+  border-color: var(--navy);
+  background: var(--shallow);
+}
+.am-item.on {
+  border: 2px solid var(--navy);
+  background: var(--sky-bg);
+}
+.am-item.ok {
+  border-color: var(--port-text);
+  background: var(--ok-bg);
+  cursor: default;
+}
+.am-name:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.am-match {
+  display: block;
+  margin-top: 4px;
+  font-weight: 700;
+  color: var(--port-text);
+}
+.am-said {
+  min-height: 1.4em;
+  margin: 6px 0 0;
+  font: 600 var(--fs-md) var(--ui);
+  color: var(--navy);
+}
+.am-count {
+  margin: 4px 0 0;
+}
+@media (max-width: 560px) {
+  .am-cols {
+    grid-template-columns: 1fr;
+  }
+}

@@ -56,6 +56,12 @@ export default defineConfig({
               test: /node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom|framer-motion|motion-dom|motion-utils)[\\/]/,
               priority: 10,
             },
+            // three.js and the React bindings for it (#431): loaded only by the lazy 3D scenes (src/three/lazy3d.tsx),
+            // never by the home page. Kept apart so a later scene reuses the cached library chunks.
+            // three ships as two files, the core and the WebGL renderer; one chunk each keeps both under the warning.
+            { name: 'three-core', test: /node_modules[\\/]three[\\/]build[\\/]three\.core\./, priority: 9 },
+            { name: 'three', test: /node_modules[\\/]three[\\/]/, priority: 8 },
+            { name: 'three-react', test: /node_modules[\\/](@react-three|three-stdlib|its-fine|suspend-react|react-use-measure)[\\/]/, priority: 8 },
             // Course content is not grouped: each sectionsX file is loaded on demand (content/load.ts, #295), so
             // Rolldown gives each its own chunk and puts what several share in shared chunks. Grouping the visuals or
             // widgets into one chunk would make every section page download all of them again.

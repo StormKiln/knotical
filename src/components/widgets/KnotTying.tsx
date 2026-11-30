@@ -4,13 +4,21 @@ import { useReducedMotion } from '../../lib/motion'
 import { KNOTS, type Knot } from '../../content/knots'
 import { KnotFigure } from '../../visuals/KnotSteps'
 import { KNOT_DRAWINGS, type KnotId } from '../../visuals/knotShapes'
+import { mirrorShape } from '../../visuals/knot3d'
+import { lazy3d, useView3D, type View } from '../../three/lazy3d'
+import { Segmented } from '../ui'
+import '../../knot3d.css'
 import { KnotTimer, type KnotTimerHandle } from './Seamanship'
 import { useFocusRescue } from '../../lib/useFocusRescue'
 
 export const DRAWN = KNOTS.filter((k): k is Knot & { id: KnotId; steps: string[] } => k.id in KNOT_DRAWINGS && !!k.steps)
 const isDrawn = (id: string) => DRAWN.some(k => k.id === id)
 
+/* three.js loads only when the 3D view first shows (#431) */
+const Knot3D = lazy3d(() => import('../../visuals/Knot3DScene'))
+
 const PLAY_MS = 2600
+const TURN = Math.PI / 4
 const GROW_MS = 1100
 
 /**
@@ -18,7 +26,8 @@ const GROW_MS = 1100
  * motion) the target is shown as it is.
  */
 function useGrow(target: number[], key: string, reduce: boolean | null) {
-  const [anim, setAnim] = useState<number[] | null>(null)
+  // tagged with its key, so a growth cut short by a change of shape is never shown on the new shape
+  const [anim, setAnim] = useState<{ key: string; cuts: number[] } | null>(null)
   const prev = useRef<{ key: string; cuts: number[] } | null>(null)
   useEffect(() => {
     const from = prev.current
@@ -31,18 +40,32 @@ function useGrow(target: number[], key: string, reduce: boolean | null) {
       const e = 1 - Math.pow(1 - f, 3)
       const cur = target.map((t, i) => from.cuts[i] + (t - from.cuts[i]) * e)
       prev.current = { key, cuts: cur }
-      setAnim(f < 1 ? cur : null)
+      setAnim(f < 1 ? { key, cuts: cur } : null)
       if (f < 1) raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
   }, [target, key, reduce])
-  return anim ?? target
+  return anim && anim.key === key && !reduce ? anim.cuts : target
 }
 
-/** A drawn, animated step-through for one knot: pick a knot, Prev / Next / Play, and race the clock. */
-export function KnotTying({ id, onRace }: { id: KnotId; onRace: (id: KnotId) => void }) {
+export interface KnotViewProps {
+  /** 3D or the drawing, and whether 3D is available at all */
+  view: View
+  onView: (v: View) => void
+  can3d: boolean
+  mirror: boolean
+  onMirror: (on: boolean) => void
+}
+
+/**
+ * A drawn, animated step-through for one knot: pick a knot, Prev / Next / Play, and race the clock. Where WebGL
+ * works it shows the rope in 3D (#431), which the student can turn to see from any side, or mirror.
+ */
+export function KnotTying({ id, onRace, view = 'flat', onView = () => {}, can3d = false, mirror = false, onMirror = () => {} }: { id: KnotId; onRace: (id: KnotId) => void } & Partial<KnotViewProps>) {
   const reduce = useReducedMotion()
+  const [yaw, setYaw] = useState(0)
+  const [resetKey, setResetKey] = useState(0)
   const k = DRAWN.find(x => x.id === id)!
   const d = KNOT_DRAWINGS[id]
   const [step, setStep] = useState(0)
@@ -60,7 +83,8 @@ export function KnotTying({ id, onRace }: { id: KnotId; onRace: (id: KnotId) => 
   }, [playing, step, n])
 
   const frame = d.steps[step]
-  const shape = d.shapes[frame.shape]
+  const drawn = d.shapes[frame.shape]
+  const shape = useMemo(() => (mirror ? mirrorShape(drawn) : drawn), [drawn, mirror])
   // a full cut list for the frame, so a strand that isn't cut still animates from where it was
   const targetKey = shape.strands.map((st, i) => frame.cuts?.[i] ?? st.pts.length - 1).join(',')
   const target = useMemo(() => targetKey.split(',').map(Number), [targetKey])
@@ -73,14 +97,20 @@ export function KnotTying({ id, onRace }: { id: KnotId; onRace: (id: KnotId) => 
           .find(x => x.to > x.from + 0.01) ?? null
       : null
 
+  const label = `${k.name}${mirror ? ' (mirror image)' : ''}, step ${step + 1} of ${n}: ${k.steps[step]}`
+
   return (
     <div ref={root} className="widget knot-tying">
       <div className="knot-stage">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={`${id}:${frame.shape}`} className="knot-frame" initial={reduce ? false : { opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={reduce ? undefined : { opacity: 0, scale: 0.97 }} transition={{ duration: 0.3 }}>
-            <KnotFigure shape={shape} cuts={cuts} next={next} label={`${k.name}, step ${step + 1} of ${n}: ${k.steps[step]}`} />
-          </motion.div>
-        </AnimatePresence>
+        {view === '3d' ? (
+          <Knot3D shape={drawn} cuts={cuts} next={next} mirror={mirror} yaw={yaw} resetKey={resetKey} reduce={reduce} label={`${label}. 3D view: drag to turn it.`} fallback={<KnotFigure shape={shape} cuts={cuts} next={next} label={label} />} />
+        ) : (
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div key={`${id}:${frame.shape}`} className="knot-frame" initial={reduce ? false : { opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={reduce ? undefined : { opacity: 0, scale: 0.97 }} transition={{ duration: 0.3 }}>
+              <KnotFigure shape={shape} cuts={cuts} next={next} label={label} />
+            </motion.div>
+          </AnimatePresence>
+        )}
         <ol className="knot-dots" aria-hidden="true">
           {d.steps.map((_, i) => (
             <li key={i} className={i === step ? 'on' : i < step ? 'done' : ''} />
@@ -126,7 +156,32 @@ export function KnotTying({ id, onRace }: { id: KnotId; onRace: (id: KnotId) => 
           Race the clock
         </button>
       </div>
-      <p className="hint">The working end is orange{id === 'reef' || id === 'sheet-bend' ? ' and the other line blue' : ''}; the dashed arrow shows where it goes next. Where one part crosses another, the gap shows which is underneath.</p>
+      <div className="knot-view">
+        {can3d && <Segmented label="View" value={view} onChange={onView} options={[{ value: '3d', label: '3D' }, { value: 'flat', label: 'Drawing' }]} />}
+        <button type="button" className="btn-ghost" aria-pressed={mirror} onClick={() => onMirror(!mirror)}>
+          Mirror image
+        </button>
+        {view === '3d' && (
+          <span className="knot-turn" role="group" aria-label="Turn the 3D knot">
+            <button type="button" className="btn-ghost" onClick={() => setYaw(y => y - TURN)}>
+              Turn left
+            </button>
+            <button type="button" className="btn-ghost" onClick={() => setYaw(y => y + TURN)}>
+              Turn right
+            </button>
+            <button type="button" className="btn-ghost" onClick={() => setYaw(y => y + Math.PI)}>
+              See the back
+            </button>
+            <button type="button" className="btn-ghost" onClick={() => {
+                setYaw(0)
+                setResetKey(r => r + 1)
+              }}>
+              Reset view
+            </button>
+          </span>
+        )}
+      </div>
+      <p className="hint">The working end is orange{id === 'reef' || id === 'sheet-bend' ? ' and the other line blue' : ''}; {view === '3d' ? 'the magenta line shows where it goes next. Drag the rope, or use the turn buttons, to see it from any side.' : 'the dashed arrow shows where it goes next. Where one part crosses another, the gap shows which is underneath.'}{mirror ? ' The mirror image flips the picture left to right, so where a step says left, read right.' : ''}</p>
     </div>
   )
 }
@@ -134,6 +189,8 @@ export function KnotTying({ id, onRace }: { id: KnotId; onRace: (id: KnotId) => 
 /** The step-through above the 30-second timer, wired together: "Show me" on a timer card opens the knot, "Race the clock" starts its timer. */
 export default function KnotPractice() {
   const [id, setId] = useState<KnotId>('figure-eight')
+  const [view, setView, can3d] = useView3D()
+  const [mirror, setMirror] = useState(false)
   const timer = useRef<KnotTimerHandle>(null)
   const top = useRef<HTMLDivElement>(null)
   return (
@@ -146,7 +203,7 @@ export default function KnotPractice() {
             </button>
           ))}
         </div>
-        <KnotTying key={id} id={id} onRace={k => timer.current?.race(k)} />
+        <KnotTying key={id} id={id} onRace={k => timer.current?.race(k)} view={view} onView={setView} can3d={can3d} mirror={mirror} onMirror={setMirror} />
       </div>
       <KnotTimer
         ref={timer}

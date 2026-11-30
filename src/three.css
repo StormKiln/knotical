@@ -1,0 +1,17 @@
+/* ---- the shared 3D stage (#431; src/three/Stage.tsx) ---- */
+.three-stage {
+  position: relative;
+  width: 100%;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: #eef4f7;
+  /* one-finger drags turn the model; the page still scrolls from outside it */
+  touch-action: none;
+  cursor: grab;
+}
+.three-stage:active {
+  cursor: grabbing;
+}
+.three-stage canvas {
+  display: block;
+}

@@ -313,6 +313,13 @@ function ChartFrame({ cv, label, children }: { cv: ChartView; label: string; chi
         tabIndex={0}
         aria-label={`${label}. Plus and minus keys zoom${view.z > 1 ? `; zoomed in ${view.z.toFixed(1)} times, the arrow keys pan` : ''}.`}
         onKeyDown={cv.onKeyDown}
+        onFocus={e => {
+          // tabbing to a handle while zoomed in: pan it into view, so its focus ring can be seen
+          const t = e.target
+          if (t === e.currentTarget || !(t instanceof SVGGraphicsElement) || typeof t.getBBox !== 'function') return
+          const bb = t.getBBox()
+          cv.follow({ x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 })
+        }}
       >
         <g transform={viewTransform(view)}>
           <ChartBase />

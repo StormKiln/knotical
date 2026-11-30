@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { EDGES, HOME_VIEW, Z_MAX, bearingTrue, clampSpan, clampView, edgeThrough, fmtBearing, keepInView, layDividers, panBy, rulesOnLine, rulesThrough, snapRules, walkRules, zoomAbout, type Scales } from './chartTools'
+import { PRACTICE_CHART as F, latToY, lonToX } from './chartMath'
 
 const W = 600
 const H = 400
@@ -95,5 +96,24 @@ describe('parallel rules', () => {
     const r = { c: { x: 0, y: 0 }, angle: 0 }
     expect(edgeThrough(r, { x: EDGES[0], y: -100 })).toBe(EDGES[0])
     expect(edgeThrough(r, { x: EDGES[0], y: -400 })).toBeNull()
+  })
+  it('reads the true course off the practice chart, because its Mercator drawing keeps angles', () => {
+    // true rhumb-line course between two positions (lat N, lon W, degrees), from the Mercator formula
+    const RAD = Math.PI / 180
+    const merc = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * RAD) / 2))
+    const rhumbCourse = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+      const east = (lon1 - lon2) * RAD // west longitude: east is a smaller number
+      return ((Math.atan2(east, merc(lat2) - merc(lat1)) / RAD) + 360) % 360
+    }
+    const at = (lat: number, lon: number) => ({ x: lonToX(F, lon), y: latToY(F, lat) })
+    const legs: [number, number, number, number][] = [
+      [45 + 25.6 / 60, 75 + 49.2 / 60, 45 + 21.4 / 60, 75 + 51.8 / 60], // light to P3: about 203°
+      [45 + 21.4 / 60, 75 + 51.8 / 60, 45 + 22.3 / 60, 75 + 43.5 / 60],
+      [45 + 25.6 / 60, 75 + 49.2 / 60, 45 + 26.9 / 60, 75 + 42.4 / 60],
+      [45 + 22.3 / 60, 75 + 43.5 / 60, 45 + 26.9 / 60, 75 + 42.4 / 60],
+    ]
+    for (const [la1, lo1, la2, lo2] of legs) expect(bearingTrue(at(la1, lo1), at(la2, lo2))).toBeCloseTo(rhumbCourse(la1, lo1, la2, lo2), 6)
+    const [la1, lo1, la2, lo2] = legs[0]
+    expect(fmtBearing(bearingTrue(at(la1, lo1), at(la2, lo2)))).toBe('203°')
   })
 })

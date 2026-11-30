@@ -29,7 +29,7 @@ describe('sailing and under-sail scenario items (#340)', () => {
           if (Math.max(...q.options.map(o => o.length)) <= key.length) bad.push(`longest key: ${q.prompt}`)
           if (new Set(q.options).size !== q.options.length) bad.push(`duplicate option: ${q.prompt}`)
         }
-        if (!/\((?:Course slides|Course quiz|Course lesson|Standard|Handout)[^)]*\)/.test(q.explain ?? '')) bad.push(`no citation: ${q.prompt}`)
+        if (!/\((?:Course slides|Course quiz|Standard|Handout)[^)]*\)/.test(q.explain ?? '')) bad.push(`no citation: ${q.prompt}`)
       }
     expect([...new Set(bad)]).toEqual([])
   })

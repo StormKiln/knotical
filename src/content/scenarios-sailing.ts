@@ -18,7 +18,7 @@ const WINDS: [name: string, deg: number][] = [
 const deg3 = (d: number) => String(d).padStart(3, '0')
 const POINT_ORDER = ['Close-hauled', 'Close reach', 'Beam reach', 'Broad reach', 'Running'] as const
 const ANGLES: Record<(typeof POINT_ORDER)[number], number[]> = {
-  'Close-hauled': [45],
+  'Close-hauled': [47],
   'Close reach': [60, 65, 70, 75],
   'Beam reach': [90],
   'Broad reach': [120, 130, 140, 150],
@@ -130,13 +130,13 @@ export const SCENARIOS_SAILING: Record<string, BankItem[]> = {
       mc(
         'You are sailing a close reach on port tack. Which side of the boat is the leeward side?',
         'The starboard side',
-        ['The port side', 'The side the jib is hardened on', 'Both sides, because the wind is forward of the beam'],
+        ['The port side', 'The side the wind comes over', 'Both sides, because the wind is forward of the beam'],
         'On port tack the wind comes over the port side, so port is windward and the starboard side, away from the wind, is leeward. The boom and sails swing out to leeward (Course slides, Section I Part D).',
       ),
     ]),
     ...lesson('circle', [
       mc(
-        'You are close-hauled when a wind shift leaves the bow pointing 20° into the wind: the sails flap and the boat slows. Which way do you steer to get the sails drawing again?',
+        'You are close-hauled when a wind shift leaves the wind only 20° off the bow: the sails flap and the boat has lost way. Which way do you steer to get the sails drawing again?',
         'Bear away, away from the wind',
         ['Head up, towards the wind', 'Keep the course and ease the sheets right out', 'Tack at once, whatever the speed'],
         'Within about 45° of the wind is the no-go zone, where the sails stop driving the boat. Bearing away takes you back to close-hauled or the next point of sail (Course slides, Section I Part E).',
@@ -221,18 +221,6 @@ export const SCENARIOS_SAILING: Record<string, BankItem[]> = {
         ['Under the boom, so you can grab the mainsheet', 'Over the stern, watching the waves', 'Beside the mast, holding the boom'],
         'By the lee the wind can get behind the main and throw the boom across without warning. That accidental gybe injures anyone in its path (Course slides, Section I Part F).',
       ),
-      mc(
-        'You are running with the boom out to starboard, and the wind has crept round so it is on your starboard quarter. What is happening?',
-        'You are sailing by the lee',
-        ['You are wing on wing', 'You have tacked without noticing', 'You are close-hauled on port tack'],
-        'On a run the wind should stay on the side opposite the boom. Wind on the boom side means you are sailing by the lee, and an accidental gybe can follow at any moment (Course slides, Section I Part F).',
-      ),
-      mc(
-        'You are sailing by the lee with the boom out to port. Which way do you move the tiller, quickly?',
-        'To port, towards the boom',
-        ['To starboard, away from the boom', 'Straight to the centreline, and hold it', 'Right over to leeward, whichever side that is'],
-        'Move the tiller towards the boom. The bow turns away from the boom side, the stern swings back under the wind and the wind returns to the side opposite the boom (Course slides, Section I Part F).',
-      ),
     ]),
   ],
 
@@ -257,58 +245,38 @@ export const SCENARIOS_SAILING: Record<string, BankItem[]> = {
         'Type the corner',
       ),
       mc(
-        'You have checked that your boat carries everything Transport Canada requires. Is that all the standard asks you to check against?',
-        'No: also the Sail Canada Cruising Boat Checklist',
-        ['Yes: the Transport Canada list is the only one you must check against', 'No: you must also check the tide table and forecast for the day', 'Yes, provided that all the sails are bent on and the sheets rigged'],
-        'The standard asks you to check the boat against Transport Canada’s requirements and the Sail Canada Cruising Boat Checklist, a fuller pre-departure list (Standard, afloat item 2).',
-      ),
-    ]),
-    ...lesson('sails', [
-      mc(
-        'You are on a close reach and the front edge of the jib starts to flutter. What do you do?',
-        'Trim in a little until it stops',
-        ['Ease the sheet right out', 'Pull the sheet in as hard as it will go', 'Head up until it fills'],
-        'Ease the sheet until the sail just starts to luff, then bring it back in a little. A luffing sail is just a bit too far out (Standard, afloat item 17).',
-      ),
-      mc(
         'You have hoisted the mainsail and see horizontal wrinkles along its luff. What do you do?',
         'Take up the halyard or cunningham until they just go',
         ['Ease the halyard until the sail is full and loose along its luff', 'Pull the mainsheet in as hard as you can to flatten the whole sail', 'Tension it until vertical creases appear along the luff'],
         'Set luff tension with the halyard and cunningham: just enough to remove the wrinkles along the luff (Standard, afloat item 14).',
       ),
       mc(
-        'You are sailing and need a pause to reef or deal with a problem, without anchoring. What do you do?',
-        'Heave to',
-        ['Gybe and let the boom swing free', 'Head up and tie the tiller amidships', 'Bear away onto a run and drop the main'],
-        'Heaving to leaves the boat almost stopped and drifting slowly, a good way to pause, reef or deal with a problem (Course lesson: Hoisting, trimming and dousing).',
-      ),
-      mc(
         'Why do you tack without releasing the jib sheet when you heave to?',
         'So the jib stays backed against the wind',
         ['So the boat keeps full speed through the turn', 'So the main can be lowered more easily', 'So the boom is centred for the gybe'],
-        'The backed jib pushes the bow away from the wind while the tiller, lashed to leeward, pushes it back. The two balance and the boat sits almost stopped (Course lesson: Hoisting, trimming and dousing).',
+        'The backed jib pushes the bow away from the wind while the tiller, lashed to leeward, pushes it back. The two balance and the boat sits almost stopped (Course slides, Section VIII, on stopping the boat by heaving to or tacking).',
       ),
       fill(
         'You are heaving to. Which way do you put the tiller and lash it: to windward or to leeward?',
         ['leeward', 'to leeward', 'the lee', 'lee'],
-        'After tacking without releasing the jib sheet, put the tiller to leeward and lash it. It balances the backed jib and the boat sits almost stopped (Course lesson: Hoisting, trimming and dousing).',
+        'After tacking without releasing the jib sheet, put the tiller to leeward and lash it. It balances the backed jib and the boat sits almost stopped (Course slides, Section VIII, on stopping the boat by heaving to or tacking).',
         'windward or leeward',
       ),
       ord(
         'You are sailing close-hauled and want to heave to. Put the steps in order.',
         ['Tack without releasing the jib sheet', 'The jib is now backed', 'Put the tiller to leeward', 'Lash the tiller'],
-        'Tack and leave the jib sheet fast so the jib is backed, then put the tiller to leeward and lash it (Course lesson: Hoisting, trimming and dousing).',
+        'Tack and leave the jib sheet fast so the jib is backed, then put the tiller to leeward and lash it (Course slides, Section VIII, on stopping the boat by heaving to or tacking).',
         [[0, 1], [1, 2], [2, 3]],
       ),
       mt(
         'You are trimming and hoisting. Match each thing you see or do to the adjustment.',
-        [['The front edge of the jib flutters', 'Trim in a little'], ['The leeward telltale flutters and you must hold your course', 'Ease the sheet a little'], ['You head up towards the wind', 'Harden the sheets right in'], ['Horizontal wrinkles show along the luff after hoisting', 'Take up the halyard or cunningham']],
+        [['The front edge of the jib flutters', 'Trim in a little'], ['The leeward telltale flutters and you must hold your course', 'Ease the sheet a little'], ['You head up towards the wind', 'Harden the sheets as you turn'], ['Horizontal wrinkles show along the luff after hoisting', 'Take up the halyard or cunningham']],
         'Luffing means a little too far out; a fluttering leeward telltale means too far in; heading up needs the sheets hardened; and luff wrinkles mean the halyard or cunningham needs tension (Standard, afloat items 14 and 17).',
       ),
     ]),
     ...lesson('cob', [
       mc(
-        'You are at the helm and hear “Crew overboard!” What do you do first?',
+        'You are at the helm of a boat with three aboard and hear “Crew overboard!” What do you do first?',
         'Turn onto a beam reach at once and tell the crew to trim',
         ['Wait until the crew have trimmed the sails, and only then start the turn', 'Tack straight away, to get the boat back close to the person quickly', 'Stop the boat head to wind and drop the sails to go back under power'],
         'The helm turns straight onto a beam reach without waiting for the sails to be trimmed, and calls the trim (Course slides, Section VIII, slide 9).',

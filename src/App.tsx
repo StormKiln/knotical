@@ -1,6 +1,7 @@
-import { Suspense, lazy, useEffect, useLayoutEffect } from 'react'
+import { Suspense, lazy, useEffect, useLayoutEffect, useState } from 'react'
 import { MotionConfig } from 'framer-motion'
-import { HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { Outlet, RouterProvider, createHashRouter, useLocation, type RouteObject } from 'react-router-dom'
+import { Link, NavLink } from './components/transitionLinks'
 import { Home, NotFound } from './pages'
 import { SECTION_META as SECTIONS } from './content/meta'
 import { PASS, useProgress } from './lib/progress'
@@ -123,31 +124,37 @@ function RoutedPages() {
   return (
     <ErrorBoundary resetKey={pathname}>
       <Suspense fallback={<div className="route-loading" role="status" aria-label="Loading"><span /></div>}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/s/:id" element={<SectionPage />} />
-          <Route path="/s/:id/quiz" element={<QuizPage />} />
-          <Route path="/review" element={<ReviewPage />} />
-          <Route path="/drill" element={<DrillPage />} />
-          <Route path="/drill/:skill" element={<DrillPage />} />
-          <Route path="/cards" element={<FlashHome />} />
-          <Route path="/cards/:id" element={<FlashDeckPage />} />
-          <Route path="/exam" element={<ExamPage />} />
-          <Route path="/crew" element={<CrewPage />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <Outlet />
         <AfterFirstPage />
       </Suspense>
     </ErrorBoundary>
   )
 }
 
-export default function App() {
-  // with the Pause animations switch on, framer-motion also skips the transform animations no widget checks for
-  const paused = useMotionPaused()
+// Real route objects, not <Routes> inside the shell: React Router starts a view transition (#430) only for
+// navigations made from inside a data route.
+const ROUTES: RouteObject[] = [
+  {
+    element: <Shell />,
+    children: [
+      { path: '/', element: <Home /> },
+      { path: '/s/:id', element: <SectionPage /> },
+      { path: '/s/:id/quiz', element: <QuizPage /> },
+      { path: '/review', element: <ReviewPage /> },
+      { path: '/drill', element: <DrillPage /> },
+      { path: '/drill/:skill', element: <DrillPage /> },
+      { path: '/cards', element: <FlashHome /> },
+      { path: '/cards/:id', element: <FlashDeckPage /> },
+      { path: '/exam', element: <ExamPage /> },
+      { path: '/crew', element: <CrewPage /> },
+      { path: '*', element: <NotFound /> },
+    ],
+  },
+]
+
+function Shell() {
   return (
-    <MotionConfig reducedMotion={paused ? 'always' : 'user'}>
-    <HashRouter>
+    <>
       <a href="#main" className="skip" onClick={e => {
         e.preventDefault()
         document.getElementById('main')?.focus()
@@ -165,7 +172,19 @@ export default function App() {
         <MotionToggle />
       </footer>
       <PwaPrompts />
-    </HashRouter>
+    </>
+  )
+}
+
+export default function App() {
+  // with the Pause animations switch on, framer-motion also skips the transform animations no widget checks for
+  const paused = useMotionPaused()
+  // a data router, because React Router's view transitions (#430) need one; the routes are the ROUTES table above.
+  // Created on mount so it reads the address then.
+  const [router] = useState(() => createHashRouter(ROUTES))
+  return (
+    <MotionConfig reducedMotion={paused ? 'always' : 'user'}>
+      <RouterProvider router={router} />
     </MotionConfig>
   )
 }

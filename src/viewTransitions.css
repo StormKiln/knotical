@@ -1,0 +1,24 @@
+/* Page transitions (#430), driven by src/components/transitionLinks.tsx. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.18s;
+  animation-timing-function: ease;
+}
+/* the section card's title morphs into the section page's header */
+::view-transition-group(section-morph) {
+  animation-duration: 0.32s;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+::view-transition-old(section-morph),
+::view-transition-new(section-morph) {
+  height: 100%;
+  overflow: clip;
+}
+/* the OS setting; the Pause switch has the same rule in no-motion.css. JS also skips the transition, this is the backstop */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

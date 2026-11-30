@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
+import { Link } from './components/transitionLinks'
 import { motion } from 'framer-motion'
 import { useReducedMotion } from './lib/motion'
 import { useSection } from './content/load'

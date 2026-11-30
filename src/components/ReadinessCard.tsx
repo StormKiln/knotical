@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from './transitionLinks'
 import { animate, motion } from 'framer-motion'
 import { useReducedMotion } from '../lib/motion'
 import { useReadiness, type Readiness } from '../lib/readiness'

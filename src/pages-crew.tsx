@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
+import { Link } from './components/transitionLinks'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useReducedMotion } from './lib/motion'
 import { SECTION_META as SECTIONS } from './content/meta'

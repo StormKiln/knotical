@@ -1,5 +1,6 @@
 import { Suspense, lazy } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
+import { useNav } from './transitionLinks'
 import { INSTRUCTOR_QUESTION_COUNT } from '../content/instructorQuestionCount'
 
 const loadModal = () => import('./InstructorQuestions')
@@ -24,7 +25,7 @@ export function withQuestions(search: string, value: string | null) {
  */
 export function InstructorQuestionsLink() {
   const { pathname, search } = useLocation()
-  const navigate = useNavigate()
+  const navigate = useNav()
   const params = new URLSearchParams(search)
   const open = params.has('questions')
   const go = (value: string | null) => navigate({ pathname, search: withQuestions(search, value) }, { replace: true, state: WINDOW_ONLY })

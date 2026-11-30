@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useMorphName } from './transitionLinks'
 import { animate, motion, useMotionValue, useMotionValueEvent, useTransform } from 'framer-motion'
 import { useReducedMotion } from '../lib/motion'
 import { SECTION_META as SECTIONS } from '../content/meta'
@@ -254,6 +254,7 @@ function BuoySheet({ index, onClose }: { index: number | null; onClose: () => vo
     if (s && !d.open) d.showModal?.()
     if (!s && d.open) d.close()
   }, [s])
+  const morph = useMorphName(s ? `/s/${s.id}` : '', 'section-morph')
   const best = s ? p.best[s.id] : undefined
   const tries = s ? (p.attempts[s.id] ?? 0) : 0
   return (
@@ -267,7 +268,7 @@ function BuoySheet({ index, onClose }: { index: number | null; onClose: () => vo
       }}
     >
       {s && index !== null && (
-        <div className="buoy-sheet-body">
+        <div className="buoy-sheet-body" style={morph ? { viewTransitionName: morph } : undefined}>
           <p className="buoy-sheet-n">Buoy {index + 1} of {SECTIONS.length}</p>
           <h2 id="buoy-sheet-title">{s.title}</h2>
           <p className="buoy-sheet-score">

@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '../transitionLinks'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useOnScreen, useReducedMotion } from '../../lib/motion'
 import { DeckPlan } from '../../visuals/DeckPlan'

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type Ref } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
+import { Link, useNav } from './components/transitionLinks'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useReducedMotion } from './lib/motion'
 import { SECTION_META as SECTIONS, metaIndex } from './content/meta'
@@ -292,7 +293,7 @@ function Study({ session: initial, dir, setDir, onFinish, onQuit, ref }: { sessi
 
 function Summary({ id, dealt, session, onAgain, onDrill }: { id: string; dealt: Card[]; session: Session; onAgain: () => void; onDrill: (cards: Card[]) => void }) {
   const reduce = useReducedMotion()
-  const nav = useNavigate()
+  const nav = useNav()
   const { known, notYet } = summarize(session, dealt)
   const total = known.length + notYet.length
   const pct = total ? known.length / total : 1

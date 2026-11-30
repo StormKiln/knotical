@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
+import { useLocation, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useMorphName } from './components/transitionLinks'
 import { useReducedMotion } from './lib/motion'
 import { SECTION_META, metaIndex } from './content/meta'
 import { findLesson, lessonIds } from './content/lessons'
@@ -45,6 +46,7 @@ export default function SectionPage() {
     el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
     if (key !== 'default') el.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true })
   }, [s, lesson, key, reduce, windowOnly])
+  const morph = useMorphName(`/s/${id}`, 'section-morph')
   const current = useCurrentLesson(s ? s.lessons.map(l => `lesson-${l.id}`) : [])
   if (!s) return <NotFound />
   const prev = SECTION_META[idx - 1]
@@ -54,7 +56,7 @@ export default function SectionPage() {
   const checked = s.lessons.filter(l => checkOf(l.id) !== undefined).length
   return (
     <article className="section-page">
-      <header className="section-head">
+      <header className="section-head" style={morph ? { viewTransitionName: morph } : undefined}>
         <div className="section-buoy">
           <Buoy kind={idx % 2 ? 'starboard' : 'port'} num={idx + 1} size={96} lit={(best ?? 0) >= PASS} />
         </div>

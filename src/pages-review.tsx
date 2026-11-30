@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNav } from './components/transitionLinks'
 import { animate, motion } from 'framer-motion'
 import { useReducedMotion } from './lib/motion'
 import { SECTION_META as SECTIONS } from './content/meta'
@@ -114,7 +114,7 @@ export default function ReviewPage() {
   // the deck can hold questions from any section, so the page waits for every section's content
   useSections()
   const s = useReviewSummary()
-  const nav = useNavigate()
+  const nav = useNav()
   const [run, setRun] = useState<{ round: number; questions: ReturnType<typeof buildReviewDeck>['questions'] } | null>(null)
   const reduce = useReducedMotion()
   useEffect(() => {

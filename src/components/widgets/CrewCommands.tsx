@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { MODE_LABEL, buildDrill, spokenText, type Beat, type DrillMode } from '../../lib/crewCommands'
 import { cancelSpeech, speak, speechSupported } from '../../lib/speech'
 import { Segmented } from '../ui'
 import '../../crewCommands.css'
 
 const MODES: DrillMode[] = ['tack', 'gybe', 'other']
-const KIND_LABEL: Record<Beat['kind'], string> = { command: 'Command', response: 'Response', alert: 'Alert', trim: 'Trim call', action: 'Crew do' }
+const KIND_LABEL: Record<Beat['kind'], string> = { command: 'Command', response: 'Response', alert: 'Alert', action: 'Means' }
 
 /**
  * “Call and response”: a command is shown in a transcript (and spoken, if sound is on), and the student picks the
@@ -19,10 +19,11 @@ export default function CrewCommands() {
   const [qi, setQi] = useState(0)
   const [transcript, setTranscript] = useState<Beat[]>(() => [buildDrill('tack', 0)[0].heard])
   const [wrong, setWrong] = useState<string[]>([])
-  const [missed, setMissed] = useState(0)
+  const [missed, setMissed] = useState<number[]>([])
   const [finished, setFinished] = useState(false)
   const stop = useRef<() => void>(() => {})
   const canSpeak = speechSupported()
+  const promptId = useId()
 
   const questions = buildDrill(mode, round)
   const question = questions[qi]
@@ -39,7 +40,7 @@ export default function CrewCommands() {
     setQi(0)
     setTranscript([first])
     setWrong([])
-    setMissed(0)
+    setMissed([])
     setFinished(false)
     say(first, on)
   }
@@ -49,10 +50,10 @@ export default function CrewCommands() {
     if (finished) return
     if (choice !== question.answer.text) {
       setWrong(w => (w.includes(choice) ? w : [...w, choice]))
-      setMissed(m => m + 1)
+      setMissed(m => (m.includes(qi) ? m : [...m, qi]))
       return
     }
-    const added: Beat[] = [question.answer]
+    const added: Beat[] = [...question.lines]
     const next = questions[qi + 1]
     // the “other commands” drill moves on to a fresh command; a tack or gybe continues from the answer itself
     if (next && next.heard.text !== question.answer.text) added.push(next.heard)
@@ -60,7 +61,9 @@ export default function CrewCommands() {
     setWrong([])
     if (next) {
       setQi(qi + 1)
-      say(added[added.length - 1])
+      // speak every new spoken line (a gybe's two “Ready” answers), never the silent actions
+      const spoken = added.filter(x => x.kind !== 'action')
+      if (spoken.length) say({ kind: spoken[0].kind, text: spoken.map(x => x.text).join('. ') })
     } else {
       setFinished(true)
       say(question.answer)
@@ -75,7 +78,7 @@ export default function CrewCommands() {
   }
 
   const total = questions.length
-  const right = total - Math.min(missed, total)
+  const right = total - missed.length
   return (
     <div className="widget cc" aria-label="Crew commands: call and response drill">
       <p className="widget-sub">
@@ -101,13 +104,13 @@ export default function CrewCommands() {
 
       {!finished ? (
         <div className="cc-ask">
-          <p className="cc-prompt" id="cc-prompt">
+          <p className="cc-prompt" id={promptId}>
             <span className="cc-step">
               {qi + 1} of {total}
             </span>{' '}
             {question.prompt}
           </p>
-          <div className="cc-options" role="group" aria-labelledby="cc-prompt">
+          <div className="cc-options" role="group" aria-labelledby={promptId}>
             {question.options.map(o => (
               <button key={o} type="button" className="cc-option" disabled={wrong.includes(o)} onClick={() => pick(o)}>
                 {o}

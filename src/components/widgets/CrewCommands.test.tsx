@@ -41,6 +41,15 @@ describe('crew commands drill logic (#420)', () => {
     expect(buildDrill('gybe').map(x => x.answer.text)).toEqual(['“Ready”', '“Gybe-ho”', '“Trim for broad reach”'])
     expect(buildDrill('other')).toHaveLength(OTHER_COMMANDS.length)
   })
+
+  it('labels every call by the table’s columns, with “Trim for …” as a command', () => {
+    expect(sequenceBeats('tack', 0).map(b => b.kind)).toEqual(['command', 'response', 'alert', 'command'])
+  })
+
+  it('has the jib trimmer and the main trimmer each answer “Ready” in a gybe, as the gybing lesson does', () => {
+    expect(buildDrill('gybe')[0].lines.map(b => b.text)).toEqual(['“Ready”', '“Ready”'])
+    expect(buildDrill('tack')[0].lines.map(b => b.text)).toEqual(['“Ready”'])
+  })
 })
 
 describe('crew commands drill component (#420)', () => {
@@ -68,6 +77,25 @@ describe('crew commands drill component (#420)', () => {
     await u.click(screen.getByRole('button', { name: '“Helm’s a-lee”' }))
     await u.click(screen.getByRole('button', { name: '“Trim for close-hauled”' }))
     expect(screen.getByText(/2 of 3 right the first time/)).toBeTruthy()
+  })
+
+  it('counts a question missed once, however many wrong choices it took', async () => {
+    const u = userEvent.setup()
+    render(<CrewCommands />)
+    await u.click(screen.getByRole('button', { name: '“Gybe-ho”' }))
+    await u.click(screen.getByRole('button', { name: '“Helm’s a-lee”' }))
+    await u.click(screen.getByRole('button', { name: '“Ready”' }))
+    await u.click(screen.getByRole('button', { name: '“Helm’s a-lee”' }))
+    await u.click(screen.getByRole('button', { name: '“Trim for close-hauled”' }))
+    expect(screen.getByText(/2 of 3 right the first time/)).toBeTruthy()
+  })
+
+  it('shows both “Ready” answers in the gybe transcript', async () => {
+    const u = userEvent.setup()
+    render(<CrewCommands />)
+    await u.click(screen.getByRole('radio', { name: 'Gybing' }))
+    await u.click(screen.getByRole('button', { name: '“Ready”' }))
+    expect(transcript().map(t => t.replace(/^[A-Za-z ]+(?=“)/, ''))).toEqual(['“Ready to gybe”', '“Ready”', '“Ready”'])
   })
 
   it('drills the gybe, then the commands that have no spoken response, and starts again with the other opening call', async () => {

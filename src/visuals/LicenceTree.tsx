@@ -168,7 +168,8 @@ export function LicenceTree() {
   return (
     <div className="widget lt">
       <p className="opt-label">Which paper does your boat need?</p>
-      <div aria-live="polite" aria-atomic="false">
+      {/* focus moves to each new question or verdict heading, which announces it; a live region here would read it twice */}
+      <div>
         <motion.div key={step ?? 'result'} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }}>
           {question}
           {result && (

@@ -1,7 +1,7 @@
 /**
  * The VHF face (#426). Every sentence here is the radio lesson's own wording (sectionsE “basics” and “mayday”, and
- * terms.ts VHF_BASICS / VHF_CALLS). The course does not explain squelch, dual watch or high/low power, so those
- * controls say so instead of guessing.
+ * terms.ts VHF_BASICS / VHF_CALLS; the working channel also from the radio scenarios in scenarios-nav.ts). Squelch, dual
+ * watch and high/low power are left off the face: the course doesn't explain them.
  */
 
 export type ChannelId = '16' | '70' | 'working' | 'weather'
@@ -44,32 +44,12 @@ export const CHANNELS: RadioChannel[] = [
 
 export const channel = (id: ChannelId) => CHANNELS.find(c => c.id === id)!
 
-export type ControlId = 'distress' | 'squelch' | 'dual' | 'power'
-
-export interface RadioControl {
-  id: ControlId
-  label: string
-  explain: string
-  /** false when the course text says nothing about it */
-  covered: boolean
+/** The red DSC DISTRESS button, the one control the course explains. */
+export const DISTRESS = {
+  label: 'DISTRESS',
+  explain:
+    'The red DSC button. A radio programmed with your MMSI sends a digital distress alert at the press of this button, including your position if it’s connected to GPS. Lift the cover and hold it for about 5 seconds; the alert goes out on channel 70. Then make the voice Mayday on channel 16. This practice face never sends anything.',
 }
-
-const NOT_COVERED = 'This course’s lessons don’t explain this control, so it isn’t explained here. Check your radio’s own manual.'
-
-export const CONTROLS: RadioControl[] = [
-  {
-    id: 'distress',
-    label: 'DISTRESS',
-    covered: true,
-    explain:
-      'The red DSC button. A radio programmed with your MMSI sends a digital distress alert at the press of this button, including your position if it’s connected to GPS. Lift the cover and hold it for about 5 seconds; the alert goes out on channel 70. Then make the voice Mayday on channel 16. This practice face never sends anything.',
-  },
-  { id: 'squelch', label: 'Squelch', covered: false, explain: NOT_COVERED },
-  { id: 'dual', label: 'Dual watch', covered: false, explain: NOT_COVERED },
-  { id: 'power', label: 'Hi / Lo power', covered: false, explain: NOT_COVERED },
-]
-
-export const control = (id: ControlId) => CONTROLS.find(c => c.id === id)!
 
 export interface WatchResult {
   ok: boolean

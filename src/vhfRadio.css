@@ -32,33 +32,29 @@
   font-weight: 700;
   letter-spacing: 0.06em;
 }
-.vhf-controls {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-  gap: 8px;
-}
 .vhf-key {
+  justify-self: start;
   min-height: 48px;
+  min-width: 140px;
+  padding: 0 16px;
   border-radius: var(--r-sm);
-  border: 2px solid var(--line-strong);
-  background: var(--white);
-  color: var(--ink);
+  border: 2px solid var(--warn-ink-deep);
+  background: var(--stbd);
+  color: var(--white);
   font: inherit;
-  font-weight: 600;
+  font-family: var(--ui);
+  font-weight: 700;
+  letter-spacing: 0.04em;
   cursor: pointer;
 }
-.vhf-key-distress {
-  background: var(--stbd);
-  border-color: var(--warn-ink-deep);
-  color: #fff;
-}
 .vhf-key.on {
-  outline: 3px solid var(--yellow);
-  outline-offset: 2px;
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 2px var(--yellow);
 }
+/* The site's magenta ring is too dark on the navy radio body (under 3:1); white is not. */
 .vhf-key:focus-visible {
-  outline: 3px solid var(--blue);
-  outline-offset: 2px;
+  outline: 3px solid var(--white);
+  outline-offset: 4px;
 }
 .vhf-explain {
   background: var(--sky-bg);

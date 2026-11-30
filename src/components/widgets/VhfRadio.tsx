@@ -1,46 +1,39 @@
 import { useState } from 'react'
-import { CHANNELS, CONTROLS, channel, checkCallingWatch, control, type ChannelId, type ControlId, type WatchResult } from '../../lib/vhfRadio'
+import { CHANNELS, DISTRESS, channel, checkCallingWatch, type ChannelId, type WatchResult } from '../../lib/vhfRadio'
 import { Segmented } from '../ui'
 import '../../vhfRadio.css'
 
 /**
- * “The VHF face” (#426): tap a control to have it explained in the lesson's own words, then set the radio for a
- * calling watch. Nothing here transmits; controls the course doesn't explain say so.
+ * “The VHF face” (#426): pick a channel or tap DISTRESS to have it explained in the lesson's own words, then set the
+ * radio for a calling watch. Nothing here transmits.
  */
 export default function VhfRadio() {
   const [ch, setCh] = useState<ChannelId>('weather')
-  const [shown, setShown] = useState<ControlId | null>(null)
+  const [distress, setDistress] = useState(false)
   const [result, setResult] = useState<WatchResult | null>(null)
 
-  const explanation = shown ? control(shown).explain : channel(ch).explain
-  const heading = shown ? control(shown).label : channel(ch).label
+  const now = channel(ch)
+  const heading = distress ? DISTRESS.label : now.label
+  const explanation = distress ? DISTRESS.explain : now.explain
 
   const pickChannel = (id: ChannelId) => {
     setCh(id)
-    setShown(null)
+    setDistress(false)
     setResult(null)
   }
 
   return (
     <div className="vhf">
       <div className="vhf-body">
-        <div className="vhf-screen" role="img" aria-label={`Radio display: ${channel(ch).label}`}>
-          <span className="vhf-screen-label">CH</span>
-          <span className="vhf-screen-ch" aria-hidden="true">{channel(ch).display}</span>
+        <div className="vhf-screen" role="img" aria-label={`Radio display: ${now.label}`}>
+          {/^\d+$/.test(now.display) && <span className="vhf-screen-label">CH</span>}
+          <span className="vhf-screen-ch" aria-hidden="true">
+            {now.display}
+          </span>
         </div>
-        <div className="vhf-controls" role="group" aria-label="Radio controls">
-          {CONTROLS.map(c => (
-            <button
-              key={c.id}
-              type="button"
-              className={`vhf-key vhf-key-${c.id}${shown === c.id ? ' on' : ''}${c.covered ? '' : ' plain'}`}
-              aria-pressed={shown === c.id}
-              onClick={() => setShown(c.id)}
-            >
-              {c.label}
-            </button>
-          ))}
-        </div>
+        <button type="button" className={`vhf-key${distress ? ' on' : ''}`} aria-pressed={distress} onClick={() => setDistress(d => !d)}>
+          {DISTRESS.label}
+        </button>
       </div>
 
       <div className="vhf-channels">

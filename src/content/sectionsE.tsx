@@ -794,7 +794,7 @@ export const radio: Section = {
       title: 'Using the VHF',
       body: (
         <>
-          <p>Try it: tap each control on the radio to have it explained, then set it for a calling watch.</p>
+          <p>Try it: pick each channel and tap DISTRESS to have them explained, then set the radio for a calling watch.</p>
           <VhfRadio />
           <Legend items={VHF_BASICS} />
           <Legend items={VHF_WORDS} />

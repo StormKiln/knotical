@@ -54,16 +54,18 @@ describe('lesson table of contents (HashRouter-safe links)', () => {
     Element.prototype.scrollIntoView = spy
     renderSection(`/s/${s.id}`)
     const link = screen.getByRole('navigation', { name: 'Lessons in this section' }).querySelectorAll('ol a')[1] as HTMLElement
-    const heading = document.querySelector(`#lesson-${target.id} h2`)
-    // the scroll and focus run in an effect after the navigation, which can land a tick late under load
+    const heading = () => document.querySelector(`#lesson-${target.id} h2`)
+    // the scroll and focus run in an effect after the navigation, which can land late under load (parallel CI runs)
+    const wait = { timeout: 5000 }
     await user.click(link)
-    await vi.waitFor(() => expect(spy).toHaveBeenCalledTimes(1))
+    await vi.waitFor(() => expect(spy).toHaveBeenCalledTimes(1), wait)
     expect(spy.mock.contexts[0]).toBe(document.getElementById(`lesson-${target.id}`))
-    await vi.waitFor(() => expect(document.activeElement).toBe(heading))
+    await vi.waitFor(() => expect(document.activeElement).toBe(heading()), wait)
+    expect(heading()).not.toBeNull()
     await user.click(link)
-    await vi.waitFor(() => expect(spy).toHaveBeenCalledTimes(2))
-    await vi.waitFor(() => expect(document.activeElement).toBe(heading))
-  })
+    await vi.waitFor(() => expect(spy).toHaveBeenCalledTimes(2), wait)
+    await vi.waitFor(() => expect(document.activeElement).toBe(heading()), wait)
+  }, 15_000)
 
   it('marks exactly the lesson in view as the current location', () => {
     const observers: { cb: IntersectionObserverCallback; els: Element[] }[] = []

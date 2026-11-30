@@ -1,8 +1,11 @@
-import { useRef, useState, type KeyboardEvent, type RefObject } from 'react'
+import { useState, type KeyboardEvent, type ReactNode } from 'react'
+import { DndContext, useDraggable, useDroppable, type Announcements, type DragEndEvent, type DragOverEvent } from '@dnd-kit/core'
+import { CSS } from '@dnd-kit/utilities'
 import { AnimatePresence, motion, useAnimationControls } from 'framer-motion'
 import { useReducedMotion } from '../../lib/motion'
 import { CREW_DUTIES, DUTY_PAIRS, SKIPPER_DUTIES, type Duty, type DutyOwner } from '../../content/terms'
 import { sample, shuffle } from '../../lib/random'
+import { pointerOrRectCollision, targetKeyboardCoordinates, useDndSensors } from '../../lib/dnd'
 import '../../dutySorter.css'
 
 const ALL: Duty[] = [...SKIPPER_DUTIES, ...CREW_DUTIES]
@@ -11,8 +14,10 @@ const byId = (id: string) => {
   if (!d) throw new Error(`No duty “${id}”`)
   return d
 }
-const OWNERS: DutyOwner[] = ['skipper', 'crew']
 const WORD: Record<DutyOwner, string> = { skipper: 'Skipper', crew: 'Crew' }
+const isOwner = (id: unknown): id is DutyOwner => id === 'skipper' || id === 'crew'
+const KEY_TARGETS = { ArrowLeft: 'skipper', ArrowRight: 'crew' } as const
+const INSTRUCTIONS = 'To sort this duty with the keyboard, press space to pick it up, the left arrow to move it to the skipper pile or the right arrow for the crew pile, then space to drop it there. Escape cancels.'
 const POSSESSIVE: Record<DutyOwner, string> = { skipper: 'the skipper’s', crew: 'the crew’s' }
 
 /** A round: every sound-alike pair (both halves), plus two more duties for each side, shuffled. */
@@ -28,6 +33,26 @@ export function dealDuties(): Duty[] {
 type Said = { ok: boolean; duty: Duty; to: DutyOwner } | null
 type Piles = Record<DutyOwner, Duty[]>
 const EMPTY: Piles = { skipper: [], crew: [] }
+
+/** The card on top of the deck: draggable by mouse, finger (press and hold) or keyboard (space, then ← or →). */
+function DragCard({ id, label, children }: { id: string; label: string; children: ReactNode }) {
+  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id, attributes: { roleDescription: 'duty card' } })
+  return (
+    <div ref={setNodeRef} className={`ds-card-drag${isDragging ? ' dragging' : ''}`} style={{ transform: CSS.Translate.toString(transform) }} aria-label={label} {...attributes} {...listeners}>
+      {children}
+    </div>
+  )
+}
+
+/** A pile the card can be dropped on. (A separate component: dnd-kit's hooks must sit inside the DndContext.) */
+function DropPile({ who, over, children }: { who: DutyOwner; over: boolean; children: ReactNode }) {
+  const { setNodeRef } = useDroppable({ id: who })
+  return (
+    <div ref={setNodeRef} className={`ds-pile ds-${who}${over ? ' over' : ''}`}>
+      {children}
+    </div>
+  )
+}
 
 function Figure({ who }: { who: DutyOwner }) {
   return (
@@ -50,7 +75,8 @@ function Figure({ who }: { who: DutyOwner }) {
 
 /**
  * “Skipper or crew?”: deal a stack of duties from the standard and the Section VI slides, and sort each one to the
- * person it belongs to, by tapping a pile, with the keyboard (S / C or the arrow keys) or by dragging the card (#226).
+ * person it belongs to, by tapping a pile, with the keyboard (S / C or the arrow keys) or by dragging the card (#226). Dragging uses dnd-kit, so
+ * it also works from the keyboard (space to pick the card up, ← or → to choose a pile, space to drop) and is announced to screen readers (#434).
  */
 export default function DutySorter({ deal = dealDuties }: { deal?: () => Duty[] }) {
   const reduce = useReducedMotion() ?? false
@@ -59,10 +85,9 @@ export default function DutySorter({ deal = dealDuties }: { deal?: () => Duty[] 
   const [missed, setMissed] = useState<Set<string>>(new Set())
   const [said, setSaid] = useState<Said>(null)
   const [hover, setHover] = useState<DutyOwner | null>(null)
+  const [dragging, setDragging] = useState(false)
   const shake = useAnimationControls()
-  const skipperRef = useRef<HTMLDivElement>(null)
-  const crewRef = useRef<HTMLDivElement>(null)
-  const refs: Record<DutyOwner, RefObject<HTMLDivElement | null>> = { skipper: skipperRef, crew: crewRef }
+  const sensors = useDndSensors({ touch: 'surface', keyboard: targetKeyboardCoordinates(KEY_TARGETS) })
 
   const sorted = piles.skipper.length + piles.crew.length
   const card: Duty | undefined = cards[sorted]
@@ -85,14 +110,20 @@ export default function DutySorter({ deal = dealDuties }: { deal?: () => Duty[] 
     setMissed(new Set())
     setSaid(null)
   }
-  const pileAt = (x: number, y: number) =>
-    OWNERS.find(w => {
-      const r = refs[w].current?.getBoundingClientRect()
-      return !!r && r.width > 0 && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom
-    }) ?? null
-  const pointOf = (e: MouseEvent | TouchEvent | PointerEvent) => ('changedTouches' in e ? { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY } : { x: e.clientX, y: e.clientY })
+  const onDragOver = ({ over }: DragOverEvent) => setHover(isOwner(over?.id) ? over.id : null)
+  const onDragEnd = ({ over }: DragEndEvent) => {
+    setDragging(false)
+    setHover(null)
+    if (isOwner(over?.id)) sortTo(over.id)
+  }
+  const announcements: Announcements = {
+    onDragStart: () => `Picked up “${card?.text}”. Press the left arrow for the skipper pile or the right arrow for the crew pile, then space to drop it. Escape cancels.`,
+    onDragOver: ({ over }) => (isOwner(over?.id) ? `Over the ${WORD[over.id]} pile.` : undefined),
+    onDragEnd: ({ over }) => (isOwner(over?.id) ? `Dropped on the ${WORD[over.id]} pile.` : 'Dropped. Not on a pile, so the card stays in the deck.'),
+    onDragCancel: () => 'Cancelled. The card is back in the deck.',
+  }
   const onKey = (e: KeyboardEvent) => {
-    if (!card || e.altKey || e.ctrlKey || e.metaKey) return
+    if (!card || dragging || e.altKey || e.ctrlKey || e.metaKey) return
     const k = e.key.toLowerCase()
     const to = k === 's' || k === 'arrowleft' ? 'skipper' : k === 'c' || k === 'arrowright' ? 'crew' : null
     if (to) {
@@ -102,7 +133,7 @@ export default function DutySorter({ deal = dealDuties }: { deal?: () => Duty[] 
   }
 
   const pile = (who: DutyOwner) => (
-    <div ref={refs[who]} className={`ds-pile ds-${who}${hover === who ? ' over' : ''}`}>
+    <DropPile who={who} over={hover === who}>
       <button type="button" className="ds-pile-head" onClick={() => sortTo(who)} disabled={!card} aria-keyshortcuts={who === 'skipper' ? 'S ArrowLeft' : 'C ArrowRight'}>
         <Figure who={who} />
         <span className="ds-pile-name">{WORD[who]}</span>
@@ -126,76 +157,77 @@ export default function DutySorter({ deal = dealDuties }: { deal?: () => Duty[] 
           </motion.li>
         ))}
       </ul>
-    </div>
+    </DropPile>
   )
 
   return (
-    <div className="widget ds" onKeyDown={onKey}>
-      <p className="widget-sub">Skipper or crew? Sort each duty to the person it belongs to: tap a pile, press S or C, or drag the card.</p>
-      <div className="ds-stage">
-        {pile('skipper')}
-        <div className="ds-deck">
-          <div className="ds-stack" data-left={Math.min(left, 3)}>
-            <AnimatePresence initial={false} mode="popLayout">
-              {card ? (
-                <motion.div
-                  key={card.id}
-                  layoutId={reduce ? undefined : `duty-${card.id}`}
-                  className="ds-card-wrap"
-                  initial={reduce ? false : { opacity: 0, y: -18, rotate: -2 }}
-                  animate={{ opacity: 1, y: 0, rotate: 0 }}
-                  drag={!reduce}
-                  dragSnapToOrigin
-                  dragElastic={0.6}
-                  whileDrag={{ scale: 1.04, rotate: 2, cursor: 'grabbing', zIndex: 5 }}
-                  onDrag={(e: MouseEvent | TouchEvent | PointerEvent) => {
-                    const p = pointOf(e)
-                    setHover(pileAt(p.x, p.y))
-                  }}
-                  onDragEnd={(e: MouseEvent | TouchEvent | PointerEvent) => {
-                    const p = pointOf(e)
-                    const w = pileAt(p.x, p.y)
-                    setHover(null)
-                    if (w) sortTo(w)
-                  }}
-                >
-                  <motion.div className={`ds-card${said && !said.ok && said.duty.id === card.id ? ' wrong' : ''}`} animate={shake}>
-                    <span className="ds-card-n">
-                      {sorted + 1} of {cards.length}
-                    </span>
-                    <span className="ds-card-text">{card.text}</span>
-                    <span className="ds-card-q">Whose job?</span>
+    <DndContext
+      sensors={sensors}
+      collisionDetection={pointerOrRectCollision}
+      onDragStart={() => setDragging(true)}
+      onDragOver={onDragOver}
+      onDragEnd={onDragEnd}
+      onDragCancel={() => {
+        setDragging(false)
+        setHover(null)
+      }}
+      accessibility={{ announcements, screenReaderInstructions: { draggable: INSTRUCTIONS } }}
+    >
+      <div className="widget ds" onKeyDown={onKey}>
+        <p className="widget-sub">Skipper or crew? Sort each duty to the person it belongs to: tap a pile, press S or C, or drag the card (keyboard: space, then ← or →, then space).</p>
+        <div className="ds-stage">
+          {pile('skipper')}
+          <div className="ds-deck">
+            <div className="ds-stack" data-left={Math.min(left, 3)}>
+              <AnimatePresence initial={false} mode="popLayout">
+                {card ? (
+                  <motion.div
+                    key={card.id}
+                    layoutId={reduce ? undefined : `duty-${card.id}`}
+                    className="ds-card-wrap"
+                    initial={reduce ? false : { opacity: 0, y: -18, rotate: -2 }}
+                    animate={{ opacity: 1, y: 0, rotate: 0 }}
+                  >
+                    <DragCard id={card.id} label={`${card.text}. Duty ${sorted + 1} of ${cards.length}. Whose job?`}>
+                      <motion.div className={`ds-card${said && !said.ok && said.duty.id === card.id ? ' wrong' : ''}`} animate={shake}>
+                        <span className="ds-card-n">
+                          {sorted + 1} of {cards.length}
+                        </span>
+                        <span className="ds-card-text">{card.text}</span>
+                        <span className="ds-card-q">Whose job?</span>
+                      </motion.div>
+                    </DragCard>
                   </motion.div>
-                </motion.div>
-              ) : (
-                <motion.div key="done" className="ds-done" initial={reduce ? false : { opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}>
-                  <p className="ds-score">
-                    <strong>{cards.length - missed.size}</strong> of {cards.length} first time
-                  </p>
-                  <p className="ds-done-note">{missed.size === 0 ? 'Every one in the right pile at the first try.' : 'The ones marked “second try” are worth another look.'}</p>
-                  <button type="button" className="btn" onClick={again}>
-                    Sort again
-                  </button>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                ) : (
+                  <motion.div key="done" className="ds-done" initial={reduce ? false : { opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}>
+                    <p className="ds-score">
+                      <strong>{cards.length - missed.size}</strong> of {cards.length} first time
+                    </p>
+                    <p className="ds-done-note">{missed.size === 0 ? 'Every one in the right pile at the first try.' : 'The ones marked “second try” are worth another look.'}</p>
+                    <button type="button" className="btn" onClick={again}>
+                      Sort again
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+            <p className={`ds-said${said ? (said.ok ? ' ok' : ' no') : ''}`} aria-live="polite">
+              {said &&
+                (said.ok ? (
+                  <>
+                    <strong>✓ {WORD[said.to]}.</strong> {said.duty.text} <span className="ds-src">({said.duty.src})</span>
+                  </>
+                ) : (
+                  <>
+                    <strong>✗ Not {POSSESSIVE[said.to]}.</strong> {said.duty.why} Try the other pile.
+                  </>
+                ))}
+              {!said && 'Duties from the Basic Cruising standard (item 26) and your Section VI slides.'}
+            </p>
           </div>
-          <p className={`ds-said${said ? (said.ok ? ' ok' : ' no') : ''}`} aria-live="polite">
-            {said &&
-              (said.ok ? (
-                <>
-                  <strong>✓ {WORD[said.to]}.</strong> {said.duty.text} <span className="ds-src">({said.duty.src})</span>
-                </>
-              ) : (
-                <>
-                  <strong>✗ Not {POSSESSIVE[said.to]}.</strong> {said.duty.why} Try the other pile.
-                </>
-              ))}
-            {!said && 'Duties from the Basic Cruising standard (item 26) and your Section VI slides.'}
-          </p>
+          {pile('crew')}
         </div>
-        {pile('crew')}
       </div>
-    </div>
+    </DndContext>
   )
 }

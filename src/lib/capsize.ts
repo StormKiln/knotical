@@ -52,6 +52,9 @@ export const EMPTY_PLAN: FloatValues = { skipper: '', boat: '', people: '', gear
 /** Shown in the plan for a field left blank. */
 export const NOT_FILLED = 'not filled in'
 
+/** Shown when the plan is left with the Coast Guard: the lesson says a friend, family member or marina office instead. */
+export const FILED_WITH_COAST_GUARD = 'File it with a friend, family member or marina office, not the Coast Guard.'
+
 export interface FloatPlan {
   /** each field with what to print for it */
   lines: { id: FloatField['id']; label: string; value: string; filled: boolean }[]
@@ -59,6 +62,8 @@ export interface FloatPlan {
   missing: string[]
   /** who the plan is left with, as typed */
   filedWith: string
+  /** why that holder is wrong, or null */
+  wrongHolder: string | null
 }
 
 /** Build the plan document from what was typed. Blank (or whitespace-only) fields are flagged rather than dropped. */
@@ -71,6 +76,7 @@ export function buildFloatPlan(values: FloatValues, filedWith = ''): FloatPlan {
     lines,
     missing: lines.filter(l => !l.filled).map(l => l.label),
     filedWith: filedWith.trim(),
+    wrongHolder: /coast\s*guard/i.test(filedWith) ? FILED_WITH_COAST_GUARD : null,
   }
 }
 

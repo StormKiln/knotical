@@ -12,8 +12,12 @@ describe('HypothermiaTriage (#416)', () => {
     const u = userEvent.setup()
     render(<HypothermiaTriage />)
     expect(await screen.findByText(/casualty 1 of 3/)).toBeTruthy()
-    await u.click(screen.getByRole('button', { name: /Warm their arms and legs/ }))
+    const wrong = screen.getByRole('button', { name: /Warm their arms and legs/ })
+    await u.click(wrong)
     expect(await screen.findByText(/sends cold blood from them back to the core/)).toBeTruthy()
+    // a wrong pick keeps focus on its button, marked as used, rather than dropping it to the page
+    expect(document.activeElement).toBe(wrong)
+    expect(wrong.getAttribute('aria-disabled')).toBe('true')
     expect(screen.queryByText(/^Mild hypothermia: .*The lesson’s treatment:/)).toBeNull()
     await u.click(screen.getByRole('button', { name: /Give them a drink of alcohol/ }))
     expect(await screen.findByText(/blood vessels in the skin/)).toBeTruthy()

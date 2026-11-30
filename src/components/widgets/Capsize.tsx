@@ -148,6 +148,7 @@ export function FloatPlanBuilder() {
         </div>
         <p className="widget-note" aria-live="polite">
           {plan.missing.length === 0 ? 'Every item is filled in.' : `Still to fill in: ${plan.missing.length} of ${plan.lines.length} items.`}
+          {plan.wrongHolder && ` ${plan.wrongHolder}`}
         </p>
         <div className="cz-controls">
           <button type="button" className="btn-ghost" onClick={copy}>

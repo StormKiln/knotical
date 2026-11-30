@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
+import { Link, useNav } from './components/transitionLinks'
 import { metaIndex } from './content/meta'
 import { useSection, useSections } from './content/load'
 import { PASS, recordExam, recordScore } from './lib/progress'
@@ -20,7 +21,7 @@ export function QuizPage() {
 function SectionQuiz() {
   const { id = '' } = useParams()
   const s = useSection(id)
-  const nav = useNavigate()
+  const nav = useNav()
   const [round, setRound] = useState(0)
   // `round` is a deliberate dependency: bumping it draws a fresh set of questions.
   // oxlint-disable-next-line react-hooks/exhaustive-deps
@@ -48,7 +49,7 @@ function SectionQuiz() {
 export function ExamPage() {
   // the exam draws from every bank, so it waits for every section's content
   const sections = useSections()
-  const nav = useNavigate()
+  const nav = useNav()
   const [len, setLen] = useState<'20' | '40' | '60'>('40')
   const [defer, setDefer] = useState<'end' | 'each'>('end')
   const [round, setRound] = useState(0)

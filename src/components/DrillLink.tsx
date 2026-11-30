@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from './transitionLinks'
 import { drillSkillForSection } from '../quiz/drillPool'
 
 /** "Quick drill" link for a section that has a drill (rules, buoys, lights, points of sail); nothing elsewhere. */

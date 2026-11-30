@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '../components/transitionLinks'
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import { useOnScreen, useReducedMotion } from '../lib/motion'
 import { RowCompare, Visual } from '../visuals/Visual'

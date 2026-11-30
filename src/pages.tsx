@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from './components/transitionLinks'
 import { SECTION_META as SECTIONS, metaIndex as sectionIndex } from './content/meta'
 import { ChartMap } from './components/ChartMap'
 import { ReadinessCard } from './components/ReadinessCard'

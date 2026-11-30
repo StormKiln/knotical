@@ -92,6 +92,7 @@
 }
 .divers-handle {
   cursor: ns-resize;
+  touch-action: none;
 }
 .divers-controls {
   display: grid;

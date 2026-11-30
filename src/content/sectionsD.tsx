@@ -729,7 +729,7 @@ export const charts: Section = {
             <strong>Finding your position from GNSS latitude and longitude:</strong> on a paper chart, find the latitude on the side scale and the longitude on the top or bottom scale, and draw (or use dividers along) each line until they cross.
           </p>
           <p>
-            Try it on a practice chart. Measure between two marks, then see what goes wrong on the longitude scale. Switch to <em>Plot a position</em> to put a GNSS fix on the chart.
+            Try it on a practice chart. Measure between two marks, then see what goes wrong on the longitude scale. Switch to <em>Plot a position</em> to put a GNSS fix on the chart, or to <em>Read a course</em> to walk parallel rules from a course line to the compass rose (explained below). Pinch, or press Ctrl and scroll, to zoom in.
           </p>
           <ChartMeasure />
           <p>

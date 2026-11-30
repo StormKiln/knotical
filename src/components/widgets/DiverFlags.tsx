@@ -1,4 +1,5 @@
-import { useRef, useState, type PointerEvent } from 'react'
+import { useRef, useState } from 'react'
+import { useDrag } from '@use-gesture/react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useOnScreen, useReducedMotion } from '../../lib/motion'
 import '../../fuelDivers.css'
@@ -129,7 +130,6 @@ export function DiverFlags() {
   const [done, setDone] = useState<{ course: number; knots: number } | null>(null)
   const [reveal, setReveal] = useState(false)
   const svg = useRef<SVGSVGElement>(null)
-  const dragging = useRef(false)
   const reduce = useReducedMotion()
   const move = !reduce
   const going = run > 0 && !done
@@ -142,12 +142,13 @@ export function DiverFlags() {
     setDone(null)
     setRun(0)
   }
-  const fromPointer = (e: PointerEvent) => {
+  // drag the course handle up or down (the range input below is the keyboard way)
+  const dragCourse = useDrag(({ xy: [, y] }) => {
     const el = svg.current
     if (!el) return
     const b = el.getBoundingClientRect()
-    changeCourse(((e.clientY - b.top) / b.height) * 320)
-  }
+    changeCourse(((y - b.top) / b.height) * 320)
+  })
   const go = () => {
     setDone(null)
     setRun(r => r + 1)
@@ -164,9 +165,6 @@ export function DiverFlags() {
         className="divers-scene"
         role="img"
         aria-label={`Top-down view of a dive site. A dive boat flies flag A; its divers are about ${boatToDivers()} m away from it, with no flag of their own. Further on, divers surface beside a float with a red and white diver flag. Your boat's course passes ${closestPass(course).metres} m from the nearest flag or diver.`}
-        onPointerMove={e => dragging.current && fromPointer(e)}
-        onPointerUp={() => (dragging.current = false)}
-        onPointerLeave={() => (dragging.current = false)}
       >
         <defs>
           <linearGradient id="dv-sea" x1="0" y1="0" x2="1" y2="1">
@@ -223,10 +221,7 @@ export function DiverFlags() {
               <g
                 transform={`translate(30 ${course})`}
                 className="divers-handle"
-                onPointerDown={e => {
-                  dragging.current = true
-                  ;(e.target as Element).setPointerCapture?.(e.pointerId)
-                }}
+                {...dragCourse()}
               >
                 <circle r="22" fill="#fff" fillOpacity=".25" />
                 <path d="M0 -16 l-6 7 h12 Z M0 16 l-6 -7 h12 Z" fill="#fff" />

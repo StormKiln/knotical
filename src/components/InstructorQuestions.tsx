@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from './transitionLinks'
 import { CATEGORIES, INSTRUCTOR_QUESTIONS, inCategory, sectionLabel, type InstructorQuestion } from '../content/instructorQuestions'
 import { SECTION_META } from '../content/meta'
 import { useReducedMotion } from '../lib/motion'

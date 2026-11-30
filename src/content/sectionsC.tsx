@@ -1,7 +1,7 @@
 import type { Section } from './types'
 import { extend } from './extras'
 import { rowNightQ, rowSpecialLightsQ, rowRuleQ, rowTypesQ, rowWhoQ } from './rowQ'
-import { Link } from 'react-router-dom'
+import { Link } from '../components/transitionLinks'
 import { meta } from './meta'
 import { ACTS, FOG_TERMS, GIVE_WAY, LIGHT_TERMS, READING_LIGHTS, REG_TERMS, RULE_TERMS, SPEED_TERMS, VESSEL_TERMS, WEATHER_HAZARDS, WIND_WORDS } from './terms'
 import { Callout, HazardTable, Legend, Recall, Steps, ExamVsToday } from '../components/ui'

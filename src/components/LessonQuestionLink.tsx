@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
+import { Link } from './transitionLinks'
 import { WINDOW_ONLY, withQuestions } from './InstructorQuestionsLink'
 
 type Data = typeof import('../content/instructorQuestions')

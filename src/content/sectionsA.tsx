@@ -7,7 +7,7 @@ import { Callout, Figure, Legend, Recall, Steps, ExamVsToday } from '../componen
 import { AnatomyExplorer, PointsOfSailDial } from '../components/widgets/Sailing'
 import { RigExplorer } from '../components/widgets/RigExplorer'
 import { ManoeuvreSteps, TackGybe } from '../components/widgets/TackGybe'
-import { Link } from 'react-router-dom'
+import { Link } from '../components/transitionLinks'
 import { SafetyKit } from '../visuals/SafetyKit'
 import { PfdFigure } from '../visuals/PfdTypes'
 import { labelKit } from '../quiz/labels'

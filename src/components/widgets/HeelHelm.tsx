@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from '../transitionLinks'
 import { useEffect, useRef, useState } from 'react'
 import { Segmented } from '../ui'
 import { HeelScene, heelTone } from '../../visuals/HeelScene'

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from '../components/transitionLinks'
 import { extend } from './extras'
 import type { Section } from './types'
 import { meta } from './meta'

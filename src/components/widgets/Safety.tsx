@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { Link } from 'react-router-dom'
+import { Link } from '../transitionLinks'
 import { useOnScreen, usePhase, useReducedMotion } from '../../lib/motion'
 import { sailSelection } from '../../visuals/sailArea'
 import { planWords, rowRange, rowWords, type SailPlanChoice } from '../../content/sails'

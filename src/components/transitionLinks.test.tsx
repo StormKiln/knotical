@@ -24,7 +24,9 @@ function Page({ to }: { to: string }) {
       <Link to={{ pathname: '/', search: '?lesson=x' }} replace>
         jump
       </Link>
-      <button onClick={() => nav(to)}>nav</button>
+      <Link to={{ pathname: '/', search: '?lesson=y' }}>same page</Link>
+      <button onClick={() => nav('/elsewhere')}>nav</button>
+      <button onClick={() => nav('/?lesson=z')}>nav same page</button>
     </>
   )
 }
@@ -48,11 +50,15 @@ describe('page transitions (#430)', () => {
     await vi.waitFor(() => expect(start).toHaveBeenCalledTimes(2))
   })
 
-  it('leave in-page (replace) jumps alone', async () => {
+  it('leave in-page jumps (replace, or the same page) alone', async () => {
     ;(document as unknown as { startViewTransition: unknown }).startViewTransition = start
     const user = userEvent.setup()
-    render(<RouterProvider router={app()} />)
+    const router = app()
+    render(<RouterProvider router={router} />)
     await user.click(screen.getByRole('link', { name: 'jump' }))
+    await user.click(screen.getByRole('link', { name: 'same page' }))
+    await user.click(screen.getByRole('button', { name: 'nav same page' }))
+    expect(router.state.location.search).toBe('?lesson=z')
     expect(start).not.toHaveBeenCalled()
   })
 

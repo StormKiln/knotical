@@ -4,7 +4,10 @@ import {
   NavLink as RouterNavLink,
   UNSAFE_DataRouterContext,
   UNSAFE_ViewTransitionContext,
+  resolvePath,
+  useLocation,
   useNavigate,
+  useResolvedPath,
   type LinkProps,
   type NavLinkProps,
   type NavigateOptions,
@@ -19,7 +22,9 @@ import '../viewTransitions.css'
  *  - the app is on a data router (App.tsx), which is the only router React Router's viewTransition works on,
  *  - the browser has document.startViewTransition, and
  *  - the student has not asked for less motion (the OS setting or the site's Pause switch).
- * Otherwise navigation is exactly what it was. Links that `replace` (in-page lesson jumps) never transition.
+ * Otherwise navigation is exactly what it was. A navigation that stays on the same page (an in-page lesson jump, or a
+ * `replace` such as opening the instructor-questions window) never transitions, so scroll-to-lesson is unchanged.
+ * oxlint (no-restricted-imports) keeps react-router's own Link, NavLink and useNavigate out of the rest of the app.
  */
 
 /** Whether a navigation started now should be wrapped in a view transition. */
@@ -29,23 +34,35 @@ export function useViewTransitions(): boolean {
   return dataRouter && !still && typeof document !== 'undefined' && typeof document.startViewTransition === 'function'
 }
 
+/** Whether a link to `to` should transition: a new page, not a `replace`, and transitions on. */
+function useLinkTransition(to: To, replace: boolean | undefined): boolean {
+  const on = useViewTransitions()
+  const here = useLocation().pathname
+  const there = useResolvedPath(to).pathname
+  return on && !replace && there !== here
+}
+
 /** Drop-in for react-router's Link that cross-fades to the next page. */
 export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link({ replace, viewTransition, ...rest }, ref) {
-  const on = useViewTransitions()
-  return <RouterLink ref={ref} replace={replace} viewTransition={viewTransition ?? (on && !replace)} {...rest} />
+  const on = useLinkTransition(rest.to, replace)
+  return <RouterLink ref={ref} replace={replace} viewTransition={viewTransition ?? on} {...rest} />
 })
 
 /** Drop-in for react-router's NavLink that cross-fades to the next page. */
 export const NavLink = forwardRef<HTMLAnchorElement, NavLinkProps>(function NavLink({ replace, viewTransition, ...rest }, ref) {
-  const on = useViewTransitions()
-  return <RouterNavLink ref={ref} replace={replace} viewTransition={viewTransition ?? (on && !replace)} {...rest} />
+  const on = useLinkTransition(rest.to, replace)
+  return <RouterNavLink ref={ref} replace={replace} viewTransition={viewTransition ?? on} {...rest} />
 })
 
-/** Drop-in for useNavigate whose navigations cross-fade (replace navigations do not). */
+/** Drop-in for useNavigate whose navigations to another page cross-fade (same-page and replace navigations do not). */
 export function useNav() {
   const navigate = useNavigate()
   const on = useViewTransitions()
-  return useCallback((to: To, options?: NavigateOptions) => navigate(to, { viewTransition: on && !options?.replace, ...options }), [navigate, on])
+  const here = useLocation().pathname
+  return useCallback(
+    (to: To, options?: NavigateOptions) => navigate(to, { viewTransition: on && !options?.replace && resolvePath(to, here).pathname !== here, ...options }),
+    [navigate, on, here],
+  )
 }
 
 /**

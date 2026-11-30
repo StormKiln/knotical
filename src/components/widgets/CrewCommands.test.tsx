@@ -138,6 +138,23 @@ describe('crew commands drill component (#420)', () => {
     delete (window as { speechSynthesis?: unknown }).speechSynthesis
   })
 
+  it('moves focus off the choices after a right answer, so a second Enter can’t answer the next question', async () => {
+    const u = userEvent.setup()
+    render(<CrewCommands />)
+    screen.getByRole('button', { name: '“Ready”' }).focus()
+    await u.keyboard('{Enter}')
+    expect(document.activeElement).toBe(screen.getByText('Pick the alert that comes next.', { exact: false }))
+    screen.getByRole('button', { name: '“Helm’s a-lee”' }).focus()
+    // “Helm’s a-lee” is also a wrong choice for the next question: pressing Enter twice must not count a miss
+    await u.keyboard('{Enter}{Enter}')
+    expect(screen.queryByText(/Not that one/)).toBeNull()
+    await u.click(screen.getByRole('button', { name: '“Trim for close-hauled”' }))
+    expect(screen.getByText(/3 of 3 right the first time/)).toBeTruthy()
+    expect(document.activeElement).toBe(screen.getByText(/3 of 3 right the first time/).closest('p'))
+    await u.click(screen.getByRole('button', { name: 'Drill again' }))
+    expect(document.activeElement).toBe(screen.getByText('Pick the crew’s response.', { exact: false }))
+  })
+
   it('has no axe violations', async () => {
     const u = userEvent.setup()
     const { container } = render(<CrewCommands />)

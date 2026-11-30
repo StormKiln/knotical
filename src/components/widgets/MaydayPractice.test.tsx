@@ -105,6 +105,8 @@ describe('Mayday practice (#427)', () => {
     await user.click(screen.getByRole('button', { name: /delete recording/i }))
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:mock')
     expect(screen.queryByLabelText(/your recording/i)).toBeNull()
+    // the Delete button is gone: focus goes back to Record, not to the page
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: /record yourself/i }))
   })
 
   it('keeps Safari\'s audio/mp4 clip type instead of guessing webm', async () => {

@@ -15,6 +15,7 @@ export function MaydayPractice({ text }: { text: string }) {
   const canRecord = recordingSupported()
   const [speaking, setSpeaking] = useState(false)
   const stopRef = useRef<(() => void) | null>(null)
+  const recordButton = useRef<HTMLButtonElement>(null)
   const { state, url, start, stop, discard } = useRecorder()
 
   const halt = () => {
@@ -43,12 +44,19 @@ export function MaydayPractice({ text }: { text: string }) {
           </button>
         )}
         {canRecord && (
-          <button className="btn-ghost" onClick={recording ? stop : () => { halt(); void start() }}>
+          <button ref={recordButton} className="btn-ghost" onClick={recording ? stop : () => { halt(); void start() }}>
             {recording ? 'Stop recording' : state === 'recorded' ? 'Record again' : 'Record yourself'}
           </button>
         )}
         {canRecord && state === 'recorded' && (
-          <button className="btn-ghost" onClick={discard}>
+          <button
+            className="btn-ghost"
+            onClick={() => {
+              discard()
+              // this button goes away with the clip
+              recordButton.current?.focus()
+            }}
+          >
             Delete recording
           </button>
         )}

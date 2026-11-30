@@ -9,11 +9,20 @@ import { INSTRUCTOR_QUESTION_COUNT } from '../content/instructorQuestionCount'
 
 vi.mock('canvas-confetti', () => ({ default: vi.fn() }))
 
-beforeAll(() => {
+// The app lazy-loads section files (content/load.ts). Load them all up front so no import is still in flight when a
+// test ends and the environment tears down (EnvironmentTeardownError on CI).
+beforeAll(async () => {
+  await Promise.all([
+    import('../content/sectionsA'),
+    import('../content/sectionsB'),
+    import('../content/sectionsC'),
+    import('../content/sectionsD'),
+    import('../content/sectionsE'),
+  ])
   Element.prototype.scrollIntoView = vi.fn()
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo
   window.matchMedia ??= ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false })) as unknown as typeof window.matchMedia
-})
+}, 60_000)
 afterEach(() => {
   cleanup()
   window.location.hash = ''

@@ -55,13 +55,14 @@ describe('lesson table of contents (HashRouter-safe links)', () => {
     renderSection(`/s/${s.id}`)
     const link = screen.getByRole('navigation', { name: 'Lessons in this section' }).querySelectorAll('ol a')[1] as HTMLElement
     const heading = document.querySelector(`#lesson-${target.id} h2`)
+    // the scroll and focus run in an effect after the navigation, which can land a tick late under load
     await user.click(link)
-    expect(spy).toHaveBeenCalledTimes(1)
+    await vi.waitFor(() => expect(spy).toHaveBeenCalledTimes(1))
     expect(spy.mock.contexts[0]).toBe(document.getElementById(`lesson-${target.id}`))
-    expect(document.activeElement).toBe(heading)
+    await vi.waitFor(() => expect(document.activeElement).toBe(heading))
     await user.click(link)
-    expect(spy).toHaveBeenCalledTimes(2)
-    expect(document.activeElement).toBe(heading)
+    await vi.waitFor(() => expect(spy).toHaveBeenCalledTimes(2))
+    await vi.waitFor(() => expect(document.activeElement).toBe(heading))
   })
 
   it('marks exactly the lesson in view as the current location', () => {

@@ -105,7 +105,6 @@ export function TetherPicker() {
           <text x="8" y="16" className="tp-label">Port</text>
           <text x="8" y="194" className="tp-label">Starboard</text>
           <text x="392" y="16" textAnchor="end" className="tp-label">Bow</text>
-          <text x="36" y="104" className="tp-label">Stern</text>
           <circle cx={v.clip.x} cy={v.clip.y} r={v.reach} className="tp-fall" />
           <polygon points={OUTLINE} className="tp-deck" />
           <clipPath id={`${help}-deck`}>
@@ -114,13 +113,15 @@ export function TetherPicker() {
           <circle cx={v.clip.x} cy={v.clip.y} r={v.reach} className="tp-reach" clipPath={`url(#${help}-deck)`} />
           {/* lifelines run round the edge, from the pushpit to the pulpit */}
           <polygon points={OUTLINE} className={setup.anchor === 'lifeline' ? 'tp-lifeline on' : 'tp-lifeline'} />
+          {/* drawn over the deck, or the deck hides it */}
+          <text x="36" y="104" className="tp-label">Stern</text>
           {(['port', 'starboard'] as const).map(side => {
             const [a, b] = JACKLINES[side]
             const picked = jack && jack[0].y === a.y
             return <line key={side} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={picked ? 'tp-jack on' : 'tp-jack'} />
           })}
           <rect x={STRONG_POINT.x - 5} y={STRONG_POINT.y - 5} width="10" height="10" className={setup.anchor === 'strong-point' ? 'tp-pt on' : 'tp-pt'} />
-          <circle cx={PULPIT.x - 4} cy={PULPIT.y} r="6" className={setup.anchor === 'pulpit' ? 'tp-pt on' : 'tp-pt'} />
+          <circle cx={PULPIT.x} cy={PULPIT.y} r="6" className={setup.anchor === 'pulpit' ? 'tp-pt on' : 'tp-pt'} />
           <text x={STRONG_POINT.x} y={STRONG_POINT.y + 20} textAnchor="middle" className="tp-label">strong point</text>
           <text x={JACKLINES.port[0].x} y={JACKLINES.port[0].y - 6} className="tp-label">jackline</text>
           <text x={JACKLINES.starboard[0].x} y={JACKLINES.starboard[0].y + 14} className="tp-label">jackline</text>

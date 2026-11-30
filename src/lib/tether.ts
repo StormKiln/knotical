@@ -43,7 +43,7 @@ export const JACKLINES: Record<WindSide, [Pt, Pt]> = {
   ],
 }
 export const STRONG_POINT: Pt = { x: 190, y: CENTRE_Y }
-export const PULPIT: Pt = { x: 372, y: CENTRE_Y }
+export const PULPIT: Pt = { x: 368, y: CENTRE_Y }
 
 /** Short stays inside the deck from any jackline; long reaches the water from anywhere on the deck. */
 export const TETHER_LENGTH: Record<TetherId, number> = { short: 18, long: 70 }

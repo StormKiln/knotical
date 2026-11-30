@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_WEARER, JACKLINES, STRONG_POINT, canStand, clipPoint, judge, onDeck, settle, step, type Setup } from './tether'
+import { ANCHORS, DEFAULT_WEARER, JACKLINES, STRONG_POINT, canStand, clipPoint, judge, onDeck, settle, step, type Setup } from './tether'
 
 const base: Setup = { anchor: 'windward-jackline', tether: 'short', wind: 'port' }
 
@@ -82,5 +82,22 @@ describe('tether verdicts', () => {
   it('flipping the wind swaps which jackline is the windward one', () => {
     const v = judge({ ...base, wind: 'starboard' }, { x: 170, y: 134 })
     expect(v.status).toBe('good')
+  })
+
+  it('only a short tether on a jackline or strong point ever says it keeps you aboard, wherever you stand', () => {
+    for (const { id: anchor } of ANCHORS)
+      for (const tether of ['short', 'long'] as const)
+        for (const wind of ['port', 'starboard'] as const) {
+          const s: Setup = { anchor, tether, wind }
+          const allowed = tether === 'short' && anchor !== 'lifeline' && anchor !== 'pulpit'
+          for (let x = 0; x <= 400; x += 4)
+            for (let y = 0; y <= 200; y += 4) {
+              const p = { x, y }
+              if (!canStand(s, p)) continue
+              const v = judge(s, p)
+              expect(v.status === 'bad', `${anchor}/${tether}/${wind} at ${x},${y}`).toBe(!allowed)
+              if (allowed) expect(v.status).toBe(anchor === 'leeward-jackline' ? 'warn' : 'good')
+            }
+        }
   })
 })

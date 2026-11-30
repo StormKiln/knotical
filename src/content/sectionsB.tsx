@@ -7,10 +7,13 @@ import { Callout, Legend, Recall, Steps, Figure, ExamVsToday } from '../componen
 import { ColdWaterTimeline } from '../components/widgets/Safety'
 import { FLARE_SPECS, FlareTypesFigure } from '../visuals/SafetyKit'
 import { ColdWaterPositions, HypothermiaBody } from '../components/widgets/Hypothermia'
+import HypothermiaTriage from '../components/widgets/HypothermiaTriage'
 import { FireClassSorter, FireTriangleExplorer, GasExplorer, RefuelSequence } from '../components/widgets/Fire'
 import { Flag } from '../visuals/ChartSymbol'
+import { COCabin } from '../components/widgets/COCabin'
 import { RadarReflector } from '../visuals/RadarReflector'
 import { DiverFlags } from '../components/widgets/DiverFlags'
+import { CapsizeSteps, FloatPlanBuilder } from '../components/widgets/Capsize'
 import { fill, list, mc, multiFrom, num, tf, inLesson } from '../quiz/helpers'
 import { labelBody } from '../quiz/labels'
 import { COMPASS_AFFECTS, COMPASS_NO_EFFECT } from './seamanship'
@@ -123,6 +126,10 @@ export const cold: Section = {
           <p>
             <strong>Treatment:</strong> handle very gently and keep them lying flat. Remove wet clothing gently and wrap the torso in a sleeping bag or blankets (a hypothermia wrap), then warm only the core with warm objects (40–45 °C) at the chest, armpits and groin. Call the Coast Guard on the VHF (Mayday or Pan-Pan) and head for the nearest medical aid. Give rescue breathing if they aren’t breathing, and CPR if the heart has stopped.
           </p>
+          <p>
+            <strong>Try it:</strong> three casualties, and you choose the next action for each.
+          </p>
+          <HypothermiaTriage />
           <ExamVsToday
             topic="Rewarming: two older methods"
             exam="Your Section III slides (from 2014) also suggest wrapping the casualty, unclothed, together with another unclothed person, and directing steam from a kettle under a makeshift hood over the head. Know the slides’ points for the course."
@@ -138,6 +145,8 @@ export const cold: Section = {
         <>
           <p>Carbon monoxide (CO) is a colourless, odourless, tasteless gas made by the <strong>incomplete combustion</strong> of fuel in anything that burns it: engines, generators, stoves and heaters. It binds to your blood far more readily than oxygen, so your organs are starved of oxygen, leading to unconsciousness or death. It is also flammable.</p>
           <p>Cooking, running a heater, or just leaving an engine running can build up deadly levels, especially in an enclosed space. Ventilate any space that has a fuel-burning engine or appliance in it, and use only engines and appliances certified or designed for marine use.</p>
+          <p>Try it: switch on the sources below, then open the hatch or turn on ventilation, and see when an alarm would sound.</p>
+          <COCabin />
           <Legend items={CO_POISONING} />
         </>
       ),
@@ -595,6 +604,8 @@ export const distress: Section = {
           <p>
             <strong>If you capsize:</strong> count heads first. Stay with the boat: it floats, it’s much easier for rescuers to see than heads in the water, and you can climb up on it to get more of your body out of the cold water. Put on PFDs if you aren’t wearing them, and signal for help.
           </p>
+          <p>Step through it, one step at a time:</p>
+          <CapsizeSteps />
           <p>
             A <strong>float plan</strong> tells someone responsible where you’re going and when to raise the alarm. File it with a friend, family member or marina office, not the Coast Guard, and close it when you get back.
           </p>
@@ -602,6 +613,8 @@ export const distress: Section = {
             title="What goes in a float plan"
             items={['Skipper’s name and contact details', 'Boat name, licence number, type, size and colours', 'Number of people aboard', 'Safety and communication gear (VHF, MMSI, phone, flares, life raft)', 'Departure point, route, stops and destination', 'Departure time and expected return', 'Car and trailer description and where it’s parked', 'Who to call if you’re overdue (JRCC or police) and when']}
           />
+          <p>Try it: fill in the form and the plan writes itself. Any item you leave blank is flagged.</p>
+          <FloatPlanBuilder />
           <p>
             A <strong>pre-departure checklist</strong> means nothing gets forgotten on a busy dock: weather checked, safety gear aboard and working, fuel, engine and steering checked, crew briefed, float plan filed. It’s the same every time, so a missed step stands out. The Sail Canada standard asks you to check the boat against Transport Canada’s requirements and the <strong>Sail Canada Cruising Boat Checklist</strong>.
           </p>

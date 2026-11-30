@@ -25,7 +25,7 @@ export function mix(a: string, b: string, t: number) {
   return '#' + [0, 1, 2].map(i => Math.round(h(a, i) + (h(b, i) - h(a, i)) * k).toString(16).padStart(2, '0')).join('')
 }
 
-function palette(v: number): Palette {
+export function palette(v: number): Palette {
   const t = v / 100
   return {
     ...DRESSED,

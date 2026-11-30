@@ -1,0 +1,142 @@
+/* Marine forecast decoder (#422). */
+
+.fd {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0;
+}
+.fd-hint {
+  margin: 0;
+  font-family: var(--ui);
+  font-size: var(--fs-md);
+}
+.fd-count {
+  color: var(--ink-2);
+  margin-left: 6px;
+}
+.fd-sheet {
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: var(--fs-md);
+  line-height: 1.5;
+}
+.fd-line {
+  margin: 0 0 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+.fd-line:last-child {
+  margin-bottom: 0;
+}
+.fd-phrase {
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-xs);
+  background: var(--white);
+  cursor: pointer;
+}
+.fd-phrase.seen {
+  border-style: solid;
+  border-color: var(--contour);
+}
+.fd-phrase.on {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: var(--white);
+}
+.fd-said {
+  min-height: 7em;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--sky-bg);
+  border: 1px solid var(--shallow);
+  font-family: var(--ui);
+  font-size: var(--fs-md);
+}
+.fd-said p {
+  margin: 0 0 6px;
+}
+.fd-said p:last-child {
+  margin-bottom: 0;
+}
+.fd-kind {
+  font-size: var(--fs-ui);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--navy);
+}
+.fd-empty {
+  color: var(--ink-2);
+}
+.fd-call {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.fd-call legend {
+  font-family: var(--ui);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.fd-call p {
+  margin: 0 0 4px;
+}
+.fd-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  cursor: pointer;
+  font-family: var(--ui);
+  font-size: var(--fs-lg);
+}
+.fd-opt input {
+  margin-top: 4px;
+  accent-color: var(--navy);
+}
+.fd-opt.ok {
+  border-color: var(--port-text);
+  background: var(--ok-bg);
+}
+.fd-opt.no {
+  border-color: var(--stbd);
+  background: var(--warn-bg);
+}
+.fd-verdict {
+  min-height: 1.5em;
+  font-family: var(--ui);
+  font-size: var(--fs-md);
+}
+.fd-verdict p {
+  margin: 4px 0 0;
+}
+.fd-verdict.ok strong {
+  color: var(--port-text);
+}
+.fd-verdict.no strong {
+  color: var(--stbd);
+}
+.fd-tag {
+  margin: 0 0 8px;
+  font-family: var(--ui);
+  font-size: var(--fs-ui);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}

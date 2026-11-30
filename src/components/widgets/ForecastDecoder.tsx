@@ -24,13 +24,16 @@ export default function ForecastDecoder() {
       <p className="fd-hint">
         Tap any phrase to see what it means. <span className="fd-count">{seen.size} of {PHRASES.length} read</span>
       </p>
-      <div className="fd-sheet" role="group" aria-label="Made-up marine forecast. Each phrase is a button.">
+      <div className="fd-sheet" role="group" aria-labelledby={`${uid}-tag`}>
+        <p id={`${uid}-tag`} className="fd-tag">
+          Made-up forecast, invented area
+        </p>
         {FORECAST_LINES.map((line, i) => (
           <p key={i} className="fd-line">
             {line.map(id => {
               const p = phraseById(id)
               return (
-                <button key={id} type="button" className={`fd-phrase${sel === id ? ' on' : ''}${seen.has(id) ? ' seen' : ''}`} aria-pressed={sel === id} aria-describedby={`${uid}-said`} onClick={() => open(id)}>
+                <button key={id} type="button" className={`fd-phrase${sel === id ? ' on' : ''}${seen.has(id) ? ' seen' : ''}`} aria-pressed={sel === id} onClick={() => open(id)}>
                   {p.text}
                 </button>
               )
@@ -38,7 +41,7 @@ export default function ForecastDecoder() {
           </p>
         ))}
       </div>
-      <div id={`${uid}-said`} className="fd-said" aria-live="polite">
+      <div className="fd-said" aria-live="polite">
         {phrase ? (
           <motion.div key={phrase.id} initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
             <p className="fd-kind">{phrase.kind}</p>

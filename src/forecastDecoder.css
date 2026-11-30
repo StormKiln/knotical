@@ -131,3 +131,12 @@
 .fd-verdict.no strong {
   color: var(--stbd);
 }
+.fd-tag {
+  margin: 0 0 8px;
+  font-family: var(--ui);
+  font-size: var(--fs-ui);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}

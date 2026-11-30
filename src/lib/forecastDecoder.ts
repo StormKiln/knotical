@@ -16,9 +16,6 @@ export interface Phrase {
   today: string
 }
 
-/** The Basic Cruising scope the lesson uses: winds under 15 knots. */
-export const SCOPE_KNOTS = 15
-
 export const PHRASES: Phrase[] = [
   {
     id: 'area',
@@ -60,7 +57,7 @@ export const PHRASES: Phrase[] = [
     text: 'early this afternoon',
     kind: 'Timing word',
     means: '“Early this afternoon” is about noon to 3. (“This morning” is until noon, “late this afternoon” about 3 to 6, and “this evening” 6 to midnight.)',
-    today: 'The wind builds from about noon. If the forecast says it will be 20 knots this afternoon, plan to be home before then.',
+    today: 'The wind builds from about noon, so plan to be home before then.',
   },
   {
     id: 'diminishing',
@@ -109,15 +106,6 @@ export const phraseById = (id: string): Phrase => {
 
 /** The forecast as plain text, one printed line per row. */
 export const forecastText = (): string => FORECAST_LINES.map(line => line.map(id => phraseById(id).text).join(' ')).join('\n')
-
-/** The highest speed (in knots) any "N to M knots" or "M knots" in the wind phrases gives: what the lesson says to expect. */
-export const topWindKnots = (): number => {
-  let top = 0
-  for (const id of FORECAST_LINES[3]) {
-    for (const m of phraseById(id).text.matchAll(/(?:(\d+) to )?(\d+) knots/g)) top = Math.max(top, Number(m[2]))
-  }
-  return top
-}
 
 export interface Option {
   id: string

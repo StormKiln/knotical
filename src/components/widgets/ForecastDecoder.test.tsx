@@ -4,7 +4,13 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import axe from 'axe-core'
 import ForecastDecoder from './ForecastDecoder'
-import { FORECAST_LINES, OPTIONS, PHRASES, SCOPE_KNOTS, forecastText, phraseById, topWindKnots } from '../../lib/forecastDecoder'
+import { FORECAST_LINES, OPTIONS, PHRASES, forecastText, phraseById } from '../../lib/forecastDecoder'
+
+/** The Basic Cruising scope the lesson uses: winds under 15 knots. */
+const SCOPE_KNOTS = 15
+
+/** The highest speed (in knots) any "N to M knots" or "M knots" in the forecast gives: what the lesson says to expect. */
+const topWindKnots = (): number => Math.max(...[...forecastText().matchAll(/(\d+) knots/g)].map(m => Number(m[1])))
 
 afterEach(cleanup)
 

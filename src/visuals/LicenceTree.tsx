@@ -2,8 +2,8 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useReducedMotion } from '../lib/motion'
 import { Segmented } from '../components/ui'
-import { VERDICT_TEXT, HP_LIMIT, KW_LIMIT, SAIL_LENGTH_LIMIT, type BoatType, type PowerUnit } from './licence'
-import { NO_ANSWERS, TYPE_LABEL, clearFrom, convertPower, describe, isAnswered, nextStep, parseNumber, resultFor, stepsFor, type Answers, type StepId } from './licenceSteps'
+import { VERDICT_TEXT, TYPE_LABEL, HP_LIMIT, KW_LIMIT, SAIL_LENGTH_LIMIT, type BoatType, type PowerUnit } from './licence'
+import { NO_ANSWERS, clearFrom, describe, isAnswered, nextStep, parseNumber, resultFor, stepsFor, type Answers, type StepId } from './licenceSteps'
 import '../licenceTree.css'
 
 /**
@@ -65,9 +65,7 @@ export function LicenceTree() {
     setPowerText('')
   }
   const setUnit = (unit: PowerUnit) => {
-    if (unit === a.unit) return
-    const n = parseNumber(powerText)
-    if (n !== null) setPowerText(String(convertPower(n, unit)))
+    // the units say what the typed figure is in; converting it would move 9.9 hp across the 7.5 kW line
     setA(prev => ({ ...prev, unit }))
   }
 
@@ -175,6 +173,7 @@ export function LicenceTree() {
           {question}
           {result && (
             <div className={`lt-result lt-${result.verdict}`}>
+              <p className="lt-tag">Current law</p>
               <h4 ref={heading} tabIndex={-1} className="lt-verdict">
                 {VERDICT_TEXT[result.verdict]}
               </h4>
@@ -184,7 +183,7 @@ export function LicenceTree() {
               </p>
               <p className="lt-mark">{result.marking}</p>
               <p className="lt-operator">
-                <span className="lt-tag">Operator</span> {result.operator} <span className="lt-cite-inline">({result.operatorCite})</span>
+                <span className="lt-tag">Operator</span> {result.operator}
               </p>
               {result.course && (
                 <div className="lt-course">
@@ -233,7 +232,7 @@ export function LicenceTreeFigure() {
     <figure className="figure">
       <LicenceTree />
       <figcaption>
-        Answers come from the same rules as the licence helper above. The course answer is from your Section IV deck (2014); where it differs from current law, give the course answer on the course
+        Answers come from the same rules as the licence helper in the Licensing lesson. The course answer is from your Section IV deck (2014); where it differs from current law, give the course answer on the course
         exam unless your instructor says otherwise.
       </figcaption>
     </figure>

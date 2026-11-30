@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { HP_LIMIT, KW_LIMIT, SAIL_LENGTH_LIMIT, SOURCES } from './licence'
 import { ACTS } from '../content/terms'
-import { NO_ANSWERS, OPERATOR_REGULATION, clearFrom, convertPower, needsDate, nextStep, parseNumber, resultFor, stepsFor, type Answers } from './licenceSteps'
+import { NO_ANSWERS, OPERATOR_REGULATION, clearFrom, needsDate, nextStep, parseNumber, resultFor, stepsFor, type Answers } from './licenceSteps'
 import { PAIRS, isMatch } from './actMatch'
 
 const full = (o: Partial<Answers>): Answers => ({ ...NO_ANSWERS, type: 'power', length: 5, power: 0, registered: false, big: false, ...o })
@@ -37,6 +37,9 @@ describe('licence decision tree (#421)', () => {
     // exactly 6 m is not over 6 m: no licence even after the date
     expect(resultFor(sail({ length: SAIL_LENGTH_LIMIT, from2027: true }))!.verdict).toBe('none')
     expect(resultFor(sail({ length: SAIL_LENGTH_LIMIT + 0.1, from2027: true }))!.verdict).toBe('licence')
+    // a typed figure just over a line is printed as typed, not rounded back onto it
+    expect(resultFor(sail({ length: 6.04, from2027: true }))!.rule).toContain('6.04 m')
+    expect(resultFor(full({ power: 9.96 }))!.rule).toContain('9.96 hp is under 10 hp')
   })
 
   it('a registered boat is registered instead, whatever its engine', () => {
@@ -54,10 +57,15 @@ describe('licence decision tree (#421)', () => {
     expect(resultFor(full({ power: 15 }))!.course).toBeNull()
   })
 
-  it('names proof of competency for a boat with a motor only, under a regulation the lesson lists', () => {
-    expect(ACTS.map(([n]) => n)).toContain(OPERATOR_REGULATION)
-    expect(resultFor(full({ power: 2 }))!.operator).toMatch(/PCOC/)
-    expect(resultFor(full({ power: 0 }))!.operator).toMatch(/has a motor; this one has none/)
+  it('gives the operator note in the lesson’s words, under a regulation the lesson lists, with no motor rule of its own', () => {
+    const [, governs] = ACTS.find(([n]) => n === OPERATOR_REGULATION)!
+    expect(governs).toMatch(/^Proof of competency \(such as the PCOC\) and age and horsepower limits for operators/)
+    for (const power of [0, 2, 15]) {
+      const op = resultFor(full({ power }))!.operator
+      expect(op).toContain('Proof of competency (such as the PCOC) and age and horsepower limits for operators')
+      expect(op).toContain(OPERATOR_REGULATION)
+      expect(op).not.toMatch(/motor/)
+    }
   })
 
   it('Back and Change forget that answer and the ones after it', () => {
@@ -70,14 +78,12 @@ describe('licence decision tree (#421)', () => {
     expect(b.big).toBeUndefined()
   })
 
-  it('parses typed numbers strictly and converts units', () => {
+  it('parses typed numbers strictly', () => {
     expect(parseNumber(' 7.5 ')).toBe(7.5)
     expect(parseNumber('')).toBeNull()
     expect(parseNumber('-3')).toBeNull()
     expect(parseNumber('1e3')).toBeNull()
     expect(parseNumber('7,5')).toBeNull()
-    expect(convertPower(HP_LIMIT, 'kW')).toBe(KW_LIMIT)
-    expect(convertPower(KW_LIMIT, 'hp')).toBe(HP_LIMIT)
   })
 })
 

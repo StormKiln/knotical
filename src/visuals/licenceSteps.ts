@@ -1,4 +1,4 @@
-import { checkLicence, KW_PER_HP, powered, powerText, SAIL_LENGTH_LIMIT, SOURCES, type Boat, type BoatType, type LicenceResult, type PowerUnit } from './licence'
+import { checkLicence, powered, powerText, SAIL_LENGTH_LIMIT, SOURCES, TYPE_LABEL, type Boat, type BoatType, type LicenceResult, type PowerUnit } from './licence'
 
 /**
  * The "Licence or registration?" decision tree (#421). It asks the questions, then hands the finished boat to
@@ -83,18 +83,11 @@ export function parseNumber(text: string): number | null {
   return Number.isFinite(n) ? n : null
 }
 
-/** Convert a power figure between units for display, keeping it to a figure a person would say. */
-export function convertPower(power: number, to: PowerUnit): number {
-  const round = (n: number, step: number) => Math.round(n / step) * step
-  return to === 'kW' ? round(power * KW_PER_HP, 0.5) : round(power / KW_PER_HP, 1)
-}
-
 export interface TreeResult extends LicenceResult {
   /** the licence rules the lesson cites for this answer */
   cite: string
-  /** what the operator needs, in the lesson's terms */
+  /** the lesson's note on operator competency */
   operator: string
-  operatorCite: string
 }
 
 /** The finished boat, or null while a question is unanswered. */
@@ -118,18 +111,9 @@ export function resultFor(a: Answers): TreeResult | null {
   const r = checkLicence(boat)
   const sailboatRule = r.verdict === 'licence' && !powered(boat)
   const cite = r.verdict === 'registered' ? SOURCES.registration : sailboatRule ? `${SOURCES.licence}, as amended by ${SOURCES.sailboat2027}` : SOURCES.licence
-  const motor = boat.power > 0
-  const operator = motor
-    ? 'Its operator needs proof of competency, such as the Pleasure Craft Operator Card (PCOC). Once you are awarded Basic Cruising you can apply for the PCOC without another exam.'
-    : 'Proof of competency is needed if the boat has a motor; this one has none.'
-  return { ...r, cite, operator, operatorCite: OPERATOR_REGULATION }
-}
-
-export const TYPE_LABEL: Record<BoatType, string> = {
-  sail: 'Sailboat',
-  power: 'Powerboat',
-  paddle: 'Canoe or kayak',
-  tender: 'Dinghy or tender',
+  // in the lesson's own words (its acts list and the Basic Cruising note): it states no rule about who needs proof
+  const operator = `Proof of competency (such as the PCOC) and age and horsepower limits for operators are covered by the ${OPERATOR_REGULATION}. Once you are awarded Basic Cruising you can apply for a PCOC without another exam.`
+  return { ...r, cite, operator }
 }
 
 /** A line for the “your answers” list. */

@@ -55,7 +55,16 @@ export const powered = (b: Pick<Boat, 'power' | 'unit'>) => (b.unit === 'hp' ? b
 
 /** "10 hp" or "7.5 kW", as entered. */
 export const powerText = (b: Pick<Boat, 'power' | 'unit'>) => (b.power === 0 ? 'no engine' : `${fmt(b.power)} ${b.unit}`)
-const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1))
+// as entered: rounding would print 6.04 m as “6.0 m”, or 9.96 hp as “10.0 hp”, on the wrong side of a line
+const fmt = (n: number) => String(n)
+
+/** What each kind of boat is called, in the licence helper and the decision tree. */
+export const TYPE_LABEL: Record<BoatType, string> = {
+  sail: 'Sailboat',
+  power: 'Powerboat',
+  paddle: 'Canoe or kayak',
+  tender: 'Dinghy or tender',
+}
 
 export const VERDICT_TEXT: Record<Verdict, string> = {
   licence: 'Licence required',

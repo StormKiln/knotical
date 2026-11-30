@@ -87,6 +87,22 @@ describe('LicenceTree (#421)', () => {
     expect(await screen.findByRole('heading', { name: 'Licence required' })).toBeTruthy()
   })
 
+  it('switching units relabels the typed figure, so 9.9 hp is never rounded onto the line', async () => {
+    render(<LicenceTree />)
+    await click('Powerboat')
+    await userEvent.type(await screen.findByLabelText('Length (m)'), '5')
+    await click('Next')
+    await userEvent.type(await screen.findByLabelText(/Engine power/), '9.9')
+    await userEvent.click(screen.getByRole('radio', { name: 'kW' }))
+    await userEvent.click(screen.getByRole('radio', { name: 'hp' }))
+    expect((screen.getByLabelText('Engine power (hp)') as HTMLInputElement).value).toBe('9.9')
+    await click('Next')
+    await click('No')
+    await click('Under 15 gross tons')
+    expect(await screen.findByRole('heading', { name: 'No licence required' })).toBeTruthy()
+    expect(screen.getByText('Current law')).toBeTruthy()
+  })
+
   it('refuses a non-number and has no axe violations at the question and the answer', async () => {
     const { container } = render(<LicenceTree />)
     expect(await axeClean(container)).toEqual([])

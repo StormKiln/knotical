@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useReducedMotion } from '../lib/motion'
 import { Segmented } from '../components/ui'
-import { checkLicence, KW_PER_HP, SOURCES, powerText, VERDICT_TEXT, type Boat, type BoatType, type PowerUnit, type Verdict } from './licence'
+import { checkLicence, KW_PER_HP, SOURCES, powerText, TYPE_LABEL, VERDICT_TEXT, type Boat, type BoatType, type PowerUnit, type Verdict } from './licence'
 
 /**
  * "Licence, registration or neither?" (#201): set the boat up, or pick a preset, and see the answer under current law,
@@ -29,12 +29,7 @@ export const PRESETS: Preset[] = [
   { id: 'cruiser', name: '16-ton registered cruiser', boat: { ...base, type: 'power', length: 14, power: 400, big: true, registered: true } },
 ]
 
-const TYPES: { value: BoatType; label: string }[] = [
-  { value: 'sail', label: 'Sailboat' },
-  { value: 'power', label: 'Powerboat' },
-  { value: 'paddle', label: 'Canoe or kayak' },
-  { value: 'tender', label: 'Dinghy or tender' },
-]
+const TYPES: { value: BoatType; label: string }[] = (['sail', 'power', 'paddle', 'tender'] as const).map(value => ({ value, label: TYPE_LABEL[value] }))
 
 const same = (a: Boat, b: Boat) => (Object.keys(a) as (keyof Boat)[]).every(k => a[k] === b[k])
 const round = (n: number, step: number) => Math.round(n / step) * step

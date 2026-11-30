@@ -12,6 +12,8 @@ import { SafetyKit } from '../visuals/SafetyKit'
 import { PfdFigure } from '../visuals/PfdTypes'
 import { labelKit } from '../quiz/labels'
 import { KitBuilder } from '../components/widgets/KitBuilder'
+import { GrabBagPacker } from '../components/widgets/Explainers'
+import { BAG_LIST } from '../lib/grabBag'
 import { PfdCheck } from '../components/widgets/PfdCheck'
 import { PortStarboardDrill, PositionsDrill, TillerDemo } from '../components/widgets/Positions'
 import { FurlerExplorer, FurlExplainer, HeadsailWind, ReefExplorer, SailPartsExplorer, SailPlanExplorer, SheetLeadExplorer } from '../components/widgets/Explainers'
@@ -980,10 +982,11 @@ export const gear: Section = {
           <p>
             <strong>Maintenance:</strong> the boat must be ready to work for the whole planned trip. Before every sail, check bilge, engine (fuel, kill cord), rigging pins and turnbuckles, and safety gear. Periodically, check through-hulls and hoses, sails and lines for chafe, and electrical connections. Each season: haul-out jobs (hull, zincs, engine service) and a full inventory of required equipment and expiry dates.
           </p>
-          <Recall
-            title="Waterproof emergency (grab) bag: test yourself"
-            items={['Handheld VHF radio', 'Flares and a whistle', 'Waterproof flashlight', 'First-aid kit', 'Drinking water and some food', 'Knife', 'Thermal or space blanket', 'Charged phone in a waterproof case', 'Copies of key documents and contacts', 'Sunscreen and any personal medication']}
-          />
+          <p>
+            <strong>Try it:</strong> pack the waterproof emergency (grab) bag from the gear on the boat, then check it against the list below.
+          </p>
+          <GrabBagPacker />
+          <Recall title="Waterproof emergency (grab) bag: test yourself" items={BAG_LIST} />
         </>
       ),
     },

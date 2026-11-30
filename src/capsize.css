@@ -1,0 +1,118 @@
+/* Capsize steps and the float-plan builder (#418) */
+.capsize-fig {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 240px;
+}
+.capsize-fig .cz-water {
+  fill: var(--sky-bg-2);
+}
+.capsize-fig .cz-hull {
+  fill: var(--navy);
+}
+.capsize-fig .cz-head {
+  fill: var(--paper);
+  stroke: var(--navy);
+  stroke-width: 2.5;
+}
+.capsize-fig .cz-pfd {
+  fill: #e8731a;
+  stroke: var(--navy);
+  stroke-width: 1.5;
+}
+.capsize-fig .cz-num {
+  font: 700 11px var(--ui);
+  fill: var(--navy);
+  text-anchor: middle;
+}
+.capsize-fig .cz-sig {
+  fill: none;
+  stroke: #c0392b;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.cz-caption {
+  margin: 10px 0 0;
+}
+.cz-caption .cz-title {
+  display: block;
+  font-family: var(--ui);
+  font-weight: 700;
+}
+.cz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.cz-controls button {
+  min-height: 44px;
+}
+.float-plan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 20px;
+}
+.float-form {
+  display: grid;
+  gap: 10px;
+  font-family: var(--ui);
+  font-size: var(--fs-ui);
+  align-content: start;
+}
+.float-form label {
+  display: grid;
+  gap: 3px;
+}
+.float-form input {
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-family: var(--serif);
+  font-size: var(--fs-lg);
+}
+.float-form .float-hint {
+  font-size: var(--fs-sm);
+  opacity: 0.75;
+}
+.float-doc {
+  background: var(--paper);
+  border: 2px solid var(--navy);
+  border-radius: var(--r-md);
+  padding: 16px 18px;
+  min-width: 0;
+}
+.float-doc h4 {
+  margin: 0 0 8px;
+  font-family: var(--ui);
+  letter-spacing: 0.06em;
+}
+.float-doc dl {
+  margin: 0;
+}
+.float-doc dt {
+  font-family: var(--ui);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  margin-top: 8px;
+}
+.float-doc dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.float-doc dd.blank {
+  font-style: italic;
+  opacity: 0.7;
+}
+.float-doc .float-foot {
+  margin: 12px 0 0;
+  font-size: var(--fs-sm);
+}
+@media (max-width: 720px) {
+  .float-plan {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

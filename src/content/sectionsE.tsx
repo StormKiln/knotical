@@ -4,7 +4,10 @@ import type { Section } from './types'
 import { meta } from './meta'
 import { ANCHOR_TYPES, ANCHORAGE_EXTRAS, ANCHORAGE_FOUR, BOTTOM_LABEL, anchorType, type AnchorType, CHAIN_ADVANTAGES, COB_ENGINE, COB_FACTORS, COB_RECOVERY, COB_ROLES, COB_TECHNIQUES, REBOARD_METHODS, AFTER_ANCHORING, ANCHOR_CALLS, BEFORE_ANCHORING, reboard, COIL_SECURING, COIL_STYLES, CURRENT_TERMS, HEAVING_LINE, POWER_HANDLING, TIDE_TERMS, VHF_BASICS, VHF_CALLS, VHF_WORDS, SCOPE_EXAMPLE, SCOPE_RULES, ratio, rodeNeeded, scopeRule, scopeSummary } from './terms'
 import { Callout, Legend, Recall, Steps, ExamVsToday } from '../components/ui'
+import { CoilingDemo, WinchPractice } from '../components/widgets/Coiling'
+import VhfRadio from '../components/widgets/VhfRadio'
 import { COBManoeuvre, COBStepsList } from '../components/widgets/COBManoeuvre'
+import { COBFirstActions } from '../components/widgets/COBFirstActions'
 import { WHO, cobSteps, type CobCall } from '../visuals/cobManoeuvre'
 import { ReboardExplainer } from '../components/widgets/Reboard'
 import { CurrentExplorer, TideExplorer } from '../components/widgets/Navigation'
@@ -165,7 +168,7 @@ export const tides: Section = {
               <strong>Actual depth = charted depth + height of tide.</strong> Chart shows 11 ft and the tide is 9.2 ft? You have 20.2 ft of water.
             </p>
           </Callout>
-          <p>Tables are printed in <strong>standard time</strong>. In summer, add one hour for daylight saving time; in winter (like the handout’s February Arran Rapids example) use the times as printed. Scrub along the curve below: it’s the handout’s Point Perfection table for 14 July 2021, plotted in feet (the curve between highs and lows is a smooth approximation).</p>
+          <p>Tables are printed in <strong>standard time</strong>. In summer, add one hour for daylight saving time; in winter (like the handout’s February Arran Rapids example) use the times as printed. Scrub along the curve below: it’s the handout’s Point Perfection table for 14 July 2021, plotted in feet (the curve between highs and lows is a smooth approximation). Press <strong>Play the day</strong> to watch the water rise and fall against the charted depth, or step an hour at a time.</p>
           <Callout tone="exam" title="Use the feet column">
             <p>The handout’s practice table prints metres and feet side by side, but on 14 July they don’t agree (3.1 m is about 10.2 ft, not 9.2 ft; 3.7 m is about 12.1 ft, not 11.5 ft; 1.1 m is about 3.6 ft, not 4.9 ft). The 29 July columns do match. The handout’s worked answers use feet, so this guide does too.</p>
           </Callout>
@@ -185,7 +188,7 @@ export const tides: Section = {
         <>
           <p>Current tables describe the horizontal movement of water at reference stations: its speed in knots and its direction.</p>
           <Legend items={CURRENT_TERMS} />
-          <p>This is the handout’s Strong Water Pass table for 20 July 2021. The current builds from slack to a maximum, then slows back to slack, then turns the other way. Flood sets 090° true and ebb 270° true: every station’s flood and ebb directions (in degrees true) are printed with its table, usually along the foot of the page.</p>
+          <p>This is the handout’s Strong Water Pass table for 20 July 2021. The current builds from slack to a maximum, then slows back to slack, then turns the other way. Press <strong>Play the day</strong> to watch it happen, or step through it an hour at a time; the arrows show the set. Flood sets 090° true and ebb 270° true: every station’s flood and ebb directions (in degrees true) are printed with its table, usually along the foot of the page.</p>
           <CurrentExplorer />
           <Callout tone="exam" title="Worked answers from the handout">
             <p>Maximum current on 20 July: 0619 PST, so <strong>0719 DST</strong>, +8.0 knots flood. Daylight slack water: <strong>1005</strong> and <strong>1652 DST</strong> (the 0347 and 2147 PST turns fall in the dark). Start through between 30 minutes before and 15 minutes after each.</p>
@@ -684,12 +687,16 @@ export const knots: Section = {
       body: (
         <>
           <Legend items={COIL_STYLES} />
+          <p>Try it: lay a coil loop by loop, then secure it.</p>
+          <CoilingDemo />
           <p>The standard asks for three ways to secure a coil. Schools vary in the details, so your instructor’s version is the one to learn:</p>
           <Legend items={COIL_SECURING} />
           <p>Stow lines coiled and out of the way, and bring fenders aboard once you leave the dock. Dangling fenders look sloppy and fall off.</p>
           <Callout tone="warn" title="Winch safety">
             <p>Winches handle loads strong enough to hurt you. Wrap clockwise (the way almost all winches turn), usually three or four turns, from the bottom up. Keep your hands flat and fingers well away from the drum, and never wrap the line around your hand. Keep tension on the tail to avoid an override (a turn trapped under another); to clear one, take the load off with another line (a rolling hitch to a second winch). Fit the handle after the line is loaded and take it out when you’re done so it can’t spin or fly off.</p>
           </Callout>
+          <p>Try it: wrap a winch, let the tail go slack to see an override form, then clear it.</p>
+          <WinchPractice />
         </>
       ),
     },
@@ -793,6 +800,8 @@ export const radio: Section = {
       title: 'Using the VHF',
       body: (
         <>
+          <p>Try it: pick each channel and tap DISTRESS to have them explained, then set the radio for a calling watch.</p>
+          <VhfRadio />
           <Legend items={VHF_BASICS} />
           <Legend items={VHF_WORDS} />
         </>
@@ -803,7 +812,7 @@ export const radio: Section = {
       title: 'Making a Mayday call',
       body: (
         <>
-          <p>Fill in your details and read the script out loud. Practising it now is how you’ll remember it when you’re scared.</p>
+          <p>Fill in your details and read the script out loud. Practising it now is how you’ll remember it when you’re scared. Try it: have it read to you at radio pace, or record yourself and play it back beside the script.</p>
           <MaydayBuilder />
           <Callout tone="warn" title="Then">
             <p>Release the button and listen. If nobody answers, repeat. Make sure everyone is in a PFD and get the grab bag ready.</p>
@@ -1041,6 +1050,8 @@ export const undersail: Section = {
             <strong>Who does what.</strong> Your course slides call the lookout the <strong>spotter</strong>.
           </p>
           <Legend items={COB_ROLES} />
+          <p>Try it: someone has gone over. Name the roles against the clock, then see what slipped.</p>
+          <COBFirstActions />
           <Recall title="Five techniques that work" items={COB_TECHNIQUES.map(t => (
             <>
               <strong>{t.title}.</strong> {t.why}

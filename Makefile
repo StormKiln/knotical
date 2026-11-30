@@ -25,9 +25,10 @@ build:
 preview:
 	npm run preview
 
-# The home page must not load course content (run after build).
+# The home page must not load course content, and no chunk but the live chart's map may pass 500 kB (run after build).
 check-preloads:
 	node scripts/check-preloads.mjs
+	node scripts/check-chunk-sizes.mjs
 
 # Everything CI runs, in order.
 ci: lint typecheck test build check-preloads

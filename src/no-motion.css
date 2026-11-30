@@ -70,6 +70,11 @@
   border-color: var(--navy);
   color: var(--white);
 }
+.no-motion .cfa-shout.live strong,
+.no-motion .coc-dot,
+.no-motion .coc-ring {
+  animation: none !important;
+}
 
 /* page transitions (#430): the Pause switch turns them off, as does prefers-reduced-motion (viewTransitions.css) */
 .no-motion::view-transition-group(*),

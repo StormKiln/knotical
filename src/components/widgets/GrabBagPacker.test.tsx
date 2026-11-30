@@ -8,28 +8,30 @@ import { BAG_ITEMS } from '../../lib/grabBag'
 
 afterEach(cleanup)
 
-const chip = (label: string) => screen.getByRole('button', { name: new RegExp(`^${label}, takes`) })
+const chip = (label: string) => screen.getByRole('button', { name: new RegExp(`^${label}\\. (Put in|Take out of) the bag$`) })
 const inBag = () => within(screen.getByRole('list', { name: 'In the grab bag' })).queryAllByRole('button')
 
 describe('GrabBagPacker (#425)', () => {
-  it('moves an item into the bag and back by tapping, and counts the space', async () => {
+  it('moves an item into the bag and back by tapping', async () => {
     const u = userEvent.setup()
     render(<GrabBagPacker />)
     await u.click(chip('Handheld VHF radio'))
     expect(inBag()).toHaveLength(1)
-    expect(screen.getByRole('img', { name: '2 of 16 spaces used' })).toBeTruthy()
+    expect(screen.getByText('Handheld VHF radio is in the bag.')).toBeTruthy()
     await u.click(chip('Handheld VHF radio'))
     expect(inBag()).toHaveLength(0)
+    expect(screen.getByText('Handheld VHF radio is back on the boat.')).toBeTruthy()
   })
 
-  it('refuses an item when the bag is full', async () => {
+  it('works from the keyboard', async () => {
     const u = userEvent.setup()
     render(<GrabBagPacker />)
-    for (const l of ['Bosun’s chair', 'Tools and spare parts', 'Charts and publications', 'Ship’s logbook', 'Spare winch handle', 'Safety harness and tether']) await u.click(chip(l))
-    expect(inBag()).toHaveLength(6)
-    await u.click(chip('Spare impeller for the engine'))
-    expect(inBag()).toHaveLength(6)
-    expect(screen.getByText(/won’t fit/)).toBeTruthy()
+    chip('Knife').focus()
+    await u.keyboard('{Enter}')
+    expect(inBag()).toHaveLength(1)
+    chip('Flares and a whistle').focus()
+    await u.keyboard(' ')
+    expect(inBag()).toHaveLength(2)
   })
 
   it('names what is missing and what does not belong', async () => {
@@ -41,7 +43,7 @@ describe('GrabBagPacker (#425)', () => {
     expect(screen.getByText(/1 of 10/)).toBeTruthy()
     expect(screen.getByText('Handheld VHF radio', { selector: 'li' })).toBeTruthy()
     expect(screen.getByText(/Doesn’t belong in the bag/)).toBeTruthy()
-    expect(screen.getByText(/boat maintenance gear stays aboard/)).toBeTruthy()
+    expect(screen.getByText(/survive a few hours off the boat\./)).toBeTruthy()
   })
 
   it('praises a bag with exactly the listed items', async () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BAG_CAPACITY, BAG_ITEMS, fits, judge, pack, unpack, used } from './grabBag'
+import { BAG_ITEMS, BAG_LIST, judge, pack, unpack } from './grabBag'
 
 const ids = (belongs: boolean) => BAG_ITEMS.filter(i => i.belongs === belongs).map(i => i.id)
 
@@ -10,23 +10,21 @@ describe('grab bag packer (#425)', () => {
     for (const i of BAG_ITEMS.filter(x => !x.belongs)) expect(i.why).toBeTruthy()
   })
 
-  it('has room for every listed item, but not for the listed items plus the decoys', () => {
-    expect(used(ids(true))).toBeLessThanOrEqual(BAG_CAPACITY)
-    expect(used(BAG_ITEMS.map(i => i.id))).toBeGreaterThan(BAG_CAPACITY)
+  it('keeps the lesson’s Recall list exactly as it was', () => {
+    expect(BAG_LIST).toEqual(['Handheld VHF radio', 'Flares and a whistle', 'Waterproof flashlight', 'First-aid kit', 'Drinking water and some food', 'Knife', 'Thermal or space blanket', 'Charged phone in a waterproof case', 'Copies of key documents and contacts', 'Sunscreen and any personal medication'])
   })
 
-  it('refuses an item that does not fit, and a duplicate', () => {
-    let bag: readonly string[] = []
-    for (const id of ['bosun', 'tools', 'charts', 'log', 'winch', 'harness']) bag = pack(bag, id)
-    expect(used(bag)).toBeLessThanOrEqual(BAG_CAPACITY)
-    expect(fits(bag, 'impeller')).toBe(false)
-    expect(pack(bag, 'impeller')).toBe(bag)
+  it('packs an item once, and unpacks it', () => {
+    const bag = pack(pack([], 'vhf'), 'bosun')
+    expect(bag).toEqual(['vhf', 'bosun'])
     expect(pack(bag, 'bosun')).toBe(bag)
-    expect(unpack(bag, 'bosun')).not.toContain('bosun')
+    expect(unpack(bag, 'bosun')).toEqual(['vhf'])
+    expect(() => pack(bag, 'nope')).toThrow()
   })
 
   it('judges missing, wrong and perfect bags', () => {
     expect(judge(ids(true)).perfect).toBe(true)
+    expect(judge([...ids(true), 'plugs']).perfect).toBe(false)
     const v = judge(['vhf', 'log', 'knife'])
     expect(v.right.map(i => i.id)).toEqual(['vhf', 'knife'])
     expect(v.wrong.map(i => i.id)).toEqual(['log'])

@@ -54,54 +54,18 @@
   cursor: grab;
   touch-action: manipulation;
 }
-.gb-chip small {
-  min-width: 1.5em;
-  text-align: center;
-  border-radius: 999px;
-  background: var(--sky-bg-2);
-  font-weight: 700;
-}
 .gb-chip.drag {
   position: relative;
   z-index: 5;
   cursor: grabbing;
   box-shadow: 0 4px 14px rgb(0 0 0 / 0.2);
 }
-.gb-chip.full {
-  opacity: 0.55;
-}
 .gb-chip:focus-visible {
   outline: 3px solid var(--navy);
   outline-offset: 2px;
 }
-.gb-meter {
-  position: relative;
-  height: 22px;
-  margin-bottom: 8px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--white);
-  overflow: hidden;
-}
-.gb-fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  background: var(--sky-bg-2);
-  border-right: 2px solid var(--navy);
-  transition: width 0.25s;
-}
-[data-reduce] .gb-fill,
-[data-reduce].gb-zone,
 [data-reduce] .gb-zone {
   transition: none;
-}
-.gb-count {
-  position: relative;
-  display: block;
-  text-align: center;
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  line-height: 20px;
 }
 .gb-empty {
   margin: 4px 0 0;

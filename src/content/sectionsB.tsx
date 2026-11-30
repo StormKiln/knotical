@@ -7,6 +7,7 @@ import { Callout, Legend, Recall, Steps, Figure, ExamVsToday } from '../componen
 import { ColdWaterTimeline } from '../components/widgets/Safety'
 import { FLARE_SPECS, FlareTypesFigure } from '../visuals/SafetyKit'
 import { ColdWaterPositions, HypothermiaBody } from '../components/widgets/Hypothermia'
+import HypothermiaTriage from '../components/widgets/HypothermiaTriage'
 import { FireClassSorter, FireTriangleExplorer, GasExplorer, RefuelSequence } from '../components/widgets/Fire'
 import { Flag } from '../visuals/ChartSymbol'
 import { RadarReflector } from '../visuals/RadarReflector'
@@ -123,6 +124,10 @@ export const cold: Section = {
           <p>
             <strong>Treatment:</strong> handle very gently and keep them lying flat. Remove wet clothing gently and wrap the torso in a sleeping bag or blankets (a hypothermia wrap), then warm only the core with warm objects (40–45 °C) at the chest, armpits and groin. Call the Coast Guard on the VHF (Mayday or Pan-Pan) and head for the nearest medical aid. Give rescue breathing if they aren’t breathing, and CPR if the heart has stopped.
           </p>
+          <p>
+            <strong>Try it:</strong> three casualties, and you choose the next action for each.
+          </p>
+          <HypothermiaTriage />
           <ExamVsToday
             topic="Rewarming: two older methods"
             exam="Your Section III slides (from 2014) also suggest wrapping the casualty, unclothed, together with another unclothed person, and directing steam from a kettle under a makeshift hood over the head. Know the slides’ points for the course."

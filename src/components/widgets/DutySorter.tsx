@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { DndContext, useDraggable, useDroppable, type Announcements, type DragEndEvent, type DragOverEvent } from '@dnd-kit/core'
 import { CSS } from '@dnd-kit/utilities'
 import { AnimatePresence, motion, useAnimationControls } from 'framer-motion'
@@ -35,10 +35,10 @@ type Piles = Record<DutyOwner, Duty[]>
 const EMPTY: Piles = { skipper: [], crew: [] }
 
 /** The card on top of the deck: draggable by mouse, finger (press and hold) or keyboard (space, then ← or →). */
-function DragCard({ id, label, children }: { id: string; label: string; children: ReactNode }) {
+function DragCard({ id, children }: { id: string; children: ReactNode }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id, attributes: { roleDescription: 'duty card' } })
   return (
-    <div ref={setNodeRef} className={`ds-card-drag${isDragging ? ' dragging' : ''}`} style={{ transform: CSS.Translate.toString(transform) }} aria-label={label} {...attributes} {...listeners}>
+    <div ref={setNodeRef} data-duty={id} className={`ds-card-drag${isDragging ? ' dragging' : ''}`} style={{ transform: CSS.Translate.toString(transform) }} {...attributes} {...listeners}>
       {children}
     </div>
   )
@@ -88,14 +88,28 @@ export default function DutySorter({ deal = dealDuties }: { deal?: () => Duty[] 
   const [dragging, setDragging] = useState(false)
   const shake = useAnimationControls()
   const sensors = useDndSensors({ touch: 'surface', keyboard: targetKeyboardCoordinates(KEY_TARGETS) })
+  const deck = useRef<HTMLDivElement>(null)
+  /** the focused card (or Sort again) is about to go: focus what replaces it, so the keyboard keeps its place */
+  const refocus = useRef(false)
+  const keepFocus = () => {
+    refocus.current = !!deck.current?.contains(document.activeElement)
+  }
 
   const sorted = piles.skipper.length + piles.crew.length
   const card: Duty | undefined = cards[sorted]
   const left = cards.length - sorted
+  useEffect(() => {
+    if (!refocus.current) return
+    refocus.current = false
+    // after dnd-kit's own focus restore (a frame after a keyboard drop), which puts focus back on the card being removed
+    const f = requestAnimationFrame(() => deck.current?.querySelector<HTMLElement>(card ? `[data-duty="${card.id}"]` : '.ds-done button')?.focus())
+    return () => cancelAnimationFrame(f)
+  }, [card])
 
   const sortTo = (to: DutyOwner) => {
     if (!card) return
     if (card.who === to) {
+      keepFocus()
       setPiles(p => ({ ...p, [to]: [...p[to], card] }))
       setSaid({ ok: true, duty: card, to })
     } else {
@@ -105,6 +119,7 @@ export default function DutySorter({ deal = dealDuties }: { deal?: () => Duty[] 
     }
   }
   const again = () => {
+    keepFocus()
     setCards(deal())
     setPiles(EMPTY)
     setMissed(new Set())
@@ -177,7 +192,7 @@ export default function DutySorter({ deal = dealDuties }: { deal?: () => Duty[] 
         <p className="widget-sub">Skipper or crew? Sort each duty to the person it belongs to: tap a pile, press S or C, or drag the card (keyboard: space, then ← or →, then space).</p>
         <div className="ds-stage">
           {pile('skipper')}
-          <div className="ds-deck">
+          <div className="ds-deck" ref={deck}>
             <div className="ds-stack" data-left={Math.min(left, 3)}>
               <AnimatePresence initial={false} mode="popLayout">
                 {card ? (
@@ -188,8 +203,10 @@ export default function DutySorter({ deal = dealDuties }: { deal?: () => Duty[] 
                     initial={reduce ? false : { opacity: 0, y: -18, rotate: -2 }}
                     animate={{ opacity: 1, y: 0, rotate: 0 }}
                   >
-                    <DragCard id={card.id} label={`${card.text}. Duty ${sorted + 1} of ${cards.length}. Whose job?`}>
+                    <DragCard id={card.id}>
                       <motion.div className={`ds-card${said && !said.ok && said.duty.id === card.id ? ' wrong' : ''}`} animate={shake}>
+                        {/* the card is named by its visible text (with “Duty” for a screen reader), so voice control can say what it sees */}
+                        <span className="sr-only">Duty </span>
                         <span className="ds-card-n">
                           {sorted + 1} of {cards.length}
                         </span>

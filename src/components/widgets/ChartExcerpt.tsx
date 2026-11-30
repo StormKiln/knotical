@@ -1,41 +1,41 @@
-import { useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { useReducedMotion } from "../../lib/motion";
-import { Hotspots } from "../../visuals/Hotspots";
-import { CompassRose, LatBorder, LonBorder } from "../../visuals/ChartPieces";
+import { useRef, useState } from 'react'
+import { motion } from 'framer-motion'
+import { useReducedMotion } from '../../lib/motion'
+import { Hotspots } from '../../visuals/Hotspots'
+import { CompassRose, LatBorder, LonBorder } from '../../visuals/ChartPieces'
 import {
   EXCERPT_IDS,
   EXCERPT_PARTS,
   excerptPart,
   stepPart,
-} from "../../visuals/chartExcerpt";
-import "../../chartExcerpt.css";
+} from '../../visuals/chartExcerpt'
+import '../../chartExcerpt.css'
 
-const X0 = 66;
-const X1 = 420;
-const Y0 = 44;
-const Y1 = 360;
-const yOf = (m: number) => Y1 - (m - 20) * ((Y1 - Y0) / 4);
-const xOf = (m: number) => X1 - (m - 44) * ((X1 - X0) / 4);
+const X0 = 66
+const X1 = 420
+const Y0 = 44
+const Y1 = 360
+const yOf = (m: number) => Y1 - (m - 20) * ((Y1 - Y0) / 4)
+const xOf = (m: number) => X1 - (m - 44) * ((X1 - X0) / 4)
 
-const SHORE = `M${X0} ${Y0} H${X1} V72 Q384 94 336 82 Q288 68 238 92 Q182 112 130 98 Q96 90 ${X0} 100 Z`;
+const SHORE = `M${X0} ${Y0} H${X1} V72 Q384 94 336 82 Q288 68 238 92 Q182 112 130 98 Q96 90 ${X0} 100 Z`
 const ISLAND =
-  "M96 262 Q112 236 150 240 Q190 246 196 280 Q196 312 160 318 Q116 322 100 296 Q94 280 96 262 Z";
+  'M96 262 Q112 236 150 240 Q190 246 196 280 Q196 312 160 318 Q116 322 100 296 Q94 280 96 262 Z'
 const DRYING =
-  "M262 98 Q280 112 304 108 Q326 106 336 90 Q310 92 290 84 Q272 86 262 98 Z";
+  'M262 98 Q280 112 304 108 Q326 106 336 90 Q310 92 290 84 Q272 86 262 98 Z'
 
-/** A sounding: whole metres with the decimetres as a small figure beside it, as on a metric chart. */
+/** A sounding: whole metres with the decimetres as a small figure beside it, as on a metric chart ('' for none). */
 const SOUNDINGS: [number, number, string, string][] = [
-  [150, 150, "8", "2"],
-  [214, 214, "12", "5"],
-  [318, 182, "14", "0"],
-  [262, 170, "9", "3"],
-  [370, 226, "16", "4"],
-  [230, 300, "7", "1"],
-  [300, 336, "13", "6"],
-  [122, 200, "4", "1"],
-  [396, 150, "11", "8"],
-];
+  [150, 150, '8', '2'],
+  [214, 214, '12', '5'],
+  [318, 182, '14', ''],
+  [262, 170, '9', '3'],
+  [370, 226, '16', '4'],
+  [230, 300, '7', '1'],
+  [250, 344, '13', '6'],
+  [122, 200, '4', '1'],
+  [396, 150, '11', '8'],
+]
 
 function Sounding({
   x,
@@ -43,10 +43,10 @@ function Sounding({
   m,
   d,
 }: {
-  x: number;
-  y: number;
-  m: string;
-  d: string;
+  x: number
+  y: number
+  m: string
+  d: string
 }) {
   return (
     <text
@@ -59,11 +59,13 @@ function Sounding({
       fontFamily="Newsreader, Georgia, serif"
     >
       {m}
-      <tspan dy="4" fontSize="10">
-        {d}
-      </tspan>
+      {d && (
+        <tspan dy="4" fontSize="10">
+          {d}
+        </tspan>
+      )}
     </text>
-  );
+  )
 }
 
 function Block({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
@@ -78,17 +80,17 @@ function Block({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
       stroke="#1c2733"
       strokeWidth="1.2"
     />
-  );
+  )
 }
 
 function ExcerptSvg({
   active,
   onPick,
 }: {
-  active: string | null;
-  onPick: (id: string) => void;
+  active: string | null
+  onPick: (id: string) => void
 }) {
-  const svg = useRef<SVGSVGElement>(null);
+  const svg = useRef<SVGSVGElement>(null)
   return (
     <svg
       ref={svg}
@@ -191,7 +193,7 @@ function ExcerptSvg({
           textLength="116"
           lengthAdjust="spacingAndGlyphs"
         >
-          No. 0000 · Approaches
+          No. 0000 · Fictional
         </text>
         <text
           x="466"
@@ -263,18 +265,18 @@ function ExcerptSvg({
         onPick={onPick}
       />
     </svg>
-  );
+  )
 }
 
 export function ChartExcerpt() {
-  const [active, setActive] = useState<string | null>(null);
-  const [seen, setSeen] = useState<ReadonlySet<string>>(new Set());
-  const reduced = useReducedMotion();
-  const part = active ? excerptPart(active) : undefined;
+  const [active, setActive] = useState<string | null>(null)
+  const [seen, setSeen] = useState<ReadonlySet<string>>(new Set())
+  const reduced = useReducedMotion()
+  const part = active ? excerptPart(active) : undefined
   const pick = (id: string) => {
-    setActive(id);
-    setSeen((s) => new Set(s).add(id));
-  };
+    setActive(id)
+    setSeen((s) => new Set(s).add(id))
+  }
   return (
     <div className="widget chart-excerpt">
       <p className="chart-excerpt-lead">
@@ -286,7 +288,7 @@ export function ChartExcerpt() {
           <li key={p.id}>
             <button
               type="button"
-              className={`ce-chip${active === p.id ? " on" : ""}${seen.has(p.id) ? " seen" : ""}`}
+              className={`ce-chip${active === p.id ? ' on' : ''}${seen.has(p.id) ? ' seen' : ''}`}
               aria-pressed={active === p.id}
               onClick={() => pick(p.id)}
             >
@@ -297,7 +299,7 @@ export function ChartExcerpt() {
       </ul>
       <div className="ce-panel" aria-live="polite" aria-atomic="true">
         <motion.div
-          key={part?.id ?? "none"}
+          key={part?.id ?? 'none'}
           initial={reduced ? false : { opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: reduced ? 0 : 0.18 }}
@@ -335,7 +337,7 @@ export function ChartExcerpt() {
         </button>
       </div>
     </div>
-  );
+  )
 }
 
-export default ChartExcerpt;
+export default ChartExcerpt

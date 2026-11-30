@@ -1,0 +1,70 @@
+.coil-x .cx-stage,
+.winch-x .wx-stage {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0;
+}
+@media (min-width: 640px) {
+  .coil-x .cx-stage,
+  .winch-x .wx-stage {
+    grid-template-columns: 240px 1fr;
+    align-items: center;
+  }
+}
+.cx-svg {
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+  margin: 0 auto;
+  display: block;
+}
+.cx-hint {
+  font-family: var(--ui);
+  font-size: 11px;
+  fill: var(--ink-2);
+}
+.cx-def {
+  margin: 8px 0;
+  font-size: var(--fs-md);
+}
+.cx-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+.cx-actions .btn-ghost,
+.wx-controls > .btn-ghost {
+  min-height: 44px;
+}
+.cx-count {
+  font-family: var(--ui);
+  font-size: var(--fs-ui);
+  color: var(--ink-2);
+  margin: 4px 0 0;
+}
+.cx-secure {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.wx-tension {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-family: var(--ui);
+}
+.wx-tension input {
+  width: 22px;
+  height: 22px;
+}
+.wx-fix {
+  padding: 8px;
+  border: 1px dashed var(--warn-line);
+  border-radius: var(--r-lg);
+  background: var(--warn-bg);
+}
+.wx-note {
+  min-height: 3em;
+}

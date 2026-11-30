@@ -12,6 +12,8 @@ import '../three.css'
  * - drag to orbit (no zoom or pan, so the page still scrolls with the wheel; on touch, only a sideways drag orbits and
  *   an up or down swipe scrolls the page, see three.css); `resetKey` changing puts the view back.
  * A scene that needs its own look (a night scene) passes `background` and `lights={false}` and adds its own lights.
+ * A scene that moves its own model instead (the night-lights orbit, #432) passes `orbit={false}`: no controls; the
+ * camera stays where `view` puts it, looking at the origin.
  */
 
 export const FOV = 32
@@ -49,11 +51,13 @@ export interface StageProps {
   background?: string
   /** the shared daylight `Lights`; false when the scene lights itself */
   lights?: boolean
+  /** false: no drag-to-orbit controls; the camera stays put (#432) */
+  orbit?: boolean
   className?: string
   children: ReactNode
 }
 
-export function Stage({ label, box, aspect, view = { az: 0, el: 0 }, resetKey = 0, reduce = false, background = BACKGROUND, lights = true, className = '', children }: StageProps) {
+export function Stage({ label, box, aspect, view = { az: 0, el: 0 }, resetKey = 0, reduce = false, background = BACKGROUND, lights = true, orbit = true, className = '', children }: StageProps) {
   const d = fitDistance(box.w, box.h, aspect) * 1.05
   const pos: [number, number, number] = [d * Math.cos(view.el) * Math.sin(view.az), d * Math.sin(view.el), d * Math.cos(view.el) * Math.cos(view.az)]
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
@@ -71,7 +75,7 @@ export function Stage({ label, box, aspect, view = { az: 0, el: 0 }, resetKey = 
         <color attach="background" args={[background]} />
         {lights && <Lights />}
         {children}
-        <OrbitControls ref={controls} makeDefault enablePan={false} enableZoom={false} enableDamping={!reduce} rotateSpeed={0.7} />
+        {orbit && <OrbitControls ref={controls} makeDefault enablePan={false} enableZoom={false} enableDamping={!reduce} rotateSpeed={0.7} />}
       </Canvas>
     </div>
   )

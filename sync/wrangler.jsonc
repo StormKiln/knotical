@@ -5,6 +5,8 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
+  // only the main address is used, so do not publish one per version as well
+  "preview_urls": false,
   // no request logs: the paths hold sync ids
   "observability": { "enabled": false },
   "vars": { "ALLOWED_ORIGINS": "https://stormkiln.github.io" },

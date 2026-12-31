@@ -37,12 +37,14 @@ function ScrollToTop() {
 /**
  * After an in-app route change, move keyboard focus to the new page's h1 so the next Tab starts at the top of the
  * page and a screen reader reads where it landed. A fresh visit (location key "default") keeps the browser's own
- * focus. A section link with ?lesson= is left to the section page, which focuses that lesson's heading.
+ * focus. A section link with ?lesson= is left to the section page, which focuses that lesson's heading, and
+ * /crew?to=move to the crew page, which focuses the move card.
  */
 function RouteFocus() {
   const { pathname, search, key } = useLocation()
   useEffect(() => {
-    if (key === 'default' || new URLSearchParams(search).has('lesson')) return
+    const params = new URLSearchParams(search)
+    if (key === 'default' || params.has('lesson') || params.has('to')) return
     let frame = 0
     let tries = 0
     // a lazily loaded page may still be on its Suspense fallback: wait a few frames for its heading

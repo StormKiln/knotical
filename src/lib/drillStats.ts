@@ -43,6 +43,27 @@ export function parseDrill(v: unknown): DrillStats | undefined {
   return empty ? undefined : out
 }
 
+/**
+ * Two devices' stats as one: the higher count per key. Counts are not added up, because merging the same two devices
+ * twice would then double them. Hiding the streak chip is this device's own choice, so `local` decides it.
+ */
+export function mergeDrill(local: DrillStats | undefined, incoming: DrillStats | undefined): DrillStats | undefined {
+  if (!local && !incoming) return undefined
+  const a = local ?? emptyDrill()
+  const b = incoming ?? emptyDrill()
+  const max = (x: Record<string, number>, y: Record<string, number>) => {
+    const out = { ...x }
+    for (const [k, v] of Object.entries(y)) out[k] = Math.max(out[k] ?? 0, v)
+    return out
+  }
+  return {
+    best: max(a.best, b.best),
+    answered: max(a.answered, b.answered),
+    right: max(a.right, b.right),
+    ...(a.hideStreaks ? { hideStreaks: true } : {}),
+  }
+}
+
 /** Raise the best streak for `key` to `n` if it is higher. */
 export function withBestStreak(d: DrillStats | undefined, key: string, n: number): DrillStats {
   const cur = d ?? emptyDrill()

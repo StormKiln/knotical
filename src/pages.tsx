@@ -48,6 +48,9 @@ export function Home() {
               Take a mock exam
             </Link>
           </div>
+          <p className="fine">
+            On a phone and a laptop? <Link to="/crew?to=move">Use your progress on another device</Link>.
+          </p>
         </div>
         <ReadinessCard />
       </div>

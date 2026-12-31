@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SECTION_META } from '../content/meta'
 import { MAX_SUMMARY_PARAM, NAME_MAX, cleanName, crewUrl, crewWeakest, decodeSummary, decodeTransfer, encodeSummary, encodeTransfer, mergeProgress, readinessOf, summarize, type CrewSummary } from './crew'
-import type { Progress } from './progress'
+import { EXAM_LOG_MAX, type Progress } from './progress'
 
 const ids = SECTION_META.map(s => s.id)
 const full = (): Progress => ({
@@ -116,6 +116,25 @@ describe('merge vs replace', () => {
     expect(m.examBest).toBe(60)
     expect(m.examDate).toBe('2027-01-01')
     expect(m.last).toBe('knots')
+  })
+
+  it('mergeProgress keeps both mock exam logs, each attempt once, oldest first', () => {
+    const a = { ...local, exams: [{ at: 1, pct: 50 }, { at: 3, pct: 60 }] }
+    const b = { ...incoming, exams: [{ at: 2, pct: 55 }, { at: 3, pct: 60 }] }
+    expect(mergeProgress(a, b).exams).toEqual([{ at: 1, pct: 50 }, { at: 2, pct: 55 }, { at: 3, pct: 60 }])
+    expect(mergeProgress(a, incoming).exams).toEqual(a.exams)
+    expect(mergeProgress(local, b).exams).toEqual(b.exams)
+    const many = Array.from({ length: EXAM_LOG_MAX }, (_, i) => ({ at: i + 10, pct: 70 }))
+    expect(mergeProgress(a, { ...incoming, exams: many }).exams).toEqual(many)
+  })
+  it('mergeProgress keeps the higher drill counts and this device’s streak-chip choice', () => {
+    const a = { ...local, drill: { best: { quiz: 9 }, answered: { rules: 5 }, right: { rules: 4 }, hideStreaks: true } }
+    const b = { ...incoming, drill: { best: { quiz: 4, buoys: 6 }, answered: { rules: 8 }, right: { rules: 3 } } }
+    const merged = { best: { quiz: 9, buoys: 6 }, answered: { rules: 8 }, right: { rules: 4 } }
+    expect(mergeProgress(a, b).drill).toEqual({ ...merged, hideStreaks: true })
+    expect(mergeProgress(b, a).drill).toEqual(merged)
+    expect(mergeProgress(a, incoming).drill).toEqual(a.drill)
+    expect(mergeProgress(local, incoming)).not.toHaveProperty('drill')
   })
 
   describe('applyTransfer on a real store', () => {

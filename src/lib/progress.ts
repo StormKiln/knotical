@@ -12,6 +12,10 @@ export interface Progress {
   history: History
   /** the student's exam date as `YYYY-MM-DD`, if they entered one; compresses review gaps */
   examDate?: string
+  /** when the exam date was last set or cleared (epoch ms), so synced devices agree on the latest choice */
+  examDateAt?: number
+  /** when progress was last reset (epoch ms), so a synced device drops what it had from before instead of bringing it back */
+  resetAt?: number
   last?: string
   examBest?: number
   /** mock exam attempts, oldest first (epoch ms and percent); the last EXAM_LOG_MAX are kept. Feeds the readiness score. */
@@ -31,6 +35,7 @@ const KEY = 'knotical:v1'
 const empty = (): Progress => ({ best: {}, attempts: {}, visited: {}, checks: {}, history: {} })
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
+const time = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 && v <= 8.64e15 ? v : undefined)
 const clampPct = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(100, Math.max(0, v)) : undefined)
 
 function mapValues<T>(v: unknown, f: (x: unknown) => T | undefined): Record<string, T> {
@@ -62,6 +67,10 @@ export function parseProgress(raw: string | null): Progress {
     history: parseHistory(data.history),
   }
   if (parseDay(data.examDate) !== undefined) p.examDate = data.examDate as string
+  const examDateAt = time(data.examDateAt)
+  if (examDateAt !== undefined) p.examDateAt = examDateAt
+  const resetAt = time(data.resetAt)
+  if (resetAt !== undefined) p.resetAt = resetAt
   if (typeof data.last === 'string') p.last = data.last
   const exam = clampPct(data.examBest)
   if (exam !== undefined) p.examBest = exam
@@ -109,6 +118,13 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
   })
 }
 
+const savedHere = new Set<() => void>()
+/** Hear about changes made in this tab (not ones another tab made). Returns the unsubscribe. */
+export function onSaved(fn: () => void) {
+  savedHere.add(fn)
+  return () => void savedHere.delete(fn)
+}
+
 function save(next: Progress) {
   state = next
   try {
@@ -117,6 +133,7 @@ function save(next: Progress) {
     /* storage unavailable */
   }
   listeners.forEach(l => l())
+  savedHere.forEach(l => l())
 }
 
 /** The current progress, outside React. */
@@ -163,8 +180,11 @@ export function updateProgress(fn: (p: Progress) => Progress) {
   save(fn(state))
 }
 
-export function resetProgress() {
-  save(empty())
+/** A reset time that beats every earlier one, even one made by a device whose clock runs ahead. */
+export const nextReset = (p: Progress, now = Date.now()) => Math.max(now, (p.resetAt ?? 0) + 1)
+
+export function resetProgress(now = Date.now()) {
+  save({ ...empty(), resetAt: nextReset(state, now) })
 }
 
 export const PASS = 70

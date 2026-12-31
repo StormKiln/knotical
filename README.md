@@ -20,7 +20,7 @@ Twenty sections, one per buoy on a hand-drawn chart. Each section has short less
 
 Question types: multiple choice, true/false, select-all, matching, ordering, fill-in (text and numeric), tap-the-diagram, and generated scenarios (right of way, night lights, tide depth, scope, DST conversion, buoy identification).
 
-Progress is saved in your browser only (localStorage). There's no backend.
+Progress is saved in your browser (localStorage). Students can carry it to another device with a link, or turn on device sync, which keeps an encrypted copy on a small Cloudflare Worker. There are no accounts.
 
 ## Develop
 
@@ -33,6 +33,19 @@ make ci        # lint, typecheck, test, build (what CI runs)
 ```
 
 Every pull request runs `make ci` through `.github/workflows/ci.yml`. Pushing to `main` runs the same checks, then deploys to GitHub Pages through `.github/workflows/pages.yml`.
+
+## Device sync
+
+`sync/` is a Cloudflare Worker with one Durable Object per sync code. It stores one encrypted copy with a revision number and nothing else: the app encrypts with a key made from the student's code, and does all the merging (`src/lib/sync.ts`, `syncMerge.ts`, `syncCrypto.ts`). A copy nobody writes to for 400 days deletes itself.
+
+The app finds the service through `VITE_SYNC_URL` in `.env.production`. Leave it empty and sync is switched off. `ALLOWED_ORIGINS` in `sync/wrangler.jsonc` lists the sites that may call it.
+
+To run both locally:
+
+```bash
+cd sync && npm ci && npm run dev                     # the service, on :8787
+VITE_SYNC_URL=http://localhost:8787 npm run dev      # the app, on :5173, from the repo root
+```
 
 ## Where things live
 

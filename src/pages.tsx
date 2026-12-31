@@ -5,6 +5,7 @@ import { ChartMap } from './components/ChartMap'
 import { ReadinessCard } from './components/ReadinessCard'
 import { PASS, resetProgress, useProgress } from './lib/progress'
 import { useReviewSummary } from './lib/history'
+import { syncAvailable, useSync } from './lib/syncLink'
 
 export function Home() {
   const p = useProgress()
@@ -12,6 +13,7 @@ export function Home() {
   const next = SECTIONS.find(s => (p.best[s.id] ?? 0) < PASS) ?? SECTIONS[0]
   const nextIdx = sectionIndex(next.id)
   const review = useReviewSummary()
+  const synced = useSync().link !== undefined && syncAvailable()
   const started = Object.keys(p.visited).length > 0 || Object.keys(p.best).length > 0
   useEffect(() => {
     document.title = 'Knotical: Basic Cruising study guide'
@@ -49,7 +51,13 @@ export function Home() {
             </Link>
           </div>
           <p className="fine">
-            On a phone and a laptop? <Link to="/crew?to=move">Use your progress on another device</Link>.
+            {synced ? (
+              <Link to="/sync">Synced across your devices</Link>
+            ) : (
+              <>
+                On a phone and a laptop? <Link to={syncAvailable() ? '/sync' : '/crew?to=move'}>Use your progress on another device</Link>.
+              </>
+            )}
           </p>
         </div>
         <ReadinessCard />
@@ -77,7 +85,7 @@ export function Home() {
             <button
               className="btn-text"
               onClick={() => {
-                if (window.confirm('Clear all your scores on this device?')) resetProgress()
+                if (window.confirm(synced ? 'Clear all your scores on every synced device?' : 'Clear all your scores on this device?')) resetProgress()
               }}
             >
               Reset my progress

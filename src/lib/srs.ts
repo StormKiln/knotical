@@ -249,12 +249,29 @@ export function capHistory(h: History, max = MAX_ENTRIES): History {
   return Object.fromEntries(ids.slice(0, max).map(id => [id, h[id]]))
 }
 
-/** Combine two histories (two devices): per question the side with more attempts wins, ties go to the newer answer. */
+/** Which of two devices' entries was answered later. The tie-breaks only have to pick the same one from either side. */
+function newerEntry(a: HistoryEntry, b: HistoryEntry): HistoryEntry {
+  const d = a.last - b.last || a.attempts - b.attempts || b.box - a.box
+  return d > 0 || (d === 0 && JSON.stringify(a) >= JSON.stringify(b)) ? a : b
+}
+
+/**
+ * One question answered on two devices: the later answer decides the box and when it is next due (a miss on the phone
+ * today beats last week's streak on the laptop); the attempt counts come from the side with more of them.
+ */
+export function mergeEntry(a: HistoryEntry, b: HistoryEntry): HistoryEntry {
+  const newer = newerEntry(a, b)
+  const more = a.attempts - b.attempts || a.correct - b.correct
+  const { attempts, correct } = more >= 0 ? a : b
+  return { ...newer, attempts, correct }
+}
+
+/** Combine two histories (two devices), question by question. The result is the same whichever side merges. */
 export function mergeHistory(a: History, b: History): History {
   const out: History = { ...a }
   for (const [id, e] of Object.entries(b)) {
     const m = out[id]
-    out[id] = !m || e.attempts > m.attempts || (e.attempts === m.attempts && e.last > m.last) ? e : m
+    out[id] = m ? mergeEntry(m, e) : e
   }
   return capHistory(out)
 }

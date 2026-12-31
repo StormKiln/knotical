@@ -18,6 +18,7 @@ const QuizPage = lazy(() => import('./pages-quiz').then(m => ({ default: m.QuizP
 const ReviewPage = lazy(() => import('./pages-review'))
 const DrillPage = lazy(() => import('./pages-drill'))
 const CrewPage = lazy(() => import('./pages-crew'))
+const SyncPage = lazy(() => import('./pages-sync'))
 const FlashHome = lazy(() => import('./pages-flash'))
 const FlashDeckPage = lazy(() => import('./pages-flash').then(m => ({ default: m.FlashDeckPage })))
 const ExamPage = lazy(() => import('./pages-quiz').then(m => ({ default: m.ExamPage })))
@@ -152,6 +153,7 @@ const ROUTES: RouteObject[] = [
       { path: '/cards/:id', element: <FlashDeckPage /> },
       { path: '/exam', element: <ExamPage /> },
       { path: '/crew', element: <CrewPage /> },
+      { path: '/sync', element: <SyncPage /> },
       { path: '*', element: <NotFound /> },
     ],
   },

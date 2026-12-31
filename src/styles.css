@@ -3801,6 +3801,15 @@ strong.starboard {
   text-overflow: ellipsis;
   background: var(--paper);
 }
+.sync-code {
+  font-family: ui-monospace, Menlo, monospace;
+  overflow-wrap: anywhere;
+}
+p.sync-code {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  user-select: all;
+}
 .crew-share {
   display: flex;
   flex-wrap: wrap;

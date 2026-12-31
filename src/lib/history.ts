@@ -62,10 +62,11 @@ export function forgetItems(ids: string[]) {
 }
 
 /** Set or clear (undefined / invalid) the exam date, `YYYY-MM-DD`. */
-export function setExamDate(date: string | undefined) {
+export function setExamDate(date: string | undefined, now = Date.now()) {
   updateProgress(p => {
     const { examDate: _drop, ...rest } = p
-    return parseDay(date) === undefined ? rest : { ...rest, examDate: date }
+    const examDateAt = Math.max(now, (p.examDateAt ?? 0) + 1)
+    return parseDay(date) === undefined ? { ...rest, examDateAt } : { ...rest, examDate: date, examDateAt }
   })
 }
 

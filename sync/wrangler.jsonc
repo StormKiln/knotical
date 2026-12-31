@@ -1,0 +1,13 @@
+{
+  // The optional device-sync service (see README, "Device sync"). `name` must match the Worker's name in Cloudflare.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "knotical-sync",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // no request logs: the paths hold sync ids
+  "observability": { "enabled": false },
+  "vars": { "ALLOWED_ORIGINS": "https://stormkiln.github.io" },
+  "durable_objects": { "bindings": [{ "name": "BOXES", "class_name": "Box" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Box"] }]
+}

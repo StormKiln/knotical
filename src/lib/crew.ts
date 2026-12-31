@@ -11,10 +11,11 @@
  * nothing is written. Writing only happens through `applyTransfer`, after the student confirms.
  */
 import { SECTION_META } from '../content/meta'
+import { deflate, fromB64Url, inflate, toB64Url } from './bytes'
 import { importHistory } from './history'
 import { computeReadiness } from './readiness'
 import { mergeDrill } from './drillStats'
-import { mergeExams, parseProgress, updateProgress, type Progress } from './progress'
+import { mergeExams, nextReset, parseProgress, updateProgress, type Progress } from './progress'
 import { formatDay, parseDay } from './srs'
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string }
@@ -50,22 +51,6 @@ export function cleanName(raw: unknown): string {
   if (typeof raw !== 'string') return ''
   const s = raw.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, ' ').replace(/\s+/g, ' ').trim()
   return Array.from(s).slice(0, NAME_MAX).join('').trim()
-}
-
-function toB64Url(bytes: Uint8Array): string {
-  let s = ''
-  for (const b of bytes) s += String.fromCharCode(b)
-  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
-}
-
-function fromB64Url(s: string): Uint8Array | undefined {
-  if (!/^[A-Za-z0-9_-]+$/.test(s) || s.length % 4 === 1) return undefined
-  try {
-    const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/'))
-    return Uint8Array.from(bin, c => c.charCodeAt(0))
-  } catch {
-    return undefined
-  }
 }
 
 /** FNV-1a folded to a byte. */
@@ -160,34 +145,9 @@ function defaultBase(): string {
 const MAX_COMPRESSED = 400_000
 const MAX_RAW = 2_000_000
 
-async function pipe(bytes: Uint8Array, stream: CompressionStream | DecompressionStream, limit: number): Promise<Uint8Array> {
-  const writer = stream.writable.getWriter()
-  void writer.write(bytes as BufferSource).then(() => writer.close()).catch(() => {})
-  const reader = stream.readable.getReader()
-  const chunks: Uint8Array[] = []
-  let size = 0
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) break
-    size += value.length
-    if (size > limit) {
-      void reader.cancel().catch(() => {})
-      throw new Error('too large')
-    }
-    chunks.push(value)
-  }
-  const out = new Uint8Array(size)
-  let at = 0
-  for (const c of chunks) {
-    out.set(c, at)
-    at += c.length
-  }
-  return out
-}
-
 export async function encodeTransfer(p: Progress): Promise<string> {
   const raw = new TextEncoder().encode(JSON.stringify({ k: 'knotical-move', v: 1, p }))
-  return toB64Url(await pipe(raw, new CompressionStream('deflate-raw'), MAX_RAW))
+  return toB64Url(await deflate(raw, MAX_RAW))
 }
 
 export async function decodeTransfer(param: string | null | undefined): Promise<Result<Progress>> {
@@ -197,7 +157,7 @@ export async function decodeTransfer(param: string | null | undefined): Promise<
   if (!bytes) return bad
   let data: unknown
   try {
-    const raw = await pipe(bytes, new DecompressionStream('deflate-raw'), MAX_RAW)
+    const raw = await inflate(bytes, MAX_RAW)
     data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(raw))
   } catch {
     return bad
@@ -229,6 +189,9 @@ export function mergeProgress(local: Progress, incoming: Progress): Progress {
     checks: max(local.checks, incoming.checks),
     history: local.history, // folded in by importHistory
     ...((incoming.examDate ?? local.examDate) ? { examDate: (incoming.examDate ?? local.examDate) as string } : {}),
+    ...(Math.max(local.examDateAt ?? 0, incoming.examDateAt ?? 0) ? { examDateAt: Math.max(local.examDateAt ?? 0, incoming.examDateAt ?? 0) } : {}),
+    // the student chose to combine these, so a reset on the other device doesn't discard anything here
+    ...(local.resetAt ? { resetAt: local.resetAt } : {}),
     ...(local.last ?? incoming.last ? { last: (local.last ?? incoming.last) as string } : {}),
     ...(examBest >= 0 ? { examBest } : {}),
     ...(exams.length ? { exams } : {}),
@@ -238,7 +201,8 @@ export function mergeProgress(local: Progress, incoming: Progress): Progress {
 
 /** Bring a decoded move link into this device. The only writer in this module. */
 export function applyTransfer(incoming: Progress, mode: 'merge' | 'replace') {
-  updateProgress(p => (mode === 'replace' ? { ...incoming, history: p.history } : mergeProgress(p, incoming)))
+  // a replace also counts as a reset, or a synced device would bring the replaced progress back
+  updateProgress(p => (mode === 'replace' ? { ...incoming, history: p.history, resetAt: nextReset(p) } : mergeProgress(p, incoming)))
   importHistory({ version: 1, ...(incoming.examDate ? { examDate: incoming.examDate } : {}), history: incoming.history }, mode)
 }
 

@@ -242,7 +242,14 @@ describe('parsing untrusted history', () => {
 
 describe('mergeHistory', () => {
   const e = (attempts: number, last: number): HistoryEntry => ({ sec: 's', kind: 'mcq', attempts, correct: attempts, box: 1, last, lastOk: true })
-  it('keeps the side with more attempts, then the newer', () => {
+  it('the later answer sets the schedule, whichever side has more attempts', () => {
+    const laptop: HistoryEntry = { ...e(6, 5), box: 4 }
+    const phone: HistoryEntry = { ...e(2, 9), correct: 1, box: 0, lastOk: false }
+    const want = { ...phone, attempts: 6, correct: 6 }
+    expect(mergeHistory({ q: laptop }, { q: phone }).q).toEqual(want)
+    expect(mergeHistory({ q: phone }, { q: laptop }).q).toEqual(want)
+  })
+  it('keeps every question, the higher attempt count and the newer time', () => {
     const m = mergeHistory({ a: e(2, 5), b: e(1, 9), c: e(3, 1) }, { a: e(4, 1), b: e(1, 3), d: e(1, 1) })
     expect(m.a.attempts).toBe(4)
     expect(m.b.last).toBe(9)

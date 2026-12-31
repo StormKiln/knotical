@@ -89,7 +89,7 @@ function ExamDate({ examDate, days }: { examDate?: string; days?: number }) {
   return (
     <div className="exam-date">
       <label htmlFor="exam-date" className="opt-label">
-        Exam date <span className="fine">(optional, kept on this device)</span>
+        Exam date <span className="fine">(optional)</span>
       </label>
       <div className="exam-date-row">
         <input id="exam-date" type="date" min={today} value={examDate ?? ''} onChange={e => setExamDate(e.target.value || undefined)} />

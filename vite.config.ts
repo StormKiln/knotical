@@ -82,7 +82,7 @@ export default defineConfig({
     },
   },
   test: {
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,tsx}', 'sync/src/**/*.test.ts'],
     // Bank-wide tests resolve every generator many times; shared CI runners need more than the 5 s default.
     testTimeout: 30_000,
   },

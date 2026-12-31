@@ -25,9 +25,12 @@ import { installPreloadReload } from './lib/preloadReload'
 import { applyPendingUpdate } from './lib/pwa'
 import { registerPwa } from './pwaRegister'
 import { pauseOffscreenCss } from './lib/offscreenCss'
+import { getLink, syncAvailable } from './lib/syncLink'
 
 installPreloadReload(applyPendingUpdate)
 registerPwa()
+// only students who sync pay for the engine
+if (syncAvailable() && getLink()) void import('./lib/sync').then(m => m.installSync()).catch(() => {})
 
 const root = document.getElementById('root')!
 pauseOffscreenCss(root)

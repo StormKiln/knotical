@@ -72,6 +72,12 @@ export function parseProgress(raw: string | null): Progress {
   return p
 }
 
+/** Two devices' mock exam logs as one: an attempt both have (an earlier merge) counts once, and the latest EXAM_LOG_MAX are kept. */
+export function mergeExams(a: ExamAttempt[] = [], b: ExamAttempt[] = []): ExamAttempt[] {
+  const byKey = new Map([...a, ...b].map(x => [`${x.at}:${x.pct}`, x]))
+  return [...byKey.values()].sort((x, y) => x.at - y.at).slice(-EXAM_LOG_MAX)
+}
+
 function parseExams(v: unknown): ExamAttempt[] {
   if (!Array.isArray(v)) return []
   const out: ExamAttempt[] = []

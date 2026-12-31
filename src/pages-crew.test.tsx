@@ -2,13 +2,14 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { Link, MemoryRouter } from 'react-router-dom'
 import CrewPage from './pages-crew'
 import { encodeSummary } from './lib/crew'
 import { getBoard, removeMember } from './lib/crewBoard'
 import { resetProgress, getProgress } from './lib/progress'
 
 beforeAll(() => {
+  Element.prototype.scrollIntoView = vi.fn()
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo
   window.matchMedia ??= ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false })) as unknown as typeof window.matchMedia
 })
@@ -55,6 +56,19 @@ describe('crew page', () => {
     at('?m=AAAA')
     expect((await screen.findByRole('alert')).textContent).toMatch(/move link/i)
     expect(getProgress().best).toEqual({})
+  })
+
+  it('?to=move brings the move card into view and focuses its heading', async () => {
+    render(
+      <MemoryRouter initialEntries={['/crew']}>
+        <Link to="/crew?to=move">go</Link>
+        <CrewPage />
+      </MemoryRouter>,
+    )
+    await userEvent.click(screen.getByRole('link', { name: 'go' }))
+    const h = screen.getByRole('heading', { name: 'Move to another device' })
+    expect(document.activeElement).toBe(h)
+    expect(vi.mocked(Element.prototype.scrollIntoView).mock.contexts.at(-1)).toBe(h)
   })
 
   it('offers a QR code and a copy button for your own link', () => {

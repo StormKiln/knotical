@@ -481,6 +481,9 @@ strong.starboard {
   gap: 10px;
   margin-top: 14px;
 }
+.progress-card .home-actions + .fine {
+  margin: 14px 0 0;
+}
 .course-facts {
   font-family: var(--ui);
   font-size: var(--fs-md);
@@ -3741,6 +3744,8 @@ strong.starboard {
 }
 .crew-card h2 {
   margin: 0 0 8px;
+  /* clear of the sticky top bar when the home page links straight to a card */
+  scroll-margin-top: 90px;
   font-size: 1.3rem;
   color: var(--navy);
 }

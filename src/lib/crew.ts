@@ -13,7 +13,8 @@
 import { SECTION_META } from '../content/meta'
 import { importHistory } from './history'
 import { computeReadiness } from './readiness'
-import { parseProgress, updateProgress, type Progress } from './progress'
+import { mergeDrill } from './drillStats'
+import { mergeExams, parseProgress, updateProgress, type Progress } from './progress'
 import { formatDay, parseDay } from './srs'
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string }
@@ -219,6 +220,8 @@ export function mergeProgress(local: Progress, incoming: Progress): Progress {
     return out
   }
   const examBest = Math.max(local.examBest ?? -1, incoming.examBest ?? -1)
+  const exams = mergeExams(local.exams, incoming.exams)
+  const drill = mergeDrill(local.drill, incoming.drill)
   return {
     best: max(local.best, incoming.best),
     attempts: max(local.attempts, incoming.attempts),
@@ -228,6 +231,8 @@ export function mergeProgress(local: Progress, incoming: Progress): Progress {
     ...((incoming.examDate ?? local.examDate) ? { examDate: (incoming.examDate ?? local.examDate) as string } : {}),
     ...(local.last ?? incoming.last ? { last: (local.last ?? incoming.last) as string } : {}),
     ...(examBest >= 0 ? { examBest } : {}),
+    ...(exams.length ? { exams } : {}),
+    ...(drill ? { drill } : {}),
   }
 }
 

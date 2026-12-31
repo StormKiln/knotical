@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { Link } from './components/transitionLinks'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useReducedMotion } from './lib/motion'
@@ -379,7 +379,16 @@ function Board() {
   )
 }
 
-function MoveDevice() {
+/** `target`: the student came here for this card (`/crew?to=move`, the home page link), so bring it into view. */
+function MoveDevice({ target }: { target: boolean }) {
+  const { key } = useLocation()
+  const heading = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    if (!target) return
+    heading.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    // a fresh visit (location key "default") keeps the browser's own focus
+    if (key !== 'default') heading.current?.focus({ preventScroll: true })
+  }, [target, key])
   const [url, setUrl] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -395,7 +404,9 @@ function MoveDevice() {
   }
   return (
     <section className="crew-card" aria-labelledby="crew-move-h">
-      <h2 id="crew-move-h">Move to another device</h2>
+      <h2 id="crew-move-h" ref={heading} tabIndex={-1}>
+        Move to another device
+      </h2>
       <p>
         Makes a private link with <strong>everything</strong>: scores, lesson checks and your per-question review history. Open it on the other device and choose to merge or replace. Don’t post it in a group chat; it isn’t for sharing.
       </p>
@@ -472,7 +483,7 @@ export default function CrewPage() {
       {incoming && <Incoming onDone={done} />}
       <MyLink />
       <Board />
-      <MoveDevice />
+      <MoveDevice target={params.get('to') === 'move'} />
     </div>
   )
 }

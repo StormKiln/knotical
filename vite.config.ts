@@ -33,8 +33,10 @@ export default defineConfig({
         // main.tsx imports only the latin subsets, so no latin-ext or vietnamese files are emitted.
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
         // the map library (about 1 MB) is for an online-only panel, so it is fetched on demand rather than precached
-        globIgnores: ['**/LiveChartMap-*'],
+        globIgnores: ['**/LiveChartMap-*', 'google-test.*'],
         navigateFallback: 'index.html',
+        // temporary sign-in test page (public/google-test.html): neither precached nor replaced by the app
+        navigateFallbackDenylist: [/\/google-test\.html/],
         cleanupOutdatedCaches: true,
         // The live chart's map tiles (tile.openstreetmap.org, tiles.openseamap.org) are never cached: no runtime
         // caching routes here, and tiles are not in the precache glob. src/lib/liveChart.test.ts guards this.

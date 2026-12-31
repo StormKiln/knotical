@@ -14,7 +14,7 @@ const at = `/v1/${ID}`
 
 describe('sync service', () => {
   it('exports only what the Workers runtime accepts from an entry file', () => {
-    expect(Object.keys(entry).sort()).toEqual(['Box', 'default'])
+    expect(Object.keys(entry).sort()).toEqual(['Account', 'Box', 'default'])
   })
   it('stores, returns and revises a copy', async () => {
     const { call } = setup()
@@ -72,7 +72,7 @@ describe('sync service', () => {
         setAlarm: async t => void (alarm = t),
         deleteAlarm: async () => {},
       },
-    })
+    }, fakeEnv(ORIGIN).env)
     await box.fetch(new Request('https://x/?rev=0', { method: 'POST', body: 'AAA' }))
     expect(alarm).toBeGreaterThan(Date.now() + KEEP_MS - 60_000)
     await box.alarm()

@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import worker from '../../sync/src/index'
-import { fakeEnv } from '../../sync/src/fake'
+import { CERTS_URL, fakeEnv, fakeGoogle } from '../../sync/src/fake'
 
 const URL_ = 'https://sync.test'
 let server: ReturnType<typeof fakeEnv>
 let online = true
+const google = fakeGoogle()
 let requests: string[] = []
 let bodies: string[] = []
 
@@ -26,6 +27,7 @@ beforeEach(() => {
   requests = []
   bodies = []
   vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+    if (url === CERTS_URL) return new Response(JSON.stringify((await google).certs))
     if (!online) throw new TypeError('offline')
     requests.push(init.method!)
     if (init.body) bodies.push(init.body as string)
@@ -134,6 +136,89 @@ describe('sync between devices', () => {
     await pair()
     const { fromB64Url, inflate } = await import('./bytes')
     for (const b of bodies) await expect(inflate(fromB64Url(b)!.slice(12), 1e6)).rejects.toThrow()
+  })
+})
+
+describe('Google sign-in', () => {
+  type Device = Awaited<ReturnType<typeof device>>
+  const signIn = async (d: Device, account = '42') => d.sync.connectGoogle(await (await google).forSecret(account, 's'), 's')
+
+  it('two devices signed in to one account sync, with no code typed', async () => {
+    const phone = await device()
+    const laptop = await device()
+    phone.progress.recordScore('parts', 80)
+    laptop.progress.recordScore('knots', 90)
+    expect(await signIn(phone)).toBe('started')
+    expect(await signIn(laptop)).toBe('joined')
+    await phone.sync.syncNow()
+    for (const d of [phone, laptop]) {
+      expect(d.progress.getProgress().best).toEqual({ parts: 80, knots: 90 })
+      expect(d.link.getLink()?.google).toBe(true)
+    }
+  })
+  it('two devices signing in at the same moment end up together', async () => {
+    const phone = await device()
+    const laptop = await device()
+    phone.progress.recordScore('parts', 80)
+    laptop.progress.recordScore('knots', 90)
+    await Promise.all([signIn(phone), signIn(laptop)])
+    await phone.sync.syncNow()
+    await laptop.sync.syncNow()
+    await phone.sync.syncNow()
+    for (const d of [phone, laptop]) expect(d.progress.getProgress().best).toEqual({ parts: 80, knots: 90 })
+  })
+  it('connecting an account keeps the code the devices already use', async () => {
+    const { phone, laptop } = await pair()
+    const code = phone.link.getLink()!.code
+    expect(await signIn(phone)).toBe('connected')
+    const tablet = await device()
+    expect(await signIn(tablet)).toBe('joined')
+    expect([phone, laptop, tablet].map(d => d.link.getLink()!.code)).toEqual([code, code, code])
+    expect(tablet.progress.getProgress().best).toEqual({ parts: 80, knots: 90 })
+  })
+  it('a device on another code moves to the account’s and brings its progress', async () => {
+    const { phone } = await pair()
+    await signIn(phone)
+    const other = await device()
+    other.progress.recordScore('tides', 70)
+    await other.sync.startSync()
+    expect(await signIn(other)).toBe('switched')
+    expect(other.link.getLink()!.code).toBe(phone.link.getLink()!.code)
+    await phone.sync.syncNow()
+    expect(phone.progress.getProgress().best).toEqual({ parts: 80, knots: 90, tides: 70 })
+  })
+  it('different accounts never meet', async () => {
+    const a = await device()
+    const b = await device()
+    a.progress.recordScore('parts', 80)
+    await signIn(a, '1')
+    expect(await signIn(b, '2')).toBe('started')
+    expect(b.progress.getProgress().best).toEqual({})
+  })
+  it('works when the first device never managed to send anything', async () => {
+    const { stores } = server
+    const phone = await device()
+    await signIn(phone)
+    for (const s of stores.values()) s.delete('saved')
+    const laptop = await device()
+    laptop.progress.recordScore('knots', 90)
+    expect(await signIn(laptop)).toBe('started')
+    expect(laptop.link.getLink()!.rev).toBe(1)
+  })
+  it('a refused or failed sign-in changes nothing', async () => {
+    const { phone } = await pair()
+    const before = phone.link.getLink()
+    expect(await phone.sync.connectGoogle('x.y.z', 's')).toBe('refused')
+    online = false
+    expect(await signIn(phone)).toBe('offline')
+    expect(phone.link.getLink()).toEqual(before)
+  })
+  it('stays marked as signed in after later syncs', async () => {
+    const phone = await device()
+    await signIn(phone)
+    phone.progress.recordScore('tides', 70)
+    await phone.sync.syncNow()
+    expect(phone.link.getLink()).toMatchObject({ google: true, rev: 2 })
   })
 })
 

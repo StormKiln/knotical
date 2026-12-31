@@ -80,7 +80,7 @@ export function Home() {
           <p className="fine">Each section on the chart is a buoy. Tap one to choose its lessons or its quiz. Passed sections light up.</p>
         </div>
         <p className="fine disclaimer">
-          A study companion built from the Basic Cruising standard and course handout for a group of students. It isn’t affiliated with Sail Canada or Advantage Boating. Your instructor’s answer is the one that counts.{' '}
+          A study companion built from the Basic Cruising standard and course handout for a group of students. It isn’t affiliated with Sail Canada or Advantage Boating. Your instructor’s answer is the one that counts. <a href="./privacy.html">Privacy</a>.{' '}
           {started && (
             <button
               className="btn-text"

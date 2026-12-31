@@ -25,8 +25,10 @@ import { installPreloadReload } from './lib/preloadReload'
 import { applyPendingUpdate } from './lib/pwa'
 import { registerPwa } from './pwaRegister'
 import { pauseOffscreenCss } from './lib/offscreenCss'
+import { catchGoogleReply } from './lib/googleReply'
 import { getLink, syncAvailable } from './lib/syncLink'
 
+catchGoogleReply()
 installPreloadReload(applyPendingUpdate)
 registerPwa()
 // only students who sync pay for the engine

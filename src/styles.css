@@ -3805,6 +3805,25 @@ strong.starboard {
   font-family: ui-monospace, Menlo, monospace;
   overflow-wrap: anywhere;
 }
+.google-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1px solid #747775;
+  border-radius: var(--r-md);
+  background: #fff;
+  color: #1f1f1f;
+  font: 500 1rem system-ui, sans-serif;
+  cursor: pointer;
+}
+.google-btn:disabled {
+  opacity: 0.6;
+}
+.crew-card .google-fine {
+  margin: 14px 0 0;
+}
 p.sync-code {
   font-size: var(--fs-lg);
   font-weight: 600;

@@ -20,7 +20,7 @@ Twenty sections, one per buoy on a hand-drawn chart. Each section has short less
 
 Question types: multiple choice, true/false, select-all, matching, ordering, fill-in (text and numeric), tap-the-diagram, and generated scenarios (right of way, night lights, tide depth, scope, DST conversion, buoy identification).
 
-Progress is saved in your browser (localStorage). Students can carry it to another device with a link, or turn on device sync, which keeps an encrypted copy on a small Cloudflare Worker. There are no accounts.
+Progress is saved in your browser (localStorage). Students can carry it to another device with a link, or turn on device sync, which keeps an encrypted copy on a small Cloudflare Worker. There are no accounts of our own; signing in with Google is optional.
 
 ## Develop
 
@@ -39,6 +39,8 @@ Every pull request runs `make ci` through `.github/workflows/ci.yml`. Pushing to
 `sync/` is a Cloudflare Worker with one Durable Object per sync code. It stores one encrypted copy with a revision number and nothing else: the app encrypts with a key made from the student's code, and does all the merging (`src/lib/sync.ts`, `syncMerge.ts`, `syncCrypto.ts`). A copy nobody writes to for 400 days deletes itself.
 
 The app finds the service through `VITE_SYNC_URL` in `.env.production`. Leave it empty and sync is switched off. `ALLOWED_ORIGINS` in `sync/wrangler.jsonc` lists the sites that may call it.
+
+**Google sign-in** is optional for students. The service checks Google's token and keeps the sync code against a hash of the account number, so signing in on another device finds the code. That means whoever runs the service could decrypt those students' copies; `public/privacy.html` says so, and must be kept true. The client ID is in both `.env.production` and `sync/wrangler.jsonc`. In the Google Cloud console, the client needs the site's origin as an authorized JavaScript origin and the exact app address (`https://stormkiln.github.io/knotical/`) as an authorized redirect URI.
 
 To run both locally:
 

@@ -6,6 +6,7 @@ import { Home, NotFound } from './pages'
 import { SECTION_META as SECTIONS } from './content/meta'
 import { PASS, useProgress } from './lib/progress'
 import { useReviewSummary } from './lib/history'
+import { googleAvailable, syncAvailable, useSync } from './lib/syncLink'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { PwaPrompts } from './components/PwaPrompts'
 import { loadSection, loadSections, prefetchSectionsWhenIdle } from './content/load'
@@ -65,6 +66,27 @@ function RouteFocus() {
   return null
 }
 
+/** The way in to syncing, on every page: a button until this device is synced, then an account icon. */
+function AccountLink() {
+  const { link } = useSync()
+  if (!syncAvailable()) return null
+  if (!link)
+    return (
+      <NavLink to="/sync" className="signin-link">
+        {googleAvailable() ? 'Sign in' : 'Sync'}
+      </NavLink>
+    )
+  return (
+    <NavLink to="/sync" className="account-link" aria-label="Your account (synced)" title="Your account">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6" />
+      </svg>
+      <span className="account-tick" aria-hidden />
+    </NavLink>
+  )
+}
+
 function Header() {
   const p = useProgress()
   const passed = SECTIONS.filter(s => (p.best[s.id] ?? 0) >= PASS).length
@@ -94,10 +116,14 @@ function Header() {
           )}
         </NavLink>
         <NavLink to="/cards">Cards</NavLink>
-        <NavLink to="/exam">Mock exam</NavLink>
-        <span className="topscore" title="Sections passed">
+        <NavLink to="/exam" aria-label="Mock exam">
+          <span className="nav-wide">Mock exam</span>
+          <span className="nav-tight">Exam</span>
+        </NavLink>
+        <span className={`topscore${syncAvailable() ? ' has-account' : ''}`} title="Sections passed">
           {passed}/{SECTIONS.length}
         </span>
+        <AccountLink />
       </nav>
     </header>
   )

@@ -14,9 +14,13 @@ export function catchGoogleReply() {
   history.replaceState(null, '', `${location.pathname}#/sync`)
 }
 
-/** The answer, once. */
-export function takeGoogleReply(): URLSearchParams | undefined {
-  const r = reply
+/**
+ * The answer, if one is waiting. Reading it leaves it in place: React can throw away a page's first render and start
+ * again (a background sync is enough to cause it), and the second render has to find it too.
+ */
+export const googleReply = (): URLSearchParams | undefined => reply
+
+/** Call once the page is really on screen and dealing with the answer. */
+export function clearGoogleReply() {
   reply = undefined
-  return r
 }

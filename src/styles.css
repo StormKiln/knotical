@@ -202,6 +202,36 @@ strong {
   color: var(--navy);
   background: var(--shallow);
 }
+.topnav .signin-link,
+.topnav .signin-link.active {
+  margin-left: 8px;
+  padding-inline: 16px;
+  background: var(--navy);
+  color: var(--white);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.topnav .signin-link:hover {
+  background: var(--magenta);
+}
+.topnav .account-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+  padding: 6px 8px;
+  color: var(--navy);
+}
+.account-tick {
+  position: absolute;
+  right: 5px;
+  bottom: 6px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: var(--port-text);
+}
 .topscore {
   margin-left: 6px;
   font-weight: 600;
@@ -3251,6 +3281,40 @@ strong.starboard {
     margin-left: 3px;
   }
 }
+/* phones: the short name of the mock exam makes room for the account button beside a Review badge */
+.nav-tight {
+  display: none;
+}
+@media (max-width: 420px) {
+  .nav-wide {
+    display: none;
+  }
+  .nav-tight {
+    display: inline;
+  }
+  .topbar {
+    gap: 8px;
+  }
+  .topnav a {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 375px) {
+  .topnav a {
+    padding-inline: 4px;
+  }
+}
+/* the account button takes the score's place on phones; the home page shows the score anyway */
+@media (max-width: 600px) {
+  .topscore.has-account {
+    display: none;
+  }
+  .topnav .signin-link,
+  .topnav .signin-link.active {
+    margin-left: 4px;
+    padding-inline: 11px;
+  }
+}
 /* 320px phones: tighter top bar, and if a Review badge still makes the nav too wide, the score drops to a second
    row instead of the page scrolling sideways (#289) */
 @media (max-width: 359px) {
@@ -3804,6 +3868,47 @@ strong.starboard {
 .sync-code {
   font-family: ui-monospace, Menlo, monospace;
   overflow-wrap: anywhere;
+}
+.signin-card {
+  display: grid;
+  justify-items: center;
+  padding-block: clamp(28px, 7vw, 44px);
+  text-align: center;
+}
+.signin-card .google-btn {
+  justify-content: center;
+  width: min(100%, 340px);
+  min-height: 56px;
+  margin-bottom: 16px;
+  font-size: 1.1rem;
+}
+.signin-card .google-fine {
+  max-width: 44ch;
+}
+.sync-more > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  font-family: var(--ui);
+  font-weight: 600;
+  color: var(--navy);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.home-account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin: 18px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.home-account p {
+  flex: 1 1 200px;
+  margin: 0;
 }
 .google-btn {
   display: inline-flex;

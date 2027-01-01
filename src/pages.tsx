@@ -5,7 +5,7 @@ import { ChartMap } from './components/ChartMap'
 import { ReadinessCard } from './components/ReadinessCard'
 import { PASS, resetProgress, useProgress } from './lib/progress'
 import { useReviewSummary } from './lib/history'
-import { syncAvailable, useSync } from './lib/syncLink'
+import { googleAvailable, syncAvailable, useSync } from './lib/syncLink'
 
 export function Home() {
   const p = useProgress()
@@ -50,15 +50,24 @@ export function Home() {
               Take a mock exam
             </Link>
           </div>
-          <p className="fine">
-            {synced ? (
-              <Link to="/sync">Synced across your devices</Link>
-            ) : (
-              <>
-                On a phone and a laptop? <Link to={syncAvailable() ? '/sync' : '/crew?to=move'}>Use your progress on another device</Link>.
-              </>
-            )}
-          </p>
+          {!syncAvailable() ? (
+            <p className="fine">
+              On a phone and a laptop? <Link to="/crew?to=move">Use your progress on another device</Link>.
+            </p>
+          ) : synced ? (
+            <p className="home-account">
+              Your progress is synced. <Link to="/sync">Your account</Link>
+            </p>
+          ) : (
+            <div className="home-account">
+              <p>
+                <strong>Studying on your phone and laptop?</strong> Keep your progress on both.
+              </p>
+              <Link className="btn-ghost" to="/sync">
+                {googleAvailable() ? 'Sign in' : 'Sync your devices'}
+              </Link>
+            </div>
+          )}
         </div>
         <ReadinessCard />
       </div>

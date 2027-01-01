@@ -6,7 +6,7 @@
  * Progress is always saved on the device first, so being offline only delays the exchange.
  */
 import { getProgress, onSaved, parseProgress, updateProgress, type Progress } from './progress'
-import { deriveKeys, newCode, open, seal, type Keys } from './syncCrypto'
+import { cleanCode, deriveKeys, newCode, open, seal, type Keys } from './syncCrypto'
 import { SYNC_URL, getLink, setLink, setStatus, syncAvailable, type SyncLink } from './syncLink'
 import { mergeJoining, mergeSynced, shared } from './syncMerge'
 
@@ -84,7 +84,7 @@ async function exchange(link: SyncLink): Promise<void> {
       rev = reply.rev
       stored = now
     }
-    setLink({ code: link.code, rev, at: Date.now() })
+    setLink({ ...getLink()!, rev, at: Date.now() })
     if (shared(getProgress()) === stored) return
   }
 }
@@ -129,18 +129,18 @@ function schedule() {
   timer ??= setTimeout(() => void syncNow(), GATHER_MS)
 }
 
-/** Start syncing from this device, under a new code. */
-export async function startSync(): Promise<void> {
+/** Start syncing from this device, under a new code (or one that has no stored copy). */
+export async function startSync(code = newCode(), google = false): Promise<void> {
   await running // one still finishing for a code this device just left
   stored = undefined
-  setLink({ code: newCode(), rev: 0 }, 'idle')
+  setLink({ code, rev: 0, ...(google ? { google } : {}) }, 'idle')
   await syncNow()
 }
 
 export type JoinResult = 'ok' | 'not-found' | 'unreadable' | 'offline'
 
 /** Join the devices already using `code`. Nothing changes here unless it works. */
-export async function joinSync(code: string): Promise<JoinResult> {
+export async function joinSync(code: string, google = false): Promise<JoinResult> {
   await running
   try {
     const { id, key } = await keysFor(code)
@@ -149,12 +149,49 @@ export async function joinSync(code: string): Promise<JoinResult> {
     const remote = await read(reply.copy, key)
     stored = shared(remote)
     quietly(() => updateProgress(p => mergeJoining(p, remote)))
-    setLink({ code, rev: reply.copy.rev, at: Date.now() }, 'idle')
+    setLink({ code, rev: reply.copy.rev, ...(google ? { google } : {}), at: Date.now() }, 'idle')
     await syncNow()
     return 'ok'
   } catch (e) {
     return e instanceof Unreadable ? 'unreadable' : 'offline'
   }
+}
+
+/** `switched`: this device already synced under another code, and has moved to the account's. */
+export type ConnectResult = 'started' | 'joined' | 'connected' | 'switched' | 'refused' | 'unreadable' | 'offline'
+
+/** Sync through a Google account: use the code the service keeps for it, or give it this device's. */
+export async function connectGoogle(token: string, secret: string): Promise<ConnectResult> {
+  const link = getLink()
+  const offered = link?.code ?? newCode()
+  let code: string
+  try {
+    const { id } = await keysFor(offered)
+    const res = await fetch(`${SYNC_URL}/v1/google`, { method: 'POST', body: JSON.stringify({ token, secret, code: offered, id }), signal: AbortSignal.timeout(TIMEOUT_MS) })
+    if (res.status >= 400 && res.status < 500) return 'refused'
+    if (!res.ok) return 'offline'
+    const kept = cleanCode(String(((await res.json()) as { code?: unknown }).code))
+    if (!kept) return 'offline'
+    code = kept
+  } catch {
+    return 'offline'
+  }
+  if (link && code === link.code) {
+    // it may have been stopped, or ended from another device, meanwhile
+    if (getLink()?.code === code) setLink({ ...getLink()!, google: true })
+    else await startSync(code, true)
+    return 'connected'
+  }
+  if (code === offered) {
+    await startSync(code, true)
+    return 'started'
+  }
+  const joined = await joinSync(code, true)
+  if (joined === 'ok') return link ? 'switched' : 'joined'
+  if (joined !== 'not-found') return joined
+  // the account has a code but nothing is stored under it: the device that set it up never got to send its progress
+  await startSync(code, true)
+  return link ? 'switched' : 'started'
 }
 
 /** Leave the group. Progress stays on this device, and the other devices carry on. */

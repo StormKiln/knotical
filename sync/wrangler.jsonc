@@ -9,7 +9,11 @@
   "preview_urls": false,
   // no request logs: the paths hold sync ids
   "observability": { "enabled": false },
-  "vars": { "ALLOWED_ORIGINS": "https://stormkiln.github.io" },
-  "durable_objects": { "bindings": [{ "name": "BOXES", "class_name": "Box" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Box"] }]
+  "vars": {
+    "ALLOWED_ORIGINS": "https://stormkiln.github.io",
+    // public, not a secret; the same value as VITE_GOOGLE_CLIENT_ID in .env.production
+    "GOOGLE_CLIENT_ID": "983593511974-agtdaq9o1if5h1i5a02esca3bsj2109o.apps.googleusercontent.com"
+  },
+  "durable_objects": { "bindings": [{ "name": "BOXES", "class_name": "Box" }, { "name": "ACCOUNTS", "class_name": "Account" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Box"] }, { "tag": "v2", "new_sqlite_classes": ["Account"] }]
 }

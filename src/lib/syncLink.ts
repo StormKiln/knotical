@@ -12,6 +12,8 @@ export interface SyncLink {
   code: string
   /** revision of the stored copy this device last saw; 0 = not created yet */
   rev: number
+  /** the code is kept for the student's Google account, so another device can get it by signing in */
+  google?: true
   /** when this device last finished a sync (epoch ms) */
   at?: number
 }
@@ -27,7 +29,7 @@ function parseLink(raw: string | null): SyncLink | undefined {
   try {
     const d = JSON.parse(raw ?? 'null') as Partial<SyncLink> | null
     if (typeof d?.code !== 'string' || !/^[0-9A-Z]{20}$/.test(d.code) || !Number.isInteger(d.rev)) return undefined
-    return { code: d.code, rev: d.rev as number, ...(typeof d.at === 'number' ? { at: d.at } : {}) }
+    return { code: d.code, rev: d.rev as number, ...(d.google === true ? { google: true as const } : {}), ...(typeof d.at === 'number' ? { at: d.at } : {}) }
   } catch {
     return undefined
   }

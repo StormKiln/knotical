@@ -1,12 +1,12 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Link } from './components/transitionLinks'
 import { QrCode } from './components/QrCode'
-import { takeGoogleReply } from './lib/googleReply'
-import { finishGoogle, goToGoogle, googleAvailable, type GoogleResult } from './lib/googleSync'
+import { clearGoogleReply, googleReply } from './lib/googleReply'
+import { finishGoogle, goToGoogle, type GoogleResult } from './lib/googleSync'
 import { deleteSynced, installSync, joinSync, startSync, stopSync, syncNow, type JoinResult } from './lib/sync'
 import { cleanCode, showCode } from './lib/syncCrypto'
-import { syncAvailable, useSync, type SyncStatus } from './lib/syncLink'
+import { googleAvailable, syncAvailable, useSync, type SyncLink, type SyncStatus } from './lib/syncLink'
 
 const JOIN_ERROR: Record<Exclude<JoinResult, 'ok'>, string> = {
   'not-found': 'Nothing is synced under that code. Check it against the other device.',
@@ -23,10 +23,10 @@ const STATUS: Record<SyncStatus, string> = {
 }
 
 const GOOGLE_DONE: Partial<Record<GoogleResult, string>> = {
-  started: 'Syncing is on. Now sign in with Google on your other device.',
-  joined: 'This device is now synced.',
-  connected: 'Your Google account is connected. Sign in on another device to sync it.',
-  switched: 'This device now syncs with your Google account. Sign in with Google on any device still using the old code.',
+  started: 'You’re signed in. Now sign in on your other device.',
+  joined: 'You’re signed in, and your progress is here.',
+  connected: 'You’re signed in. Now sign in on your other devices.',
+  switched: 'You’re signed in. Sign in on any device still using the old code, too.',
 }
 
 const GOOGLE_ERROR: Partial<Record<GoogleResult, string>> = {
@@ -128,16 +128,11 @@ function GoogleButton({ onError }: { onError: (r: GoogleResult) => void }) {
   )
 }
 
-function GoogleCard({ title, children, onError }: { title: string; children: ReactNode; onError: (r: GoogleResult) => void }) {
+function GooglePrivacy() {
   return (
-    <section className="crew-card" aria-labelledby="sync-google-h">
-      <h2 id="sync-google-h">{title}</h2>
-      {children}
-      <GoogleButton onError={onError} />
-      <p className="fine google-fine">
-        Knotical doesn’t get your name or email. It keeps your sync code with your account, so whoever runs Knotical could technically read your progress; with a code alone, they can’t. <a href="./privacy.html">Privacy</a>
-      </p>
-    </section>
+    <p className="fine google-fine">
+      Knotical doesn’t get your name or email. Whoever runs it could technically read the progress you sync this way; with a sync code, they can’t. <a href="./privacy.html">Privacy</a>
+    </p>
   )
 }
 
@@ -145,7 +140,7 @@ function Start({ onDone }: { onDone: () => void }) {
   const [busy, setBusy] = useState(false)
   return (
     <section className="crew-card" aria-labelledby="sync-start-h">
-      <h2 id="sync-start-h">{googleAvailable() ? 'Or use a code' : 'Start here'}</h2>
+      <h2 id="sync-start-h">Get a code</h2>
       <p>Get a code on this device, then enter it on your other one. After that, scores, lesson checks, reviews and your exam date stay in step on their own.</p>
       <button
         className="btn"
@@ -161,11 +156,8 @@ function Start({ onDone }: { onDone: () => void }) {
   )
 }
 
-function Synced({ code, google, at, status, onLeave }: { code: string; google?: boolean; at?: number; status: SyncStatus; onLeave: (msg: string) => void }) {
+function AddDevice({ code, google }: { code: string; google?: boolean }) {
   const [copied, setCopied] = useState('')
-  const [sure, setSure] = useState(false)
-  const [error, setError] = useState('')
-  const when = at && new Date(at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(showCode(code))
@@ -175,38 +167,76 @@ function Synced({ code, google, at, status, onLeave }: { code: string; google?: 
     }
   }
   return (
-    <>
-      <section className="crew-card" aria-labelledby="sync-on-h">
-        <h2 id="sync-on-h">Add another device</h2>
-        {google && (
-          <p>
-            Open this page on the other device and choose <strong>Sign in with Google</strong>, with the same account. Or use the code below.
-          </p>
-        )}
-        <div className="crew-share">
-          <div className="crew-qr">
-            <QrCode text={joinUrl(code)} label="QR code that opens Knotical on another device with this sync code" />
-            <p className="fine">Point a phone camera at it.</p>
-          </div>
-          <div className="crew-linkbox">
-            <p className="crew-label">Your sync code</p>
-            <p className="sync-code">{showCode(code)}</p>
-            <button className="btn-ghost" onClick={copy}>
-              Copy code
-            </button>
-            <p className="fine crew-status" role="status">
-              {copied}
-            </p>
-            <p className="fine">
-              If Knotical is on your iPhone’s home screen, open it from there and type the code on this page. The camera opens Safari, which keeps separate progress.
-            </p>
-          </div>
+    <section className="crew-card" aria-labelledby="sync-on-h">
+      <h2 id="sync-on-h">{google ? 'Add a device with a code' : 'Add another device'}</h2>
+      <div className="crew-share">
+        <div className="crew-qr">
+          <QrCode text={joinUrl(code)} label="QR code that opens Knotical on another device with this sync code" />
+          <p className="fine">Point a phone camera at it.</p>
         </div>
-        <p className="fine">Treat the code like a password: anyone who has it can see and change your progress.{!google && ' Keep a copy, because it can’t be recovered if you lose every device.'}</p>
-      </section>
+        <div className="crew-linkbox">
+          <p className="crew-label">Your sync code</p>
+          <p className="sync-code">{showCode(code)}</p>
+          <button className="btn-ghost" onClick={copy}>
+            Copy code
+          </button>
+          <p className="fine crew-status" role="status">
+            {copied}
+          </p>
+          <p className="fine">
+            If Knotical is on your iPhone’s home screen, open it from there and type the code on this page. The camera opens Safari, which keeps separate progress.
+          </p>
+        </div>
+      </div>
+      <p className="fine">Treat the code like a password: anyone who has it can see and change your progress.{!google && ' Keep a copy, because it can’t be recovered if you lose every device.'}</p>
+    </section>
+  )
+}
+
+function DeleteCopy({ onLeave }: { onLeave: (msg: string) => void }) {
+  const [sure, setSure] = useState(false)
+  const [error, setError] = useState('')
+  return (
+    <section className="crew-card" aria-labelledby="sync-delete-h">
+      <h2 id="sync-delete-h">Delete the synced copy</h2>
+      <p>This stops syncing on every device and forgets your Google account if it’s connected. Each device keeps its own progress.</p>
+      {sure ? (
+        <button
+          className="btn crew-danger"
+          autoFocus
+          onBlur={() => setSure(false)}
+          onClick={async () => {
+            setError('')
+            if (await deleteSynced()) onLeave('The synced copy is deleted. Each device keeps its own progress.')
+            else setError('Couldn’t reach the sync service, so nothing was deleted. Try again later.')
+          }}
+        >
+          Yes, stop on every device
+        </button>
+      ) : (
+        <button className="btn-ghost" onClick={() => setSure(true)}>
+          Delete…
+        </button>
+      )}
+      {error && (
+        <p className="fine crew-error" role="alert">
+          {error}
+        </p>
+      )}
+    </section>
+  )
+}
+
+function Account({ link, status, onLeave, onError }: { link: SyncLink; status: SyncStatus; onLeave: (msg: string) => void; onError: (r: GoogleResult) => void }) {
+  const when = link.at && new Date(link.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+  return (
+    <>
       <section className="crew-card" aria-labelledby="sync-status-h">
-        <h2 id="sync-status-h">This device</h2>
-        <p role="status">{STATUS[status] || (when ? `Last synced ${when}.` : 'Not synced yet.')}</p>
+        <h2 id="sync-status-h">{link.google ? 'Signed in with Google' : 'Synced with a code'}</h2>
+        {link.google && <p>To use your progress on another device, open Knotical there and sign in with the same Google account.</p>}
+        <p className="fine" role="status">
+          {STATUS[status] || (when ? `Last synced ${when}.` : 'Not synced yet.')}
+        </p>
         <div className="home-actions">
           <button className="btn" onClick={() => void syncNow()} disabled={status === 'syncing'}>
             Sync now
@@ -215,36 +245,33 @@ function Synced({ code, google, at, status, onLeave }: { code: string; google?: 
             className="btn-ghost"
             onClick={() => {
               stopSync()
-              onLeave('This device no longer syncs. Its progress is still here.')
+              onLeave(link.google ? 'You’re signed out. Your progress is still on this device.' : 'This device no longer syncs. Its progress is still here.')
             }}
           >
-            Stop on this device
+            {link.google ? 'Sign out' : 'Stop on this device'}
           </button>
-          {sure ? (
-            <button
-              className="btn crew-danger"
-              autoFocus
-              onBlur={() => setSure(false)}
-              onClick={async () => {
-                setError('')
-                if (await deleteSynced()) onLeave('The synced copy is deleted. Each device keeps its own progress.')
-                else setError('Couldn’t reach the sync service, so nothing was deleted. Try again later.')
-              }}
-            >
-              Yes, stop on every device
-            </button>
-          ) : (
-            <button className="btn-text" onClick={() => setSure(true)}>
-              Delete the synced copy
-            </button>
-          )}
         </div>
-        {error && (
-          <p className="fine crew-error" role="alert">
-            {error}
-          </p>
-        )}
       </section>
+      {link.google ? (
+        <details className="sync-more">
+          <summary>Sync code and deleting</summary>
+          <AddDevice code={link.code} google />
+          <DeleteCopy onLeave={onLeave} />
+        </details>
+      ) : (
+        <>
+          {googleAvailable() && (
+            <section className="crew-card" aria-labelledby="sync-google-h">
+              <h2 id="sync-google-h">Skip the code next time</h2>
+              <p>Sign in, and your other devices only need the same Google account. You can also get your progress back if you lose your devices.</p>
+              <GoogleButton onError={onError} />
+              <GooglePrivacy />
+            </section>
+          )}
+          <AddDevice code={link.code} />
+          <DeleteCopy onLeave={onLeave} />
+        </>
+      )}
     </>
   )
 }
@@ -254,15 +281,18 @@ export default function SyncPage() {
   const [params, setParams] = useSearchParams()
   const [note, setNote] = useState('')
   const heading = useRef<HTMLHeadingElement>(null)
-  const [reply] = useState(takeGoogleReply)
+  const [reply] = useState(googleReply)
   const [finishing, setFinishing] = useState(reply !== undefined)
   const [googleError, setGoogleError] = useState('')
   const started = useRef(false)
   const code = params.get('code') ?? ''
   useEffect(() => {
-    document.title = 'Sync devices: Knotical'
     if (syncAvailable()) installSync()
   }, [])
+  const title = link ? 'Your account' : googleAvailable() && !code ? 'Sign in' : 'Sync your devices'
+  useEffect(() => {
+    document.title = `${title}: Knotical`
+  }, [title])
   // the buttons just pressed are gone, so put focus back at the top of the page
   const done = (msg: string) => {
     setNote(msg)
@@ -275,6 +305,7 @@ export default function SyncPage() {
   }
   useEffect(() => {
     if (!reply || started.current) return
+    clearGoogleReply()
     started.current = true // Google's answer works once, and development mode runs effects twice
     void finishGoogle(reply).then(r => {
       setFinishing(false)
@@ -282,6 +313,12 @@ export default function SyncPage() {
       else failed(r)
     })
   }, [reply])
+  const codes = (
+    <>
+      <Start onDone={() => done('Syncing is on. Now add your other device.')} />
+      <Join initial="" onDone={() => done('This device is now synced.')} />
+    </>
+  )
   const other = link && code && cleanCode(code) !== link.code
   return (
     <div className="page-narrow quiz-page crew-page">
@@ -290,9 +327,9 @@ export default function SyncPage() {
           ← Chart
         </Link>
         <h1 ref={heading} tabIndex={-1}>
-          Sync your devices
+          {title}
         </h1>
-        <p className="lede">Study on your phone, carry on with your laptop. Your progress is encrypted before it leaves your device.</p>
+        {!link && <p className="lede">Study on your phone, carry on with your laptop. Your scores, reviews and exam date follow you.</p>}
       </div>
       <div role="status" className="crew-note">
         {note && <p>{note}</p>}
@@ -315,28 +352,27 @@ export default function SyncPage() {
       ) : link ? (
         <>
           {other && <p className="fine">This device already syncs with another code. To use the new one, stop syncing here first.</p>}
-          <Synced code={link.code} google={link.google} at={link.at} status={status} onLeave={done} />
-          {googleAvailable() && !link.google && (
-            <GoogleCard title="Connect Google" onError={failed}>
-              <p>Then you can sign in on another device instead of typing the code, and get your progress back if you lose your devices.</p>
-            </GoogleCard>
-          )}
+          <Account link={link} status={status} onLeave={done} onError={failed} />
         </>
       ) : (
         <>
           {status === 'ended' && <p className="fine">{STATUS.ended}</p>}
           {code ? (
             <Join key={code} initial={code} onDone={() => done('This device is now synced.')} />
-          ) : (
+          ) : googleAvailable() ? (
             <>
-              {googleAvailable() && (
-                <GoogleCard title="Sign in" onError={failed}>
-                  <p>Sign in once on each device. After that, scores, lesson checks, reviews and your exam date stay in step on their own.</p>
-                </GoogleCard>
-              )}
-              <Start onDone={() => done('Syncing is on. Now add your other device.')} />
-              <Join initial="" onDone={() => done('This device is now synced.')} />
+              <section className="crew-card signin-card" aria-label="Sign in with Google">
+                <GoogleButton onError={failed} />
+                <p>Do this once on each device, with the same account.</p>
+                <GooglePrivacy />
+              </section>
+              <details className="sync-more">
+                <summary>Use a sync code instead</summary>
+                {codes}
+              </details>
             </>
+          ) : (
+            codes
           )}
         </>
       )}

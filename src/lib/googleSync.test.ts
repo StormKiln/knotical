@@ -5,7 +5,7 @@ import { sha256 } from '../../sync/src/google'
 const connectGoogle = vi.fn(async () => 'joined' as const)
 vi.mock('./sync', () => ({ connectGoogle }))
 const { finishGoogle, goToGoogle } = await import('./googleSync')
-const { catchGoogleReply, takeGoogleReply } = await import('./googleReply')
+const { catchGoogleReply, clearGoogleReply, googleReply } = await import('./googleReply')
 
 beforeEach(() => {
   localStorage.clear()
@@ -52,10 +52,11 @@ it('takes Google’s answer out of the address, and leaves ordinary pages alone'
   location.hash = '#/s/parts?lesson=x'
   catchGoogleReply()
   expect(location.hash).toBe('#/s/parts?lesson=x')
-  expect(takeGoogleReply()).toBeUndefined()
+  expect(googleReply()).toBeUndefined()
   location.hash = '#state=a&id_token=T'
   catchGoogleReply()
   expect(location.hash).toBe('#/sync')
-  expect(takeGoogleReply()?.get('id_token')).toBe('T')
-  expect(takeGoogleReply()).toBeUndefined()
+  expect(googleReply()?.get('id_token')).toBe('T')
+  clearGoogleReply()
+  expect(googleReply()).toBeUndefined()
 })

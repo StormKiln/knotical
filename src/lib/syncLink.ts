@@ -8,6 +8,10 @@ import { useSyncExternalStore } from 'react'
 export const SYNC_URL: string = (import.meta.env.VITE_SYNC_URL ?? '').replace(/\/+$/, '')
 export const syncAvailable = () => SYNC_URL !== ''
 
+export const GOOGLE_CLIENT_ID: string = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? ''
+/** Empty client ID: no Google button, and syncing is by code only. */
+export const googleAvailable = () => syncAvailable() && GOOGLE_CLIENT_ID !== ''
+
 export interface SyncLink {
   code: string
   /** revision of the stored copy this device last saw; 0 = not created yet */

@@ -4,10 +4,7 @@
  * script is loaded, and only the account number is asked for (scope `openid`), not a name or an email address.
  */
 import { connectGoogle, type ConnectResult } from './sync'
-import { syncAvailable } from './syncLink'
-
-export const GOOGLE_CLIENT_ID: string = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? ''
-export const googleAvailable = () => syncAvailable() && GOOGLE_CLIENT_ID !== ''
+import { GOOGLE_CLIENT_ID } from './syncLink'
 
 const KEY = 'knotical:google-signin'
 const MAX_AWAY_MS = 15 * 60_000
